@@ -615,13 +615,16 @@
       var self = this;
       self._onUpdateFound = onFound;
       self.cleanUrlBar();
-      // Check shortly after boot, on tab return, and every 90s
-      setTimeout(function () { self.check(false); }, 1800);
-      setInterval(function () {
+      function pollIfNeeded() {
         if (!document.hidden && !self.hasUpdate) self.check(false);
-      }, 90000);
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && !self.hasUpdate) self.check(false);
+      }
+      // Silent background checks: after boot, every 60s, on tab return, window focus, and mobile bfcache restore
+      setTimeout(pollIfNeeded, 2000);
+      setInterval(pollIfNeeded, 60000);
+      document.addEventListener('visibilitychange', pollIfNeeded);
+      window.addEventListener('focus', pollIfNeeded);
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) pollIfNeeded();
       });
     }
   };
