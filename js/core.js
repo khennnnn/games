@@ -47,7 +47,9 @@
     mines: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9.5" r="4.2" fill="currentColor"/><path d="M9 2.5v2.5M9 14v2M2.5 9.5h2.5M13 9.5h2.5M4.5 5l1.6 1.6M13.5 5l-1.6 1.6M4.5 14l1.6-1.6M13.5 14l-1.6-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     reaction: '<svg viewBox="0 0 18 18" fill="none"><path d="M10.2 2L4.2 10h4.6l-1 6 6-8h-4.6l1-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     tug: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9h13M5.5 6.5L2.5 9l3 2.5M12.5 6.5L15.5 9l-3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="2" fill="currentColor"/></svg>',
-    uttt: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 2.2v13.6M11.2 2.2v13.6M2.2 6.8h13.6M2.2 11.2h13.6" stroke="currentColor" stroke-width="1.2" opacity="0.75"/></svg>'
+    uttt: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 2.2v13.6M11.2 2.2v13.6M2.2 6.8h13.6M2.2 11.2h13.6" stroke="currentColor" stroke-width="1.2" opacity="0.75"/></svg>',
+    hex: '<svg viewBox="0 0 18 18" fill="none"><polygon points="9,2 15,5.5 15,12.5 9,16 3,12.5 3,5.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
+    whack: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -56,7 +58,7 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 12 diverse games in a balanced 3x4 grid.
+  /* 22 diverse games across Action, Strategy, Puzzle & Reflex.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
@@ -178,7 +180,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Nối từng đoạn thẳng để khép kín ô vuông neon, chiếm đất liên hoàn nhiều lượt và đấu trí với AI.'
+      desc: 'Bản đồ rộng 7×7 (tùy chọn 6×6 – 8×8): nối cạnh khép kín ô vuông neon, chiếm đất liên hoàn cực đã.'
     },
     {
       id: 'memory',
@@ -278,6 +280,28 @@
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
       desc: '9 bàn cờ 3×3 lồng trong 1 bàn lớn: vị trí bạn đánh sẽ ép đối thủ sang bàn kế tiếp, thắng 3 bàn thẳng hàng để vô địch.'
+    },
+    {
+      id: 'hex',
+      title: 'Cờ Lục Giác Hex',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#14b8a6',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bàn lục giác 9×9 không bao giờ hòa: Cam nối bờ Trái–Phải, Xanh nối bờ Trên–Dưới. Cực chiến thuật và mượt trên Mobile.'
+    },
+    {
+      id: 'whack',
+      title: 'Đập Mục Tiêu Neon',
+      category: 'puzzle',
+      categoryLabel: 'Phản xạ',
+      accent: '#eab308',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Chạm siêu tốc mục tiêu bật sáng trong 35 giây: ăn ⚡ (+1), săn 💎 (+3), tránh 💣 (-2) — cực cuốn khi chơi điện thoại.'
     }
   ];
 
@@ -949,6 +973,49 @@
           '<g stroke="#fde047" stroke-width="3.5" stroke-linecap="round"><path d="M226 120L240 134M240 120L226 134"/><circle cx="255" cy="149" r="7"/></g>' +
         '</svg>'
       );
+    },
+    hex: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#08131d"/>' +
+          '<path d="M108 58L320 58" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>' +
+          '<path d="M160 212L372 212" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>' +
+          '<path d="M98 70L148 202" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>' +
+          '<path d="M332 70L382 202" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>' +
+          '<g stroke="#334155" stroke-width="2">' +
+            '<polygon points="150,76 172,88 172,114 150,126 128,114 128,88" fill="#132238"/>' +
+            '<polygon points="198,76 220,88 220,114 198,126 176,114 176,88" fill="#0284c7" stroke="#bae6fd"/>' +
+            '<polygon points="246,76 268,88 268,114 246,126 224,114 224,88" fill="#132238"/>' +
+            '<polygon points="294,76 316,88 316,114 294,126 272,114 272,88" fill="#132238"/>' +
+            '<polygon points="174,114 196,126 196,152 174,164 152,152 152,126" fill="#ea580c" stroke="#fed7aa"/>' +
+            '<polygon points="222,114 244,126 244,152 222,164 200,152 200,126" fill="#ea580c" stroke="#fde047" stroke-width="3"/>' +
+            '<polygon points="270,114 292,126 292,152 270,164 248,152 248,126" fill="#ea580c" stroke="#fed7aa"/>' +
+            '<polygon points="318,114 340,126 340,152 318,164 296,152 296,126" fill="#132238"/>' +
+            '<polygon points="198,152 220,164 220,190 198,202 176,190 176,164" fill="#132238"/>' +
+            '<polygon points="246,152 268,164 268,190 246,202 224,190 224,164" fill="#0284c7" stroke="#bae6fd"/>' +
+            '<polygon points="294,152 316,164 316,190 294,202 272,190 272,164" fill="#132238"/>' +
+          '</g>' +
+        '</svg>'
+      );
+    },
+    whack: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#110e1d"/>' +
+          '<g fill="#162038" stroke="#334155" stroke-width="2">' +
+            '<rect x="96" y="34" width="66" height="62" rx="14"/><rect x="174" y="34" width="66" height="62" rx="14" fill="#2c2410" stroke="#fde047" stroke-width="3"/>' +
+            '<rect x="252" y="34" width="66" height="62" rx="14"/><rect x="330" y="34" width="66" height="62" rx="14"/>' +
+            '<rect x="96" y="106" width="66" height="62" rx="14"/><rect x="174" y="106" width="66" height="62" rx="14"/>' +
+            '<rect x="252" y="106" width="66" height="62" rx="14" fill="#122742" stroke="#38bdf8" stroke-width="3"/><rect x="330" y="106" width="66" height="62" rx="14"/>' +
+            '<rect x="96" y="178" width="66" height="62" rx="14" fill="#32111d" stroke="#fb7185" stroke-width="2.5"/><rect x="174" y="178" width="66" height="62" rx="14"/>' +
+            '<rect x="252" y="178" width="66" height="62" rx="14"/><rect x="330" y="178" width="66" height="62" rx="14" fill="#2c2410" stroke="#fde047" stroke-width="3"/>' +
+          '</g>' +
+          '<path d="M210 47L195 67H207L202 83L219 63H207L210 47Z" fill="#fde047"/>' +
+          '<polygon points="285,119 301,137 285,155 269,137" fill="#38bdf8"/>' +
+          '<circle cx="129" cy="209" r="13" fill="#f43f5e"/>' +
+          '<path d="M366 191L351 211H363L358 227L375 207H363L366 191Z" fill="#fde047"/>' +
+        '</svg>'
+      );
     }
   };
 
@@ -1094,7 +1161,7 @@
       subEl.textContent = p1Name + '  vs  ' + p2Name;
 
       var step = 0;
-      var totalSteps = 12;
+      var totalSteps = 9;
       var cur = 1;
 
       function tick() {
@@ -1107,7 +1174,7 @@
           coin.style.transform = 'scale(' + (step % 2 === 0 ? '1.08' : '0.94') + ')';
           nameEl.textContent = cur === 1 ? p1Name : p2Name;
           DuoArena.SFX.click();
-          self._timer = setTimeout(tick, 55 + step * 8);
+          self._timer = setTimeout(tick, 45 + step * 7);
         } else {
           coin.className = 'rand-coin ' + (winner === 1 ? 'p1' : 'p2');
           coin.textContent = '👑';
@@ -1123,7 +1190,7 @@
             self._busy = false;
             self._timer = null;
             if (typeof opts.onDone === 'function') opts.onDone(winner);
-          }, 720);
+          }, 560);
         }
       }
       tick();
