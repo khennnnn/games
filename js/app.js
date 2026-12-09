@@ -337,4 +337,71 @@
     var roomParam = DuoArena.cleanCode(new URLSearchParams(window.location.search).get('room') || '');
     if (roomParam.length === 6) openOnlineModal('firewater', roomParam);
   } catch (e) {}
+
+  /* =========================================================================
+     AUTO-UPDATE UI (Topbar Update Button + Floating Update Banner)
+     ========================================================================= */
+  var btnUpdate = document.getElementById('btn-update');
+  var btnUpdateLabel = document.getElementById('btn-update-label');
+  var btnUpdateDot = document.getElementById('btn-update-dot');
+  var updateBanner = document.getElementById('update-banner');
+  var updateBannerTitle = document.getElementById('update-banner-title');
+  var updateBannerNote = document.getElementById('update-banner-note');
+  var btnBannerUpdate = document.getElementById('btn-banner-update');
+  var btnBannerClose = document.getElementById('btn-banner-close');
+  var forceReloadArmedUntil = 0;
+
+  function showUpdateAvailable(newVer, note) {
+    if (btnUpdate) {
+      btnUpdate.classList.add('has-update');
+      btnUpdate.title = 'Có bản mới v' + newVer + ' — Bấm để cập nhật ngay';
+    }
+    if (btnUpdateLabel) btnUpdateLabel.textContent = 'Bản mới v' + newVer;
+    if (btnUpdateDot) btnUpdateDot.classList.remove('hidden');
+    if (updateBanner) {
+      updateBannerTitle.textContent = 'Đã có phiên bản mới (v' + newVer + ')';
+      updateBannerNote.textContent = note || 'Bấm "Cập nhật ngay" để tải bản mới nhất, xóa bộ nhớ đệm cũ.';
+      updateBanner.classList.remove('hidden');
+    }
+  }
+
+  function runUpdateReload() {
+    DuoArena.SFX.click();
+    DuoArena.toast('Đang xóa bộ nhớ đệm & tải phiên bản mới...');
+    setTimeout(function () { DuoArena.Updater.applyUpdate(); }, 250);
+  }
+
+  if (btnUpdate) {
+    btnUpdate.onclick = function () {
+      btnUpdate.blur();
+      if (DuoArena.Updater.hasUpdate) {
+        runUpdateReload();
+        return;
+      }
+      var now = Date.now();
+      // Second click within 6s forces cache-bypass reload even if version.json matches
+      if (now < forceReloadArmedUntil) {
+        runUpdateReload();
+        return;
+      }
+      btnUpdate.classList.add('checking');
+      DuoArena.Updater.check(true).then(function (res) {
+        btnUpdate.classList.remove('checking');
+        if (res.updated) {
+          showUpdateAvailable(res.version, res.note);
+          runUpdateReload();
+        } else if (res.localFile) {
+          DuoArena.toast('Đang mở file trực tiếp (v' + res.version + ').');
+        } else {
+          forceReloadArmedUntil = Date.now() + 6000;
+          DuoArena.toast('Đang ở bản v' + res.version + '. Bấm "Cập nhật" lần nữa để ép tải lại xóa cache.');
+        }
+      });
+    };
+  }
+
+  if (btnBannerUpdate) btnBannerUpdate.onclick = runUpdateReload;
+  if (btnBannerClose) btnBannerClose.onclick = function () { updateBanner.classList.add('hidden'); };
+
+  DuoArena.Updater.startAutoCheck(showUpdateAvailable);
 })();

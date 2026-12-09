@@ -527,4 +527,102 @@
       );
     }
   };
+
+  /* =========================================================================
+     AUTO-UPDATE & CACHE-BUSTING MANAGER (Solves stale browser/CDN cache)
+     ========================================================================= */
+  DuoArena.APP_VERSION = (window.__APP_VERSION && String(window.__APP_VERSION).trim()) || 'local';
+
+  DuoArena.Updater = {
+    latestVersion: DuoArena.APP_VERSION,
+    latestNote: '',
+    hasUpdate: false,
+    _lastManualCheck: 0,
+    _onUpdateFound: null,
+
+    cleanUrlBar: function () {
+      try {
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('_') || url.searchParams.has('v')) {
+          url.searchParams.delete('_');
+          url.searchParams.delete('v');
+          var clean = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + url.hash;
+          window.history.replaceState(null, '', clean);
+        }
+      } catch (e) {}
+    },
+
+    check: function (isManual) {
+      var self = this;
+      if (window.location.protocol === 'file:') {
+        return Promise.resolve({ updated: false, localFile: true, version: DuoArena.APP_VERSION });
+      }
+      var bustUrl = 'version.json?_=' + Date.now() + '&r=' + Math.random().toString(36).slice(2, 7);
+      return fetch(bustUrl, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (data && data.version && String(data.version).trim() !== DuoArena.APP_VERSION) {
+          self.latestVersion = String(data.version).trim();
+          self.latestNote = data.note || '';
+          self.hasUpdate = true;
+          if (typeof self._onUpdateFound === 'function') {
+            self._onUpdateFound(self.latestVersion, self.latestNote);
+          }
+          return { updated: true, version: self.latestVersion, note: self.latestNote };
+        }
+        return { updated: false, version: DuoArena.APP_VERSION };
+      }).catch(function () {
+        return { updated: false, error: true, version: DuoArena.APP_VERSION };
+      });
+    },
+
+    applyUpdate: function (targetVer) {
+      var tasks = [];
+      // Clear Cache Storage API entries (Safari/Chrome PWA caches)
+      if (window.caches && typeof window.caches.keys === 'function') {
+        tasks.push(
+          window.caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+          }).catch(function () {})
+        );
+      }
+      // Unregister any old Service Workers
+      if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+        tasks.push(
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all(regs.map(function (r) { return r.unregister(); }));
+          }).catch(function () {})
+        );
+      }
+      Promise.all(tasks).finally(function () {
+        var ver = targetVer || DuoArena.Updater.latestVersion || DuoArena.APP_VERSION;
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('v', ver);
+          url.searchParams.set('_', String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      });
+    },
+
+    startAutoCheck: function (onFound) {
+      var self = this;
+      self._onUpdateFound = onFound;
+      self.cleanUrlBar();
+      // Check shortly after boot, on tab return, and every 90s
+      setTimeout(function () { self.check(false); }, 1800);
+      setInterval(function () {
+        if (!document.hidden && !self.hasUpdate) self.check(false);
+      }, 90000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && !self.hasUpdate) self.check(false);
+      });
+    }
+  };
 })();
