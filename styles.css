@@ -29,7 +29,8 @@ html, body {
   overflow-x: hidden;
 }
 
-button, input, select { font-family: inherit; }
+button, input, select { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.game-card { -webkit-tap-highlight-color: transparent; }
 .hidden { display: none !important; }
 
 /* ANIMATED AMBIENT BACKDROP */
@@ -1430,4 +1431,343 @@ kbd {
 @media (max-width: 640px) {
   .chat-toggle-btn span:not(.chat-unread-badge):not(.call-live-dot) { display: none; }
   .chat-dock { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+}
+
+/* =========================================================================
+   HUB "XEM THÊM / THU GỌN" PAGINATION BAR
+   ========================================================================= */
+.hub-more-wrap {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.hub-more-meta {
+  font-size: 12.5px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.hub-more-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.24));
+  color: #f0f9ff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.2);
+  transition: transform 0.16s ease, filter 0.16s ease, border-color 0.16s ease;
+}
+.btn-load-more:hover {
+  filter: brightness(1.14);
+  border-color: rgba(125, 211, 252, 0.85);
+  transform: translateY(-2px);
+}
+.btn-load-more:active { transform: scale(0.97); }
+.btn-load-more svg { width: 15px; height: 15px; }
+.btn-collapse-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.btn-collapse-more:hover { color: #fff; background: rgba(30, 41, 59, 0.95); }
+
+/* =========================================================================
+   KÉO CO NEON (TUG OF WAR)
+   ========================================================================= */
+.tug-wrap {
+  max-width: 1040px;
+  margin: 4px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tug-stage {
+  position: relative;
+  border-radius: 24px;
+  padding: 26px 20px;
+  background: linear-gradient(145deg, #0b1326, #08101f);
+  border: 1.5px solid rgba(56, 189, 248, 0.26);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+}
+.tug-track {
+  position: relative;
+  height: 76px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid rgba(148, 163, 184, 0.24);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.tug-zone-left {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 12%;
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.5), rgba(249, 115, 22, 0.08));
+  border-right: 2px dashed rgba(251, 146, 60, 0.8);
+}
+.tug-zone-right {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 12%;
+  background: linear-gradient(270deg, rgba(56, 189, 248, 0.5), rgba(56, 189, 248, 0.08));
+  border-left: 2px dashed rgba(56, 189, 248, 0.8);
+}
+.tug-center-line {
+  position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px;
+  background: rgba(255, 255, 255, 0.25); transform: translateX(-50%);
+}
+.tug-rope {
+  position: absolute; left: 6%; right: 6%; height: 10px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #fb923c 0 18px, #fde047 18px 26px, #38bdf8 26px 44px);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+}
+.tug-knot {
+  position: absolute; top: 50%; left: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309);
+  border: 3px solid #fff;
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.9);
+  display: grid; place-items: center; font-size: 18px;
+  transition: left 0.06s linear;
+  z-index: 3;
+}
+.tug-pads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.tug-pad {
+  min-height: 158px;
+  border-radius: 22px;
+  border: 2px solid rgba(148, 163, 184, 0.25);
+  background: linear-gradient(145deg, rgba(17, 25, 45, 0.92), rgba(10, 16, 30, 0.92));
+  color: #f8fafc;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; padding: 16px; user-select: none; touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.tug-pad:active:not(:disabled) { transform: scale(0.97); }
+.tug-pad.p1 { border-color: rgba(251, 146, 60, 0.55); box-shadow: inset 0 0 28px rgba(249, 115, 22, 0.12); }
+.tug-pad.p2 { border-color: rgba(56, 189, 248, 0.55); box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.12); }
+.tug-pad.surge { border-color: #fde047; box-shadow: 0 0 30px rgba(250, 204, 21, 0.45); }
+.tug-pad strong { font-size: 19px; font-weight: 800; }
+.tug-pad span { font-size: 12.5px; color: var(--text-soft); }
+.tug-charge {
+  width: 74%; height: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1); overflow: hidden;
+}
+.tug-charge-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.09s linear; }
+.tug-pad.p1 .tug-charge-fill { background: linear-gradient(90deg, #f97316, #fde047); }
+.tug-pad.p2 .tug-charge-fill { background: linear-gradient(90deg, #0ea5e9, #34d399); }
+
+/* =========================================================================
+   CARO SIÊU CẤP (ULTIMATE TIC-TAC-TOE 9x9)
+   ========================================================================= */
+.uttt-wrap { width: 100%; max-width: min(680px, 76vh); margin: 0 auto; }
+.uttt-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0c1427, #09101f);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 26px 58px rgba(0, 0, 0, 0.55);
+}
+.uttt-sub {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid rgba(148, 163, 184, 0.14);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.uttt-sub.active-p1 {
+  border-color: rgba(251, 146, 60, 0.82);
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.26);
+  background: rgba(249, 115, 22, 0.08);
+}
+.uttt-sub.active-p2 {
+  border-color: rgba(56, 189, 248, 0.82);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.26);
+  background: rgba(56, 189, 248, 0.08);
+}
+.uttt-sub.won-1 { border-color: #fb7185; background: rgba(244, 63, 94, 0.16); }
+.uttt-sub.won-2 { border-color: #38bdf8; background: rgba(14, 165, 233, 0.16); }
+.uttt-sub.won-3 { border-color: #64748b; opacity: 0.72; }
+.uttt-sub-badge {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  pointer-events: none; z-index: 3;
+  font-size: clamp(34px, 6vw, 56px); font-weight: 900;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+.uttt-sub.won-1 .uttt-sub-badge { color: rgba(251, 113, 133, 0.92); }
+.uttt-sub.won-2 .uttt-sub-badge { color: rgba(56, 189, 248, 0.92); }
+.uttt-sub.won-3 .uttt-sub-badge { color: rgba(148, 163, 184, 0.8); font-size: 26px; }
+.uttt-cell {
+  aspect-ratio: 1; border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: #142038;
+  display: grid; place-items: center; padding: 16%; cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.uttt-cell:hover:not(:disabled) { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.6); }
+.uttt-cell:disabled { cursor: default; }
+.uttt-cell.last { border-color: #fde047; background: rgba(250, 204, 21, 0.18); }
+.uttt-cell svg { width: 100%; height: 100%; display: block; }
+
+/* =========================================================================
+   TOUCH CONTROLS EXTENSIONS & COMPREHENSIVE MOBILE OPTIMIZATION
+   ========================================================================= */
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 6px;
+}
+.touch-dpad .touch-btn { width: 46px; height: 44px; font-size: 16px; }
+.touch-action-big {
+  min-width: 88px; height: 64px; padding: 0 16px;
+  border-radius: 16px; border: 1.5px solid rgba(251, 146, 60, 0.75);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.34), rgba(236, 72, 153, 0.3));
+  color: #fff; font-size: 14px; font-weight: 800;
+  user-select: none; touch-action: manipulation;
+}
+.touch-action-big.cyan {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(99, 102, 241, 0.3));
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .touch-controls { display: flex; align-items: center; }
+}
+
+/* FIX MOBILE TOPBAR OVERFLOW + SLEEK MOBILE LAYOUT */
+@media (max-width: 820px) {
+  .topbar-inner {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand { order: 1; margin-right: auto; padding: 2px 4px; gap: 9px; }
+  .brand-icon, .brand-icon svg { width: 32px; height: 32px; }
+  .brand-text strong { font-size: 14.5px; }
+  .brand-text span { font-size: 10px; }
+
+  .topbar-actions { order: 2; gap: 5px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .chat-toggle-btn, .update-btn { height: 34px; padding: 0 9px; font-size: 11.5px; }
+
+  /* Row 2 full-width: eliminates quick-join colliding with action icons! */
+  .topbar-center {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: stretch;
+  }
+  .quick-join {
+    max-width: 100%;
+    width: 100%;
+    padding: 3px 3px 3px 12px;
+  }
+  .quick-join-input { font-size: 16px; letter-spacing: 0.1em; }
+  .btn-quick-join { padding: 7px 13px; font-size: 12px; }
+
+  .game-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-back { padding: 5px 9px; font-size: 12px; }
+  .game-bar-title { font-size: 13.5px; }
+  .mode-switch { width: 100%; justify-content: space-between; }
+  .mode-switch-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11.5px; }
+}
+
+@media (max-width: 640px) {
+  .hub-view { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
+  .hero { padding: 16px 16px; border-radius: 18px; margin-bottom: 12px; }
+  .hero h1 { font-size: 21px; margin-bottom: 6px; }
+  .hero-desc { font-size: 13px; line-height: 1.48; }
+
+  /* Single-row horizontal scrollable filter pills on mobile */
+  .filter-row { margin-bottom: 12px; }
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pill { flex-shrink: 0; padding: 7px 12px; font-size: 12.2px; }
+
+  .games-grid { gap: 13px; }
+  .game-card { border-radius: 18px; }
+  .card-art { aspect-ratio: 16 / 8.5; }
+  .card-body { padding: 13px 14px 12px; gap: 7px; }
+  .card-title-row h3 { font-size: 16px; }
+  .card-desc {
+    font-size: 12.6px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-mode-btn { padding: 7px 6px; font-size: 11.8px; }
+
+  .stage-view { padding: 8px 10px calc(22px + env(safe-area-inset-bottom)); }
+  .game-subbar { padding: 7px 10px; gap: 6px; border-radius: 13px; }
+  .pill-stat { padding: 4px 9px; font-size: 11.5px; }
+  .status-banner { padding: 5px 10px; font-size: 11.8px; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  /* Prevent iOS Safari input auto-zoom */
+  .chat-input, .room-code-input { font-size: 16px; }
+  .chat-dock {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 115px);
+  }
+  .chat-messages { height: 145px; }
+  .toast-stack { top: 108px; right: 10px; left: 10px; max-width: none; }
+
+  .uttt-meta { gap: 6px; padding: 8px; }
+  .uttt-sub { gap: 3px; padding: 4px; border-radius: 10px; }
+  .tug-pads { gap: 10px; }
+  .tug-pad { min-height: 126px; padding: 12px; }
+  .tug-pad strong { font-size: 15.5px; }
 }
