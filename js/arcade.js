@@ -91,7 +91,7 @@
     }
 
     function restartMatch(broadcast) {
-      s1 = 0; s2 = 0; winner = 0; goalFlash = 0;
+      s1 = 0; s2 = 0; winner = 0; particles = []; remoteIn = { l: 0, r: 0, u: 0 }; goalFlash = 0; targetState = null; particles = []; rings = [];
       s1El.textContent = '0'; s2El.textContent = '0';
       overlay.classList.add('hidden');
       resetRound(0);
@@ -556,7 +556,7 @@
     function resetRound() {
       t1 = makeTank(1, 110, H / 2, 0);
       t2 = makeTank(2, W - 110, H / 2, Math.PI);
-      bullets = []; powerups = []; puTimer = 4.0; roundDelay = 0.45;
+      bullets = []; powerups = []; particles = []; rings = []; puTimer = 4.0; roundDelay = 0.45;
       mapBtn.textContent = 'Bản đồ: ' + (mapIdx + 1) + '/' + MAPS.length;
     }
 
@@ -916,6 +916,7 @@
     var particles = [], keys = {};
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
     var guestCmd = { dir: -1, boost: false };
+    var roundId = 0;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -980,7 +981,10 @@
     }
 
     function resetRound() {
+      roundId++;
       grid.fill(0);
+      particles = [];
+      guestCmd = { dir: -1, boost: false };
       p1 = makeCycle(1, 22, Math.floor(ROWS / 2), 0);
       p2 = makeCycle(2, COLS - 23, Math.floor(ROWS / 2), 2);
       grid[p1.y * COLS + p1.x] = 1;
@@ -1124,7 +1128,7 @@
         if (netAccum >= 0.032) {
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'tr_st', s1: s1, s2: s2, win: winner, rs: roundState,
+            type: 'tr_st', rid: roundId, s1: s1, s2: s2, win: winner, rs: roundState,
             t1: p1.trail, t2: p2.trail, a1: p1.alive ? 1 : 0, a2: p2.alive ? 1 : 0,
             e1: Math.round(p1.energy), e2: Math.round(p2.energy)
           });
@@ -1235,6 +1239,10 @@
         if (!msg) return;
         if (isHost && msg.type === 'tr_in') { guestCmd = msg; }
         else if (isGuest && msg.type === 'tr_st') {
+          if (typeof msg.rid === 'number' && msg.rid !== roundId) {
+            roundId = msg.rid;
+            guestCmd.dir = -1;
+          }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.explode(); }
           p1.trail = msg.t1 || []; p2.trail = msg.t2 || [];
           p1.alive = !!msg.a1; p2.alive = !!msg.a2;
@@ -1304,18 +1312,26 @@
           '<canvas id="vl-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="vl-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-pad">' +
-            '<button class="touch-btn fire" data-vk="l1">◀</button>' +
-            '<button class="touch-btn fire" data-vk="u1">▲</button>' +
-            '<button class="touch-btn fire" data-vk="r1">▶</button>' +
-          '</div>' +
-          '<div class="touch-pad">' +
-            '<button class="touch-btn water" data-vk="l2">◀</button>' +
-            '<button class="touch-btn water" data-vk="u2">▲</button>' +
-            '<button class="touch-btn water" data-vk="r2">▶</button>' +
-          '</div>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn fire" data-vk="l1">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-vk="u1">▲</button>' +
+                '<button type="button" class="touch-btn fire" data-vk="r1">▶</button>' +
+              '</div>' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn water" data-vk="l2">◀</button>' +
+                '<button type="button" class="touch-btn water" data-vk="u2">▲</button>' +
+                '<button type="button" class="touch-btn water" data-vk="r2">▶</button>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls single-player">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn ' + (isGuest ? 'water' : 'fire') + '" data-vk="l1">◀</button>' +
+                '<button type="button" class="touch-btn ' + (isGuest ? 'water' : 'fire') + '" data-vk="r1">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big ' + (isGuest ? 'cyan' : '') + '" data-vk="u1">▲ NHẢY</button>' +
+            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#vl-canvas');

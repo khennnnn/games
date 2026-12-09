@@ -343,18 +343,20 @@
   function tone(freq, dur, type, vol, slideTo) {
     var ctx = ensureAudio();
     if (!ctx) return;
-    var now = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
-    gain.gain.setValueAtTime(vol || 0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
+    try {
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      gain.gain.setValueAtTime(vol || 0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
   }
 
   DuoArena.SFX = {
@@ -399,6 +401,16 @@
     ring: function () {
       tone(660, 0.14, 'sine', 0.07, 880);
       setTimeout(function () { tone(880, 0.18, 'sine', 0.07, 1046); }, 150);
+    },
+    spinTick: function (progress) {
+      var p = Math.max(0, Math.min(1, progress || 0));
+      var base = 520 + p * 260;
+      tone(base, 0.055 + p * 0.03, 'triangle', 0.065 + p * 0.025, base * 0.82);
+    },
+    reveal: function () {
+      tone(587, 0.11, 'triangle', 0.09);
+      setTimeout(function () { tone(880, 0.14, 'triangle', 0.095); }, 85);
+      setTimeout(function () { tone(1175, 0.24, 'sine', 0.1); }, 175);
     }
   };
 
@@ -1022,7 +1034,7 @@
   /* =========================================================================
      AUTO-UPDATE & CACHE-BUSTING MANAGER (Solves stale browser/CDN cache)
      ========================================================================= */
-  DuoArena.APP_VERSION = (window.__APP_VERSION && String(window.__APP_VERSION).trim()) || 'local';
+  DuoArena.APP_VERSION = (window.__APP_VERSION && String(window.__APP_VERSION).trim()) || window.__BAKED_VERSION || 'local';
 
   DuoArena.Updater = {
     latestVersion: DuoArena.APP_VERSION,
@@ -1121,7 +1133,7 @@
   };
 
   /* =========================================================================
-     ANIMATED FIRST-PLAYER RANDOMIZER (With safe cancel on game switch)
+     SUSPENSEFUL FIRST-PLAYER RANDOMIZER (Slow-down wheel easing + safe cancel)
      ========================================================================= */
   DuoArena.TurnRandomizer = {
     _busy: false,
@@ -1132,11 +1144,17 @@
       if (this._timer) { clearTimeout(this._timer); this._timer = null; }
       this._busy = false;
       var modal = document.getElementById('rand-turn-modal');
+      var coin = document.getElementById('rand-coin');
+      var nameEl = document.getElementById('rand-name');
+      var barEl = document.getElementById('rand-progress-bar');
       if (modal) modal.classList.add('hidden');
+      if (coin) { coin.className = 'rand-coin'; coin.style.transform = ''; }
+      if (nameEl) nameEl.className = 'rand-name';
+      if (barEl) { barEl.className = 'rand-progress-bar'; barEl.style.width = '0%'; }
     },
     roll: function (opts) {
       var self = this;
-      if (self._busy) return;
+      if (self._busy) self.cancel();
       self._busy = true;
       var myToken = ++self._token;
 
@@ -1150,6 +1168,7 @@
       var coin = document.getElementById('rand-coin');
       var nameEl = document.getElementById('rand-name');
       var subEl = document.getElementById('rand-sub');
+      var barEl = document.getElementById('rand-progress-bar');
 
       if (!modal || !coin || !nameEl) {
         self._busy = false;
@@ -1158,42 +1177,166 @@
       }
 
       modal.classList.remove('hidden');
-      subEl.textContent = p1Name + '  vs  ' + p2Name;
+      coin.className = 'rand-coin';
+      coin.style.transform = 'scale(1)';
+      nameEl.className = 'rand-name';
+      if (subEl) subEl.textContent = p1Name + '  vs  ' + p2Name;
+      if (barEl) { barEl.className = 'rand-progress-bar'; barEl.style.width = '4%'; }
 
+      // Realistic wheel-of-fortune deceleration (~2.65s spin + 1.1s reveal)
+      var delays = [68, 74, 84, 96, 112, 132, 158, 192, 238, 296, 375, 470, 560];
       var step = 0;
-      var totalSteps = 9;
-      var cur = 1;
+      // Odd number of spin flips starting from `winner` ensures the final spin tick
+      // pauses on the opposite player right before the decisive reveal flip!
+      var cur = winner;
 
       function tick() {
         if (myToken !== self._token) return;
-        step++;
-        if (step < totalSteps) {
+        if (step < delays.length) {
+          var delay = delays[step];
+          var progress = (step + 1) / (delays.length + 1);
           cur = cur === 1 ? 2 : 1;
+          step++;
+
+          var isLate = step >= delays.length - 3;
+          var scale = isLate ? 1.1 : (step % 2 === 0 ? 1.07 : 0.93);
+          var tilt = step % 2 === 0 ? 6 : -6;
+
           coin.className = 'rand-coin ' + (cur === 1 ? 'p1' : 'p2');
           coin.textContent = cur === 1 ? '🔥' : '❄️';
-          coin.style.transform = 'scale(' + (step % 2 === 0 ? '1.08' : '0.94') + ')';
+          coin.style.transform = 'scale(' + scale + ') rotate(' + tilt + 'deg)';
+
+          nameEl.className = 'rand-name ' + (cur === 1 ? 'p1' : 'p2');
           nameEl.textContent = cur === 1 ? p1Name : p2Name;
-          DuoArena.SFX.click();
-          self._timer = setTimeout(tick, 45 + step * 7);
+
+          if (subEl) {
+            subEl.textContent = isLate
+              ? 'Đang chậm lại... Ai sẽ đi trước?'
+              : (p1Name + '  vs  ' + p2Name);
+          }
+          if (barEl) barEl.style.width = Math.round(progress * 94) + '%';
+
+          DuoArena.SFX.spinTick(progress);
+          self._timer = setTimeout(tick, delay);
         } else {
-          coin.className = 'rand-coin ' + (winner === 1 ? 'p1' : 'p2');
-          coin.textContent = '👑';
-          coin.style.transform = 'scale(1.12)';
           var winLabel = winner === 1 ? p1Name : p2Name;
+          coin.className = 'rand-coin revealed ' + (winner === 1 ? 'p1' : 'p2');
+          coin.textContent = '👑';
+          coin.style.transform = 'scale(1.08)';
+
+          nameEl.className = 'rand-name revealed';
           nameEl.textContent = winLabel + ' đi trước!';
-          subEl.textContent = 'Kết quả ngẫu nhiên đã được chọn';
-          DuoArena.SFX.gem();
+          if (subEl) subEl.textContent = 'Lượt đi đầu tiên đã được chốt!';
+          if (barEl) { barEl.className = 'rand-progress-bar revealed'; barEl.style.width = '100%'; }
+
+          DuoArena.SFX.reveal();
           self._timer = setTimeout(function () {
             if (myToken !== self._token) return;
             coin.style.transform = 'scale(1)';
+            coin.className = 'rand-coin';
+            nameEl.className = 'rand-name';
+            if (barEl) { barEl.className = 'rand-progress-bar'; barEl.style.width = '0%'; }
             modal.classList.add('hidden');
             self._busy = false;
             self._timer = null;
             if (typeof opts.onDone === 'function') opts.onDone(winner);
-          }, 560);
+          }, 1100);
         }
       }
       tick();
     }
+  };
+
+  /* =========================================================================
+     UNIFIED SINGLE-ROLL TURN INTRO & ONLINE SYNC HELPER (12 Turn-Based Games)
+     ========================================================================= */
+  DuoArena.createTurnIntro = function (opts) {
+    var mode = opts.mode || 'ai';
+    var isHost = !!opts.isHost;
+    var prefix = opts.prefix;
+    var p1Label = opts.p1Label;
+    var p2Label = opts.p2Label;
+    var pillEl = opts.pillEl || null;
+    var pillPrefix = opts.pillPrefix || '🎲 Đi trước: ';
+    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
+    var hasRolled = false;
+    var hostTimers = [];
+    var guestTimers = [];
+
+    function clearList(arr) {
+      arr.forEach(clearTimeout);
+      arr.length = 0;
+    }
+
+    function buildPayload() {
+      var payload = { type: prefix + '_init_turn', firstTurn: initialFirstTurn };
+      if (typeof opts.extraPayload === 'function') {
+        var extra = opts.extraPayload();
+        if (extra) {
+          for (var k in extra) {
+            if (Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k];
+          }
+        }
+      }
+      return payload;
+    }
+
+    function triggerRoll(picked, msg) {
+      if (hasRolled) return;
+      hasRolled = true;
+      clearList(guestTimers);
+      var wNorm = (picked === 1 || picked === 2) ? picked : initialFirstTurn;
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Label,
+        p2Label: p2Label,
+        forcedWinner: wNorm,
+        onDone: function (w) {
+          if (pillEl) {
+            pillEl.textContent = pillPrefix + (w === 1 ? p1Label : p2Label);
+            pillEl.classList.remove('hidden');
+          }
+          if (typeof opts.onDone === 'function') opts.onDone(w, msg || null);
+        }
+      });
+    }
+
+    return {
+      start: function () {
+        if (mode !== 'online') {
+          triggerRoll(initialFirstTurn, null);
+        } else if (isHost) {
+          DuoArena.Net.send(buildPayload());
+          hostTimers.push(setTimeout(function () { DuoArena.Net.send(buildPayload()); }, 260));
+          hostTimers.push(setTimeout(function () { DuoArena.Net.send(buildPayload()); }, 680));
+          triggerRoll(initialFirstTurn, null);
+        } else {
+          var attempts = 0;
+          function askSync() {
+            if (hasRolled || attempts >= 10) return;
+            attempts++;
+            DuoArena.Net.send({ type: prefix + '_sync_req' });
+            guestTimers.push(setTimeout(askSync, 360));
+          }
+          askSync();
+        }
+      },
+      handleMessage: function (msg) {
+        if (!msg) return false;
+        if (msg.type === prefix + '_sync_req' && isHost) {
+          DuoArena.Net.send(buildPayload());
+          return true;
+        }
+        if (msg.type === prefix + '_init_turn') {
+          if (typeof opts.validateInit === 'function' && !opts.validateInit(msg)) return true;
+          triggerRoll(msg.firstTurn, msg);
+          return true;
+        }
+        return false;
+      },
+      destroy: function () {
+        clearList(hostTimers);
+        clearList(guestTimers);
+      }
+    };
   };
 })();

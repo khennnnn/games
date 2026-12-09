@@ -86,18 +86,26 @@
           '<canvas id="fw-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="fw-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-pad">' +
-            '<button class="touch-btn water" data-tk="wl">◀</button>' +
-            '<button class="touch-btn water" data-tk="wu">▲</button>' +
-            '<button class="touch-btn water" data-tk="wr">▶</button>' +
-          '</div>' +
-          '<div class="touch-pad">' +
-            '<button class="touch-btn fire" data-tk="fl">◀</button>' +
-            '<button class="touch-btn fire" data-tk="fu">▲</button>' +
-            '<button class="touch-btn fire" data-tk="fr">▶</button>' +
-          '</div>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn water" data-tk="wl">◀</button>' +
+                '<button type="button" class="touch-btn water" data-tk="wu">▲</button>' +
+                '<button type="button" class="touch-btn water" data-tk="wr">▶</button>' +
+              '</div>' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn fire" data-tk="fl">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-tk="fu">▲</button>' +
+                '<button type="button" class="touch-btn fire" data-tk="fr">▶</button>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls single-player">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn ' + (isHost ? 'fire' : 'water') + '" data-tk="' + (isHost ? 'fl' : 'wl') + '">◀</button>' +
+                '<button type="button" class="touch-btn ' + (isHost ? 'fire' : 'water') + '" data-tk="' + (isHost ? 'fr' : 'wr') + '">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big ' + (isHost ? '' : 'cyan') + '" data-tk="' + (isHost ? 'fu' : 'wu') + '">▲ NHẢY</button>' +
+            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#fw-canvas');
@@ -213,22 +221,33 @@
       state = 'playing';
       overlay.classList.add('hidden');
       bakeStaticBg();
-      updateHUD();
+      updateHUD(true);
 
       if (broadcast && isHost) {
         DuoArena.Net.send({ type: 'fw_level', idx: lvIdx });
       }
     }
 
-    function updateHUD() {
-      var th = THEMES[lv.theme] || THEMES[0];
-      lvLabelEl.textContent = 'Màn ' + (lvIdx + 1) + '/' + LEVELS.length + ' · ' + lv.name + ' (' + th.name + ')';
-      var taken = lv.gems.filter(function (g) { return g.taken; }).length;
-      gemsEl.textContent = taken + '/' + lv.gems.length;
+    var lastHudLv = -1, lastHudGems = -1, lastHudSec = -1;
+    function updateHUD(force) {
+      if (force || lvIdx !== lastHudLv) {
+        lastHudLv = lvIdx;
+        var th = THEMES[lv.theme] || THEMES[0];
+        lvLabelEl.textContent = 'Màn ' + (lvIdx + 1) + '/' + LEVELS.length + ' · ' + lv.name + ' (' + th.name + ')';
+      }
+      var taken = 0;
+      for (var i = 0; i < lv.gems.length; i++) if (lv.gems[i].taken) taken++;
+      if (force || taken !== lastHudGems) {
+        lastHudGems = taken;
+        gemsEl.textContent = taken + '/' + lv.gems.length;
+      }
       var s = Math.floor(timer);
-      var mm = String(Math.floor(s / 60)).padStart(2, '0');
-      var ss = String(s % 60).padStart(2, '0');
-      timeEl.textContent = mm + ':' + ss;
+      if (force || s !== lastHudSec) {
+        lastHudSec = s;
+        var mm = String(Math.floor(s / 60)).padStart(2, '0');
+        var ss = String(s % 60).padStart(2, '0');
+        timeEl.textContent = mm + ':' + ss;
+      }
     }
 
     function spawnBurst(x, y, color, count) {
@@ -1023,17 +1042,21 @@
         '<div class="overlay-panel">' +
           '<h3>Hoàn thành Màn ' + (lvIdx + 1) + '!</h3>' +
           '<p>' + lv.name + ' · Ngọc thu thập: <strong>' + taken + '/' + lv.gems.length + '</strong> · Thời gian: <strong>' + timeEl.textContent + '</strong></p>' +
-          '<div class="overlay-actions">' +
-            '<button type="button" class="btn-secondary" id="fw-ov-replay">Chơi lại (R)</button>' +
-            (isLast ? '' : '<button type="button" class="btn-primary" id="fw-ov-next">Màn tiếp theo ▶</button>') +
-            '<button type="button" class="btn-secondary" id="fw-ov-list">Chọn màn</button>' +
-          '</div>' +
+          (isGuest
+            ? '<p style="color:#7dd3fc;margin-bottom:0;">Đang chờ chủ phòng chọn màn tiếp theo...</p>'
+            : '<div class="overlay-actions">' +
+                '<button type="button" class="btn-secondary" id="fw-ov-replay">Chơi lại (R)</button>' +
+                (isLast ? '' : '<button type="button" class="btn-primary" id="fw-ov-next">Màn tiếp theo ▶</button>') +
+                '<button type="button" class="btn-secondary" id="fw-ov-list">Chọn màn</button>' +
+              '</div>') +
         '</div>';
       overlay.classList.remove('hidden');
-      overlay.querySelector('#fw-ov-replay').onclick = function () { loadLevel(lvIdx, true); };
-      var nx = overlay.querySelector('#fw-ov-next');
-      if (nx) nx.onclick = function () { loadLevel(lvIdx + 1, true); };
-      overlay.querySelector('#fw-ov-list').onclick = showLevelPicker;
+      if (!isGuest) {
+        overlay.querySelector('#fw-ov-replay').onclick = function () { loadLevel(lvIdx, true); };
+        var nx = overlay.querySelector('#fw-ov-next');
+        if (nx) nx.onclick = function () { loadLevel(lvIdx + 1, true); };
+        overlay.querySelector('#fw-ov-list').onclick = showLevelPicker;
+      }
     }
 
     function showLevelPicker() {

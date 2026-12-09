@@ -14,9 +14,8 @@
     var COLS = 7, ROWS = 6;
     var grid = new Array(COLS * ROWS).fill(0);
     var firstTurn = 1, turn = 1, winner = 0, winCells = [], hoverCol = -1;
-    var hasAutoRolled = false, rollingTurn = true;
-    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
-    var aiTimer = null, initTimer = null;
+    var rollingTurn = true;
+    var aiTimer = null;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -206,23 +205,22 @@
       }
     }
 
-    function runAutoRollOnce(picked) {
-      if (hasAutoRolled) return;
-      hasAutoRolled = true;
-      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
-      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
-      DuoArena.TurnRandomizer.roll({
-        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
-        onDone: function (w) {
-          firstTurn = w;
-          rollingTurn = false;
-          if (firstPill) { firstPill.textContent = '🎲 Đi trước: ' + (w === 1 ? p1Lbl : p2Lbl); firstPill.classList.remove('hidden'); }
-          restart(false, w);
-        }
-      });
-    }
+    var turnIntro = DuoArena.createTurnIntro({
+      mode: mode,
+      isHost: netRole === 'host',
+      prefix: 'c4',
+      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
+      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      pillEl: firstPill,
+      onDone: function (w) {
+        firstTurn = w;
+        rollingTurn = false;
+        restart(false, w);
+      }
+    });
 
     boardEl.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
       var b = e.target.closest('.c4-cell');
       var nc = b ? Number(b.dataset.col) : -1;
       if (nc !== hoverCol) { hoverCol = nc; render(); }
@@ -241,26 +239,17 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'c4_sync_req' && netRole === 'host') DuoArena.Net.send({ type: 'c4_init_turn', firstTurn: initialFirstTurn });
-        else if (msg.type === 'c4_init_turn') runAutoRollOnce(msg.firstTurn);
-        else if (msg.type === 'c4_move') playCol(msg.col, true);
+        if (turnIntro.handleMessage(msg)) return;
+        if (msg.type === 'c4_move') playCol(msg.col, true);
         else if (msg.type === 'c4_restart') restart(false, msg.startTurn);
       });
     }
 
     render();
-    if (mode !== 'online') {
-      runAutoRollOnce(initialFirstTurn);
-    } else if (netRole === 'host') {
-      DuoArena.Net.send({ type: 'c4_init_turn', firstTurn: initialFirstTurn });
-      initTimer = setTimeout(function () { DuoArena.Net.send({ type: 'c4_init_turn', firstTurn: initialFirstTurn }); }, 240);
-      runAutoRollOnce(initialFirstTurn);
-    } else {
-      DuoArena.Net.send({ type: 'c4_sync_req' });
-    }
+    turnIntro.start();
     return {
       restart: function () { restart(true); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); if (initTimer) clearTimeout(initTimer); }
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
 
@@ -274,9 +263,8 @@
 
     var board = new Array(25).fill(0);
     var firstTurn = 1, turn = 1, winner = 0, selected = -1, lastMove = null;
-    var hasAutoRolled = false, rollingTurn = true;
-    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
-    var aiTimer = null, initTimer = null;
+    var rollingTurn = true;
+    var aiTimer = null;
 
     // Adjacency graph for 5x5 Co Ganh (diagonals exist when (r+c)%2 === 0)
     var ADJ = [];
@@ -535,47 +523,36 @@
       }
     }
 
-    function runAutoRollOnce(picked) {
-      if (hasAutoRolled) return;
-      hasAutoRolled = true;
-      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
-      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
-      DuoArena.TurnRandomizer.roll({
-        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
-        onDone: function (w) {
-          firstTurn = w;
-          rollingTurn = false;
-          if (firstPill) { firstPill.textContent = '🎲 Đi trước: ' + (w === 1 ? p1Lbl : p2Lbl); firstPill.classList.remove('hidden'); }
-          restart(false, w);
-        }
-      });
-    }
+    var turnIntro = DuoArena.createTurnIntro({
+      mode: mode,
+      isHost: netRole === 'host',
+      prefix: 'cg',
+      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
+      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      pillEl: firstPill,
+      onDone: function (w) {
+        firstTurn = w;
+        rollingTurn = false;
+        restart(false, w);
+      }
+    });
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'cg_sync_req' && netRole === 'host') DuoArena.Net.send({ type: 'cg_init_turn', firstTurn: initialFirstTurn });
-        else if (msg.type === 'cg_init_turn') runAutoRollOnce(msg.firstTurn);
-        else if (msg.type === 'cg_move') executeMove(msg.from, msg.to, true);
+        if (turnIntro.handleMessage(msg)) return;
+        if (msg.type === 'cg_move') executeMove(msg.from, msg.to, true);
         else if (msg.type === 'cg_restart') restart(false, msg.startTurn);
       });
     }
 
     initBoard(); render();
-    if (mode !== 'online') {
-      runAutoRollOnce(initialFirstTurn);
-    } else if (netRole === 'host') {
-      DuoArena.Net.send({ type: 'cg_init_turn', firstTurn: initialFirstTurn });
-      initTimer = setTimeout(function () { DuoArena.Net.send({ type: 'cg_init_turn', firstTurn: initialFirstTurn }); }, 240);
-      runAutoRollOnce(initialFirstTurn);
-    } else {
-      DuoArena.Net.send({ type: 'cg_sync_req' });
-    }
+    turnIntro.start();
     return {
       restart: function () { restart(true); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); if (initTimer) clearTimeout(initTimer); }
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
 
@@ -653,13 +630,13 @@
     }
 
     function resetRound() {
-      ringR = 258; roundWait = 0.55;
+      ringR = 258; roundWait = 0.55; particles = []; rings = [];
       p1 = { x: CX - 115, y: CY, vx: 0, vy: 0, fx: 1, fy: 0, dashCd: 0, dashTime: 0 };
       p2 = { x: CX + 115, y: CY, vx: 0, vy: 0, fx: -1, fy: 0, dashCd: 0, dashTime: 0 };
     }
 
     function restartMatch(broadcast) {
-      s1 = 0; s2 = 0; winner = 0;
+      s1 = 0; s2 = 0; winner = 0; particles = [];
       s1El.textContent = '0'; s2El.textContent = '0';
       overlay.classList.add('hidden');
       resetRound();
@@ -801,8 +778,8 @@
           netAccum = 0;
           DuoArena.Net.send({
             type: 'sm_st', s1: s1, s2: s2, win: winner, r: Math.round(ringR),
-            p1: [Math.round(p1.x), Math.round(p1.y), +p1.fx.toFixed(2), +p1.fy.toFixed(2), +(p1.dashCd).toFixed(2)],
-            p2: [Math.round(p2.x), Math.round(p2.y), +p2.fx.toFixed(2), +p2.fy.toFixed(2), +(p2.dashCd).toFixed(2)]
+            p1: [Math.round(p1.x), Math.round(p1.y), +p1.fx.toFixed(2), +p1.fy.toFixed(2), +(p1.dashCd).toFixed(2), p1.dashTime > 0 ? 1 : 0],
+            p2: [Math.round(p2.x), Math.round(p2.y), +p2.fx.toFixed(2), +p2.fy.toFixed(2), +(p2.dashCd).toFixed(2), p2.dashTime > 0 ? 1 : 0]
           });
         }
       }
@@ -896,8 +873,8 @@
         else if (isGuest && msg.type === 'sm_st') {
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           ringR = msg.r || ringR;
-          p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.fx = msg.p1[2]; p1.fy = msg.p1[3]; p1.dashCd = msg.p1[4];
-          p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.fx = msg.p2[2]; p2.fy = msg.p2[3]; p2.dashCd = msg.p2[4];
+          p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.fx = msg.p1[2]; p1.fy = msg.p1[3]; p1.dashCd = msg.p1[4]; p1.dashTime = msg.p1[5] ? 0.1 : 0;
+          p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.fx = msg.p2[2]; p2.fy = msg.p2[3]; p2.dashCd = msg.p2[4]; p2.dashTime = msg.p2[5] ? 0.1 : 0;
           if (msg.win && !winner) showWin(msg.win);
         } else if (msg.type === 'sm_restart') restartMatch(false);
       });
@@ -941,7 +918,7 @@
     var p1 = { y: H / 2, vy: 0, ty: null };
     var p2 = { y: H / 2, vy: 0, ty: null };
     var ball = { x: W / 2, y: H / 2, vx: 440, vy: 120, spin: 0 };
-    var trail = [], particles = [], keys = {};
+    var trail = [], particles = [], keys = {}, pointers = new Map();
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
 
     container.innerHTML =
@@ -958,7 +935,7 @@
                 '<button type="button" class="btn-sm active" data-pgai="medium">Vừa</button>' +
                 '<button type="button" class="btn-sm" data-pgai="hard">Khó</button>'
               : '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
-                  (mode === 'local' ? 'P1: W / S · P2: ↑ / ↓' : 'Điều khiển: Chuột / Chạm hoặc W S / ↑ ↓') +
+                  (mode === 'local' ? '1 máy: Kéo 2 bên hoặc W/S vs ↑/↓' : 'Điều khiển: Chuột / Chạm hoặc W S / ↑ ↓') +
                 '</span>') +
           '</div>' +
         '</div>' +
@@ -1059,7 +1036,8 @@
       var oy2 = p2.y;
       if (mode === 'local') {
         var dy2 = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
-        p2.y = clampY(p2.y + dy2 * kSpd * dt);
+        if (dy2) { p2.ty = null; p2.y = clampY(p2.y + dy2 * kSpd * dt); }
+        else if (p2.ty !== null) p2.y = clampY(p2.y + (p2.ty - p2.y) * 0.38);
       } else if (mode === 'ai') {
         var aiSpd = aiLevel === 'easy' ? 320 : (aiLevel === 'hard' ? 670 : 485);
         var aimY = ball.vx > 0 ? ball.y : H / 2;
@@ -1169,12 +1147,25 @@
       ctx.globalAlpha = 1;
     }
 
-    function onPtrMove(e) {
-      if (mode === 'local') return;
+    function assignPtr(e, isDown) {
       var rect = canvas.getBoundingClientRect();
+      var x = ((e.clientX - rect.left) / rect.width) * W;
       var y = ((e.clientY - rect.top) / rect.height) * H;
-      if (isGuest) p2.ty = clampY(y); else p1.ty = clampY(y);
+      if (mode === 'local') {
+        var side = isDown ? (x < W / 2 ? 'left' : 'right') : pointers.get(e.pointerId);
+        if (!side) return;
+        if (isDown) pointers.set(e.pointerId, side);
+        if (side === 'left') p1.ty = clampY(y); else p2.ty = clampY(y);
+      } else {
+        if (isGuest) p2.ty = clampY(y); else p1.ty = clampY(y);
+      }
     }
+    function onPtrDown(e) { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} assignPtr(e, true); }
+    function onPtrMove(e) {
+      if (mode === 'local') { if (e.buttons || pointers.has(e.pointerId)) assignPtr(e, false); }
+      else assignPtr(e, false);
+    }
+    function onPtrUp(e) { pointers.delete(e.pointerId); }
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -1184,8 +1175,10 @@
     function onKeyUp(e) { keys[e.code] = false; }
     function clearKeys() { keys = {}; }
 
+    canvas.addEventListener('pointerdown', onPtrDown);
     canvas.addEventListener('pointermove', onPtrMove);
-    canvas.addEventListener('pointerdown', onPtrMove);
+    canvas.addEventListener('pointerup', onPtrUp);
+    canvas.addEventListener('pointercancel', onPtrUp);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', clearKeys);
@@ -1249,10 +1242,9 @@
     var adj = new Array(N * N).fill(0);
     var opened = new Array(N * N).fill(0); // 0:closed, 1:safe open, 2:mine found by P1, 3:mine found by P2
     var s1 = 0, s2 = 0, firstTurn = 1, turn = 1, winner = 0;
-    var hasAutoRolled = false, rollingTurn = true;
-    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
+    var rollingTurn = true;
     var initialMines = null;
-    var aiTimer = null, initTimer = null;
+    var aiTimer = null;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -1439,22 +1431,24 @@
       revealCell(Number(b.dataset.idx), false);
     });
 
-    function runAutoRollOnce(picked, syncedMines) {
-      if (hasAutoRolled) return;
-      hasAutoRolled = true;
-      var useMines = syncedMines || initialMines;
-      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
-      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
-      DuoArena.TurnRandomizer.roll({
-        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
-        onDone: function (w) {
-          firstTurn = w;
-          rollingTurn = false;
-          if (firstPill) { firstPill.textContent = '🎲 Đi trước: ' + (w === 1 ? p1Lbl : p2Lbl); firstPill.classList.remove('hidden'); }
-          setupField(useMines, w, false);
-        }
-      });
-    }
+    initialMines = makeMineIndices();
+
+    var turnIntro = DuoArena.createTurnIntro({
+      mode: mode,
+      isHost: isHost,
+      prefix: 'mn',
+      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
+      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      pillEl: firstPill,
+      extraPayload: function () { return { mines: initialMines }; },
+      validateInit: function (msg) { return Array.isArray(msg.mines); },
+      onDone: function (w, msg) {
+        var useMines = (msg && Array.isArray(msg.mines)) ? msg.mines : initialMines;
+        firstTurn = w;
+        rollingTurn = false;
+        setupField(useMines, w, false);
+      }
+    });
 
     function restart(broadcast) {
       if (mode === 'online' && !isHost && broadcast) {
@@ -1470,30 +1464,20 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'mn_sync_req' && isHost) DuoArena.Net.send({ type: 'mn_init_turn', firstTurn: initialFirstTurn, mines: initialMines });
-        else if (msg.type === 'mn_init_turn' && Array.isArray(msg.mines)) runAutoRollOnce(msg.firstTurn, msg.mines);
-        else if (msg.type === 'mn_init' && Array.isArray(msg.mines)) setupField(msg.mines, msg.startTurn, false);
+        if (turnIntro.handleMessage(msg)) return;
+        if (msg.type === 'mn_init' && Array.isArray(msg.mines)) setupField(msg.mines, msg.startTurn, false);
         else if (msg.type === 'mn_open') revealCell(msg.idx, true);
         else if (msg.type === 'mn_req_restart' && isHost) setupField(makeMineIndices(), firstTurn, true);
       });
     }
 
-    initialMines = makeMineIndices();
     setupField(initialMines, 1, false);
-    if (mode !== 'online') {
-      runAutoRollOnce(initialFirstTurn, initialMines);
-    } else if (isHost) {
-      DuoArena.Net.send({ type: 'mn_init_turn', firstTurn: initialFirstTurn, mines: initialMines });
-      initTimer = setTimeout(function () { DuoArena.Net.send({ type: 'mn_init_turn', firstTurn: initialFirstTurn, mines: initialMines }); }, 240);
-      runAutoRollOnce(initialFirstTurn, initialMines);
-    } else {
-      statusEl.textContent = 'Đang đồng bộ bãi mìn & lượt đi từ chủ phòng...';
-      DuoArena.Net.send({ type: 'mn_sync_req' });
-    }
+    if (mode === 'online' && !isHost) statusEl.textContent = 'Đang đồng bộ bãi mìn & lượt đi từ chủ phòng...';
+    turnIntro.start();
 
     return {
       restart: function () { restart(true); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); if (initTimer) clearTimeout(initTimer); }
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
 
@@ -1510,6 +1494,7 @@
     var s1 = 0, s2 = 0, winner = 0;
     var phase = 'idle'; // 'idle' | 'wait' | 'go' | 'result' | 'over'
     var goAt = 0;
+    var guestSent = false;
     var timers = [];
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
@@ -1569,6 +1554,7 @@
 
     function startRound(delayMs, fromNet) {
       clearTimers();
+      guestSent = false;
       if (winner) { s1 = 0; s2 = 0; winner = 0; s1El.textContent = '0'; s2El.textContent = '0'; }
       ms1El.textContent = '...'; ms2El.textContent = '...';
       var delay = typeof delayMs === 'number' ? delayMs : (1500 + Math.floor(Math.random() * 2400));
@@ -1596,9 +1582,15 @@
       }, delay);
     }
 
-    function finishRound(roundWinner, ms1Txt, ms2Txt, foulSide, broadcast) {
+    function finishRound(roundWinner, ms1Txt, ms2Txt, foulSide, broadcast, syncedScores) {
+      if (!syncedScores && phase !== 'wait' && phase !== 'go') return;
       clearTimers();
-      if (roundWinner === 1) s1++; else s2++;
+      if (syncedScores) {
+        s1 = syncedScores.s1;
+        s2 = syncedScores.s2;
+      } else {
+        if (roundWinner === 1) s1++; else s2++;
+      }
       s1El.textContent = String(s1); s2El.textContent = String(s2);
       ms1El.textContent = ms1Txt; ms2El.textContent = ms2Txt;
 
@@ -1619,26 +1611,35 @@
       if (roundWinner === 1) pad1.classList.add('win-round');
       else pad2.classList.add('win-round');
 
-      if (broadcast && mode === 'online') {
-        DuoArena.Net.send({ type: 'rx_res', w: roundWinner, m1: ms1Txt, m2: ms2Txt, f: foulSide || 0 });
+      if (broadcast && mode === 'online' && isHost) {
+        DuoArena.Net.send({ type: 'rx_res', w: roundWinner, m1: ms1Txt, m2: ms2Txt, f: foulSide || 0, s1: s1, s2: s2 });
       }
     }
 
     function triggerPress(side, forcedMs, fromNet) {
       if (phase !== 'wait' && phase !== 'go') return;
       if (!fromNet && mode === 'online') {
-        if ((isHost && side !== 1) || (isGuest && side !== 2)) return;
+        if (isHost && side !== 1) return;
+        if (isGuest) {
+          if (side !== 2 || guestSent) return;
+          guestSent = true;
+          var gEarly = phase === 'wait';
+          var gMs = gEarly ? 0 : Math.max(1, Math.round(performance.now() - goAt));
+          if (gEarly) DuoArena.SFX.die(); else DuoArena.SFX.hit();
+          DuoArena.Net.send({ type: 'rx_press', early: gEarly, ms: gMs });
+          return;
+        }
       }
       if (!fromNet && mode === 'ai' && side !== 1) return;
 
       if (phase === 'wait') {
         DuoArena.SFX.die();
         var other = side === 1 ? 2 : 1;
-        finishRound(other, side === 1 ? 'PHẠM QUY' : 'THẮNG', side === 2 ? 'PHẠM QUY' : 'THẮNG', side, !fromNet);
+        finishRound(other, side === 1 ? 'PHẠM QUY' : 'THẮNG', side === 2 ? 'PHẠM QUY' : 'THẮNG', side, true, null);
       } else if (phase === 'go') {
         var ms = typeof forcedMs === 'number' ? forcedMs : Math.max(1, Math.round(performance.now() - goAt));
         DuoArena.SFX.hit();
-        finishRound(side, side === 1 ? (ms + ' ms') : 'CHẬM', side === 2 ? (ms + ' ms') : 'CHẬM', 0, !fromNet);
+        finishRound(side, side === 1 ? (ms + ' ms') : 'CHẬM', side === 2 ? (ms + ' ms') : 'CHẬM', 0, true, null);
       }
     }
 
@@ -1673,7 +1674,20 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (msg.type === 'rx_start') startRound(msg.delay, true);
-        else if (msg.type === 'rx_res') finishRound(msg.w, msg.m1, msg.m2, msg.f, false);
+        else if (isHost && msg.type === 'rx_press') {
+          if (phase !== 'wait' && phase !== 'go') return;
+          if (msg.early || phase === 'wait') {
+            DuoArena.SFX.die();
+            finishRound(1, 'THẮNG', 'PHẠM QUY', 2, true, null);
+          } else {
+            DuoArena.SFX.hit();
+            var gms = typeof msg.ms === 'number' && msg.ms > 0 ? msg.ms : Math.max(1, Math.round(performance.now() - goAt));
+            finishRound(2, 'CHẬM', gms + ' ms', 0, true, null);
+          }
+        } else if (isGuest && msg.type === 'rx_res') {
+          if (msg.f) DuoArena.SFX.die(); else DuoArena.SFX.hit();
+          finishRound(msg.w, msg.m1, msg.m2, msg.f, false, { s1: msg.s1, s2: msg.s2 });
+        }
       });
     }
 
@@ -1809,8 +1823,9 @@
     }
 
     function step(dt) {
+      if (roundLock > 0) roundLock = Math.max(0, roundLock - dt);
       if (isGuest || winner) return;
-      if (roundLock > 0) { roundLock -= dt; return; }
+      if (roundLock > 0) return;
 
       if (mode === 'ai') {
         var rate = aiLevel === 'easy' ? 3.5 : (aiLevel === 'hard' ? 7.6 : 5.4);
@@ -1839,7 +1854,7 @@
         netAcc += dt;
         if (netAcc >= 0.03) {
           netAcc = 0;
-          DuoArena.Net.send({ type: 'tg_st', r: Math.round(rope), c1: Math.round(ch1), c2: Math.round(ch2), s1: s1, s2: s2, win: winner });
+          DuoArena.Net.send({ type: 'tg_st', r: Math.round(rope), c1: Math.round(ch1), c2: Math.round(ch2), s1: s1, s2: s2, win: winner, lk: roundLock > 0 ? 1 : 0 });
         }
       }
     }
@@ -1876,7 +1891,14 @@
         if (!msg) return;
         if (isHost && msg.type === 'tg_pull') applyPull(2, true);
         else if (isGuest && msg.type === 'tg_st') {
+          var prevCh2 = ch2;
           rope = msg.r || 0; ch1 = msg.c1 || 0; ch2 = msg.c2 || 0;
+          roundLock = msg.lk ? 0.2 : 0;
+          if (prevCh2 >= 80 && ch2 === 0 && !msg.lk) {
+            DuoArena.SFX.gem();
+            pad2.classList.add('surge');
+            setTimeout(function () { pad2.classList.remove('surge'); }, 220);
+          }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); }
           updateDOM();
@@ -1917,9 +1939,8 @@
     var meta = new Array(9).fill(0); // 0:open, 1:X won, 2:O won, 3:draw
     var activeSub = -1; // -1 means any open sub-board
     var firstTurn = 1, turn = 1, winner = 0, lastKey = '';
-    var hasAutoRolled = false, rollingTurn = true;
-    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
-    var aiTimer = null, initTimer = null;
+    var rollingTurn = true;
+    var aiTimer = null;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -2102,21 +2123,19 @@
       }
     }
 
-    function runAutoRollOnce(picked) {
-      if (hasAutoRolled) return;
-      hasAutoRolled = true;
-      var p1Lbl = mode === 'online' ? 'Chủ phòng (X)' : 'P1 (X)';
-      var p2Lbl = mode === 'ai' ? 'AI (O)' : (mode === 'online' ? 'Khách (O)' : 'P2 (O)');
-      DuoArena.TurnRandomizer.roll({
-        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
-        onDone: function (w) {
-          firstTurn = w;
-          rollingTurn = false;
-          if (firstPill) { firstPill.textContent = '🎲 Đi trước: ' + (w === 1 ? p1Lbl : p2Lbl); firstPill.classList.remove('hidden'); }
-          restart(false, w);
-        }
-      });
-    }
+    var turnIntro = DuoArena.createTurnIntro({
+      mode: mode,
+      isHost: netRole === 'host',
+      prefix: 'ut',
+      p1Label: mode === 'online' ? 'Chủ phòng (X)' : 'P1 (X)',
+      p2Label: mode === 'ai' ? 'AI (O)' : (mode === 'online' ? 'Khách (O)' : 'P2 (O)'),
+      pillEl: firstPill,
+      onDone: function (w) {
+        firstTurn = w;
+        rollingTurn = false;
+        restart(false, w);
+      }
+    });
 
     buildBoardDOM();
     boardEl.addEventListener('click', function (e) {
@@ -2130,26 +2149,17 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'ut_sync_req' && netRole === 'host') DuoArena.Net.send({ type: 'ut_init_turn', firstTurn: initialFirstTurn });
-        else if (msg.type === 'ut_init_turn') runAutoRollOnce(msg.firstTurn);
-        else if (msg.type === 'ut_move') playMove(msg.s, msg.c, true);
+        if (turnIntro.handleMessage(msg)) return;
+        if (msg.type === 'ut_move') playMove(msg.s, msg.c, true);
         else if (msg.type === 'ut_restart') restart(false, msg.startTurn);
       });
     }
 
     restart(false);
-    if (mode !== 'online') {
-      runAutoRollOnce(initialFirstTurn);
-    } else if (netRole === 'host') {
-      DuoArena.Net.send({ type: 'ut_init_turn', firstTurn: initialFirstTurn });
-      initTimer = setTimeout(function () { DuoArena.Net.send({ type: 'ut_init_turn', firstTurn: initialFirstTurn }); }, 240);
-      runAutoRollOnce(initialFirstTurn);
-    } else {
-      DuoArena.Net.send({ type: 'ut_sync_req' });
-    }
+    turnIntro.start();
     return {
       restart: function () { restart(true); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); if (initTimer) clearTimeout(initTimer); }
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
 
@@ -2164,9 +2174,8 @@
     var N = 9;
     var board = new Array(N * N).fill(0); // 1: Cam (Left-Right), 2: Xanh (Top-Bottom)
     var firstTurn = 1, turn = 1, winner = 0, lastIdx = -1, winPath = [];
-    var hasAutoRolled = false, rollingTurn = true;
-    var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
-    var aiTimer = null, initTimer = null;
+    var rollingTurn = true;
+    var aiTimer = null;
 
     var HEX_DIRS = [[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0]];
 
@@ -2394,47 +2403,36 @@
       }
     }
 
-    function runAutoRollOnce(picked) {
-      if (hasAutoRolled) return;
-      hasAutoRolled = true;
-      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
-      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
-      DuoArena.TurnRandomizer.roll({
-        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
-        onDone: function (w) {
-          firstTurn = w;
-          rollingTurn = false;
-          if (firstPill) { firstPill.textContent = '🎲 Đi trước: ' + (w === 1 ? p1Lbl : p2Lbl); firstPill.classList.remove('hidden'); }
-          restart(false, w);
-        }
-      });
-    }
+    var turnIntro = DuoArena.createTurnIntro({
+      mode: mode,
+      isHost: netRole === 'host',
+      prefix: 'hx',
+      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
+      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      pillEl: firstPill,
+      onDone: function (w) {
+        firstTurn = w;
+        rollingTurn = false;
+        restart(false, w);
+      }
+    });
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'hx_sync_req' && netRole === 'host') DuoArena.Net.send({ type: 'hx_init_turn', firstTurn: initialFirstTurn });
-        else if (msg.type === 'hx_init_turn') runAutoRollOnce(msg.firstTurn);
-        else if (msg.type === 'hx_move') playTile(msg.idx, true);
+        if (turnIntro.handleMessage(msg)) return;
+        if (msg.type === 'hx_move') playTile(msg.idx, true);
         else if (msg.type === 'hx_restart') restart(false, msg.startTurn);
       });
     }
 
     render();
-    if (mode !== 'online') {
-      runAutoRollOnce(initialFirstTurn);
-    } else if (netRole === 'host') {
-      DuoArena.Net.send({ type: 'hx_init_turn', firstTurn: initialFirstTurn });
-      initTimer = setTimeout(function () { DuoArena.Net.send({ type: 'hx_init_turn', firstTurn: initialFirstTurn }); }, 240);
-      runAutoRollOnce(initialFirstTurn);
-    } else {
-      DuoArena.Net.send({ type: 'hx_sync_req' });
-    }
+    turnIntro.start();
     return {
       restart: function () { restart(true); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); if (initTimer) clearTimeout(initTimer); }
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
 
@@ -2571,6 +2569,10 @@
     function handleHit(side, idx, fromNet) {
       if (!running) return;
       if (!fromNet && mode === 'online' && isGuest) {
+        var gKind = holes1[idx];
+        if (!gKind) return;
+        if (gKind === 3) DuoArena.SFX.die(); else DuoArena.SFX.gem();
+        flashBtn(btns1[idx], gKind !== 3);
         DuoArena.Net.send({ type: 'wh_hit', idx: idx });
         return;
       }
@@ -2587,6 +2589,9 @@
       if (delta > 0) DuoArena.SFX.gem(); else DuoArena.SFX.die();
       flashBtn(btns[idx], delta > 0);
       paintHoles(btns, arr);
+      if (isHost) {
+        DuoArena.Net.send({ type: 'wh_st', h: holes1, s1: s1, s2: s2, t: Math.ceil(timeLeft) });
+      }
     }
 
     function step(dt) {
