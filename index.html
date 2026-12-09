@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="app-booting">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -14,44 +14,82 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style id="boot-cloak">
     html, body { margin: 0; background: #070b14; color: #f8fafc; }
-    body.app-booting { opacity: 0; }
+    .hidden { display: none !important; }
+    button {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    html.app-booting body { opacity: 0; visibility: hidden; }
     body { transition: opacity 0.16s ease; }
   </style>
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=10.1.0" />
   <script>
-    /* Single-source version loader: reads version.json ONCE to bust cache for CSS & all JS */
+    /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
+      var BAKED_VER = '10.1.0';
       var isLocal = window.location.protocol === 'file:';
+      var revealed = false;
+
       function reveal() {
-        if (document.body) document.body.classList.remove('app-booting');
-        else document.addEventListener('DOMContentLoaded', function () { document.body.classList.remove('app-booting'); });
+        if (revealed) return;
+        revealed = true;
+        document.documentElement.classList.remove('app-booting');
       }
-      function loadCss(ver) {
-        var link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = isLocal ? 'styles.css' : ('styles.css?v=' + encodeURIComponent(ver));
-        link.onload = reveal;
-        link.onerror = reveal;
-        document.head.appendChild(link);
-        setTimeout(reveal, 1200);
+
+      var mainCss = document.getElementById('main-stylesheet');
+      if (mainCss) {
+        if (mainCss.sheet) {
+          reveal();
+        } else {
+          mainCss.addEventListener('load', reveal);
+          mainCss.addEventListener('error', function () {
+            if (isLocal && mainCss.getAttribute('href') !== 'styles.css') {
+              mainCss.href = 'styles.css';
+            } else {
+              reveal();
+            }
+          });
+        }
+      } else {
+        reveal();
       }
+      setTimeout(reveal, 1800);
+
+      function hotSwapCss(ver) {
+        if (isLocal || !ver || ver === BAKED_VER) return;
+        var nextLink = document.createElement('link');
+        nextLink.rel = 'stylesheet';
+        nextLink.href = 'styles.css?v=' + encodeURIComponent(ver);
+        nextLink.onload = function () {
+          if (mainCss && mainCss.parentNode) mainCss.parentNode.removeChild(mainCss);
+          nextLink.id = 'main-stylesheet';
+          mainCss = nextLink;
+        };
+        document.head.appendChild(nextLink);
+      }
+
+      window.__BAKED_VERSION = BAKED_VER;
+
       if (isLocal) {
         window.__APP_VERSION = 'local';
         window.__APP_NOTE = '';
         window.__versionPromise = Promise.resolve('local');
-        loadCss('local');
         return;
       }
+
       var settled = false;
       window.__versionPromise = new Promise(function (resolve) {
         var timer = setTimeout(function () {
           if (settled) return;
           settled = true;
-          var fallback = String(Date.now());
-          window.__APP_VERSION = 'offline';
+          window.__APP_VERSION = BAKED_VER;
           window.__APP_NOTE = '';
-          loadCss(fallback);
-          resolve(fallback);
-        }, 2500);
+          resolve(BAKED_VER);
+        }, 2000);
 
         fetch('version.json?_=' + Date.now(), {
           cache: 'no-store',
@@ -62,27 +100,25 @@
             if (settled) return;
             settled = true;
             clearTimeout(timer);
-            var ver = (data && data.version) ? String(data.version).trim() : String(Date.now());
+            var ver = (data && data.version) ? String(data.version).trim() : BAKED_VER;
             window.__APP_VERSION = ver;
             window.__APP_NOTE = (data && data.note) ? String(data.note) : '';
-            loadCss(ver);
+            hotSwapCss(ver);
             resolve(ver);
           })
           .catch(function () {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
-            var fallback = String(Date.now());
-            window.__APP_VERSION = 'offline';
+            window.__APP_VERSION = BAKED_VER;
             window.__APP_NOTE = '';
-            loadCss(fallback);
-            resolve(fallback);
+            resolve(BAKED_VER);
           });
       });
     })();
   </script>
 </head>
-<body class="app-booting">
+<body>
   <!-- ANIMATED AMBIENT BACKDROP -->
   <div class="bg-ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
@@ -303,12 +339,12 @@
   </div>
 
   <!-- CONCISE CONTROLS MODAL -->
-  <div class="modal-backdrop hidden" id="keys-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="keys-modal" role="dialog" aria-modal="true" aria-labelledby="keys-modal-title">
     <div class="modal-card keys-card">
       <div class="modal-head">
         <div>
           <span class="modal-eyebrow">HƯỚNG DẪN NHANH</span>
-          <h2>Điều khiển gọn nhẹ</h2>
+          <h2 id="keys-modal-title">Điều khiển gọn nhẹ</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-keys" aria-label="Đóng">✕</button>
       </div>
@@ -398,6 +434,7 @@
       <div class="rand-coin" id="rand-coin">🎲</div>
       <div class="rand-name" id="rand-name">Đang chọn ngẫu nhiên...</div>
       <div class="rand-sub" id="rand-sub">Công bằng 50 / 50</div>
+      <div class="rand-progress" aria-hidden="true"><div class="rand-progress-bar" id="rand-progress-bar"></div></div>
     </div>
   </div>
 

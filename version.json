@@ -1,4 +1,4 @@
 {
-  "version": "10.0.0",
-  "note": "Tự động Random người đi trước 1 lần duy nhất khi vào game theo lượt, sửa lỗi link phòng khi về trang chủ, làm gọn nút Xem thêm, mở rộng bản đồ Nối Ô Vuông (7×7 / 8×8) và thêm 2 game mới: Cờ Lục Giác Hex & Đập Mục Tiêu Neon (tổng 22 game)!"
+  "version": "10.1.0",
+  "note": "Sửa triệt để lỗi nháy ô vuông trắng khi mở link, nâng cấp quay Random lượt đi chậm rãi & hồi hộp hơn, tối ưu hiệu năng Mobile và vá toàn bộ lỗi đồng bộ Online (Kéo Co, Phản Xạ, Caro, Tron, Hải Chiến, Ô Ăn Quan, Lật Thẻ, Lửa & Nước, Đập Mục Tiêu, Gọi thoại)!"
 }
