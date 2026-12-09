@@ -1,0 +1,888 @@
+(function () {
+  'use strict';
+
+  const DuoArena = (window.DuoArena = window.DuoArena || {});
+
+  /* =========================================================================
+     1. KHÚC CÔN CẦU NEON (KHUNG LỚN · AI · 1 MÁY · 2 MÁY ONLINE)
+     ========================================================================= */
+  DuoArena.createHockeyGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var W = 1040, H = 580;
+    var GOAL_H = 212;
+    var GOAL_TOP = (H - GOAL_H) / 2;
+    var GOAL_BOT = GOAL_TOP + GOAL_H;
+    var PR = 34, KR = 19, WIN_SCORE = 7;
+
+    var aiLevel = 'medium';
+    var s1 = 0, s2 = 0, winner = 0, freezeTimer = 0;
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+
+    var p1 = { x: 140, y: H / 2, vx: 0, vy: 0, tx: 140, ty: H / 2 };
+    var p2 = { x: W - 140, y: H / 2, vx: 0, vy: 0, tx: W - 140, ty: H / 2 };
+    var puck = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+    var targetState = null;
+    var trail = [], particles = [], keys = {};
+    var pointers = new Map();
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(251,113,133,0.45)">Đỏ (P1): <strong id="hk-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.45)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="hk-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            (mode === 'ai'
+              ? '<button type="button" class="btn-sm" data-ai="easy">Dễ</button>' +
+                '<button type="button" class="btn-sm active" data-ai="medium">Vừa</button>' +
+                '<button type="button" class="btn-sm" data-ai="hard">Khó</button>'
+              : mode === 'online'
+                ? '<span class="status-banner ' + (isHost ? 'p1' : 'p2') + '">' +
+                    (isHost ? 'Bạn: Bên Trái (Đỏ) · Chuột/Chạm/Phím' : 'Bạn: Bên Phải (Xanh) · Chuột/Chạm/Phím') + '</span>'
+                : '<span class="status-banner">1 máy: Kéo 2 bên hoặc WASD vs Mũi tên</span>') +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="hk-wrap">' +
+          '<canvas id="hk-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="hk-overlay"></div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#hk-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#hk-overlay');
+    var s1El = container.querySelector('#hk-s1');
+    var s2El = container.querySelector('#hk-s2');
+
+    function resize() {
+      var wrap = container.querySelector('#hk-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || 1040;
+      var maxH = Math.max(420, window.innerHeight - 132);
+      var scale = Math.min(maxW / W, maxH / H, 1.45);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(x, y, col, n) {
+      for (var i = 0; i < (n || 16); i++) {
+        var a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 280;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, max: 0.45, col: col, r: 2.5 + Math.random() * 3 });
+      }
+    }
+
+    function resetRound(serveTo) {
+      p1.x = 140; p1.y = H / 2; p1.vx = 0; p1.vy = 0; p1.tx = 140; p1.ty = H / 2;
+      p2.x = W - 140; p2.y = H / 2; p2.vx = 0; p2.vy = 0; p2.tx = W - 140; p2.ty = H / 2;
+      puck.x = serveTo === 1 ? W * 0.36 : (serveTo === 2 ? W * 0.64 : W / 2);
+      puck.y = H / 2; puck.vx = 0; puck.vy = 0;
+      trail = []; freezeTimer = 0.55;
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetRound(0);
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'hk_restart' });
+    }
+
+    function clampP1(x, y) {
+      return { x: Math.max(PR + 12, Math.min(W / 2 - PR - 4, x)), y: Math.max(PR + 12, Math.min(H - PR - 12, y)) };
+    }
+    function clampP2(x, y) {
+      return { x: Math.max(W / 2 + PR + 4, Math.min(W - PR - 12, x)), y: Math.max(PR + 12, Math.min(H - PR - 12, y)) };
+    }
+
+    function showWin(who) {
+      winner = who;
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'online' ? (isHost ? 'Bạn đã chiến thắng!' : 'Chủ phòng (Đỏ) thắng!') : (mode === 'ai' ? 'Bạn đã thắng AI!' : 'Người chơi 1 (Đỏ) thắng!'))
+        : (mode === 'online' ? (isGuest ? 'Bạn đã chiến thắng!' : 'Khách (Xanh) thắng!') : (mode === 'ai' ? 'AI đã chiến thắng!' : 'Người chơi 2 (Xanh) thắng!'));
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="hk-rematch">Đấu lại ngay (R)</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#hk-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function updateAI(dt) {
+      var cfg = aiLevel === 'easy'
+        ? { spd: 390, reactX: W * 0.56, jitter: 22 }
+        : (aiLevel === 'hard' ? { spd: 800, reactX: W * 0.35, jitter: 4 } : { spd: 590, reactX: W * 0.45, jitter: 10 });
+      var targetX = W - 98, targetY = H / 2;
+      if (puck.x > cfg.reactX || puck.vx > 30) {
+        if (puck.x > W / 2 - 15) {
+          targetX = Math.min(W - 60, Math.max(W / 2 + PR + 10, puck.x + 14));
+          targetY = puck.y;
+          if (puck.x > p2.x + 6) { targetX = W - 56; targetY = puck.y < H / 2 ? puck.y + 76 : puck.y - 76; }
+        } else {
+          var t = (W - 120 - puck.x) / Math.max(120, puck.vx);
+          var predY = puck.y + puck.vy * Math.min(0.65, Math.max(0, t));
+          while (predY < 0 || predY > H) { if (predY < 0) predY = -predY; if (predY > H) predY = 2 * H - predY; }
+          targetX = W - 120; targetY = predY;
+        }
+      }
+      var dx = targetX - p2.x, dy = targetY - p2.y, d = Math.hypot(dx, dy);
+      if (d > cfg.jitter) {
+        var step = Math.min(d, cfg.spd * dt);
+        p2.tx = p2.x + (dx / d) * step; p2.ty = p2.y + (dy / d) * step;
+      }
+    }
+
+    function movePaddleToward(p, cl, dt, maxSpd) {
+      var c = cl(p.tx, p.ty), ox = p.x, oy = p.y;
+      var dx = c.x - p.x, dy = c.y - p.y, dist = Math.hypot(dx, dy), cap = maxSpd * dt;
+      if (dist > cap) { p.x += (dx / dist) * cap; p.y += (dy / dist) * cap; }
+      else { p.x = c.x; p.y = c.y; }
+      p.vx = (p.x - ox) / dt; p.vy = (p.y - oy) / dt;
+    }
+
+    function collidePaddle(p) {
+      var dx = puck.x - p.x, dy = puck.y - p.y, dist = Math.hypot(dx, dy), minD = PR + KR;
+      if (dist < minD && dist > 0.0001) {
+        var nx = dx / dist, ny = dy / dist;
+        puck.x = p.x + nx * (minD + 0.5); puck.y = p.y + ny * (minD + 0.5);
+        var vn = (puck.vx - p.vx) * nx + (puck.vy - p.vy) * ny;
+        if (vn < 0) {
+          var imp = -1.88 * vn;
+          puck.vx += imp * nx + p.vx * 0.35; puck.vy += imp * ny + p.vy * 0.35;
+        } else {
+          puck.vx += nx * 165 + p.vx * 0.45; puck.vy += ny * 165 + p.vy * 0.45;
+        }
+        var spd = Math.hypot(puck.vx, puck.vy);
+        if (spd > 1220) { puck.vx = (puck.vx / spd) * 1220; puck.vy = (puck.vy / spd) * 1220; }
+        return true;
+      }
+      return false;
+    }
+
+    function stepPhysics(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      var kSpd = 680;
+      if (isGuest) {
+        var gx = (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0) - (keys['ArrowLeft'] || keys['KeyA'] ? 1 : 0);
+        var gy = (keys['ArrowDown'] || keys['KeyS'] ? 1 : 0) - (keys['ArrowUp'] || keys['KeyW'] ? 1 : 0);
+        if (gx || gy) { var gcl = clampP2(p2.tx + gx * kSpd * dt, p2.ty + gy * kSpd * dt); p2.tx = gcl.x; p2.ty = gcl.y; }
+        movePaddleToward(p2, clampP2, dt, 1400);
+        if (targetState) {
+          puck.x += (targetState.px - puck.x) * 0.42; puck.y += (targetState.py - puck.y) * 0.42;
+          p1.x += (targetState.p1x - p1.x) * 0.42; p1.y += (targetState.p1y - p1.y) * 0.42;
+        }
+        trail.push({ x: puck.x, y: puck.y });
+        if (trail.length > 14) trail.shift();
+        netAccum += dt;
+        if (netAccum >= 0.018) { netAccum = 0; DuoArena.Net.send({ type: 'hk_in', x: Math.round(p2.tx), y: Math.round(p2.ty) }); }
+        return;
+      }
+
+      if (winner) return;
+
+      var p1kx = (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight']) ? 1 : 0) - (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft']) ? 1 : 0);
+      var p1ky = (keys['KeyS'] || (mode !== 'local' && keys['ArrowDown']) ? 1 : 0) - (keys['KeyW'] || (mode !== 'local' && keys['ArrowUp']) ? 1 : 0);
+      if (p1kx || p1ky) { var c1 = clampP1(p1.tx + p1kx * kSpd * dt, p1.ty + p1ky * kSpd * dt); p1.tx = c1.x; p1.ty = c1.y; }
+
+      if (mode === 'local') {
+        var p2kx = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
+        var p2ky = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
+        if (p2kx || p2ky) { var c2 = clampP2(p2.tx + p2kx * kSpd * dt, p2.ty + p2ky * kSpd * dt); p2.tx = c2.x; p2.ty = c2.y; }
+      } else if (mode === 'ai') { updateAI(dt); }
+
+      movePaddleToward(p1, clampP1, dt, 1420);
+      movePaddleToward(p2, clampP2, dt, 1420);
+
+      if (freezeTimer > 0) {
+        freezeTimer -= dt;
+      } else {
+        var sub = 4, sdt = dt / sub, hitEvt = 0;
+        for (var st = 0; st < sub; st++) {
+          puck.x += puck.vx * sdt; puck.y += puck.vy * sdt;
+          puck.vx *= Math.pow(0.992, sdt * 60); puck.vy *= Math.pow(0.992, sdt * 60);
+          if (puck.y < KR + 10) { puck.y = KR + 10; puck.vy = Math.abs(puck.vy) * 0.94; hitEvt = 1; }
+          if (puck.y > H - KR - 10) { puck.y = H - KR - 10; puck.vy = -Math.abs(puck.vy) * 0.94; hitEvt = 1; }
+          var inGoalY = puck.y > GOAL_TOP + KR * 0.5 && puck.y < GOAL_BOT - KR * 0.5;
+          if (puck.x < KR + 10) {
+            if (inGoalY) {
+              if (puck.x < -KR) {
+                s2++; s2El.textContent = String(s2); DuoArena.SFX.goal(); burst(24, puck.y, '#38bdf8', 28);
+                if (s2 >= WIN_SCORE) showWin(2); else resetRound(1);
+                hitEvt = 2; break;
+              }
+            } else { puck.x = KR + 10; puck.vx = Math.abs(puck.vx) * 0.94; hitEvt = 1; }
+          }
+          if (puck.x > W - KR - 10) {
+            if (inGoalY) {
+              if (puck.x > W + KR) {
+                s1++; s1El.textContent = String(s1); DuoArena.SFX.goal(); burst(W - 24, puck.y, '#fb7185', 28);
+                if (s1 >= WIN_SCORE) showWin(1); else resetRound(2);
+                hitEvt = 2; break;
+              }
+            } else { puck.x = W - KR - 10; puck.vx = -Math.abs(puck.vx) * 0.94; hitEvt = 1; }
+          }
+          if (collidePaddle(p1)) { hitEvt = 1; burst(puck.x, puck.y, '#fb7185', 8); }
+          if (collidePaddle(p2)) { hitEvt = 1; burst(puck.x, puck.y, '#38bdf8', 8); }
+        }
+        if (hitEvt === 1) DuoArena.SFX.puck();
+        if (isHost) {
+          netAccum += dt;
+          if (netAccum >= 0.018 || hitEvt === 2) {
+            netAccum = 0;
+            DuoArena.Net.send({
+              type: 'hk_st', px: Math.round(puck.x), py: Math.round(puck.y),
+              p1x: Math.round(p1.x), p1y: Math.round(p1.y), p2x: Math.round(p2.x), p2y: Math.round(p2.y),
+              s1: s1, s2: s2, win: winner, hit: hitEvt
+            });
+          }
+        }
+      }
+      trail.push({ x: puck.x, y: puck.y });
+      if (trail.length > 14) trail.shift();
+    }
+
+    function render() {
+      ctx.fillStyle = '#070e1d'; ctx.fillRect(0, 0, W, H);
+      var g1 = ctx.createRadialGradient(160, H / 2, 10, 160, H / 2, 360);
+      g1.addColorStop(0, 'rgba(244, 63, 94, 0.14)'); g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W / 2, H);
+      var g2 = ctx.createRadialGradient(W - 160, H / 2, 10, W - 160, H / 2, 360);
+      g2.addColorStop(0, 'rgba(6, 182, 212, 0.14)'); g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2; ctx.fillRect(W / 2, 0, W / 2, H);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)'; ctx.lineWidth = 3;
+      ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke();
+      ctx.setLineDash([]); ctx.beginPath(); ctx.arc(W / 2, H / 2, 82, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)'; ctx.beginPath(); ctx.arc(10, H / 2, GOAL_H / 2, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; ctx.beginPath(); ctx.arc(W - 10, H / 2, GOAL_H / 2, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+
+      ctx.lineWidth = 8; ctx.strokeStyle = '#38bdf8'; ctx.beginPath();
+      ctx.moveTo(10, GOAL_TOP); ctx.lineTo(10, 10); ctx.lineTo(W - 10, 10); ctx.lineTo(W - 10, GOAL_TOP);
+      ctx.moveTo(10, GOAL_BOT); ctx.lineTo(10, H - 10); ctx.lineTo(W - 10, H - 10); ctx.lineTo(W - 10, GOAL_BOT); ctx.stroke();
+
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(4, GOAL_TOP); ctx.lineTo(4, GOAL_BOT); ctx.stroke();
+      ctx.strokeStyle = '#06b6d4'; ctx.beginPath(); ctx.moveTo(W - 4, GOAL_TOP); ctx.lineTo(W - 4, GOAL_BOT); ctx.stroke();
+
+      ctx.font = '800 94px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.12)'; ctx.fillText(String(s1), W * 0.25, H / 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)'; ctx.fillText(String(s2), W * 0.75, H / 2);
+
+      for (var i = 0; i < trail.length; i++) {
+        var frac = (i + 1) / trail.length;
+        ctx.fillStyle = 'rgba(250, 204, 21, ' + (frac * 0.28) + ')';
+        ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, KR * frac * 0.9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 20; ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(puck.x, puck.y, KR, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+
+      function drawPaddle(p, col, inner) {
+        ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 18; ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      drawPaddle(p1, '#fb7185', '#f43f5e');
+      drawPaddle(p2, '#38bdf8', '#0ea5e9');
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function toCoords(e) {
+      var rect = canvas.getBoundingClientRect();
+      return { x: ((e.clientX - rect.left) / rect.width) * W, y: ((e.clientY - rect.top) / rect.height) * H };
+    }
+    function assignPointer(e, isDown) {
+      var pt = toCoords(e);
+      if (mode === 'local') {
+        var side = isDown ? (pt.x < W / 2 ? 'left' : 'right') : pointers.get(e.pointerId);
+        if (!side) return;
+        if (isDown) pointers.set(e.pointerId, side);
+        if (side === 'left') { p1.tx = pt.x; p1.ty = pt.y; } else { p2.tx = pt.x; p2.ty = pt.y; }
+      } else if (isGuest) { var g = clampP2(pt.x, pt.y); p2.tx = g.x; p2.ty = g.y; }
+      else { var l = clampP1(pt.x, pt.y); p1.tx = l.x; p1.ty = l.y; }
+    }
+
+    function onPtrDown(e) { e.preventDefault(); canvas.setPointerCapture(e.pointerId); assignPointer(e, true); }
+    function onPtrMove(e) {
+      if (e.pointerType === 'mouse' && mode !== 'local') assignPointer(e, false);
+      else if (e.buttons || pointers.has(e.pointerId)) assignPointer(e, false);
+    }
+    function onPtrUp(e) { pointers.delete(e.pointerId); }
+    function onKeyDown(e) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) !== -1) e.preventDefault(); keys[e.code] = true; }
+    function onKeyUp(e) { keys[e.code] = false; }
+
+    canvas.addEventListener('pointerdown', onPtrDown);
+    canvas.addEventListener('pointermove', onPtrMove);
+    canvas.addEventListener('pointerup', onPtrUp);
+    canvas.addEventListener('pointercancel', onPtrUp);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('resize', resize);
+
+    container.querySelectorAll('[data-ai]').forEach(function (btn) {
+      btn.onclick = function () {
+        aiLevel = btn.dataset.ai;
+        container.querySelectorAll('[data-ai]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        DuoArena.SFX.click();
+      };
+    });
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'hk_in') { var c = clampP2(msg.x, msg.y); p2.tx = c.x; p2.ty = c.y; }
+        else if (isGuest && msg.type === 'hk_st') {
+          targetState = msg;
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          else if (msg.hit === 1) DuoArena.SFX.puck();
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'hk_restart') restartMatch(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetRound(0); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('resize', resize);
+      }
+    };
+  };
+
+  /* =========================================================================
+     2. ĐẤU TĂNG NEON (NEW · ĐẠN NẢY TƯỜNG · POWER-UPS · AI · 1 MÁY · 2 MÁY)
+     ========================================================================= */
+  DuoArena.createTankGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var W = 1120, H = 640, TANK_R = 22, WIN_SCORE = 5;
+    var MAPS = [
+      {
+        name: 'Đấu Trường Trung Tâm',
+        walls: [
+          [260, 140, 44, 150], [260, 350, 44, 150],
+          [816, 140, 44, 150], [816, 350, 44, 150],
+          [532, 220, 56, 200],
+          [420, 90, 120, 32], [580, 518, 120, 32]
+        ]
+      },
+      {
+        name: 'Hành Lang Phản Đạn',
+        walls: [
+          [220, 260, 170, 36], [730, 344, 170, 36],
+          [460, 120, 38, 190], [622, 330, 38, 190],
+          [460, 490, 180, 34], [480, 116, 180, 34]
+        ]
+      },
+      {
+        name: 'Pháo Đài Song Sinh',
+        walls: [
+          [230, 150, 130, 34], [230, 456, 130, 34], [230, 150, 34, 120], [230, 370, 34, 120],
+          [760, 150, 130, 34], [760, 456, 130, 34], [856, 150, 34, 120], [856, 370, 34, 120],
+          [520, 280, 80, 80]
+        ]
+      }
+    ];
+
+    var mapIdx = 0;
+    var s1 = 0, s2 = 0, winner = 0, roundDelay = 0;
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+    var keys = {}, remoteIn = { f: 0, b: 0, l: 0, r: 0, fire: 0 };
+    var bullets = [], particles = [], powerups = [];
+    var puTimer = 4.5;
+    var t1 = null, t2 = null;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Tăng Cam (P1): <strong id="tk-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'Tăng AI' : 'Tăng Xanh (P2)') + ': <strong id="tk-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
+              (mode === 'local'
+                ? 'P1: WASD + Space · P2: Mũi tên + Enter'
+                : 'Di chuyển: WASD / Mũi tên · Bắn: Space / Enter') +
+            '</span>' +
+            '<button type="button" class="btn-sm" id="tk-map-btn">Bản đồ: 1/3</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="tk-wrap">' +
+          '<canvas id="tk-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="tk-overlay"></div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#tk-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#tk-overlay');
+    var s1El = container.querySelector('#tk-s1');
+    var s2El = container.querySelector('#tk-s2');
+    var mapBtn = container.querySelector('#tk-map-btn');
+
+    function resize() {
+      var wrap = container.querySelector('#tk-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || 1120;
+      var maxH = Math.max(420, window.innerHeight - 132);
+      var scale = Math.min(maxW / W, maxH / H, 1.35);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeTank(id, x, y, ang) {
+      return { id: id, x: x, y: y, ang: ang, alive: true, cd: 0, shield: false, rapid: 0, turbo: 0 };
+    }
+
+    function burst(x, y, col, n) {
+      for (var i = 0; i < (n || 20); i++) {
+        var a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 260;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.25, max: 0.7, col: col, r: 3 + Math.random() * 4 });
+      }
+    }
+
+    function circleRectHit(cx, cy, r, w) {
+      var nx = Math.max(w[0], Math.min(cx, w[0] + w[2]));
+      var ny = Math.max(w[1], Math.min(cy, w[1] + w[3]));
+      var dx = cx - nx, dy = cy - ny;
+      return dx * dx + dy * dy < r * r;
+    }
+
+    function resolveTankWalls(t) {
+      var pad = TANK_R + 12;
+      if (t.x < pad) t.x = pad;
+      if (t.x > W - pad) t.x = W - pad;
+      if (t.y < pad) t.y = pad;
+      if (t.y > H - pad) t.y = H - pad;
+      var walls = MAPS[mapIdx].walls;
+      for (var i = 0; i < walls.length; i++) {
+        var w = walls[i];
+        var nx = Math.max(w[0], Math.min(t.x, w[0] + w[2]));
+        var ny = Math.max(w[1], Math.min(t.y, w[1] + w[3]));
+        var dx = t.x - nx, dy = t.y - ny, d2 = dx * dx + dy * dy;
+        if (d2 < TANK_R * TANK_R) {
+          var d = Math.sqrt(d2) || 0.001;
+          var push = TANK_R - d;
+          t.x += (dx / d) * push;
+          t.y += (dy / d) * push;
+        }
+      }
+    }
+
+    function hasLineOfSight(x1, y1, x2, y2) {
+      var walls = MAPS[mapIdx].walls;
+      var steps = 18;
+      for (var s = 1; s < steps; s++) {
+        var px = x1 + ((x2 - x1) * s) / steps;
+        var py = y1 + ((y2 - y1) * s) / steps;
+        for (var i = 0; i < walls.length; i++) {
+          var w = walls[i];
+          if (px >= w[0] && px <= w[0] + w[2] && py >= w[1] && py <= w[1] + w[3]) return false;
+        }
+      }
+      return true;
+    }
+
+    function resetRound() {
+      t1 = makeTank(1, 110, H / 2, 0);
+      t2 = makeTank(2, W - 110, H / 2, Math.PI);
+      bullets = [];
+      powerups = [];
+      puTimer = 4.0;
+      roundDelay = 0.45;
+      mapBtn.textContent = 'Bản đồ: ' + (mapIdx + 1) + '/' + MAPS.length;
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetRound();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'tk_restart', mapIdx: mapIdx });
+    }
+
+    function showWin(who) {
+      winner = who;
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'ai' ? 'Bạn (Tăng Cam) chiến thắng!' : 'Tăng Cam (P1) chiến thắng!')
+        : (mode === 'ai' ? 'Tăng AI chiến thắng!' : 'Tăng Xanh (P2) chiến thắng!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="tk-rematch">Đấu lại ngay (R)</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#tk-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function fireTank(t) {
+      if (!t.alive || t.cd > 0) return;
+      var activeCount = bullets.filter(function (b) { return b.owner === t.id; }).length;
+      if (activeCount >= (t.rapid > 0 ? 5 : 3)) return;
+      t.cd = t.rapid > 0 ? 0.22 : 0.48;
+      bullets.push({
+        owner: t.id,
+        x: t.x + Math.cos(t.ang) * (TANK_R + 10),
+        y: t.y + Math.sin(t.ang) * (TANK_R + 10),
+        vx: Math.cos(t.ang) * 470,
+        vy: Math.sin(t.ang) * 470,
+        bounces: 3,
+        age: 0
+      });
+      DuoArena.SFX.shoot();
+    }
+
+    function computeAIInput() {
+      if (!t2.alive || !t1.alive) return { f: 0, b: 0, l: 0, r: 0, fire: 0 };
+      var goalX = t1.x, goalY = t1.y;
+      if (powerups.length > 0 && Math.hypot(powerups[0].x - t2.x, powerups[0].y - t2.y) < 230) {
+        goalX = powerups[0].x; goalY = powerups[0].y;
+      }
+      var desired = Math.atan2(goalY - t2.y, goalX - t2.x);
+      var diff = Math.atan2(Math.sin(desired - t2.ang), Math.cos(desired - t2.ang));
+      var dist = Math.hypot(t1.x - t2.x, t1.y - t2.y);
+      var los = hasLineOfSight(t2.x, t2.y, t1.x, t1.y);
+      // Avoid getting stuck on walls by steering if obstacle directly ahead
+      var aheadX = t2.x + Math.cos(t2.ang) * 52, aheadY = t2.y + Math.sin(t2.ang) * 52;
+      var blockedAhead = aheadX < 36 || aheadX > W - 36 || aheadY < 36 || aheadY > H - 36 ||
+        MAPS[mapIdx].walls.some(function (w) { return circleRectHit(aheadX, aheadY, 20, w); });
+
+      var turnL = diff < -0.1 ? 1 : 0;
+      var turnR = diff > 0.1 ? 1 : 0;
+      if (blockedAhead) { turnL = 1; turnR = 0; }
+      return {
+        f: (!blockedAhead && (dist > 220 || !los)) ? 1 : 0,
+        b: (dist < 140 && los) ? 1 : 0,
+        l: turnL,
+        r: turnR,
+        fire: (los && Math.abs(diff) < 0.24) ? 1 : 0
+      };
+    }
+
+    function readLocalInputs() {
+      var i1 = {
+        f: (keys['KeyW'] || (mode !== 'local' && keys['ArrowUp'])) ? 1 : 0,
+        b: (keys['KeyS'] || (mode !== 'local' && keys['ArrowDown'])) ? 1 : 0,
+        l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft'])) ? 1 : 0,
+        r: (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight'])) ? 1 : 0,
+        fire: (keys['Space'] || (mode !== 'local' && keys['Enter'])) ? 1 : 0
+      };
+      var i2 = mode === 'local'
+        ? { f: keys['ArrowUp'] ? 1 : 0, b: keys['ArrowDown'] ? 1 : 0, l: keys['ArrowLeft'] ? 1 : 0, r: keys['ArrowRight'] ? 1 : 0, fire: keys['Enter'] ? 1 : 0 }
+        : (mode === 'ai' ? computeAIInput() : remoteIn);
+      return { i1: i1, i2: i2 };
+    }
+
+    function updateTank(t, inp, dt) {
+      if (!t.alive) return;
+      if (t.cd > 0) t.cd -= dt;
+      if (t.rapid > 0) t.rapid -= dt;
+      if (t.turbo > 0) t.turbo -= dt;
+      var turnSpd = 3.2;
+      var moveSpd = t.turbo > 0 ? 295 : 210;
+      t.ang += ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * turnSpd * dt;
+      var mv = (inp.f ? 1 : 0) - (inp.b ? 0.72 : 0);
+      t.x += Math.cos(t.ang) * mv * moveSpd * dt;
+      t.y += Math.sin(t.ang) * mv * moveSpd * dt;
+      resolveTankWalls(t);
+      if (inp.fire) fireTank(t);
+    }
+
+    function spawnPowerup() {
+      var kinds = ['shield', 'rapid', 'turbo'];
+      var kind = kinds[Math.floor(Math.random() * kinds.length)];
+      var spots = [[W / 2, 110], [W / 2, H - 110], [380, H / 2], [W - 380, H / 2], [W / 2, H / 2]];
+      for (var tries = 0; tries < 10; tries++) {
+        var sp = spots[Math.floor(Math.random() * spots.length)];
+        var blocked = MAPS[mapIdx].walls.some(function (w) { return circleRectHit(sp[0], sp[1], 24, w); });
+        if (!blocked) { powerups.push({ x: sp[0], y: sp[1], kind: kind }); return; }
+      }
+    }
+
+    function stepPhysics(dt) {
+      for (var p = particles.length - 1; p >= 0; p--) {
+        var pt = particles[p];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(p, 1);
+      }
+
+      if (isGuest) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'tk_in',
+            f: (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0,
+            b: (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0,
+            l: (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0,
+            r: (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0,
+            fire: (keys['Space'] || keys['Enter']) ? 1 : 0
+          });
+        }
+        return;
+      }
+
+      if (winner) return;
+      if (roundDelay > 0) {
+        roundDelay -= dt;
+        if (roundDelay <= 0 && (!t1.alive || !t2.alive)) {
+          mapIdx = (mapIdx + 1) % MAPS.length;
+          resetRound();
+        }
+        return;
+      }
+
+      var inps = readLocalInputs();
+      updateTank(t1, inps.i1, dt);
+      updateTank(t2, inps.i2, dt);
+
+      // Power-ups spawn & pickup
+      puTimer -= dt;
+      if (puTimer <= 0 && powerups.length < 2) { spawnPowerup(); puTimer = 7.5; }
+      for (var u = powerups.length - 1; u >= 0; u--) {
+        var pu = powerups[u];
+        var picked = false;
+        [t1, t2].forEach(function (tk) {
+          if (!picked && tk.alive && Math.hypot(tk.x - pu.x, tk.y - pu.y) < TANK_R + 18) {
+            picked = true;
+            if (pu.kind === 'shield') tk.shield = true;
+            if (pu.kind === 'rapid') tk.rapid = 6.5;
+            if (pu.kind === 'turbo') tk.turbo = 6.5;
+            DuoArena.SFX.gem();
+            burst(pu.x, pu.y, '#fde047', 12);
+          }
+        });
+        if (picked) powerups.splice(u, 1);
+      }
+
+      // Update bullets (ricochet off outer walls & obstacles)
+      var walls = MAPS[mapIdx].walls;
+      for (var i = bullets.length - 1; i >= 0; i--) {
+        var b = bullets[i];
+        b.age += dt;
+        var nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
+        var bounced = false;
+        if (nx < 16 || nx > W - 16) { b.vx = -b.vx; bounced = true; nx = Math.max(16, Math.min(W - 16, nx)); }
+        if (ny < 16 || ny > H - 16) { b.vy = -b.vy; bounced = true; ny = Math.max(16, Math.min(H - 16, ny)); }
+        for (var wi = 0; wi < walls.length; wi++) {
+          var w = walls[wi];
+          if (nx + 6 > w[0] && nx - 6 < w[0] + w[2] && ny + 6 > w[1] && ny - 6 < w[1] + w[3]) {
+            var prevInX = b.x + 6 > w[0] && b.x - 6 < w[0] + w[2];
+            if (prevInX) b.vy = -b.vy; else b.vx = -b.vx;
+            bounced = true; break;
+          }
+        }
+        if (bounced) {
+          b.bounces--;
+          if (b.bounces < 0) { burst(b.x, b.y, '#fde047', 6); bullets.splice(i, 1); continue; }
+          DuoArena.SFX.puck();
+        } else { b.x = nx; b.y = ny; }
+
+        // Check tank hits
+        var targets = [t1, t2];
+        var hitTank = false;
+        for (var ti = 0; ti < 2; ti++) {
+          var tk = targets[ti];
+          if (!tk.alive) continue;
+          if (b.owner === tk.id && b.age < 0.18) continue;
+          if (Math.hypot(b.x - tk.x, b.y - tk.y) < TANK_R + 5) {
+            hitTank = true;
+            if (tk.shield) {
+              tk.shield = false;
+              DuoArena.SFX.bounce();
+              burst(tk.x, tk.y, '#38bdf8', 14);
+            } else {
+              tk.alive = false;
+              DuoArena.SFX.explode();
+              burst(tk.x, tk.y, tk.id === 1 ? '#f97316' : '#38bdf8', 36);
+              if (tk.id === 1) { s2++; s2El.textContent = String(s2); if (s2 >= WIN_SCORE) showWin(2); else roundDelay = 1.25; }
+              else { s1++; s1El.textContent = String(s1); if (s1 >= WIN_SCORE) showWin(1); else roundDelay = 1.25; }
+            }
+            break;
+          }
+        }
+        if (hitTank) bullets.splice(i, 1);
+      }
+
+      if (isHost) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'tk_st', mapIdx: mapIdx, s1: s1, s2: s2, win: winner,
+            t1: [Math.round(t1.x), Math.round(t1.y), +t1.ang.toFixed(2), t1.alive ? 1 : 0, t1.shield ? 1 : 0],
+            t2: [Math.round(t2.x), Math.round(t2.y), +t2.ang.toFixed(2), t2.alive ? 1 : 0, t2.shield ? 1 : 0],
+            bl: bullets.map(function (b) { return [Math.round(b.x), Math.round(b.y), b.owner]; }),
+            pu: powerups
+          });
+        }
+      }
+    }
+
+    function drawTank(t, bodyCol, hiCol) {
+      if (!t.alive) return;
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      if (t.shield) {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(0, 0, TANK_R + 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.rotate(t.ang);
+      // Treads
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(-22, -21, 44, 9, 3); ctx.roundRect(-22, 12, 44, 9, 3); ctx.fill();
+      // Hull
+      ctx.fillStyle = bodyCol; ctx.strokeStyle = hiCol; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-19, -15, 38, 30, 6); ctx.fill(); ctx.stroke();
+      // Turret barrel & cupola
+      ctx.fillStyle = hiCol;
+      ctx.beginPath(); ctx.roundRect(4, -4, 26, 8, 3); ctx.fill();
+      ctx.fillStyle = bodyCol; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function render(now) {
+      ctx.fillStyle = '#090f1d'; ctx.fillRect(0, 0, W, H);
+      // Tactical floor grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)'; ctx.lineWidth = 1;
+      for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (var gy = 40; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      // Outer neon frame
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, W - 12, H - 12);
+
+      // Obstacles
+      MAPS[mapIdx].walls.forEach(function (w) {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(w[0], w[1], w[2], w[3], 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.fillRect(w[0] + 5, w[1] + 5, w[2] - 10, 6);
+      });
+
+      // Powerups
+      powerups.forEach(function (pu) {
+        var col = pu.kind === 'shield' ? '#38bdf8' : (pu.kind === 'rapid' ? '#f43f5e' : '#facc15');
+        var lbl = pu.kind === 'shield' ? 'S' : (pu.kind === 'rapid' ? '⚡' : '»');
+        var pulse = 1 + Math.sin(now * 0.008) * 0.1;
+        ctx.save(); ctx.translate(pu.x, pu.y); ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.shadowColor = col; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, 0, 1); ctx.restore();
+      });
+
+      // Bullets
+      bullets.forEach(function (b) {
+        var col = b.owner === 1 ? '#fb923c' : '#38bdf8';
+        ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+      });
+
+      drawTank(t1, '#ea580c', '#fdba74');
+      drawTank(t2, '#0284c7', '#7dd3fc');
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function onKeyDown(e) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
+      keys[e.code] = true;
+    }
+    function onKeyUp(e) { keys[e.code] = false; }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('resize', resize);
+
+    mapBtn.onclick = function () {
+      if (isGuest) { DuoArena.toast('Chủ phòng là người đổi bản đồ.'); return; }
+      mapIdx = (mapIdx + 1) % MAPS.length;
+      DuoArena.SFX.click();
+      resetRound();
+    };
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'tk_in') { remoteIn = msg; }
+        else if (isGuest && msg.type === 'tk_st') {
+          mapIdx = msg.mapIdx || 0; mapBtn.textContent = 'Bản đồ: ' + (mapIdx + 1) + '/' + MAPS.length;
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.explode(); }
+          t1.x = msg.t1[0]; t1.y = msg.t1[1]; t1.ang = msg.t1[2]; t1.alive = !!msg.t1[3]; t1.shield = !!msg.t1[4];
+          t2.x = msg.t2[0]; t2.y = msg.t2[1]; t2.ang = msg.t2[2]; t2.alive = !!msg.t2[3]; t2.shield = !!msg.t2[4];
+          bullets = (msg.bl || []).map(function (b) { return { x: b[0], y: b[1], owner: b[2] }; });
+          powerups = msg.pu || [];
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'tk_restart') { mapIdx = msg.mapIdx || 0; restartMatch(false); }
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render(now);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetRound(); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('resize', resize);
+      }
+    };
+  };
+})();
