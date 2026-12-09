@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DUO ARENA — Cổng Game 2 Người &amp; Đấu Máy</title>
-  <meta name="description" content="Cổng game 2 người đồ họa sắc nét: Lửa &amp; Nước 16 màn, Hải Chiến mô phỏng tàu thật, Đấu Tăng Neon, Khúc Côn Cầu Neon, Cờ Caro 15×15, Cờ Lật Othello." />
+  <meta name="description" content="Cổng 18 game 2 người &amp; Đấu máy AI sắc nét kèm Chat &amp; Gọi thoại P2P: Lửa &amp; Nước, Hải Chiến, Đấu Tăng, Khúc Côn Cầu, Rắn Ánh Sáng, Bóng Chuyền, Sumo, Bóng Bàn, Cờ Caro, Othello, Cờ Đam, Ô Ăn Quan, Cờ Bốn Hàng, Cờ Gánh, Nối Ô Vuông, Lật Thẻ, Dò Mìn, Phản Xạ." />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -152,6 +152,12 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="chat-toggle-btn hidden" id="btn-chat-toggle" title="Mở Chat &amp; Gọi thoại">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5A2.5 2.5 0 0 1 13.5 13H8l-3.5 3v-3.2A2.5 2.5 0 0 1 4 10.5v-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span>Chat &amp; Gọi</span>
+          <span class="chat-unread-badge hidden" id="chat-unread-badge">0</span>
+          <span class="call-live-dot hidden" id="call-live-dot" aria-hidden="true"></span>
+        </button>
         <button type="button" class="icon-btn hidden" id="btn-ingame-restart" title="Chơi lại (R)">
           <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -190,19 +196,19 @@
       <div class="filter-pills" id="hub-filters">
         <button type="button" class="filter-pill active" data-cat="all">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          Tất cả <span>6</span>
-        </button>
-        <button type="button" class="filter-pill" data-cat="coop">
-          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5C9 2.5 13 6.2 13 10a4 4 0 0 1-8 0c0-3.8 4-7.5 4-7.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Hợp tác <span>1</span>
+          Tất cả <span>18</span>
         </button>
         <button type="button" class="filter-pill" data-cat="action">
           <svg viewBox="0 0 18 18" fill="none"><path d="M10 2L4.5 10H9l-1 6 5.5-8H9l1-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Hành động <span>2</span>
+          Hành động <span>6</span>
         </button>
         <button type="button" class="filter-pill" data-cat="strategy">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 2.5v4.3c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V5L9 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Chiến thuật <span>3</span>
+          Chiến thuật <span>7</span>
+        </button>
+        <button type="button" class="filter-pill" data-cat="puzzle">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5L11 6.5l4.4.6-3.2 3.1.8 4.4L9 12.5 5 14.6l.8-4.4-3.2-3.1L7 6.5 9 2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          Giải đố &amp; Phản xạ <span>5</span>
         </button>
       </div>
     </section>
@@ -311,8 +317,9 @@
         <div class="keys-row"><span>Âm thanh / Toàn màn hình</span><span><kbd>M</kbd> · <kbd>F</kbd></span></div>
         <div class="keys-row"><span>Hải Chiến — Đặt tàu &amp; Xoay tàu</span><span><strong>Chuột trái</strong> · <strong>Chuột phải</strong></span></div>
         <div class="keys-row"><span>Lửa &amp; Nước (1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
-        <div class="keys-row"><span>Đấu Tăng Neon (1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="keys-row"><span>Khúc Côn Cầu Neon</span><span>Kéo chuột / Chạm (hoặc <kbd>WASD</kbd> &amp; <kbd>Mũi tên</kbd>)</span></div>
+        <div class="keys-row"><span>Đấu Tăng &amp; Rắn Ánh Sáng (1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Bóng Chuyền, Sumo &amp; Bóng Bàn</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Phản Xạ Siêu Tốc (1 máy)</span><span>P1: <kbd>A</kbd>/<kbd>Space</kbd> · P2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm)</span></div>
       </div>
     </div>
   </div>
@@ -329,6 +336,67 @@
     <div class="update-banner-actions">
       <button type="button" class="btn-update-now" id="btn-banner-update">Cập nhật ngay</button>
       <button type="button" class="btn-update-later" id="btn-banner-close" aria-label="Đóng">✕</button>
+    </div>
+  </div>
+
+  <!-- IN-GAME CHAT & VOICE CALL DOCK (Online 2-Machine Mode) -->
+  <aside class="chat-dock hidden" id="chat-dock" aria-label="Chat và gọi thoại trong phòng">
+    <div class="chat-dock-head">
+      <div class="chat-dock-title">
+        <span class="quick-join-dot" aria-hidden="true"></span>
+        <strong id="chat-room-label">Phòng ------</strong>
+      </div>
+      <div class="chat-dock-tools">
+        <button type="button" class="call-action-btn" id="btn-voice-call" title="Gọi thoại WebRTC P2P">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M4.2 3.2h2.4l1.1 3-1.5 1.2a9.2 9.2 0 0 0 4.4 4.4l1.2-1.5 3 1.1v2.4a1.4 1.4 0 0 1-1.5 1.4A11.5 11.5 0 0 1 2.8 4.7 1.4 1.4 0 0 1 4.2 3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span id="btn-voice-label">Gọi thoại</span>
+        </button>
+        <button type="button" class="chat-mini-btn hidden" id="btn-voice-mute" title="Bật / Tắt Micro">🎙️</button>
+        <button type="button" class="chat-mini-btn" id="btn-chat-minimize" title="Thu gọn cửa sổ chat">—</button>
+      </div>
+    </div>
+
+    <div class="call-strip hidden" id="call-strip">
+      <span class="call-strip-text" id="call-strip-text">Đang kết nối thoại...</span>
+      <div class="call-strip-btns">
+        <button type="button" class="btn-call-accept hidden" id="btn-call-accept">Nghe</button>
+        <button type="button" class="btn-call-hangup" id="btn-call-hangup">Tắt</button>
+      </div>
+    </div>
+
+    <div class="chat-quick-bar" id="chat-quick-bar">
+      <button type="button" class="chat-chip" data-qmsg="👋 Chào bạn!">👋 Chào!</button>
+      <button type="button" class="chat-chip" data-qmsg="🔥 Hay quá!">🔥 Hay quá</button>
+      <button type="button" class="chat-chip" data-qmsg="😂 Haha!">😂 Haha</button>
+      <button type="button" class="chat-chip" data-qmsg="👏 Đỉnh thật!">👏 Đỉnh</button>
+      <button type="button" class="chat-chip" data-qmsg="🤝 GG!">🤝 GG!</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input
+        type="text"
+        id="chat-input"
+        class="chat-input"
+        maxlength="200"
+        placeholder="Nhắn tin cho đối thủ..."
+        aria-label="Nhập tin nhắn"
+      />
+      <button type="submit" class="chat-send-btn" id="btn-chat-send" title="Gửi">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9l13-6-3.2 6 3.2 6-13-6Zm0 0h9.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <audio id="remote-voice-audio" autoplay playsinline></audio>
+  </aside>
+
+  <!-- RANDOM FIRST-PLAYER OVERLAY -->
+  <div class="rand-modal hidden" id="rand-turn-modal" role="dialog" aria-live="polite">
+    <div class="rand-card">
+      <span class="rand-eyebrow">QUAY NGẪU NHIÊN LƯỢT ĐI ĐẦU</span>
+      <div class="rand-coin" id="rand-coin">🎲</div>
+      <div class="rand-name" id="rand-name">Đang chọn ngẫu nhiên...</div>
+      <div class="rand-sub" id="rand-sub">Công bằng 50 / 50</div>
     </div>
   </div>
 
@@ -362,6 +430,8 @@
         'js/battleship.js',
         'js/arcade.js',
         'js/board.js',
+        'js/casual.js',
+        'js/moregames.js',
         'js/app.js'
       ];
       (window.__versionPromise || Promise.resolve('local')).then(function (ver) {

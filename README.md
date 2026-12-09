@@ -1,18 +1,13 @@
-# DUO ARENA — Cổng Game 2 Người & Đấu Máy (v5.2.0)
+# DUO ARENA — Cổng 18 Game 2 Người & Đấu Máy (v8.0.0)
 
-Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), đồ họa sắc nét, quản lý phiên bản tập trung tại **duy nhất 1 tệp `version.json`** cho GitHub Pages.
+Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), đồ họa sắc nét, tích hợp **Chat & Gọi thoại P2P**, **Random người đi trước** cho toàn bộ 10 game theo lượt và quản lý phiên bản tập trung tại **`version.json`**.
 
-## 6 Trò Chơi
-1. **Lửa & Nước (16 màn)** — Trần cao thoáng đãng (`>= 200px`), 1 máy & 2 máy Online.
-2. **Khúc Côn Cầu Neon** — Khung lớn 60FPS, Đấu máy (AI), 1 máy & 2 máy Online.
-3. **Đấu Tăng Neon** — 3 bản đồ phản đạn, power-up, Đấu máy (AI), 1 máy & 2 máy Online.
-4. **Hải Chiến (Battleship 10×10)** — 5 chiến hạm SVG thật, click trái đặt tàu & chuột phải xoay tàu, Đấu máy (AI), 1 máy & 2 máy Online.
-5. **Cờ Caro 15×15** — Bàn lớn quân SVG phát sáng, luật chặn 2 đầu, AI chiến thuật, 1 máy & 2 máy Online.
-6. **Cờ Lật Othello (8×8)** — Bàn xanh ngọc cỡ lớn hiển thị số quân lật (`+n`), AI Minimax, 1 máy & 2 máy Online.
+## 18 Trò Chơi Đa Dạng
+- **Hành động (6):** Khúc Côn Cầu Neon, Đấu Tăng Neon, Rắn Ánh Sáng (Tron), Bóng Chuyền Neon, Đấu Sumo Neon, Bóng Bàn Neon.
+- **Chiến thuật (7):** Hải Chiến (5 tàu SVG), Cờ Caro 15×15, Cờ Lật Othello, Cờ Đam 8×8, Ô Ăn Quan, Cờ Bốn Hàng (Connect 4), Cờ Gánh Việt Nam.
+- **Giải đố & Phản xạ (5):** Lửa & Nước (16 màn), Nối Ô Vuông, Lật Thẻ Song Đấu, Dò Mìn Song Đấu, Phản Xạ Siêu Tốc.
 
-## Cách phát hành bản cập nhật mới (Chỉ sửa duy nhất 1 chỗ)
-Mỗi khi bạn cập nhật bất kỳ tệp CSS hoặc JS nào lên GitHub:
-1. Mở duy nhất tệp **`version.json`** và đổi giá trị `"version"` (ví dụ: `"5.1.0"` → `"5.2.1"`), có thể sửa thêm `"note"` nếu muốn hiện mô tả thay đổi.
-2. Không cần sửa `index.html` hay bất kỳ tệp nào khác:
-   - Máy mở trang mới sẽ tự đọc `version.json` và tải ngay `styles.css?v=5.2.1` cùng toàn bộ 6 tệp `js/*.js?v=5.2.1`.
-   - Máy đang mở sẵn bản cũ sẽ tự hiện thông báo **"Đã có phiên bản mới"** và nút **Cập nhật ngay** để xóa bộ nhớ đệm cũ và tải bản mới.
+## Tính năng nổi bật (v8.0.0)
+- **Chat & Gọi thoại trực tiếp (2 máy Online):** Nhắn tin, gửi phản ứng nhanh 1 chạm và gọi thoại WebRTC P2P ngay trong trận đấu (yêu cầu HTTPS — GitHub Pages hỗ trợ sẵn).
+- **Random người đi trước (`🎲 Random đi trước`):** Quay ngẫu nhiên 50/50 công bằng ở cả 10 trò chơi theo lượt, tự kích hoạt lượt AI và đồng bộ trực tiếp 2 máy.
+- **Cập nhật 1 file duy nhất:** Chỉ cần tăng `"version"` trong `version.json` khi đẩy bản mới lên GitHub.
