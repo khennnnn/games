@@ -4,18 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DUO ARENA — Cổng Game 2 Người &amp; Đấu Máy</title>
-  <meta name="description" content="Cổng game 2 người chơi mượt mà: Lửa &amp; Nước 16 màn, Hải Chiến mô phỏng tàu thật, Đấu Tăng Neon, Khúc Côn Cầu Neon, Cờ Caro 15×15, Cờ Lật Othello." />
+  <meta name="description" content="Cổng game 2 người đồ họa sắc nét: Lửa &amp; Nước 16 màn, Hải Chiến mô phỏng tàu thật, Đấu Tăng Neon, Khúc Côn Cầu Neon, Cờ Caro 15×15, Cờ Lật Othello." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234f46e5'/%3E%3Cpath d='M10 24V12l8 6-8 6z' fill='%23fb923c'/%3E%3Cpath d='M26 24V12l-8 6 8 6z' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- ANIMATED AMBIENT BACKDROP -->
   <div class="bg-ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
     <div class="bg-grid"></div>
+    <div class="bg-stars"></div>
   </div>
 
   <!-- TOP NAVIGATION -->
@@ -25,9 +28,9 @@
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
             <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
-            <path d="M11 23V13L18 18L11 23Z" fill="#fff"/>
-            <path d="M25 23V13L18 18L25 23Z" fill="#7dd3fc"/>
-            <circle cx="18" cy="18" r="2.2" fill="#fde047"/>
+            <path d="M10.5 23.5V12.5L18 18L10.5 23.5Z" fill="#fff"/>
+            <path d="M25.5 23.5V12.5L18 18L25.5 23.5Z" fill="#7dd3fc"/>
+            <circle cx="18" cy="18" r="2.4" fill="#fde047"/>
             <defs>
               <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#f97316"/>
@@ -46,7 +49,7 @@
       <div class="topbar-center" id="topbar-center">
         <!-- Quick Join Bar on Hub -->
         <div class="quick-join" id="hub-quick-join">
-          <span class="quick-join-dot"></span>
+          <span class="quick-join-dot" aria-hidden="true"></span>
           <input
             type="text"
             id="quick-room-input"
@@ -57,7 +60,10 @@
             placeholder="Nhập mã 6 ký tự..."
             aria-label="Nhập mã phòng 6 ký tự"
           />
-          <button type="button" id="btn-quick-join" class="btn-quick-join">Vào phòng</button>
+          <button type="button" id="btn-quick-join" class="btn-quick-join">
+            <svg viewBox="0 0 18 18" fill="none"><path d="M3.5 9h10m0 0L9.5 5m4 4l-4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Vào phòng</span>
+          </button>
         </div>
 
         <!-- In-game HUD context -->
@@ -82,8 +88,8 @@
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-on"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-off" class="hidden"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 8l4 4m0-4l-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button type="button" class="icon-btn" id="btn-keys" title="Phím tắt (K)">
-          <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="5" width="15" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 8.5h1M8.5 8.5h1M11.5 8.5h1M14.5 8.5h0.5M6 11.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <button type="button" class="icon-btn" id="btn-keys" title="Hướng dẫn điều khiển">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="M8.3 7.8a1.8 1.8 0 0 1 3.4.7c0 1.2-1.7 1.5-1.7 2.6M10 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
         <button type="button" class="icon-btn" id="btn-fullscreen" title="Toàn màn hình (F)">
           <svg viewBox="0 0 20 20" fill="none"><path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -95,41 +101,33 @@
   <!-- HUB VIEW -->
   <main class="hub-view" id="hub-view">
     <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-copy">
-        <div class="hero-kicker">
-          <span class="pulse-dot"></span>
-          <span>6 tựa game chọn lọc · Khung chơi lớn sắc nét</span>
-        </div>
-        <h1>Đấu trí &amp; hành động mượt mà trên <span>1 máy, 2 máy hoặc Đấu máy</span></h1>
+        <h1>Không gian giải trí <span>cho hai người &amp; đấu máy</span></h1>
         <p class="hero-desc">
-          Chạm vào bất kỳ trò chơi nào để vào thẳng trận <strong>Đấu máy (AI)</strong>, hoặc chọn nhanh chế độ <strong>1 máy</strong> / <strong>2 máy</strong> ngay dưới mỗi thẻ game.
+          Mở là chơi ngay trên trình duyệt — so tài cùng bạn bè trên một máy, ghép phòng từ xa qua mã 6 ký tự, hoặc thử sức với AI.
         </p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-pill">
-          <strong>6</strong>
-          <span>Trò chơi</span>
-        </div>
-        <div class="stat-pill">
-          <strong>16</strong>
-          <span>Màn Lửa &amp; Nước</span>
-        </div>
-        <div class="stat-pill">
-          <strong>P2P</strong>
-          <span>2 máy Online</span>
-        </div>
       </div>
     </section>
 
     <section class="filter-row" aria-label="Lọc thể loại">
       <div class="filter-pills" id="hub-filters">
-        <button type="button" class="filter-pill active" data-cat="all">Tất cả <span>6</span></button>
-        <button type="button" class="filter-pill" data-cat="coop">Hợp tác <span>1</span></button>
-        <button type="button" class="filter-pill" data-cat="action">Hành động <span>2</span></button>
-        <button type="button" class="filter-pill" data-cat="strategy">Chiến thuật <span>3</span></button>
-      </div>
-      <div class="hub-hint">
-        <kbd>←</kbd><kbd>→</kbd> chọn game · <kbd>Enter</kbd> chơi ngay
+        <button type="button" class="filter-pill active" data-cat="all">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          Tất cả <span>6</span>
+        </button>
+        <button type="button" class="filter-pill" data-cat="coop">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5C9 2.5 13 6.2 13 10a4 4 0 0 1-8 0c0-3.8 4-7.5 4-7.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Hợp tác <span>1</span>
+        </button>
+        <button type="button" class="filter-pill" data-cat="action">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M10 2L4.5 10H9l-1 6 5.5-8H9l1-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Hành động <span>2</span>
+        </button>
+        <button type="button" class="filter-pill" data-cat="strategy">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 2.5v4.3c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V5L9 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Chiến thuật <span>3</span>
+        </button>
       </div>
     </section>
 
@@ -216,30 +214,29 @@
 
       <div class="online-error hidden" id="online-error"></div>
       <div class="online-tip">
-        Mẹo: Mở 2 tab trình duyệt để thử kết nối 2 máy ngay trên máy tính, hoặc gửi link phòng cho bạn bè trên điện thoại/máy khác.
+        Mẹo: Mở 2 tab trình duyệt khác nhau để thử kết nối 2 máy ngay trên cùng máy tính, hoặc gửi link phòng cho bạn bè.
       </div>
     </div>
   </div>
 
-  <!-- KEYBOARD SHORTCUTS MODAL -->
+  <!-- CONCISE CONTROLS MODAL -->
   <div class="modal-backdrop hidden" id="keys-modal" role="dialog" aria-modal="true">
     <div class="modal-card keys-card">
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow">ĐIỀU KHIỂN NHANH</span>
-          <h2>Phím tắt toàn hệ thống</h2>
+          <span class="modal-eyebrow">HƯỚNG DẪN NHANH</span>
+          <h2>Điều khiển gọn nhẹ</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-keys" aria-label="Đóng">✕</button>
       </div>
       <div class="keys-list">
-        <div class="keys-row"><span>Quay về Trang chủ / Đóng hộp thoại</span><kbd>Esc</kbd></div>
+        <div class="keys-row"><span>Về Trang chủ / Đóng hộp thoại</span><kbd>Esc</kbd></div>
         <div class="keys-row"><span>Chơi lại ván / màn hiện tại</span><kbd>R</kbd></div>
-        <div class="keys-row"><span>Bật / Tắt âm thanh</span><kbd>M</kbd></div>
-        <div class="keys-row"><span>Toàn màn hình</span><kbd>F</kbd></div>
-        <div class="keys-row"><span>Lửa &amp; Nước — Lửa / Nước / Đổi màn</span><span><kbd>←→↑</kbd> · <kbd>ADW</kbd> · <kbd>[</kbd><kbd>]</kbd></span></div>
-        <div class="keys-row"><span>Hải Chiến — Xoay tàu khi xếp đội hình</span><span><kbd>R</kbd> / <kbd>Space</kbd> / Chuột phải</span></div>
-        <div class="keys-row"><span>Đấu Tăng Neon — 1 máy (P1 / P2)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="keys-row"><span>Khúc Côn Cầu — 1 máy (hoặc kéo chuột/chạm)</span><span><kbd>WASD</kbd> &amp; <kbd>Mũi tên</kbd></span></div>
+        <div class="keys-row"><span>Âm thanh / Toàn màn hình</span><span><kbd>M</kbd> · <kbd>F</kbd></span></div>
+        <div class="keys-row"><span>Hải Chiến — Đặt tàu &amp; Xoay tàu</span><span><strong>Chuột trái</strong> · <strong>Chuột phải</strong></span></div>
+        <div class="keys-row"><span>Lửa &amp; Nước (1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
+        <div class="keys-row"><span>Đấu Tăng Neon (1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Khúc Côn Cầu Neon</span><span>Kéo chuột / Chạm (hoặc <kbd>WASD</kbd> &amp; <kbd>Mũi tên</kbd>)</span></div>
       </div>
     </div>
   </div>
