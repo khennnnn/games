@@ -4,7 +4,6 @@
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
   var activeCategory = 'all';
-  var selectedIdx = 0;
   var currentGameId = null;
   var currentMode = null;
   var currentInstance = null;
@@ -68,44 +67,46 @@
 
   function renderHub() {
     var list = filteredGames();
-    if (selectedIdx >= list.length) selectedIdx = 0;
-
     gamesGrid.innerHTML = '';
+
     list.forEach(function (g, idx) {
       var card = document.createElement('article');
-      card.className = 'game-card' + (idx === selectedIdx ? ' selected' : '');
+      card.className = 'game-card';
+      card.style.setProperty('--card-accent', g.accent);
+      card.style.animationDelay = (idx * 45) + 'ms';
       card.tabIndex = 0;
-      card.dataset.gameId = g.id;
 
       var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
-      var topBadge = g.hasAI
-        ? '<span class="card-badge auto-ai">Click: Đấu máy (AI)</span>'
-        : '<span class="card-badge coop-tag">Hợp tác 2 người</span>';
+      var miniIcon = DuoArena.ICONS[g.id] || '';
 
       var modesHtml = g.modes.map(function (mId) {
         var m = DuoArena.MODES[mId];
         var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
-        return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '">' + m.label + '</button>';
+        return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '">' + m.icon + '<span>' + m.label + '</span></button>';
       }).join('');
 
       card.innerHTML =
         '<div class="card-art">' + artHtml +
-          '<div class="card-badges"><span class="card-badge">' + g.subtitle + '</span>' + topBadge + '</div>' +
+          '<div class="card-play-overlay"><span class="card-play-chip">' + DuoArena.ICONS.play + '<span>' + (g.hasAI ? 'Đấu máy ngay' : 'Chơi ngay') + '</span></span></div>' +
         '</div>' +
         '<div class="card-body">' +
-          '<div class="card-title-row"><h3>' + g.title + '</h3><span class="card-cat">' + g.categoryLabel + '</span></div>' +
+          '<div class="card-title-row">' +
+            '<div class="card-title-left"><span class="card-mini-icon">' + miniIcon + '</span><h3>' + g.title + '</h3></div>' +
+            '<span class="card-cat">' + g.categoryLabel + '</span>' +
+          '</div>' +
           '<p class="card-desc">' + g.desc + '</p>' +
           '<div class="card-modes">' + modesHtml + '</div>' +
         '</div>';
 
       card.addEventListener('click', function () {
-        selectedIdx = idx; DuoArena.SFX.click();
+        DuoArena.SFX.click();
         launchGame(g.id, g.defaultMode);
       });
 
       card.querySelectorAll('[data-launch-mode]').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
-          e.stopPropagation(); selectedIdx = idx; DuoArena.SFX.click();
+          e.stopPropagation();
+          DuoArena.SFX.click();
           launchGame(g.id, btn.dataset.launchMode);
         });
       });
@@ -139,10 +140,11 @@
   function renderIngameModeSwitch(meta, activeMode) {
     ingameModeSwitch.innerHTML = meta.modes.map(function (mId) {
       var m = DuoArena.MODES[mId];
-      return '<button type="button" class="mode-switch-btn' + (mId === activeMode ? ' active' : '') + '" data-sw="' + mId + '">' + m.label + '</button>';
+      return '<button type="button" class="mode-switch-btn' + (mId === activeMode ? ' active' : '') + '" data-sw="' + mId + '">' + m.icon + '<span>' + m.label + '</span></button>';
     }).join('');
     ingameModeSwitch.querySelectorAll('[data-sw]').forEach(function (btn) {
       btn.onclick = function () {
+        btn.blur();
         var targetMode = btn.dataset.sw;
         if (targetMode === currentMode && targetMode !== 'online') return;
         DuoArena.SFX.click();
@@ -163,6 +165,7 @@
     btnIngameRestart.classList.remove('hidden');
 
     ingameDot.style.background = meta.accent;
+    ingameDot.style.color = meta.accent;
     ingameTitle.textContent = meta.title;
     renderIngameModeSwitch(meta, mode);
 
@@ -282,10 +285,10 @@
   btnQuickJoin.onclick = doQuickJoin;
   quickRoomInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doQuickJoin(); } });
 
-  /* GLOBAL CONTROLS & KEYBOARD SHORTCUTS */
+  /* GLOBAL CONTROLS & STREAMLINED SHORTCUTS (Esc / R / M / F) */
   filtersEl.querySelectorAll('[data-cat]').forEach(function (btn) {
     btn.onclick = function () {
-      activeCategory = btn.dataset.cat; selectedIdx = 0;
+      activeCategory = btn.dataset.cat;
       filtersEl.querySelectorAll('[data-cat]').forEach(function (b) { b.classList.toggle('active', b === btn); });
       DuoArena.SFX.click(); renderHub();
     };
@@ -294,6 +297,7 @@
   document.getElementById('btn-brand-home').onclick = function () { DuoArena.SFX.click(); showHub(); };
   document.getElementById('btn-back-hub').onclick = function () { DuoArena.SFX.click(); showHub(); };
   btnIngameRestart.onclick = function () {
+    btnIngameRestart.blur();
     if (currentInstance && typeof currentInstance.restart === 'function') { DuoArena.SFX.click(); currentInstance.restart(); }
   };
   document.getElementById('btn-sound').onclick = function () {
@@ -320,24 +324,11 @@
     }
     if (typing) return;
 
-    // Let active game intercept contextual keys (e.g., R / Space rotates ship in Battleship placement!)
-    if (currentInstance && typeof currentInstance.handlesKey === 'function' && currentInstance.handlesKey(e)) {
-      return;
-    }
-
     var k = e.key.toLowerCase();
     if (k === 'm') { DuoArena.SFX.toggleMute(); return; }
-    if (k === 'k') { keysModal.classList.toggle('hidden'); return; }
     if (k === 'f') { document.getElementById('btn-fullscreen').click(); return; }
     if (k === 'r' && currentInstance && typeof currentInstance.restart === 'function') {
-      currentInstance.restart(); return;
-    }
-
-    if (!currentGameId && onlineModal.classList.contains('hidden') && keysModal.classList.contains('hidden')) {
-      var list = filteredGames();
-      if (e.key === 'ArrowRight') { selectedIdx = (selectedIdx + 1) % list.length; renderHub(); }
-      else if (e.key === 'ArrowLeft') { selectedIdx = (selectedIdx - 1 + list.length) % list.length; renderHub(); }
-      else if (e.key === 'Enter' && list[selectedIdx]) { launchGame(list[selectedIdx].id, list[selectedIdx].defaultMode); }
+      currentInstance.restart();
     }
   });
 

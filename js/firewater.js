@@ -840,21 +840,36 @@
         }
       });
 
-      // Doors
+      // Ambient temple motes
+      var thGlow = (THEMES[lv.theme] || THEMES[0]).glow;
+      ctx.save();
+      ctx.fillStyle = thGlow;
+      for (var am = 0; am < 14; am++) {
+        var mx = ((am * 197 + now * 0.014) % (W - 80)) + 40;
+        var my = ((am * 131 - now * 0.018) % (H - 80) + (H - 80)) % (H - 80) + 40;
+        ctx.globalAlpha = 0.16 + 0.12 * Math.sin(now * 0.003 + am);
+        ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // Doors (illuminate when matching character enters)
       lv.doors.forEach(function (d) {
         var col = d.kind === 'fire' ? '#f97316' : '#38bdf8';
-        ctx.fillStyle = d.kind === 'fire' ? '#2c1210' : '#0b2233';
+        var lit = (d.kind === 'fire' && fire && fire.inDoor) || (d.kind === 'water' && water && water.inDoor);
+        ctx.save();
+        if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 22; }
+        ctx.fillStyle = lit ? (d.kind === 'fire' ? '#5c1f12' : '#0c3b59') : (d.kind === 'fire' ? '#2c1210' : '#0b2233');
         ctx.strokeStyle = col;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = lit ? 4 : 3;
         ctx.beginPath();
         ctx.roundRect(d.x, d.y, d.w, d.h, [12, 12, 0, 0]);
         ctx.fill();
         ctx.stroke();
-        // Emblem inside door
-        ctx.fillStyle = col;
+        ctx.fillStyle = lit ? '#fde047' : col;
         ctx.beginPath();
-        ctx.arc(d.x + d.w / 2, d.y + 28, 7, 0, Math.PI * 2);
+        ctx.arc(d.x + d.w / 2, d.y + 28, lit ? 9 : 7, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       });
 
       // Portals
@@ -1091,9 +1106,9 @@
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', resizeCanvas);
 
-    container.querySelector('#fw-btn-levels').onclick = showLevelPicker;
-    container.querySelector('#fw-btn-prev').onclick = function () { if (!isGuest) loadLevel(lvIdx - 1, true); };
-    container.querySelector('#fw-btn-next').onclick = function () { if (!isGuest) loadLevel(lvIdx + 1, true); };
+    container.querySelector('#fw-btn-levels').onclick = function (e) { e.currentTarget.blur(); showLevelPicker(); };
+    container.querySelector('#fw-btn-prev').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx - 1, true); };
+    container.querySelector('#fw-btn-next').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx + 1, true); };
 
     // Touch buttons
     container.querySelectorAll('[data-tk]').forEach(function (btn) {

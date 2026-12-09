@@ -3,8 +3,11 @@
 
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
+  var SVG_X = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke="#fb7185" stroke-width="3.6" stroke-linecap="round"/></svg>';
+  var SVG_O = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#38bdf8" stroke-width="3.4"/></svg>';
+
   /* =========================================================================
-     1. CỜ CARO 15×15 (BÀN LỚN SẮC NÉT · AI · 1 MÁY · 2 MÁY ONLINE)
+     1. CỜ CARO 15×15 (BÀN LỚN · QUÂN SVG PHÁT SÁNG · AI · 1 MÁY · 2 MÁY)
      ========================================================================= */
   DuoArena.createCaroGame = function (container, options) {
     var mode = options.mode || 'ai';
@@ -12,8 +15,7 @@
     var myMark = mode === 'online' ? (netRole === 'host' ? 1 : 2) : 1;
 
     var N = 15;
-    var STARS = { 52: 1, 56: 1, 112: 1, 168: 1, 172: 1 }; // (3,7)? Let's use classic (3,3),(3,11),(7,7),(11,3),(11,11)
-    STARS = {};
+    var STARS = {};
     [[3,3],[3,11],[7,7],[11,3],[11,11]].forEach(function (p) { STARS[p[0] * N + p[1]] = true; });
 
     var grid = new Array(N * N).fill(0);
@@ -28,6 +30,7 @@
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm active" id="cr-rule">Luật chặn 2 đầu: BẬT</button>' +
             '<span class="pill-stat">X: ' + (mode === 'online' ? 'Chủ phòng' : 'P1') + ' · O: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="cr-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
         '<div class="caro-wrap"><div class="caro-board" id="cr-board"></div></div>' +
@@ -36,6 +39,23 @@
     var statusEl = container.querySelector('#cr-status');
     var boardEl = container.querySelector('#cr-board');
     var ruleBtn = container.querySelector('#cr-rule');
+    var rematchBtn = container.querySelector('#cr-rematch');
+
+    // Stable 225 buttons built ONCE
+    var cells = [];
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < N * N; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'caro-cell' + (STARS[i] ? ' star' : '');
+      btn.dataset.idx = String(i);
+      cells.push(btn); frag.appendChild(btn);
+    }
+    boardEl.appendChild(frag);
+    boardEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.caro-cell');
+      if (!b || b.disabled) return;
+      playCell(Number(b.dataset.idx), false);
+    });
 
     function checkWinAt(idx, p) {
       var r = Math.floor(idx / N), c = idx % N;
@@ -114,16 +134,17 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 210);
+        aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 200);
       }
     }
 
     function render() {
+      rematchBtn.classList.toggle('hidden', !winner);
       if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ! Nhấn R để đánh ván mới.'; statusEl.className = 'status-banner';
+        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
       } else if (winner) {
         var t = winner === 1 ? (mode === 'ai' ? 'Bạn (X) đã chiến thắng!' : 'X chiến thắng!') : (mode === 'ai' ? 'AI (O) đã chiến thắng!' : 'O chiến thắng!');
-        statusEl.textContent = t + ' · Nhấn R để chơi lại'; statusEl.className = 'status-banner win';
+        statusEl.textContent = t; statusEl.className = 'status-banner win';
       } else {
         statusEl.textContent = mode === 'online'
           ? (turn === myMark ? 'Lượt của bạn (' + (myMark === 1 ? 'X' : 'O') + ')' : 'Đang chờ đối thủ...')
@@ -132,16 +153,12 @@
       }
       var winSet = {};
       winLine.forEach(function (i) { winSet[i] = true; });
-      boardEl.innerHTML = '';
       for (var i = 0; i < N * N; i++) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        var v = grid[i];
-        btn.className = 'caro-cell' + (STARS[i] ? ' star' : '') + (v === 1 ? ' x' : (v === 2 ? ' o' : '')) + (i === lastIdx ? ' last' : '') + (winSet[i] ? ' win' : '');
-        btn.textContent = v === 1 ? 'X' : (v === 2 ? 'O' : '');
-        if (v !== 0 || winner) btn.disabled = true;
-        else (function (idx) { btn.onclick = function () { playCell(idx, false); }; })(i);
-        boardEl.appendChild(btn);
+        var v = grid[i], cell = cells[i];
+        cell.className = 'caro-cell' + (STARS[i] ? ' star' : '') + (v === 1 ? ' x' : (v === 2 ? ' o' : '')) + (i === lastIdx ? ' last' : '') + (winSet[i] ? ' win' : '');
+        var wantSvg = v === 1 ? SVG_X : (v === 2 ? SVG_O : '');
+        if (cell.dataset.v !== String(v)) { cell.innerHTML = wantSvg; cell.dataset.v = String(v); }
+        cell.disabled = v !== 0 || !!winner;
       }
     }
 
@@ -153,11 +170,12 @@
     }
 
     ruleBtn.onclick = function () {
-      blockRule = !blockRule;
+      ruleBtn.blur(); blockRule = !blockRule;
       ruleBtn.classList.toggle('active', blockRule);
       ruleBtn.textContent = 'Luật chặn 2 đầu: ' + (blockRule ? 'BẬT' : 'TẮT');
       DuoArena.SFX.click();
     };
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -175,7 +193,7 @@
   };
 
   /* =========================================================================
-     2. CỜ LẬT OTHELLO (NEW · BÀN LỚN 8×8 · AI CHIẾN THUẬT · 1 MÁY · 2 MÁY)
+     2. CỜ LẬT OTHELLO (BÀN LỚN 8×8 · GỢI Ý SỐ QUÂN LẬT · AI · 1 MÁY · 2 MÁY)
      ========================================================================= */
   DuoArena.createOthelloGame = function (container, options) {
     var mode = options.mode || 'ai';
@@ -195,8 +213,7 @@
     ];
 
     var board = new Array(64).fill(0);
-    var turn = 1; // 1=Black, 2=White
-    var winner = 0, lastIdx = -1;
+    var turn = 1, winner = 0, lastIdx = -1;
     var aiTimer = null;
 
     container.innerHTML =
@@ -204,8 +221,9 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="ot-status">Lượt Quân Đen</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat">⚫ Đen (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="ot-b">2</strong></span>' +
-            '<span class="pill-stat">⚪ Trắng (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="ot-w">2</strong></span>' +
+            '<span class="pill-stat">Đen (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="ot-b">2</strong></span>' +
+            '<span class="pill-stat">Trắng (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="ot-w">2</strong></span>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="ot-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
         '<div class="othello-wrap">' +
@@ -223,11 +241,25 @@
     var wEl = container.querySelector('#ot-w');
     var barB = container.querySelector('#ot-bar-b');
     var barW = container.querySelector('#ot-bar-w');
+    var rematchBtn = container.querySelector('#ot-rematch');
+
+    var cells = [];
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 64; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'othello-cell'; btn.dataset.idx = String(i);
+      cells.push(btn); frag.appendChild(btn);
+    }
+    boardEl.appendChild(frag);
+    boardEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.othello-cell');
+      if (!b || b.disabled) return;
+      playMove(Number(b.dataset.idx), false);
+    });
 
     function initBoard() {
       board = new Array(64).fill(0);
-      board[27] = 2; board[28] = 1;
-      board[35] = 1; board[36] = 2;
+      board[27] = 2; board[28] = 1; board[35] = 1; board[36] = 2;
       turn = 1; winner = 0; lastIdx = -1;
     }
 
@@ -236,9 +268,7 @@
       var r = Math.floor(idx / 8), c = idx % 8, opp = p === 1 ? 2 : 1, flips = [];
       for (var d = 0; d < 8; d++) {
         var dr = DIRS[d][0], dc = DIRS[d][1], rr = r + dr, cc = c + dc, line = [];
-        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === opp) {
-          line.push(rr * 8 + cc); rr += dr; cc += dc;
-        }
+        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === opp) { line.push(rr * 8 + cc); rr += dr; cc += dc; }
         if (line.length > 0 && rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === p) {
           for (var k = 0; k < line.length; k++) flips.push(line[k]);
         }
@@ -257,37 +287,25 @@
 
     function evalOthello(b) {
       var sc = 0;
-      for (var i = 0; i < 64; i++) {
-        if (b[i] === 2) sc += WEIGHTS[i];
-        else if (b[i] === 1) sc -= WEIGHTS[i];
-      }
+      for (var i = 0; i < 64; i++) { if (b[i] === 2) sc += WEIGHTS[i]; else if (b[i] === 1) sc -= WEIGHTS[i]; }
       sc += (getValidMoves(b, 2).length - getValidMoves(b, 1).length) * 6;
       return sc;
     }
 
     function minimax(b, depth, alpha, beta, maximizing) {
-      var p = maximizing ? 2 : 1;
-      var moves = getValidMoves(b, p);
+      var p = maximizing ? 2 : 1, moves = getValidMoves(b, p);
       if (depth === 0 || (moves.length === 0 && getValidMoves(b, p === 1 ? 2 : 1).length === 0)) {
         return { idx: -1, score: evalOthello(b) };
       }
-      if (moves.length === 0) {
-        return minimax(b, depth - 1, alpha, beta, !maximizing);
-      }
+      if (moves.length === 0) return minimax(b, depth - 1, alpha, beta, !maximizing);
       var best = { idx: moves[0].idx, score: maximizing ? -Infinity : Infinity };
       for (var i = 0; i < moves.length; i++) {
-        var mv = moves[i];
-        var nb = b.slice();
+        var mv = moves[i], nb = b.slice();
         nb[mv.idx] = p;
         for (var k = 0; k < mv.flips.length; k++) nb[mv.flips[k]] = p;
         var res = minimax(nb, depth - 1, alpha, beta, !maximizing);
-        if (maximizing) {
-          if (res.score > best.score) best = { idx: mv.idx, score: res.score };
-          alpha = Math.max(alpha, best.score);
-        } else {
-          if (res.score < best.score) best = { idx: mv.idx, score: res.score };
-          beta = Math.min(beta, best.score);
-        }
+        if (maximizing) { if (res.score > best.score) best = { idx: mv.idx, score: res.score }; alpha = Math.max(alpha, best.score); }
+        else { if (res.score < best.score) best = { idx: mv.idx, score: res.score }; beta = Math.min(beta, best.score); }
         if (alpha >= beta) break;
       }
       return best;
@@ -328,25 +346,23 @@
         aiTimer = setTimeout(function () {
           var pick = minimax(board, 3, -Infinity, Infinity, true).idx;
           if (pick >= 0) playMove(pick, true);
-        }, 320);
+        }, 300);
       }
     }
 
     function render() {
       var cnt = countDiscs();
-      bEl.textContent = String(cnt.b);
-      wEl.textContent = String(cnt.w);
+      bEl.textContent = String(cnt.b); wEl.textContent = String(cnt.w);
       var tot = Math.max(1, cnt.b + cnt.w);
       barB.style.width = ((cnt.b / tot) * 100).toFixed(1) + '%';
       barW.style.width = ((cnt.w / tot) * 100).toFixed(1) + '%';
+      rematchBtn.classList.toggle('hidden', !winner);
 
       if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ (' + cnt.b + ' - ' + cnt.w + ')! Nhấn R để đánh ván mới.';
-        statusEl.className = 'status-banner';
+        statusEl.textContent = 'Hòa cờ (' + cnt.b + ' - ' + cnt.w + ')!'; statusEl.className = 'status-banner';
       } else if (winner) {
         var wt = winner === 1 ? (mode === 'ai' ? 'Bạn (Đen) thắng!' : 'Quân Đen thắng!') : (mode === 'ai' ? 'AI (Trắng) thắng!' : 'Quân Trắng thắng!');
-        statusEl.textContent = wt + ' (' + cnt.b + ' - ' + cnt.w + ') · Nhấn R để chơi lại';
-        statusEl.className = 'status-banner win';
+        statusEl.textContent = wt + ' (' + cnt.b + ' - ' + cnt.w + ')'; statusEl.className = 'status-banner win';
       } else {
         statusEl.textContent = mode === 'online'
           ? (turn === myNum ? 'Lượt của bạn (' + (myNum === 1 ? 'Đen' : 'Trắng') + ')' : 'Đang chờ đối thủ...')
@@ -355,34 +371,33 @@
       }
 
       var canInteract = !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === myNum));
-      var validSet = {};
+      var validMap = {};
       if (canInteract) {
-        getValidMoves(board, turn).forEach(function (m) { validSet[m.idx] = true; });
+        getValidMoves(board, turn).forEach(function (m) { validMap[m.idx] = m.flips.length; });
       }
 
-      boardEl.innerHTML = '';
       for (var i = 0; i < 64; i++) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        var v = board[i];
-        btn.className = 'othello-cell' + (validSet[i] ? ' valid' : '') + (i === lastIdx ? ' last' : '');
-        if (v === 1) btn.innerHTML = '<span class="othello-disc black"></span>';
-        else if (v === 2) btn.innerHTML = '<span class="othello-disc white"></span>';
-        if (validSet[i]) {
-          (function (idx) { btn.onclick = function () { playMove(idx, false); }; })(i);
-        } else {
-          btn.disabled = true;
+        var cell = cells[i], v = board[i], flCnt = validMap[i] || 0;
+        cell.className = 'othello-cell' + (flCnt ? ' valid' : '') + (i === lastIdx ? ' last' : '');
+        var sig = v + ':' + flCnt;
+        if (cell.dataset.sig !== sig) {
+          if (v === 1) cell.innerHTML = '<span class="othello-disc black"></span>';
+          else if (v === 2) cell.innerHTML = '<span class="othello-disc white"></span>';
+          else if (flCnt) cell.innerHTML = '<span class="othello-hint">+' + flCnt + '</span>';
+          else cell.innerHTML = '';
+          cell.dataset.sig = sig;
         }
-        boardEl.appendChild(btn);
+        cell.disabled = !flCnt;
       }
     }
 
     function restart(broadcast) {
       if (aiTimer) clearTimeout(aiTimer);
-      initBoard();
-      render();
+      initBoard(); render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ot_restart' });
     }
+
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
