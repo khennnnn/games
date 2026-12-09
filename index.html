@@ -13,7 +13,7 @@
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     body {
       margin: 0; padding: 0;
-      background: radial-gradient(circle at 50% 15%, #161b2a 0%, #07090f 85%);
+      background: radial-gradient(circle at 50% 10%, #161c2e 0%, #06080e 85%);
       color: #f1f5f9;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -24,22 +24,21 @@
     #game-wrapper {
       position: relative;
       width: 100%;
-      max-width: 1280px;
-      aspect-ratio: 16 / 9;
-      max-height: calc(100vh - 16px);
+      max-width: 1360px;
+      aspect-ratio: 17 / 10;
+      max-height: calc(100vh - 12px);
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0,0,0,0.92), 0 0 0 1.5px rgba(255,255,255,0.12);
-      background: #0b0e17;
+      background: #0a0d16;
     }
     canvas#gameCanvas {
       display: block;
       width: 100%;
       height: 100%;
-      image-rendering: -webkit-optimize-contrast;
     }
     .glass-panel {
-      background: rgba(11, 15, 25, 0.92);
+      background: rgba(10, 14, 24, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -48,14 +47,14 @@
     .btn-fire {
       background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
       box-shadow: 0 4px 14px rgba(220,38,38,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
-      transition: transform 0.12s ease, filter 0.12s ease;
+      transition: transform 0.1s ease, filter 0.1s ease, box-shadow 0.1s ease;
     }
     .btn-fire:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-fire:active { transform: translateY(1px); }
     .btn-water {
       background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
       box-shadow: 0 4px 14px rgba(37,99,235,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
-      transition: transform 0.12s ease, filter 0.12s ease;
+      transition: transform 0.1s ease, filter 0.1s ease, box-shadow 0.1s ease;
     }
     .btn-water:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-water:active { transform: translateY(1px); }
@@ -63,15 +62,28 @@
       background: linear-gradient(180deg, #273042 0%, #171d29 100%);
       border: 1px solid rgba(255,255,255,0.14);
       box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-      transition: all 0.12s ease;
+      transition: all 0.1s ease;
     }
     .btn-stone:hover { background: linear-gradient(180deg, #333e54 0%, #1f2636 100%); border-color: rgba(255,255,255,0.28); }
     .btn-stone:active { transform: translateY(1px); }
-    .kbd-key {
+    .kbd-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 24px; height: 24px; padding: 0 5px; border-radius: 5px;
-      background: #1e293b; border: 1px solid #475569; border-bottom-width: 2.5px;
-      font-size: 11px; font-weight: 700; color: #f8fafc;
+      padding: 1px 5px; border-radius: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; font-weight: 700; color: #fde68a;
+      line-height: 1.3;
+    }
+    .kbd-focus {
+      outline: none !important;
+      box-shadow: 0 0 0 2.5px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.55) !important;
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .chapter-tab.active {
+      background: linear-gradient(135deg, rgba(245,158,11,0.26), rgba(234,88,12,0.26));
+      border-color: #f59e0b; color: #fde68a;
     }
     .touch-btn {
       width: 50px; height: 50px; border-radius: 50%;
@@ -80,22 +92,18 @@
       touch-action: none; transition: transform 0.08s ease;
     }
     .touch-btn:active, .touch-btn.active { transform: scale(0.9); filter: brightness(1.25); }
-    .chapter-tab.active {
-      background: linear-gradient(135deg, rgba(245,158,11,0.26), rgba(234,88,12,0.26));
-      border-color: #f59e0b; color: #fde68a;
-    }
   </style>
 </head>
-<body class="p-1.5 sm:p-2">
+<body class="p-1 sm:p-2">
 
   <div id="game-wrapper">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- HUD GỌN GÀNG, SẮC NÉT -->
-    <div id="hud" class="hidden absolute top-0 left-0 right-0 p-2 sm:p-2.5 flex items-center justify-between pointer-events-none z-10">
+    <!-- HUD GỌN GÀNG, HUY HIỆU PHÍM TẮT -->
+    <div id="hud" class="hidden absolute top-0 left-0 right-0 p-2 flex items-center justify-between pointer-events-none z-10">
       <div class="flex items-center gap-2 pointer-events-auto">
         <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm">
-          <span id="hud-level-name" class="font-bold text-amber-300 truncate max-w-[160px] sm:max-w-[260px]">Màn 1</span>
+          <span id="hud-level-name" class="font-bold text-amber-300 truncate max-w-[160px] sm:max-w-[270px]">Màn 1</span>
           <span class="text-slate-600">|</span>
           <span class="font-mono font-bold text-slate-100" id="hud-timer">00:00</span>
         </div>
@@ -117,14 +125,25 @@
       </div>
 
       <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button id="btn-toggle-touch" class="btn-stone px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200" title="Phím cảm ứng">📱</button>
-        <button id="btn-toggle-sound" class="btn-stone px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200" title="Âm thanh">🔊</button>
-        <button id="btn-restart" class="btn-stone px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200" title="Chơi lại (R)">↻ <span class="hidden sm:inline">R</span></button>
-        <button id="btn-pause" class="btn-stone px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200" title="Menu (Esc)">☰</button>
+        <button id="btn-hud-keys" class="btn-stone px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1" title="Phím tắt (K)">
+          ⌨ <span class="kbd-badge hidden sm:inline">K</span>
+        </button>
+        <button id="btn-hud-fs" class="btn-stone px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1" title="Toàn màn hình (F)">
+          ⛶ <span class="kbd-badge hidden sm:inline">F</span>
+        </button>
+        <button id="btn-hud-sound" class="btn-stone px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1" title="Âm thanh (M)">
+          <span id="hud-sound-icon">🔊</span> <span class="kbd-badge hidden sm:inline">M</span>
+        </button>
+        <button id="btn-hud-restart" class="btn-stone px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1" title="Chơi lại (R)">
+          ↻ <span class="kbd-badge hidden sm:inline">R</span>
+        </button>
+        <button id="btn-hud-pause" class="btn-stone px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1" title="Tạm dừng (Esc)">
+          ☰ <span class="kbd-badge hidden sm:inline">Esc</span>
+        </button>
       </div>
     </div>
 
-    <!-- PHÍM CẢM ỨNG MOBILE -->
+    <!-- PHÍM CẢM ỨNG MOBILE (TỰ ẨN TRÊN DESKTOP) -->
     <div id="touch-controls" class="hidden absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between pointer-events-none z-10">
       <div id="touch-left-group" class="flex items-center gap-2 pointer-events-auto">
         <button data-ctrl="p2-left" class="touch-btn bg-cyan-500/30 border-2 border-cyan-400/80 text-cyan-100">◀</button>
@@ -138,7 +157,7 @@
       </div>
     </div>
 
-    <!-- MENU CHÍNH TỐI GIẢN -->
+    <!-- MENU CHÍNH -->
     <div id="screen-menu" class="absolute inset-0 flex flex-col items-center justify-center p-4 bg-slate-950/65 backdrop-blur-[2px] z-20">
       <div class="text-center mb-6">
         <h1 class="font-temple text-4xl sm:text-6xl font-black tracking-wide drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
@@ -152,43 +171,48 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-lg justify-center mb-2.5">
-        <button id="menu-btn-local" class="btn-fire flex-1 py-3 px-5 rounded-xl font-bold text-white text-sm sm:text-base">
-          Chơi 1 Máy
+        <button id="menu-btn-local" data-nav="menu" class="btn-fire flex-1 py-3 px-5 rounded-xl font-bold text-white text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>Chơi 1 Máy</span> <span class="kbd-badge">1</span>
         </button>
-        <button id="menu-btn-online" class="btn-water flex-1 py-3 px-5 rounded-xl font-bold text-white text-sm sm:text-base">
-          Chơi 2 Máy Online
+        <button id="menu-btn-online" data-nav="menu" class="btn-water flex-1 py-3 px-5 rounded-xl font-bold text-white text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>Chơi 2 Máy Online</span> <span class="kbd-badge">2</span>
         </button>
       </div>
 
-      <button id="menu-btn-levels" class="btn-stone w-full max-w-lg py-2.5 px-5 rounded-xl font-semibold text-amber-200 text-sm mb-5">
-        Chọn Màn (20 Màn)
+      <button id="menu-btn-levels" data-nav="menu" class="btn-stone w-full max-w-lg py-2.5 px-5 rounded-xl font-semibold text-amber-200 text-sm mb-5 flex items-center justify-center gap-2">
+        <span>Chọn Màn (20 Màn)</span> <span class="kbd-badge">3</span>
       </button>
 
-      <div class="flex items-center justify-center gap-4 text-xs">
+      <div class="flex items-center justify-center gap-3 text-xs">
         <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
-          <div class="flex items-center gap-1"><span class="kbd-key">←</span><span class="kbd-key">↑</span><span class="kbd-key">→</span></div>
+          <span class="kbd-badge">←</span><span class="kbd-badge">↑</span><span class="kbd-badge">→</span><span class="kbd-badge">↓</span>
         </div>
         <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-          <div class="flex items-center gap-1"><span class="kbd-key">A</span><span class="kbd-key">W</span><span class="kbd-key">D</span></div>
+          <span class="kbd-badge">A</span><span class="kbd-badge">W</span><span class="kbd-badge">D</span><span class="kbd-badge">S</span>
+        </div>
+        <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-slate-300">
+          <span class="kbd-badge">K</span> Phím tắt
         </div>
       </div>
     </div>
 
     <!-- CHỌN 20 MÀN (4 CHƯƠNG) -->
     <div id="screen-levels" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-sm z-20">
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 w-full max-w-3xl flex flex-col max-h-full">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 w-full max-w-4xl flex flex-col max-h-full">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-temple text-lg sm:text-2xl font-bold text-amber-300">Bản Đồ 20 Màn Chơi</h2>
-          <button id="levels-btn-back" class="btn-stone px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">← Quay lại</button>
+          <button id="levels-btn-back" class="btn-stone px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            ← Quay lại <span class="kbd-badge">Esc</span>
+          </button>
         </div>
 
         <div id="chapter-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          <button data-ch="0" class="chapter-tab active btn-stone py-2 px-2 rounded-xl text-xs font-bold">C1: Đền Rừng Cổ</button>
-          <button data-ch="1" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold">C2: Băng & Gió</button>
-          <button data-ch="2" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold">C3: Không Gian</button>
-          <button data-ch="3" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold">C4: Tối Thượng</button>
+          <button data-ch="0" class="chapter-tab active btn-stone py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"><span class="kbd-badge">1</span> Đền Rừng Cổ</button>
+          <button data-ch="1" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"><span class="kbd-badge">2</span> Băng & Gió</button>
+          <button data-ch="2" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"><span class="kbd-badge">3</span> Không Gian</button>
+          <button data-ch="3" class="chapter-tab btn-stone py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"><span class="kbd-badge">4</span> Tối Thượng</button>
         </div>
 
         <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 overflow-y-auto pr-1"></div>
@@ -200,7 +224,9 @@
       <div class="glass-panel rounded-2xl p-4 sm:p-6 w-full max-w-2xl">
         <div class="flex items-center justify-between mb-4">
           <h2 class="font-temple text-xl sm:text-2xl font-bold text-cyan-300">Chơi 2 Máy Online</h2>
-          <button id="online-btn-back" class="btn-stone px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">← Quay lại</button>
+          <button id="online-btn-back" class="btn-stone px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            ← Quay lại <span class="kbd-badge">Esc</span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -209,21 +235,23 @@
             <div>
               <div class="flex items-center justify-between mb-2">
                 <h3 class="font-bold text-orange-300 text-sm">Tạo Phòng (Chủ phòng)</h3>
-                <button id="btn-swap-role" class="btn-stone px-2 py-1 rounded-lg text-[11px] font-bold text-amber-200">
-                  Vai: 🔥 Lửa
+                <button id="btn-swap-role" class="btn-stone px-2 py-1 rounded-lg text-[11px] font-bold text-amber-200 flex items-center gap-1">
+                  <span id="swap-role-text">🔥 Lửa</span> <span class="kbd-badge">X</span>
                 </button>
               </div>
-              <div class="mb-3">
-                <select id="online-level-select" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
-                </select>
+              <div class="mb-3 flex items-center gap-1.5">
+                <select id="online-level-select" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400"></select>
+                <span class="kbd-badge shrink-0">[ ]</span>
               </div>
-              <button id="btn-create-room" class="btn-fire w-full py-2.5 rounded-xl font-bold text-sm text-white mb-3">
-                Tạo mã phòng
+              <button id="btn-create-room" data-nav="online" class="btn-fire w-full py-2.5 rounded-xl font-bold text-sm text-white mb-3 flex items-center justify-center gap-2">
+                <span>Tạo mã phòng</span> <span class="kbd-badge">Enter</span>
               </button>
               <div id="host-room-box" class="hidden bg-slate-900/85 border border-orange-500/40 rounded-xl p-3 text-center">
                 <div class="text-[11px] text-slate-400 uppercase tracking-wider">Mã phòng</div>
                 <div id="host-room-code" class="font-mono text-2xl font-black tracking-[0.2em] text-amber-300 my-1">------</div>
-                <button id="btn-copy-code" class="btn-stone px-3 py-1 rounded-lg text-xs font-semibold text-slate-200 mt-1">Sao chép mã</button>
+                <button id="btn-copy-code" class="btn-stone px-3 py-1 rounded-lg text-xs font-semibold text-slate-200 mt-1 inline-flex items-center gap-1.5">
+                  Sao chép <span class="kbd-badge">C</span>
+                </button>
                 <div id="host-status" class="text-xs text-amber-200 mt-2">Đang chờ người chơi 2...</div>
               </div>
             </div>
@@ -235,7 +263,7 @@
               <h3 class="font-bold text-cyan-300 text-sm mb-3">Vào Phòng (Khách)</h3>
               <input id="input-room-code" type="text" maxlength="6" placeholder="MÃ PHÒNG"
                 class="w-full bg-slate-900/90 border border-cyan-500/40 focus:border-cyan-300 focus:outline-none rounded-xl px-3 py-2.5 text-center font-mono text-lg font-bold tracking-[0.2em] uppercase text-white mb-3">
-              <button id="btn-join-room" class="btn-water w-full py-2.5 rounded-xl font-bold text-sm text-white">
+              <button id="btn-join-room" data-nav="online" class="btn-water w-full py-2.5 rounded-xl font-bold text-sm text-white">
                 Kết nối
               </button>
               <div id="guest-status" class="text-xs text-center text-cyan-200 mt-3 min-h-[18px]"></div>
@@ -251,10 +279,10 @@
         <h2 class="font-temple text-2xl font-bold text-amber-300 mb-1">Tạm Dừng</h2>
         <p id="pause-subtitle" class="text-xs text-slate-400 mb-5">Màn 1</p>
         <div class="flex flex-col gap-2.5">
-          <button id="pause-btn-resume" class="btn-fire py-2.5 rounded-xl font-bold text-white">Tiếp tục</button>
-          <button id="pause-btn-restart" class="btn-stone py-2.5 rounded-xl font-semibold text-slate-100">Chơi lại (R)</button>
-          <button id="pause-btn-levels" class="btn-stone py-2.5 rounded-xl font-semibold text-slate-100">Chọn màn khác</button>
-          <button id="pause-btn-menu" class="btn-stone py-2.5 rounded-xl font-semibold text-rose-300">Về Menu chính</button>
+          <button id="pause-btn-resume" data-nav="pause" class="btn-fire py-2.5 rounded-xl font-bold text-white flex items-center justify-center gap-2">Tiếp tục <span class="kbd-badge">Enter</span></button>
+          <button id="pause-btn-restart" data-nav="pause" class="btn-stone py-2.5 rounded-xl font-semibold text-slate-100 flex items-center justify-center gap-2">Chơi lại <span class="kbd-badge">R</span></button>
+          <button id="pause-btn-levels" data-nav="pause" class="btn-stone py-2.5 rounded-xl font-semibold text-slate-100 flex items-center justify-center gap-2">Chọn màn <span class="kbd-badge">L</span></button>
+          <button id="pause-btn-menu" data-nav="pause" class="btn-stone py-2.5 rounded-xl font-semibold text-rose-300 flex items-center justify-center gap-2">Về Menu <span class="kbd-badge">Q</span></button>
         </div>
       </div>
     </div>
@@ -277,61 +305,75 @@
           </div>
           <div>
             <div class="text-orange-400 text-[11px]">Ngọc Lửa</div>
-            <div id="win-fire-gems" class="font-bold text-orange-300 text-base">2/2</div>
+            <div id="win-fire-gems" class="font-bold text-orange-300 text-base">4/4</div>
           </div>
           <div>
             <div class="text-cyan-400 text-[11px]">Ngọc Nước</div>
-            <div id="win-water-gems" class="font-bold text-cyan-300 text-base">2/2</div>
+            <div id="win-water-gems" class="font-bold text-cyan-300 text-base">4/4</div>
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <button id="win-btn-replay" class="btn-stone flex-1 py-2.5 rounded-xl font-semibold text-slate-200">↻ Chơi lại</button>
-          <button id="win-btn-next" class="btn-fire flex-1 py-2.5 rounded-xl font-bold text-white">Màn tiếp theo →</button>
+          <button id="win-btn-replay" data-nav="win" class="btn-stone flex-1 py-2.5 rounded-xl font-semibold text-slate-200 flex items-center justify-center gap-1.5">↻ Chơi lại <span class="kbd-badge">R</span></button>
+          <button id="win-btn-next" data-nav="win" class="btn-fire flex-1 py-2.5 rounded-xl font-bold text-white flex items-center justify-center gap-1.5"><span id="win-next-label">Màn tiếp</span> <span class="kbd-badge">Enter</span></button>
         </div>
-        <button id="win-btn-menu" class="mt-2.5 text-xs text-slate-400 hover:text-white underline">Về Menu chính</button>
+        <div class="flex items-center justify-center gap-4 mt-3 text-xs text-slate-400">
+          <button id="win-btn-levels" class="hover:text-white flex items-center gap-1">Chọn màn <span class="kbd-badge">L</span></button>
+          <button id="win-btn-menu" class="hover:text-white flex items-center gap-1">Menu <span class="kbd-badge">Esc</span></button>
+        </div>
       </div>
     </div>
 
-    <!-- MODAL THẤT BẠI -->
-    <div id="modal-lose" class="hidden absolute inset-0 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm z-30">
-      <div class="glass-panel rounded-2xl p-6 w-full max-w-sm text-center">
-        <h2 class="font-temple text-2xl font-black text-rose-400 mb-2">THẤT BẠI!</h2>
-        <p id="lose-reason" class="text-sm text-slate-300 mb-5"></p>
-        <div class="flex flex-col gap-2.5">
-          <button id="lose-btn-retry" class="btn-fire py-2.5 rounded-xl font-bold text-white">↻ Thử lại (R)</button>
-          <button id="lose-btn-menu" class="btn-stone py-2.5 rounded-xl font-semibold text-slate-300">Về Menu chính</button>
+    <!-- BẢNG PHÍM TẮT NHANH (K / H) -->
+    <div id="modal-keys" class="hidden absolute inset-0 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm z-40">
+      <div class="glass-panel rounded-2xl p-5 w-full max-w-md">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-temple text-lg font-bold text-amber-300">Phím Tắt Bàn Phím</h3>
+          <button id="keys-btn-close" class="btn-stone px-2.5 py-1 rounded-lg text-xs font-semibold">Đóng <span class="kbd-badge">Esc</span></button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span class="text-orange-300">Lửa di chuyển / Gạt</span><span class="kbd-badge">← ↑ → ↓</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span class="text-cyan-300">Nước di chuyển / Gạt</span><span class="kbd-badge">A W D S</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Chơi lại ngay</span><span class="kbd-badge">R</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Tạm dừng</span><span class="kbd-badge">Esc / P</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Màn trước / sau</span><span class="kbd-badge">[ / ]</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Âm thanh / Fullscreen</span><span class="kbd-badge">M / F</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Chọn Menu / Chương</span><span class="kbd-badge">1-4 / Enter</span></div>
+          <div class="bg-slate-900/70 p-2.5 rounded-xl flex justify-between items-center"><span>Online: Đổi vai / Copy</span><span class="kbd-badge">X / C</span></div>
         </div>
       </div>
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 z-40"></div>
+    <div id="toast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 z-50"></div>
   </div>
 
   <script>
     /*************************************************************************
-     * LỬA & NƯỚC: ĐỀN THỜ NGUYÊN TỐ — HIGH-DPI & FIXED-TIMESTEP ENGINE
-     * Logical Space: 960 x 540 | Player Hitbox: 24 x 36 | Fixed DT: 1/60s
+     * LỬA & NƯỚC: ĐỀN THỜ NGUYÊN TỐ — 1360x800 HIGH-DPI & ANTI-CRUSH ENGINE
+     * Grid: 34 cols x 20 rows (TILE = 40px) | Fixed Physics: 60Hz
      *************************************************************************/
-    const CANVAS_W = 960;
-    const CANVAS_H = 540;
+    const TILE = 40;
+    const COLS = 34;
+    const ROWS = 20;
+    const CANVAS_W = COLS * TILE; // 1360
+    const CANVAS_H = ROWS * TILE; // 800
     const FIXED_DT = 1 / 60;
 
-    // Thông số vật lý tinh chỉnh (nhảy thường ~94px, nảy lò xo ~198px)
-    const GRAVITY_UP = 1120;
-    const GRAVITY_DOWN = 1380;
-    const JUMP_VEL = -460;
-    const BOUNCE_VEL = -670;
-    const MAX_SPEED = 235;
-    const ICE_MAX_SPEED = 290;
-    const MAX_FALL_SPEED = 640;
+    // Vật lý chuẩn: nhảy ~114px (vượt êm 2 ô = 80px), nảy lò xo ~220px (vượt êm 4 ô = 160px)
+    const GRAVITY_UP = 1200;
+    const GRAVITY_DOWN = 1520;
+    const JUMP_VEL = -525;
+    const BOUNCE_VEL = -730;
+    const MAX_SPEED = 260;
+    const ICE_MAX_SPEED = 325;
+    const MAX_FALL_SPEED = 700;
     const COYOTE_TIME = 0.10;
     const JUMP_BUFFER = 0.10;
 
-    const PLAYER_W = 24;
-    const PLAYER_H = 36;
-    const BOX_SIZE = 32;
+    const PLAYER_W = 26;
+    const PLAYER_H = 38;
+    const BOX_SIZE = 34;
 
     /* ==================== 1. ÂM THANH WEB AUDIO API ==================== */
     class SoundFX {
@@ -348,101 +390,73 @@
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        if (type === 'wind') {
-          if (now - this.lastWind < 0.28) return;
-          this.lastWind = now;
-        }
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        if (type === 'wind') { if (now - this.lastWind < 0.28) return; this.lastWind = now; }
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.connect(gain); gain.connect(this.ctx.destination);
 
         if (type === 'jumpFire') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(250, now);
-          osc.frequency.exponentialRampToValueAtTime(520, now + 0.10);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.frequency.setValueAtTime(250, now); osc.frequency.exponentialRampToValueAtTime(530, now + 0.10);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.start(now); osc.stop(now + 0.12);
         } else if (type === 'jumpWater') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(300, now);
-          osc.frequency.exponentialRampToValueAtTime(590, now + 0.10);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(600, now + 0.10);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.start(now); osc.stop(now + 0.12);
         } else if (type === 'land') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(110, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.05);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.05);
+          gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
           osc.start(now); osc.stop(now + 0.06);
         } else if (type === 'bounce') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(200, now);
-          osc.frequency.exponentialRampToValueAtTime(740, now + 0.16);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.frequency.setValueAtTime(210, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
           osc.start(now); osc.stop(now + 0.18);
         } else if (type === 'portal') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(700, now);
-          osc.frequency.exponentialRampToValueAtTime(260, now + 0.11);
-          osc.frequency.exponentialRampToValueAtTime(940, now + 0.22);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.frequency.setValueAtTime(720, now); osc.frequency.exponentialRampToValueAtTime(260, now + 0.10);
+          osc.frequency.exponentialRampToValueAtTime(960, now + 0.22);
+          gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           osc.start(now); osc.stop(now + 0.24);
         } else if (type === 'wind') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(140, now);
-          osc.frequency.linearRampToValueAtTime(220, now + 0.22);
-          gain.gain.setValueAtTime(0.035, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(220, now + 0.22);
+          gain.gain.setValueAtTime(0.03, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           osc.start(now); osc.stop(now + 0.24);
         } else if (type === 'gem') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(700, now);
-          osc.frequency.setValueAtTime(940, now + 0.045);
-          osc.frequency.setValueAtTime(1260, now + 0.09);
-          gain.gain.setValueAtTime(0.13, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+          osc.frequency.setValueAtTime(700, now); osc.frequency.setValueAtTime(940, now + 0.045); osc.frequency.setValueAtTime(1260, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
           osc.start(now); osc.stop(now + 0.20);
         } else if (type === 'button') {
           osc.type = 'square';
-          osc.frequency.setValueAtTime(200, now);
-          osc.frequency.exponentialRampToValueAtTime(300, now + 0.055);
-          gain.gain.setValueAtTime(0.065, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-          osc.start(now); osc.stop(now + 0.065);
+          osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+          gain.gain.setValueAtTime(0.055, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
         } else if (type === 'lever') {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(175, now);
-          osc.frequency.linearRampToValueAtTime(360, now + 0.09);
-          gain.gain.setValueAtTime(0.075, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.start(now); osc.stop(now + 0.11);
+          osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(380, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          osc.start(now); osc.stop(now + 0.10);
         } else if (type === 'door') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
-          gain.gain.setValueAtTime(0.085, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
           osc.start(now); osc.stop(now + 0.16);
         } else if (type === 'die') {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.30);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.start(now); osc.stop(now + 0.32);
+          osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.28);
+          gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+          osc.start(now); osc.stop(now + 0.30);
         } else if (type === 'win') {
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = 'triangle'; o.connect(g); g.connect(this.ctx.destination);
             const t = now + i * 0.08;
             o.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.13, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+            g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
             o.start(t); o.stop(t + 0.31);
           });
         }
@@ -450,14 +464,7 @@
     }
     const sfx = new SoundFX();
 
-    /* ==================== 2. 20 MÀN CHƠI ĐÃ KIỂM CHỨNG LOGIC ==================== */
-    const BORDER_WALLS = [
-      { x: 0, y: 0, w: 960, h: 20 },
-      { x: 0, y: 520, w: 960, h: 20 },
-      { x: 0, y: 0, w: 20, h: 540 },
-      { x: 940, y: 0, w: 20, h: 540 }
-    ];
-
+    /* ==================== 2. HỆ THỐNG TẠO 20 MÀN CHƠI 4-5 TẦNG (34x20) ==================== */
     const CHAPTERS = [
       { id: 0, name: 'Đền Rừng Cổ', theme: 'forest' },
       { id: 1, name: 'Đền Băng & Gió', theme: 'ice' },
@@ -465,686 +472,772 @@
       { id: 3, name: 'Đại Đền Thờ Tối Thượng', theme: 'temple' }
     ];
 
+    const BORDER_WALLS = [
+      { x: 0, y: 0, w: CANVAS_W, h: TILE },
+      { x: 0, y: CANVAS_H - TILE, w: CANVAS_W, h: TILE },
+      { x: 0, y: 0, w: TILE, h: CANVAS_H },
+      { x: CANVAS_W - TILE, y: 0, w: TILE, h: CANVAS_H }
+    ];
+
+    // Helper tọa độ lưới chuẩn 40px (tránh 100% lỗi kẹt tường hay lệch bậc)
+    const W = (c, r, w = 1, h = 1) => ({ x: c * TILE, y: r * TILE, w: w * TILE, h: h * TILE });
+    const PL = (type, c, r, w) => ({ type, x: c * TILE, y: r * TILE - 12, w: w * TILE, h: 12 });
+    const BT = (c, r, group, color) => ({ x: c * TILE, y: r * TILE - 8, w: 40, h: 8, group, color });
+    const LV = (c, r, group, color) => ({ x: c * TILE + 20, y: r * TILE - 28, group, color });
+    const PF = (c, r, w, h, ec, er, speed, group, color) => ({
+      x: c * TILE, y: r * TILE, w: w * TILE, h: h * TILE,
+      startX: c * TILE, startY: r * TILE, endX: ec * TILE, endY: er * TILE,
+      speed, group, color
+    });
+    const MV = (c, r, w, h, ec, er, speed, color) => ({
+      x: c * TILE, y: r * TILE, w: w * TILE, h: h * TILE,
+      startX: c * TILE, startY: r * TILE, endX: ec * TILE, endY: er * TILE,
+      speed, color
+    });
+    const BX = (c, r) => ({ x: c * TILE + 3, y: r * TILE - BOX_SIZE });
+    const GM = (type, c, r) => ({ type, x: c * TILE + 20, y: r * TILE - 24 });
+    const FN = (c, r, w, h, power = 320, group = null, color = '#38bdf8') => ({
+      x: c * TILE, y: r * TILE, w: w * TILE, h: h * TILE, power, group, color
+    });
+    const IC = (c, r, w) => ({ x: c * TILE, y: r * TILE - 4, w: w * TILE, h: 6 });
+    const BN = (c, r, w = 1.4) => ({ x: c * TILE, y: r * TILE - 12, w: w * TILE, h: 12 });
+    const PT = (c, r, pairId, color) => ({ x: c * TILE + 20, y: r * TILE - 24, pairId, color });
+    const BR = (type, c, r, h) => ({ type, x: c * TILE + 14, y: r * TILE, w: 12, h: h * TILE });
+    const SP = (c, r) => ({ x: c * TILE + 7, y: r * TILE - PLAYER_H });
+    const DR = (fc, fr, wc, wr) => ({
+      fire: { x: fc * TILE, y: fr * TILE - 62 },
+      water: { x: wc * TILE, y: wr * TILE - 62 }
+    });
+
     function mkLevel(cfg) {
       return {
         walls: [], pools: [], buttons: [], levers: [], platforms: [],
         boxes: [], gems: [], fans: [], ice: [], bounces: [],
-        portals: [], barriers: [], movers: [], torches: [],
-        parTime: 45,
+        portals: [], barriers: [], movers: [], parTime: 70,
         ...cfg
       };
     }
 
-    // Mọi bậc nhảy không hỗ trợ <= 75px, khoảng nhảy ngang <= 135px, khoảng trống hành lang >= 60px
+    // 20 MÀN CHƠI DÀI 4-5 TẦNG ZÍCH-ZẮC, 8-12 NGỌC/MÀN, ĐÃ KIỂM CHỨNG TOÀN BỘ
     const LEVELS = [
-      /* ---------- CHƯƠNG 1: ĐỀN RỪNG CỔ (1 - 5) ---------- */
+      /* ==================== CHƯƠNG 1: ĐỀN RỪNG CỔ (1-5) ==================== */
       mkLevel({
-        id: 1, chapter: 0, name: 'Màn 1: Khởi Đầu Nguyên Tố', parTime: 35,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 1, chapter: 0, name: 'Màn 1: Cổng Rừng Cổ', parTime: 55,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 770, y: 448, w: 170, h: 72 },
-          { x: 20, y: 376, w: 740, h: 20 },
-          { x: 20, y: 304, w: 90, h: 18 },
-          { x: 115, y: 232, w: 825, h: 20 }
+          W(29, 17, 4, 2), W(1, 15, 27, 1), // Tầng 1 -> 2
+          W(1, 13, 4, 2), W(6, 11, 27, 1),  // Tầng 2 -> 3
+          W(29, 9, 4, 2), W(1, 7, 27, 1),   // Tầng 3 -> 4
+          W(1, 5, 4, 2), W(6, 4, 27, 1)     // Tầng 4 -> 5
         ],
         pools: [
-          { type: 'fire', x: 210, y: 510, w: 110, h: 10 },
-          { type: 'water', x: 420, y: 510, w: 110, h: 10 },
-          { type: 'acid', x: 370, y: 366, w: 130, h: 10 }
+          PL('fire', 8, 19, 4), PL('water', 18, 19, 4),
+          PL('acid', 14, 15, 4),
+          PL('water', 10, 11, 4), PL('fire', 20, 11, 4),
+          PL('acid', 12, 7, 4)
         ],
-        levers: [{ x: 640, y: 352, group: 'gold', color: '#f59e0b' }],
+        levers: [LV(24, 15, 'gold', '#f59e0b'), LV(22, 7, 'cyan', '#06b6d4')],
         platforms: [
-          { x: 520, y: 348, w: 145, h: 14, startX: 520, startY: 348, endX: 365, endY: 348, speed: 175, group: 'gold', color: '#f59e0b' }
+          PF(19, 14, 4, 0.5, 14, 14, 180, 'gold', '#f59e0b'),
+          PF(17, 6, 4, 0.5, 12, 6, 180, 'cyan', '#06b6d4')
         ],
         gems: [
-          { type: 'fire', x: 265, y: 482 }, { type: 'water', x: 475, y: 482 },
-          { type: 'fire', x: 410, y: 326 }, { type: 'water', x: 465, y: 326 },
-          { type: 'fire', x: 400, y: 198 }, { type: 'water', x: 540, y: 198 }
+          GM('fire', 9, 18), GM('water', 19, 18),
+          GM('fire', 15, 13), GM('water', 16, 13),
+          GM('water', 11, 10), GM('fire', 21, 10),
+          GM('fire', 13, 5), GM('water', 14, 5),
+          GM('fire', 18, 3), GM('water', 22, 3)
         ],
-        doors: { fire: { x: 790, y: 174 }, water: { x: 860, y: 174 } },
-        torches: [{ x: 150, y: 458 }, { x: 690, y: 316 }, { x: 300, y: 174 }, { x: 710, y: 174 }]
+        doors: DR(28, 4, 30, 4)
       }),
 
       mkLevel({
-        id: 2, chapter: 0, name: 'Màn 2: Đôi Bàn Tay Đồng Đội', parTime: 42,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 2, chapter: 0, name: 'Màn 2: Nhịp Cầu Đồng Đội', parTime: 65,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 20, y: 378, w: 800, h: 20 },
-          { x: 820, y: 450, w: 120, h: 70 },
-          { x: 140, y: 234, w: 800, h: 20 },
-          { x: 20, y: 306, w: 100, h: 18 }
+          W(29, 17, 4, 2), W(1, 15, 27, 1),
+          W(1, 13, 4, 2), W(6, 11, 27, 1),
+          W(29, 9, 4, 2), W(1, 7, 27, 1),
+          W(1, 5, 4, 2), W(6, 4, 27, 1)
         ],
         pools: [
-          { type: 'water', x: 220, y: 510, w: 110, h: 10 },
-          { type: 'fire', x: 490, y: 510, w: 110, h: 10 },
-          { type: 'fire', x: 340, y: 224, w: 105, h: 10 },
-          { type: 'water', x: 530, y: 224, w: 105, h: 10 }
+          PL('water', 9, 19, 4), PL('fire', 19, 19, 4),
+          PL('fire', 11, 15, 4), PL('water', 19, 15, 4),
+          PL('acid', 15, 11, 3),
+          PL('fire', 10, 4, 4), PL('water', 18, 4, 4)
         ],
         buttons: [
-          { x: 385, y: 512, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 670, y: 370, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 260, y: 370, w: 38, h: 8, group: 'cyan', color: '#06b6d4' },
-          { x: 220, y: 226, w: 38, h: 8, group: 'cyan', color: '#06b6d4' }
+          BT(15, 19, 'gold', '#f59e0b'), BT(24, 15, 'gold', '#f59e0b'),
+          BT(9, 11, 'cyan', '#06b6d4'), BT(9, 7, 'cyan', '#06b6d4'),
+          BT(23, 7, 'purple', '#a855f7'), BT(23, 4, 'purple', '#a855f7')
         ],
         platforms: [
-          { x: 650, y: 398, w: 22, h: 122, startX: 650, startY: 398, endX: 650, endY: 280, speed: 175, group: 'gold', color: '#f59e0b' },
-          { x: 160, y: 254, w: 22, h: 124, startX: 160, startY: 254, endX: 160, endY: 135, speed: 175, group: 'cyan', color: '#06b6d4' }
+          PF(25, 16, 0.7, 3, 25, 13, 185, 'gold', '#f59e0b'),
+          PF(6, 8, 0.7, 3, 6, 5, 185, 'cyan', '#06b6d4'),
+          PF(25, 1, 0.7, 3, 25, -2, 185, 'purple', '#a855f7')
         ],
         gems: [
-          { type: 'water', x: 275, y: 482 }, { type: 'fire', x: 545, y: 482 },
-          { type: 'fire', x: 460, y: 346 }, { type: 'water', x: 520, y: 346 },
-          { type: 'fire', x: 392, y: 192 }, { type: 'water', x: 582, y: 192 }
+          GM('water', 10, 18), GM('fire', 20, 18),
+          GM('fire', 12, 14), GM('water', 20, 14),
+          GM('fire', 16, 9), GM('water', 17, 9),
+          GM('fire', 11, 3), GM('water', 19, 3)
         ],
-        doors: { fire: { x: 790, y: 176 }, water: { x: 860, y: 176 } },
-        torches: [{ x: 170, y: 458 }, { x: 480, y: 316 }, { x: 300, y: 174 }, { x: 720, y: 174 }]
+        doors: DR(28, 4, 30, 4)
       }),
 
       mkLevel({
-        id: 3, chapter: 0, name: 'Màn 3: Khối Đá Cổ Đại', parTime: 48,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 3, chapter: 0, name: 'Màn 3: Hành Lang Khối Đá', parTime: 72,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 20, y: 410, w: 360, h: 20 },
-          { x: 840, y: 450, w: 100, h: 70 },
-          { x: 720, y: 378, w: 120, h: 18 },
-          { x: 830, y: 306, w: 110, h: 18 },
-          { x: 20, y: 234, w: 790, h: 20 }
+          W(1, 15, 28, 1), W(29, 17, 4, 2),
+          W(5, 11, 28, 1), W(1, 13, 4, 2),
+          W(1, 7, 28, 1), W(29, 9, 4, 2),
+          W(5, 4, 28, 1), W(1, 5, 4, 2)
         ],
         pools: [
-          { type: 'fire', x: 460, y: 510, w: 100, h: 10 },
-          { type: 'water', x: 640, y: 510, w: 100, h: 10 },
-          { type: 'acid', x: 410, y: 224, w: 95, h: 10 }
+          PL('fire', 10, 19, 4), PL('water', 20, 19, 4),
+          PL('acid', 14, 11, 3),
+          PL('water', 11, 7, 4), PL('fire', 19, 7, 4)
         ],
-        buttons: [{ x: 65, y: 402, w: 40, h: 8, group: 'gold', color: '#f59e0b' }],
+        boxes: [BX(15, 19), BX(20, 15), BX(16, 7)],
+        buttons: [
+          BT(7, 19, 'gold', '#f59e0b'),
+          BT(8, 15, 'cyan', '#06b6d4'),
+          BT(6, 7, 'purple', '#a855f7')
+        ],
         platforms: [
-          { x: 590, y: 410, w: 22, h: 110, startX: 590, startY: 410, endX: 590, endY: 295, speed: 170, group: 'gold', color: '#f59e0b' }
+          PF(26, 16, 0.7, 3, 26, 13, 180, 'gold', '#f59e0b'),
+          PF(7, 12, 0.7, 3, 7, 9, 180, 'cyan', '#06b6d4'),
+          PF(25, 1, 0.7, 3, 25, -2, 180, 'purple', '#a855f7')
         ],
-        boxes: [{ x: 320, y: 488 }, { x: 220, y: 378 }],
         gems: [
-          { type: 'fire', x: 510, y: 482 }, { type: 'water', x: 690, y: 482 },
-          { type: 'fire', x: 150, y: 378 }, { type: 'water', x: 290, y: 378 },
-          { type: 'fire', x: 440, y: 182 }, { type: 'water', x: 475, y: 182 }
+          GM('fire', 11, 18), GM('water', 21, 18),
+          GM('fire', 14, 14), GM('water', 24, 14),
+          GM('fire', 15, 9), GM('water', 16, 9),
+          GM('water', 12, 6), GM('fire', 20, 6),
+          GM('fire', 15, 3), GM('water', 20, 3)
         ],
-        doors: { fire: { x: 75, y: 176 }, water: { x: 145, y: 176 } },
-        torches: [{ x: 200, y: 458 }, { x: 760, y: 416 }, { x: 280, y: 176 }, { x: 650, y: 176 }]
+        doors: DR(28, 4, 30, 4)
       }),
 
       mkLevel({
-        id: 4, chapter: 0, name: 'Màn 4: Thang Máy Đền Cổ', parTime: 50,
-        fireSpawn: { x: 140, y: 484 }, waterSpawn: { x: 185, y: 484 },
+        id: 4, chapter: 0, name: 'Màn 4: Tháp Thang Máy Cổ', parTime: 75,
+        fireSpawn: SP(6, 19), waterSpawn: SP(8, 19),
         walls: [
-          { x: 118, y: 368, w: 724, h: 20 },
-          { x: 118, y: 218, w: 724, h: 20 }
+          W(4, 15, 26, 1),
+          W(4, 11, 26, 1),
+          W(4, 7, 26, 1),
+          W(4, 4, 26, 1)
         ],
         pools: [
-          { type: 'fire', x: 410, y: 510, w: 110, h: 10 },
-          { type: 'water', x: 610, y: 510, w: 110, h: 10 },
-          { type: 'water', x: 310, y: 358, w: 110, h: 10 },
-          { type: 'fire', x: 530, y: 358, w: 110, h: 10 }
+          PL('fire', 12, 19, 4), PL('water', 20, 19, 4),
+          PL('water', 10, 15, 4), PL('fire', 18, 15, 4),
+          PL('acid', 14, 11, 4),
+          PL('fire', 11, 7, 4), PL('water', 19, 7, 4)
         ],
         buttons: [
-          { x: 290, y: 512, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 185, y: 360, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 740, y: 360, w: 38, h: 8, group: 'cyan', color: '#06b6d4' },
-          { x: 740, y: 210, w: 38, h: 8, group: 'cyan', color: '#06b6d4' }
+          BT(26, 19, 'gold', '#f59e0b'), BT(26, 15, 'gold', '#f59e0b'),
+          BT(7, 15, 'cyan', '#06b6d4'), BT(7, 11, 'cyan', '#06b6d4'),
+          BT(26, 11, 'purple', '#a855f7'), BT(26, 7, 'purple', '#a855f7'),
+          BT(7, 7, 'emerald', '#10b981'), BT(7, 4, 'emerald', '#10b981')
         ],
         platforms: [
-          { x: 20, y: 502, w: 96, h: 18, startX: 20, startY: 502, endX: 20, endY: 368, speed: 140, group: 'gold', color: '#f59e0b' },
-          { x: 844, y: 368, w: 96, h: 18, startX: 844, startY: 368, endX: 844, endY: 218, speed: 140, group: 'cyan', color: '#06b6d4' }
+          PF(30, 18.5, 3, 0.5, 30, 15, 165, 'gold', '#f59e0b'),
+          PF(1, 15, 3, 0.5, 1, 11, 165, 'cyan', '#06b6d4'),
+          PF(30, 11, 3, 0.5, 30, 7, 165, 'purple', '#a855f7'),
+          PF(1, 7, 3, 0.5, 1, 4, 165, 'emerald', '#10b981')
         ],
         gems: [
-          { type: 'fire', x: 465, y: 482 }, { type: 'water', x: 665, y: 482 },
-          { type: 'water', x: 365, y: 326 }, { type: 'fire', x: 585, y: 326 },
-          { type: 'fire', x: 440, y: 184 }, { type: 'water', x: 520, y: 184 }
+          GM('fire', 13, 18), GM('water', 21, 18),
+          GM('water', 11, 14), GM('fire', 19, 14),
+          GM('fire', 15, 9), GM('water', 16, 9),
+          GM('fire', 12, 6), GM('water', 20, 6),
+          GM('fire', 15, 3), GM('water', 18, 3)
         ],
-        doors: { fire: { x: 165, y: 160 }, water: { x: 235, y: 160 } },
-        torches: [{ x: 250, y: 458 }, { x: 480, y: 306 }, { x: 330, y: 158 }, { x: 640, y: 158 }]
+        doors: DR(24, 4, 27, 4)
       }),
 
       mkLevel({
-        id: 5, chapter: 0, name: 'Màn 5: Thử Thách Rừng Sâu', parTime: 58,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 5, chapter: 0, name: 'Màn 5: Mật Thất Rừng Sâu', parTime: 85,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 118, y: 368, w: 724, h: 20 },
-          { x: 20, y: 294, w: 96, h: 18 },
-          { x: 118, y: 220, w: 822, h: 20 }
+          W(4, 15, 26, 1),
+          W(1, 11, 29, 1),
+          W(4, 7, 29, 1),
+          W(1, 4, 29, 1)
         ],
         pools: [
-          { type: 'fire', x: 200, y: 510, w: 100, h: 10 },
-          { type: 'acid', x: 430, y: 510, w: 200, h: 10 },
-          { type: 'water', x: 350, y: 210, w: 105, h: 10 },
-          { type: 'fire', x: 530, y: 210, w: 105, h: 10 }
+          PL('fire', 8, 19, 4), PL('acid', 15, 19, 6),
+          PL('water', 11, 15, 4), PL('fire', 19, 15, 4),
+          PL('acid', 14, 11, 4),
+          PL('fire', 12, 7, 4), PL('water', 20, 7, 4)
         ],
-        levers: [{ x: 360, y: 496, group: 'cyan', color: '#06b6d4' }],
+        levers: [LV(13, 19, 'cyan', '#06b6d4'), LV(22, 11, 'purple', '#a855f7')],
         buttons: [
-          { x: 740, y: 512, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 740, y: 360, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 310, y: 360, w: 40, h: 8, group: 'purple', color: '#a855f7' }
+          BT(25, 19, 'gold', '#f59e0b'), BT(25, 15, 'gold', '#f59e0b'),
+          BT(9, 15, 'emerald', '#10b981'),
+          BT(7, 7, 'amber', '#f97316'), BT(7, 4, 'amber', '#f97316')
         ],
+        boxes: [BX(16, 15)],
         platforms: [
-          { x: 640, y: 492, w: 195, h: 14, startX: 640, startY: 492, endX: 432, endY: 492, speed: 175, group: 'cyan', color: '#06b6d4' },
-          { x: 844, y: 502, w: 96, h: 18, startX: 844, startY: 502, endX: 844, endY: 368, speed: 140, group: 'gold', color: '#f59e0b' },
-          { x: 170, y: 240, w: 22, h: 128, startX: 170, startY: 240, endX: 170, endY: 115, speed: 165, group: 'purple', color: '#a855f7' }
+          PF(21, 18, 6, 0.5, 15, 18, 190, 'cyan', '#06b6d4'),
+          PF(30, 18.5, 3, 0.5, 30, 15, 165, 'gold', '#f59e0b'),
+          PF(1, 15, 3, 0.5, 1, 11, 165, 'emerald', '#10b981'),
+          PF(30, 11, 3, 0.5, 30, 7, 165, 'purple', '#a855f7'),
+          PF(1, 7, 3, 0.5, 1, 4, 165, 'amber', '#f97316')
         ],
-        boxes: [{ x: 520, y: 336 }],
         gems: [
-          { type: 'fire', x: 250, y: 482 }, { type: 'water', x: 530, y: 460 },
-          { type: 'fire', x: 430, y: 336 }, { type: 'water', x: 620, y: 336 },
-          { type: 'water', x: 402, y: 178 }, { type: 'fire', x: 582, y: 178 }
+          GM('fire', 9, 18), GM('water', 17, 16),
+          GM('water', 12, 14), GM('fire', 20, 14),
+          GM('fire', 15, 9), GM('water', 16, 9),
+          GM('fire', 13, 6), GM('water', 21, 6),
+          GM('fire', 14, 3), GM('water', 18, 3)
         ],
-        doors: { fire: { x: 790, y: 162 }, water: { x: 860, y: 162 } },
-        torches: [{ x: 150, y: 458 }, { x: 480, y: 306 }, { x: 300, y: 160 }, { x: 720, y: 160 }]
+        doors: DR(24, 4, 27, 4)
       }),
 
-      /* ---------- CHƯƠNG 2: ĐỀN BĂNG & GIÓ (6 - 10) ---------- */
+      /* ==================== CHƯƠNG 2: ĐỀN BĂNG & GIÓ (6-10) ==================== */
       mkLevel({
-        id: 6, chapter: 1, name: 'Màn 6: Cơn Gió Lốc', parTime: 40,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 6, chapter: 1, name: 'Màn 6: Cơn Gió Thung Lũng', parTime: 65,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 20, y: 356, w: 280, h: 20 },
-          { x: 410, y: 356, w: 530, h: 20 },
-          { x: 20, y: 212, w: 720, h: 20 }
+          W(1, 15, 29, 1),
+          W(4, 11, 29, 1),
+          W(1, 7, 29, 1),
+          W(4, 4, 29, 1)
         ],
         pools: [
-          { type: 'fire', x: 220, y: 510, w: 140, h: 10 },
-          { type: 'water', x: 520, y: 510, w: 140, h: 10 },
-          { type: 'acid', x: 300, y: 364, w: 110, h: 10 }
+          PL('fire', 9, 19, 4), PL('water', 19, 19, 4),
+          PL('acid', 14, 15, 3),
+          PL('water', 10, 11, 4), PL('fire', 20, 11, 4),
+          PL('acid', 15, 7, 3)
         ],
         fans: [
-          { x: 770, y: 344, w: 80, h: 176, power: 285 },
-          { x: 320, y: 200, w: 70, h: 156, power: 285 }
+          FN(30, 14, 3, 5, 330),
+          FN(1, 10, 3, 5, 330),
+          FN(30, 6, 3, 5, 330),
+          FN(1, 3, 3, 4, 330)
         ],
         gems: [
-          { type: 'fire', x: 290, y: 482 }, { type: 'water', x: 590, y: 482 },
-          { type: 'fire', x: 810, y: 414 }, { type: 'water', x: 355, y: 266 },
-          { type: 'fire', x: 240, y: 178 }, { type: 'water', x: 480, y: 178 }
+          GM('fire', 10, 18), GM('water', 20, 18),
+          GM('fire', 31, 16), GM('water', 15, 13),
+          GM('water', 11, 10), GM('fire', 21, 10),
+          GM('fire', 2, 12), GM('water', 31, 8),
+          GM('fire', 14, 3), GM('water', 20, 3)
         ],
-        doors: { fire: { x: 60, y: 154 }, water: { x: 130, y: 154 } },
-        torches: [{ x: 150, y: 458 }, { x: 640, y: 296 }, { x: 260, y: 156 }]
+        doors: DR(28, 4, 30, 4)
       }),
 
       mkLevel({
-        id: 7, chapter: 1, name: 'Màn 7: Đường Trượt Băng Giá', parTime: 45,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
+        id: 7, chapter: 1, name: 'Màn 7: Đường Trượt Băng Giá', parTime: 70,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 20, y: 368, w: 800, h: 20 },
-          { x: 820, y: 448, w: 120, h: 72 },
-          { x: 130, y: 220, w: 810, h: 20 }
+          W(1, 15, 29, 1),
+          W(4, 11, 29, 1),
+          W(1, 7, 29, 1),
+          W(4, 4, 29, 1)
         ],
         ice: [
-          { x: 130, y: 516, w: 220, h: 6 },
-          { x: 520, y: 364, w: 240, h: 6 },
-          { x: 260, y: 216, w: 320, h: 6 }
+          IC(6, 19, 8), IC(18, 19, 8),
+          IC(8, 15, 10),
+          IC(10, 11, 12),
+          IC(8, 7, 14),
+          IC(10, 4, 12)
         ],
         pools: [
-          { type: 'acid', x: 360, y: 510, w: 120, h: 10 },
-          { type: 'water', x: 310, y: 358, w: 130, h: 10 },
-          { type: 'fire', x: 600, y: 210, w: 130, h: 10 }
-        ],
-        fans: [{ x: 35, y: 204, w: 75, h: 164, power: 285 }],
-        buttons: [
-          { x: 570, y: 512, w: 38, h: 8, group: 'cyan', color: '#06b6d4' },
-          { x: 210, y: 360, w: 38, h: 8, group: 'cyan', color: '#06b6d4' }
-        ],
-        platforms: [
-          { x: 700, y: 388, w: 22, h: 132, startX: 700, startY: 388, endX: 700, endY: 265, speed: 175, group: 'cyan', color: '#06b6d4' }
-        ],
-        gems: [
-          { type: 'fire', x: 420, y: 468 }, { type: 'water', x: 375, y: 326 },
-          { type: 'fire', x: 620, y: 336 }, { type: 'water', x: 420, y: 186 },
-          { type: 'fire', x: 665, y: 178 }
-        ],
-        doors: { fire: { x: 790, y: 162 }, water: { x: 860, y: 162 } },
-        torches: [{ x: 180, y: 458 }, { x: 500, y: 306 }, { x: 400, y: 160 }]
-      }),
-
-      mkLevel({
-        id: 8, chapter: 1, name: 'Màn 8: Nhịp Điệu Bật Nảy', parTime: 48,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 350, w: 360, h: 20 },
-          { x: 520, y: 350, w: 420, h: 20 },
-          { x: 180, y: 196, w: 600, h: 20 }
-        ],
-        bounces: [
-          { x: 425, y: 508, w: 50, h: 12 },
-          { x: 850, y: 338, w: 50, h: 12 },
-          { x: 60, y: 338, w: 50, h: 12 }
-        ],
-        pools: [
-          { type: 'fire', x: 210, y: 510, w: 120, h: 10 },
-          { type: 'water', x: 560, y: 510, w: 120, h: 10 }
-        ],
-        boxes: [{ x: 240, y: 318 }],
-        buttons: [{ x: 740, y: 512, w: 40, h: 8, group: 'gold', color: '#f59e0b' }],
-        platforms: [
-          { x: 540, y: 20, w: 22, h: 176, startX: 540, startY: 20, endX: 540, endY: -140, speed: 175, group: 'gold', color: '#f59e0b' }
-        ],
-        gems: [
-          { type: 'fire', x: 270, y: 482 }, { type: 'water', x: 620, y: 482 },
-          { type: 'fire', x: 450, y: 396 }, { type: 'water', x: 680, y: 316 },
-          { type: 'fire', x: 310, y: 162 }, { type: 'water', x: 460, y: 162 }
-        ],
-        doors: { fire: { x: 610, y: 138 }, water: { x: 685, y: 138 } },
-        torches: [{ x: 150, y: 458 }, { x: 760, y: 290 }, { x: 350, y: 136 }]
-      }),
-
-      mkLevel({
-        id: 9, chapter: 1, name: 'Màn 9: Động Cơ Phong Tuyết', parTime: 52,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 358, w: 690, h: 20 },
-          { x: 250, y: 210, w: 690, h: 20 }
-        ],
-        pools: [
-          { type: 'acid', x: 330, y: 510, w: 150, h: 10 },
-          { type: 'fire', x: 420, y: 348, w: 120, h: 10 },
-          { type: 'water', x: 470, y: 200, w: 120, h: 10 }
-        ],
-        buttons: [
-          { x: 210, y: 512, w: 38, h: 8, group: 'cyan', color: '#06b6d4' },
-          { x: 610, y: 350, w: 38, h: 8, group: 'purple', color: '#a855f7' }
-        ],
-        levers: [{ x: 650, y: 496, group: 'gold', color: '#f59e0b' }],
-        fans: [
-          { x: 770, y: 346, w: 95, h: 174, power: 290, group: 'cyan', color: '#06b6d4' },
-          { x: 80, y: 198, w: 95, h: 160, power: 290, group: 'purple', color: '#a855f7' }
-        ],
-        platforms: [
-          { x: 500, y: 492, w: 170, h: 14, startX: 500, startY: 492, endX: 325, endY: 492, speed: 175, group: 'gold', color: '#f59e0b' }
-        ],
-        bounces: [{ x: 280, y: 508, w: 40, h: 12 }],
-        gems: [
-          { type: 'fire', x: 405, y: 458 }, { type: 'water', x: 815, y: 414 },
-          { type: 'fire', x: 480, y: 316 }, { type: 'water', x: 125, y: 266 },
-          { type: 'water', x: 530, y: 168 }, { type: 'fire', x: 690, y: 174 }
-        ],
-        doors: { fire: { x: 790, y: 152 }, water: { x: 860, y: 152 } },
-        torches: [{ x: 150, y: 458 }, { x: 350, y: 298 }, { x: 650, y: 150 }]
-      }),
-
-      mkLevel({
-        id: 10, chapter: 1, name: 'Màn 10: Đỉnh Băng Phong', parTime: 58,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 364, w: 420, h: 20 },
-          { x: 560, y: 364, w: 380, h: 20 },
-          { x: 140, y: 212, w: 680, h: 20 }
-        ],
-        ice: [
-          { x: 140, y: 516, w: 180, h: 6 },
-          { x: 150, y: 360, w: 220, h: 6 },
-          { x: 320, y: 208, w: 260, h: 6 }
-        ],
-        pools: [
-          { type: 'fire', x: 330, y: 510, w: 130, h: 10 },
-          { type: 'water', x: 560, y: 510, w: 130, h: 10 },
-          { type: 'acid', x: 440, y: 372, w: 120, h: 10 }
-        ],
-        bounces: [
-          { x: 855, y: 508, w: 50, h: 12 },
-          { x: 50, y: 352, w: 50, h: 12 }
-        ],
-        levers: [{ x: 640, y: 340, group: 'cyan', color: '#06b6d4' }],
-        fans: [
-          { x: 460, y: 200, w: 80, h: 164, power: 290, group: 'cyan', color: '#06b6d4' }
-        ],
-        gems: [
-          { type: 'fire', x: 395, y: 482 }, { type: 'water', x: 625, y: 482 },
-          { type: 'fire', x: 500, y: 316 }, { type: 'water', x: 260, y: 330 },
-          { type: 'fire', x: 420, y: 178 }, { type: 'water', x: 560, y: 178 }
-        ],
-        doors: { fire: { x: 660, y: 154 }, water: { x: 735, y: 154 } },
-        torches: [{ x: 180, y: 458 }, { x: 750, y: 304 }, { x: 300, y: 152 }]
-      }),
-
-      /* ---------- CHƯƠNG 3: ĐỀN KHÔNG GIAN (11 - 15) ---------- */
-      mkLevel({
-        id: 11, chapter: 2, name: 'Màn 11: Cánh Cổng Thời Không', parTime: 42,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 470, y: 356, w: 22, h: 164 },
-          { x: 20, y: 356, w: 920, h: 20 },
-          { x: 470, y: 204, w: 22, h: 152 },
-          { x: 20, y: 204, w: 920, h: 20 }
-        ],
-        pools: [
-          { type: 'fire', x: 180, y: 510, w: 120, h: 10 },
-          { type: 'water', x: 600, y: 510, w: 120, h: 10 },
-          { type: 'acid', x: 200, y: 346, w: 115, h: 10 }
-        ],
-        portals: [
-          { x: 410, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 540, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 880, y: 484, pairId: 'B', color: '#06b6d4' },
-          { x: 60, y: 318, pairId: 'B', color: '#06b6d4' },
-          { x: 410, y: 318, pairId: 'C', color: '#f59e0b' },
-          { x: 60, y: 164, pairId: 'C', color: '#f59e0b' }
-        ],
-        gems: [
-          { type: 'fire', x: 240, y: 482 }, { type: 'water', x: 660, y: 482 },
-          { type: 'fire', x: 260, y: 304 }, { type: 'water', x: 350, y: 320 },
-          { type: 'fire', x: 420, y: 168 }, { type: 'water', x: 580, y: 168 }
-        ],
-        doors: { fire: { x: 790, y: 146 }, water: { x: 860, y: 146 } },
-        torches: [{ x: 150, y: 458 }, { x: 740, y: 458 }, { x: 260, y: 148 }]
-      }),
-
-      mkLevel({
-        id: 12, chapter: 2, name: 'Màn 12: Ranh Giới Lửa Nước', parTime: 48,
-        fireSpawn: { x: 438, y: 484 }, waterSpawn: { x: 496, y: 484 },
-        walls: [
-          { x: 20, y: 368, w: 920, h: 20 },
-          { x: 20, y: 216, w: 920, h: 20 }
-        ],
-        barriers: [
-          { type: 'fire', x: 340, y: 388, w: 12, h: 132 },
-          { type: 'water', x: 608, y: 388, w: 12, h: 132 },
-          { type: 'water', x: 340, y: 236, w: 12, h: 132 },
-          { type: 'fire', x: 608, y: 236, w: 12, h: 132 }
-        ],
-        buttons: [
-          { x: 140, y: 512, w: 38, h: 8, group: 'gold', color: '#f59e0b' },
-          { x: 780, y: 512, w: 38, h: 8, group: 'cyan', color: '#06b6d4' }
-        ],
-        portals: [
-          { x: 70, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 880, y: 330, pairId: 'A', color: '#a855f7' },
-          { x: 880, y: 484, pairId: 'B', color: '#06b6d4' },
-          { x: 70, y: 330, pairId: 'B', color: '#06b6d4' },
-          { x: 480, y: 330, pairId: 'C', color: '#f59e0b' },
-          { x: 100, y: 176, pairId: 'C', color: '#f59e0b' }
-        ],
-        platforms: [
-          { x: 455, y: 236, w: 50, h: 132, startX: 455, startY: 236, endX: 455, endY: 112, speed: 165, group: 'gold', color: '#f59e0b' }
-        ],
-        gems: [
-          { type: 'fire', x: 220, y: 482 }, { type: 'water', x: 720, y: 482 },
-          { type: 'water', x: 220, y: 334 }, { type: 'fire', x: 720, y: 334 },
-          { type: 'fire', x: 440, y: 180 }, { type: 'water', x: 540, y: 180 }
-        ],
-        doors: { fire: { x: 780, y: 158 }, water: { x: 855, y: 158 } },
-        torches: [{ x: 480, y: 458 }, { x: 480, y: 156 }]
-      }),
-
-      mkLevel({
-        id: 13, chapter: 2, name: 'Màn 13: Chuyến Phà Hư Không', parTime: 50,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 368, w: 150, h: 20 },
-          { x: 790, y: 368, w: 150, h: 20 },
-          { x: 20, y: 212, w: 300, h: 20 },
-          { x: 640, y: 212, w: 300, h: 20 }
-        ],
-        pools: [{ type: 'acid', x: 170, y: 510, w: 620, h: 10 }],
-        movers: [
-          { x: 180, y: 484, w: 112, h: 16, startX: 180, startY: 484, endX: 668, endY: 484, speed: 120, color: '#38bdf8' },
-          { x: 840, y: 496, w: 90, h: 16, startX: 840, startY: 496, endX: 840, endY: 368, speed: 92, color: '#a855f7' },
-          { x: 660, y: 368, w: 112, h: 16, startX: 660, startY: 368, endX: 188, endY: 368, speed: 125, color: '#38bdf8' },
-          { x: 35, y: 352, w: 90, h: 16, startX: 35, startY: 352, endX: 35, endY: 212, speed: 95, color: '#a855f7' },
-          { x: 340, y: 212, w: 104, h: 16, startX: 340, startY: 212, endX: 520, endY: 212, speed: 110, color: '#f59e0b' }
-        ],
-        gems: [
-          { type: 'fire', x: 360, y: 448 }, { type: 'water', x: 580, y: 448 },
-          { type: 'water', x: 360, y: 328 }, { type: 'fire', x: 580, y: 328 },
-          { type: 'fire', x: 450, y: 172 }, { type: 'water', x: 510, y: 172 }
-        ],
-        doors: { fire: { x: 790, y: 154 }, water: { x: 860, y: 154 } },
-        torches: [{ x: 100, y: 458 }, { x: 850, y: 306 }, { x: 700, y: 152 }]
-      }),
-
-      mkLevel({
-        id: 14, chapter: 2, name: 'Màn 14: Kiện Hàng Xuyên Không', parTime: 55,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 368, w: 600, h: 20 },
-          { x: 720, y: 368, w: 220, h: 20 },
-          { x: 620, y: 216, w: 22, h: 304 },
-          { x: 20, y: 216, w: 920, h: 20 }
-        ],
-        boxes: [{ x: 260, y: 488 }],
-        portals: [
-          { x: 550, y: 486, pairId: 'A', color: '#a855f7' },
-          { x: 780, y: 424, pairId: 'A', color: '#a855f7' },
-          { x: 70, y: 330, pairId: 'B', color: '#06b6d4' },
-          { x: 880, y: 176, pairId: 'B', color: '#06b6d4' }
-        ],
-        buttons: [{ x: 760, y: 512, w: 44, h: 8, group: 'gold', color: '#f59e0b' }],
-        platforms: [
-          { x: 180, y: 236, w: 22, h: 132, startX: 180, startY: 236, endX: 180, endY: 112, speed: 165, group: 'gold', color: '#f59e0b' }
-        ],
-        bounces: [{ x: 430, y: 508, w: 50, h: 12 }],
-        pools: [
-          { type: 'fire', x: 320, y: 206, w: 120, h: 10 },
-          { type: 'water', x: 520, y: 206, w: 120, h: 10 }
-        ],
-        gems: [
-          { type: 'fire', x: 350, y: 482 }, { type: 'water', x: 455, y: 414 },
-          { type: 'fire', x: 380, y: 172 }, { type: 'water', x: 580, y: 172 }
-        ],
-        doors: { fire: { x: 70, y: 158 }, water: { x: 140, y: 158 } },
-        torches: [{ x: 180, y: 458 }, { x: 780, y: 458 }, { x: 480, y: 156 }]
-      }),
-
-      mkLevel({
-        id: 15, chapter: 2, name: 'Màn 15: Mê Cung Đa Chiều', parTime: 60,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 364, w: 320, h: 20 },
-          { x: 620, y: 364, w: 320, h: 20 },
-          { x: 20, y: 212, w: 920, h: 20 }
-        ],
-        pools: [
-          { type: 'fire', x: 220, y: 510, w: 130, h: 10 },
-          { type: 'water', x: 610, y: 510, w: 130, h: 10 }
-        ],
-        barriers: [
-          { type: 'fire', x: 400, y: 384, w: 12, h: 136 },
-          { type: 'water', x: 548, y: 384, w: 12, h: 136 }
-        ],
-        portals: [
-          { x: 880, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 70, y: 326, pairId: 'A', color: '#a855f7' },
-          { x: 880, y: 326, pairId: 'B', color: '#06b6d4' },
-          { x: 70, y: 172, pairId: 'B', color: '#06b6d4' }
-        ],
-        movers: [
-          { x: 350, y: 364, w: 112, h: 16, startX: 350, startY: 364, endX: 498, endY: 364, speed: 102, color: '#38bdf8' }
-        ],
-        gems: [
-          { type: 'fire', x: 285, y: 482 }, { type: 'water', x: 675, y: 482 },
-          { type: 'fire', x: 480, y: 478 }, { type: 'water', x: 480, y: 326 },
-          { type: 'fire', x: 380, y: 176 }, { type: 'water', x: 560, y: 176 }
-        ],
-        doors: { fire: { x: 790, y: 154 }, water: { x: 860, y: 154 } },
-        torches: [{ x: 150, y: 458 }, { x: 480, y: 152 }]
-      }),
-
-      /* ---------- CHƯƠNG 4: ĐẠI ĐỀN THỜ TỐI THƯỢNG (16 - 20) ---------- */
-      mkLevel({
-        id: 16, chapter: 3, name: 'Màn 16: Cầu Không Trung', parTime: 55,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 360, w: 160, h: 20 },
-          { x: 780, y: 360, w: 160, h: 20 },
-          { x: 160, y: 204, w: 640, h: 20 }
-        ],
-        pools: [
-          { type: 'fire', x: 180, y: 510, w: 280, h: 10 },
-          { type: 'water', x: 480, y: 510, w: 280, h: 10 }
+          PL('acid', 14, 19, 4),
+          PL('water', 19, 15, 4),
+          PL('fire', 22, 11, 4),
+          PL('acid', 22, 7, 3)
         ],
         fans: [
-          { x: 820, y: 348, w: 85, h: 172, power: 290 },
-          { x: 55, y: 192, w: 85, h: 168, power: 290 }
+          FN(30, 14, 3, 5, 330),
+          FN(1, 10, 3, 5, 330),
+          FN(30, 6, 3, 5, 330),
+          FN(1, 3, 3, 4, 330)
+        ],
+        gems: [
+          GM('fire', 15, 17), GM('water', 16, 17),
+          GM('water', 20, 14), GM('fire', 12, 14),
+          GM('fire', 23, 10), GM('water', 15, 10),
+          GM('fire', 14, 6), GM('water', 23, 5),
+          GM('fire', 15, 3), GM('water', 20, 3)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 8, chapter: 1, name: 'Màn 8: Nhịp Điệu Lò Xo', parTime: 72,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 14, 1), W(18, 15, 15, 1),
+          W(4, 11, 26, 1),
+          W(1, 7, 14, 1), W(18, 7, 15, 1),
+          W(6, 4, 24, 1)
+        ],
+        bounces: [
+          BN(15.3, 19, 1.4),
+          BN(30.5, 15, 1.4),
+          BN(1.5, 11, 1.4),
+          BN(15.3, 11, 1.4),
+          BN(30.5, 7, 1.4),
+          BN(1.5, 7, 1.4)
+        ],
+        pools: [
+          PL('fire', 8, 19, 4), PL('water', 21, 19, 4),
+          PL('water', 8, 11, 4), PL('fire', 21, 11, 4),
+          PL('acid', 15, 4, 3)
+        ],
+        boxes: [BX(24, 15)],
+        buttons: [BT(27, 19, 'gold', '#f59e0b')],
+        platforms: [PF(23, 1, 0.7, 3, 23, -2, 185, 'gold', '#f59e0b')],
+        gems: [
+          GM('fire', 9, 18), GM('water', 22, 18),
+          GM('fire', 16, 14), GM('water', 31, 11),
+          GM('water', 9, 10), GM('fire', 22, 10),
+          GM('fire', 16, 6), GM('water', 2, 4),
+          GM('fire', 16, 2), GM('water', 17, 2)
+        ],
+        doors: DR(25, 4, 28, 4)
+      }),
+
+      mkLevel({
+        id: 9, chapter: 1, name: 'Màn 9: Động Cơ Phong Tuyết', parTime: 78,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 29, 1),
+          W(4, 11, 29, 1),
+          W(1, 7, 29, 1),
+          W(4, 4, 29, 1)
+        ],
+        ice: [IC(10, 15, 8), IC(12, 7, 10)],
+        pools: [
+          PL('acid', 12, 19, 4),
+          PL('fire', 19, 15, 4),
+          PL('water', 13, 11, 4),
+          PL('acid', 22, 7, 3)
+        ],
+        buttons: [
+          BT(8, 19, 'cyan', '#06b6d4'),
+          BT(26, 15, 'purple', '#a855f7'),
+          BT(8, 11, 'gold', '#f59e0b')
+        ],
+        levers: [LV(24, 19, 'emerald', '#10b981'), LV(24, 7, 'amber', '#f97316')],
+        fans: [
+          FN(30, 14, 3, 5, 335, 'cyan', '#06b6d4'),
+          FN(1, 10, 3, 5, 335, 'purple', '#a855f7'),
+          FN(30, 6, 3, 5, 335, 'gold', '#f59e0b'),
+          FN(1, 3, 3, 4, 335, 'amber', '#f97316')
+        ],
+        platforms: [PF(18, 18, 4, 0.5, 12, 18, 180, 'emerald', '#10b981')],
+        gems: [
+          GM('fire', 13, 17), GM('water', 14, 17),
+          GM('fire', 20, 14), GM('water', 31, 16),
+          GM('water', 14, 10), GM('fire', 2, 12),
+          GM('fire', 16, 6), GM('water', 31, 8),
+          GM('fire', 14, 3), GM('water', 20, 3)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 10, chapter: 1, name: 'Màn 10: Đỉnh Băng Phong', parTime: 85,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 15, 1), W(19, 15, 14, 1),
+          W(4, 11, 26, 1),
+          W(1, 7, 15, 1), W(19, 7, 14, 1),
+          W(4, 4, 26, 1)
+        ],
+        ice: [IC(6, 19, 8), IC(5, 15, 8), IC(10, 11, 14), IC(8, 4, 14)],
+        pools: [
+          PL('fire', 14, 19, 4), PL('water', 20, 19, 4),
+          PL('acid', 16, 15, 3),
+          PL('water', 8, 7, 4), PL('fire', 22, 7, 4)
+        ],
+        bounces: [BN(30.5, 19, 1.4), BN(1.5, 11, 1.4), BN(30.5, 7, 1.4)],
+        levers: [LV(24, 15, 'cyan', '#06b6d4'), LV(10, 11, 'gold', '#f59e0b')],
+        fans: [
+          FN(16, 10, 3, 5, 335, 'cyan', '#06b6d4'),
+          FN(16, 3, 3, 4, 335, 'gold', '#f59e0b')
+        ],
+        gems: [
+          GM('fire', 15, 18), GM('water', 21, 18),
+          GM('fire', 17, 12), GM('water', 9, 14),
+          GM('fire', 15, 10), GM('water', 20, 10),
+          GM('water', 9, 6), GM('fire', 23, 6),
+          GM('fire', 13, 3), GM('water', 20, 3)
+        ],
+        doors: DR(24, 4, 27, 4)
+      }),
+
+      /* ==================== CHƯƠNG 3: ĐỀN KHÔNG GIAN (11-15) ==================== */
+      mkLevel({
+        id: 11, chapter: 2, name: 'Màn 11: Cánh Cổng Thời Không', parTime: 70,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(16, 16, 1, 3), W(1, 15, 32, 1),
+          W(16, 12, 1, 3), W(1, 11, 32, 1),
+          W(16, 8, 1, 3), W(1, 7, 32, 1),
+          W(1, 4, 32, 1)
+        ],
+        pools: [
+          PL('fire', 8, 19, 4), PL('water', 21, 19, 4),
+          PL('acid', 8, 15, 3), PL('acid', 22, 15, 3),
+          PL('water', 8, 11, 4), PL('fire', 21, 11, 4),
+          PL('fire', 10, 7, 4), PL('water', 20, 7, 4)
+        ],
+        portals: [
+          PT(14, 19, 'A', '#a855f7'), PT(18, 19, 'A', '#a855f7'),
+          PT(31, 19, 'B', '#06b6d4'), PT(2, 15, 'B', '#06b6d4'),
+          PT(14, 15, 'C', '#f59e0b'), PT(18, 15, 'C', '#f59e0b'),
+          PT(31, 15, 'D', '#10b981'), PT(2, 11, 'D', '#10b981'),
+          PT(14, 11, 'E', '#ec4899'), PT(18, 11, 'E', '#ec4899'),
+          PT(31, 11, 'F', '#38bdf8'), PT(2, 7, 'F', '#38bdf8'),
+          PT(31, 7, 'G', '#fbbf24'), PT(2, 4, 'G', '#fbbf24')
+        ],
+        gems: [
+          GM('fire', 9, 18), GM('water', 22, 18),
+          GM('fire', 9, 13), GM('water', 23, 13),
+          GM('water', 9, 10), GM('fire', 22, 10),
+          GM('fire', 11, 6), GM('water', 21, 6),
+          GM('fire', 15, 3), GM('water', 20, 3)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 12, chapter: 2, name: 'Màn 12: Ranh Giới Nguyên Tố', parTime: 75,
+        fireSpawn: SP(15, 19), waterSpawn: SP(18, 19),
+        walls: [
+          W(1, 15, 32, 1),
+          W(1, 11, 32, 1),
+          W(1, 7, 32, 1),
+          W(1, 4, 32, 1)
+        ],
+        barriers: [
+          BR('fire', 12, 16, 3), BR('water', 21, 16, 3),
+          BR('water', 12, 12, 3), BR('fire', 21, 12, 3),
+          BR('fire', 12, 8, 3), BR('water', 21, 8, 3)
+        ],
+        portals: [
+          PT(2, 19, 'A', '#a855f7'), PT(31, 15, 'A', '#a855f7'),
+          PT(31, 19, 'B', '#06b6d4'), PT(2, 15, 'B', '#06b6d4'),
+          PT(16, 15, 'C', '#f59e0b'), PT(16, 11, 'C', '#f59e0b'),
+          PT(2, 11, 'D', '#10b981'), PT(31, 7, 'D', '#10b981'),
+          PT(31, 11, 'E', '#ec4899'), PT(2, 7, 'E', '#ec4899'),
+          PT(16, 7, 'F', '#38bdf8'), PT(4, 4, 'F', '#38bdf8')
+        ],
+        buttons: [BT(7, 19, 'gold', '#f59e0b'), BT(26, 19, 'cyan', '#06b6d4')],
+        platforms: [PF(16, 12, 1, 3, 16, 9, 180, 'gold', '#f59e0b')],
+        gems: [
+          GM('fire', 6, 18), GM('water', 27, 18),
+          GM('water', 6, 14), GM('fire', 27, 14),
+          GM('fire', 6, 10), GM('water', 27, 10),
+          GM('water', 10, 6), GM('fire', 23, 6),
+          GM('fire', 16, 3), GM('water', 20, 3)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 13, chapter: 2, name: 'Màn 13: Chuyến Phà Hư Không', parTime: 80,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 6, 1), W(27, 15, 6, 1),
+          W(1, 11, 8, 1), W(25, 11, 8, 1),
+          W(1, 7, 8, 1), W(25, 7, 8, 1),
+          W(1, 4, 10, 1), W(23, 4, 10, 1)
+        ],
+        pools: [PL('acid', 6, 19, 22)],
+        movers: [
+          MV(7, 18, 3.5, 0.5, 24, 18, 145, '#38bdf8'),
+          MV(29.5, 18.5, 3, 0.5, 29.5, 15, 115, '#a855f7'),
+          MV(23, 15, 3.5, 0.5, 7.5, 15, 150, '#38bdf8'),
+          MV(1.5, 14.5, 3, 0.5, 1.5, 11, 115, '#a855f7'),
+          MV(9.5, 11, 3.5, 0.5, 21, 11, 145, '#f59e0b'),
+          MV(29.5, 10.5, 3, 0.5, 29.5, 7, 115, '#a855f7'),
+          MV(21, 7, 3.5, 0.5, 9.5, 7, 145, '#38bdf8'),
+          MV(1.5, 6.5, 3, 0.5, 1.5, 4, 115, '#a855f7'),
+          MV(11.5, 4, 3.5, 0.5, 19, 4, 130, '#f59e0b')
+        ],
+        gems: [
+          GM('fire', 12, 16), GM('water', 21, 16),
+          GM('water', 12, 13), GM('fire', 21, 13),
+          GM('fire', 14, 9), GM('water', 19, 9),
+          GM('water', 14, 5), GM('fire', 19, 5),
+          GM('fire', 15, 2), GM('water', 18, 2)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 14, chapter: 2, name: 'Màn 14: Kiện Hàng Xuyên Không', parTime: 82,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(22, 12, 1, 7), W(1, 15, 21, 1), W(26, 15, 7, 1),
+          W(1, 11, 32, 1),
+          W(1, 7, 29, 1),
+          W(4, 4, 29, 1)
+        ],
+        boxes: [BX(10, 19), BX(14, 11)],
+        portals: [
+          PT(19, 19, 'A', '#a855f7'), PT(27, 16, 'A', '#a855f7'),
+          PT(2, 15, 'B', '#06b6d4'), PT(2, 11, 'B', '#06b6d4'),
+          PT(31, 11, 'C', '#f59e0b'), PT(2, 7, 'C', '#f59e0b')
+        ],
+        buttons: [
+          BT(27, 19, 'gold', '#f59e0b'),
+          BT(22, 11, 'cyan', '#06b6d4')
+        ],
+        platforms: [
+          PF(7, 12, 0.7, 3, 7, 9, 180, 'gold', '#f59e0b'),
+          PF(25, 8, 0.7, 3, 25, 5, 180, 'cyan', '#06b6d4')
+        ],
+        bounces: [BN(15, 19, 1.4), BN(30.5, 7, 1.4)],
+        fans: [FN(1, 3, 3, 4, 335)],
+        pools: [
+          PL('fire', 11, 7, 4), PL('water', 19, 7, 4),
+          PL('acid', 14, 4, 3)
+        ],
+        gems: [
+          GM('fire', 12, 18), GM('water', 16, 16),
+          GM('fire', 11, 14), GM('water', 18, 14),
+          GM('water', 10, 10), GM('fire', 19, 10),
+          GM('fire', 12, 6), GM('water', 20, 6),
+          GM('fire', 15, 2), GM('water', 16, 2)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 15, chapter: 2, name: 'Màn 15: Mê Cung Đa Chiều', parTime: 88,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 12, 1), W(21, 15, 12, 1),
+          W(1, 11, 32, 1),
+          W(1, 7, 12, 1), W(21, 7, 12, 1),
+          W(1, 4, 32, 1)
+        ],
+        pools: [
+          PL('fire', 8, 19, 4), PL('water', 21, 19, 4),
+          PL('water', 8, 11, 4), PL('fire', 21, 11, 4)
+        ],
+        barriers: [
+          BR('fire', 14, 16, 3), BR('water', 19, 16, 3),
+          BR('water', 14, 8, 3), BR('fire', 19, 8, 3)
+        ],
+        portals: [
+          PT(31, 19, 'A', '#a855f7'), PT(2, 15, 'A', '#a855f7'),
+          PT(31, 15, 'B', '#06b6d4'), PT(2, 11, 'B', '#06b6d4'),
+          PT(31, 11, 'C', '#f59e0b'), PT(2, 7, 'C', '#f59e0b'),
+          PT(31, 7, 'D', '#10b981'), PT(2, 4, 'D', '#10b981')
         ],
         movers: [
-          { x: 190, y: 476, w: 112, h: 16, startX: 190, startY: 476, endX: 648, endY: 476, speed: 125, color: '#f59e0b' },
-          { x: 640, y: 360, w: 112, h: 16, startX: 640, startY: 360, endX: 200, endY: 360, speed: 130, color: '#f59e0b' }
+          MV(13, 15, 3.5, 0.5, 17.5, 15, 125, '#38bdf8'),
+          MV(13, 7, 3.5, 0.5, 17.5, 7, 125, '#a855f7')
         ],
         gems: [
-          { type: 'fire', x: 320, y: 444 }, { type: 'water', x: 620, y: 444 },
-          { type: 'water', x: 420, y: 320 }, { type: 'fire', x: 540, y: 320 },
-          { type: 'fire', x: 360, y: 168 }, { type: 'water', x: 520, y: 168 }
+          GM('fire', 9, 18), GM('water', 22, 18),
+          GM('fire', 16, 18), GM('water', 16, 13),
+          GM('water', 9, 10), GM('fire', 22, 10),
+          GM('fire', 16, 5), GM('water', 16, 9),
+          GM('fire', 13, 3), GM('water', 20, 3)
         ],
-        doors: { fire: { x: 650, y: 146 }, water: { x: 725, y: 146 } },
-        torches: [{ x: 120, y: 458 }, { x: 480, y: 144 }]
+        doors: DR(28, 4, 30, 4)
       }),
 
+      /* ==================== CHƯƠNG 4: ĐẠI ĐỀN THỜ TỐI THƯỢNG (16-20) ==================== */
       mkLevel({
-        id: 17, chapter: 3, name: 'Màn 17: Hoán Đổi Số Phận', parTime: 58,
-        fireSpawn: { x: 120, y: 484 }, waterSpawn: { x: 810, y: 484 },
+        id: 16, chapter: 3, name: 'Màn 16: Cầu Không Trung', parTime: 85,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
         walls: [
-          { x: 470, y: 216, w: 20, h: 304 },
-          { x: 20, y: 360, w: 340, h: 20 },
-          { x: 600, y: 360, w: 340, h: 20 },
-          { x: 20, y: 216, w: 920, h: 20 }
+          W(1, 15, 7, 1), W(26, 15, 7, 1),
+          W(1, 11, 7, 1), W(26, 11, 7, 1),
+          W(1, 7, 7, 1), W(26, 7, 7, 1),
+          W(6, 4, 22, 1)
         ],
-        bounces: [
-          { x: 390, y: 508, w: 50, h: 12 },
-          { x: 520, y: 508, w: 50, h: 12 }
+        pools: [PL('fire', 7, 19, 10), PL('water', 17, 19, 10)],
+        fans: [
+          FN(29, 14, 3.5, 5, 335),
+          FN(1.5, 10, 3.5, 5, 335),
+          FN(29, 6, 3.5, 5, 335),
+          FN(1.5, 3, 3.5, 4, 335)
         ],
-        barriers: [
-          { type: 'fire', x: 260, y: 236, w: 12, h: 124 },
-          { type: 'water', x: 688, y: 236, w: 12, h: 124 }
-        ],
-        portals: [
-          { x: 70, y: 322, pairId: 'A', color: '#a855f7' },
-          { x: 70, y: 176, pairId: 'A', color: '#a855f7' },
-          { x: 885, y: 322, pairId: 'B', color: '#06b6d4' },
-          { x: 885, y: 176, pairId: 'B', color: '#06b6d4' }
-        ],
-        pools: [
-          { type: 'water', x: 240, y: 206, w: 120, h: 10 },
-          { type: 'fire', x: 600, y: 206, w: 120, h: 10 }
-        ],
-        gems: [
-          { type: 'fire', x: 260, y: 482 }, { type: 'water', x: 680, y: 482 },
-          { type: 'fire', x: 170, y: 326 }, { type: 'water', x: 780, y: 326 },
-          { type: 'water', x: 300, y: 172 }, { type: 'fire', x: 660, y: 172 }
-        ],
-        doors: { fire: { x: 425, y: 158 }, water: { x: 495, y: 158 } },
-        torches: [{ x: 200, y: 458 }, { x: 750, y: 458 }, { x: 480, y: 124 }]
-      }),
-
-      mkLevel({
-        id: 18, chapter: 3, name: 'Màn 18: Kho Báu Phản Trọng Lực', parTime: 62,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 368, w: 360, h: 20 },
-          { x: 580, y: 368, w: 360, h: 20 },
-          { x: 140, y: 212, w: 680, h: 20 }
-        ],
-        ice: [
-          { x: 140, y: 516, w: 200, h: 6 },
-          { x: 260, y: 208, w: 320, h: 6 }
-        ],
-        pools: [{ type: 'acid', x: 380, y: 510, w: 200, h: 10 }],
-        boxes: [{ x: 220, y: 336 }],
-        portals: [
-          { x: 330, y: 330, pairId: 'A', color: '#a855f7' },
-          { x: 860, y: 434, pairId: 'A', color: '#a855f7' }
-        ],
-        buttons: [{ x: 840, y: 512, w: 44, h: 8, group: 'gold', color: '#f59e0b' }],
-        platforms: [
-          { x: 580, y: 492, w: 205, h: 14, startX: 580, startY: 492, endX: 378, endY: 492, speed: 175, group: 'gold', color: '#f59e0b' }
-        ],
-        bounces: [
-          { x: 60, y: 508, w: 50, h: 12 },
-          { x: 860, y: 356, w: 50, h: 12 }
-        ],
-        gems: [
-          { type: 'fire', x: 450, y: 458 }, { type: 'water', x: 510, y: 458 },
-          { type: 'fire', x: 680, y: 334 }, { type: 'water', x: 400, y: 176 },
-          { type: 'fire', x: 520, y: 176 }
-        ],
-        doors: { fire: { x: 175, y: 154 }, water: { x: 245, y: 154 } },
-        torches: [{ x: 160, y: 458 }, { x: 750, y: 306 }, { x: 480, y: 152 }]
-      }),
-
-      mkLevel({
-        id: 19, chapter: 3, name: 'Màn 19: Tháp Gió Lốc', parTime: 65,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 400, w: 740, h: 20 },
-          { x: 200, y: 280, w: 740, h: 20 },
-          { x: 20, y: 160, w: 740, h: 20 }
-        ],
-        bounces: [
-          { x: 850, y: 508, w: 50, h: 12 },
-          { x: 60, y: 388, w: 50, h: 12 }
-        ],
-        levers: [{ x: 480, y: 256, group: 'cyan', color: '#06b6d4' }],
-        fans: [{ x: 820, y: 146, w: 85, h: 134, power: 290, group: 'cyan', color: '#06b6d4' }],
-        barriers: [
-          { type: 'fire', x: 360, y: 420, w: 12, h: 100 },
-          { type: 'water', x: 580, y: 300, w: 12, h: 100 }
-        ],
-        portals: [
-          { x: 240, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 520, y: 484, pairId: 'A', color: '#a855f7' },
-          { x: 700, y: 364, pairId: 'B', color: '#06b6d4' },
-          { x: 450, y: 364, pairId: 'B', color: '#06b6d4' }
-        ],
-        pools: [
-          { type: 'fire', x: 250, y: 270, w: 110, h: 10 },
-          { type: 'water', x: 600, y: 270, w: 110, h: 10 }
-        ],
-        gems: [
-          { type: 'fire', x: 440, y: 484 }, { type: 'water', x: 660, y: 484 },
-          { type: 'fire', x: 305, y: 242 }, { type: 'water', x: 655, y: 242 },
-          { type: 'fire', x: 420, y: 126 }, { type: 'water', x: 520, y: 126 }
-        ],
-        doors: { fire: { x: 65, y: 102 }, water: { x: 135, y: 102 } },
-        torches: [{ x: 150, y: 460 }, { x: 480, y: 222 }, { x: 350, y: 106 }]
-      }),
-
-      mkLevel({
-        id: 20, chapter: 3, name: 'Màn 20: Đại Đền Thờ Nguyên Tố', parTime: 78,
-        fireSpawn: { x: 45, y: 484 }, waterSpawn: { x: 85, y: 484 },
-        walls: [
-          { x: 20, y: 376, w: 340, h: 20 },
-          { x: 600, y: 376, w: 340, h: 20 },
-          { x: 140, y: 220, w: 680, h: 20 }
-        ],
-        ice: [
-          { x: 150, y: 516, w: 180, h: 6 },
-          { x: 280, y: 216, w: 220, h: 6 }
-        ],
-        pools: [
-          { type: 'fire', x: 350, y: 510, w: 120, h: 10 },
-          { type: 'water', x: 510, y: 510, w: 120, h: 10 },
-          { type: 'acid', x: 360, y: 384, w: 240, h: 10 }
-        ],
-        bounces: [{ x: 855, y: 508, w: 50, h: 12 }],
         movers: [
-          { x: 375, y: 366, w: 106, h: 14, startX: 375, startY: 366, endX: 485, endY: 366, speed: 95, color: '#f59e0b' }
-        ],
-        boxes: [{ x: 740, y: 344 }],
-        portals: [
-          { x: 640, y: 338, pairId: 'A', color: '#a855f7' },
-          { x: 80, y: 338, pairId: 'A', color: '#a855f7' }
-        ],
-        buttons: [{ x: 160, y: 368, w: 42, h: 8, group: 'gold', color: '#f59e0b' }],
-        levers: [{ x: 270, y: 352, group: 'cyan', color: '#06b6d4' }],
-        fans: [{ x: 40, y: 208, w: 85, h: 168, power: 290, group: 'cyan', color: '#06b6d4' }],
-        barriers: [
-          { type: 'fire', x: 380, y: 20, w: 12, h: 200 },
-          { type: 'water', x: 568, y: 20, w: 12, h: 200 }
-        ],
-        platforms: [
-          { x: 465, y: 20, w: 24, h: 200, startX: 465, startY: 20, endX: 465, endY: -175, speed: 165, group: 'gold', color: '#f59e0b' }
+          MV(8, 17.8, 3.5, 0.5, 22, 17.8, 155, '#f59e0b'),
+          MV(22, 15, 3.5, 0.5, 8.5, 15, 155, '#f59e0b'),
+          MV(8.5, 11, 3.5, 0.5, 22, 11, 155, '#38bdf8'),
+          MV(22, 7, 3.5, 0.5, 8.5, 7, 155, '#a855f7')
         ],
         gems: [
-          { type: 'fire', x: 410, y: 482 }, { type: 'water', x: 570, y: 482 },
-          { type: 'fire', x: 480, y: 330 }, { type: 'water', x: 720, y: 340 },
-          { type: 'fire', x: 260, y: 184 }, { type: 'water', x: 660, y: 184 }
+          GM('fire', 12, 16), GM('water', 20, 16),
+          GM('water', 12, 13), GM('fire', 20, 13),
+          GM('fire', 12, 9), GM('water', 20, 9),
+          GM('water', 12, 5), GM('fire', 20, 5),
+          GM('fire', 14, 3), GM('water', 18, 3)
         ],
-        doors: { fire: { x: 410, y: 162 }, water: { x: 500, y: 162 } },
-        torches: [{ x: 160, y: 458 }, { x: 760, y: 458 }, { x: 250, y: 156 }, { x: 700, y: 156 }]
+        doors: DR(23, 4, 25, 4)
+      }),
+
+      mkLevel({
+        id: 17, chapter: 3, name: 'Màn 17: Hoán Đổi Số Phận', parTime: 88,
+        fireSpawn: SP(4, 19), waterSpawn: SP(29, 19),
+        walls: [
+          W(16, 8, 1, 11),
+          W(1, 15, 12, 1), W(21, 15, 12, 1),
+          W(1, 11, 12, 1), W(21, 11, 12, 1),
+          W(1, 7, 32, 1),
+          W(4, 4, 26, 1)
+        ],
+        bounces: [
+          BN(13.5, 19, 1.4), BN(18.5, 19, 1.4),
+          BN(1.5, 15, 1.4), BN(30.5, 15, 1.4)
+        ],
+        barriers: [
+          BR('fire', 9, 12, 3), BR('water', 24, 12, 3),
+          BR('water', 9, 8, 3), BR('fire', 24, 8, 3)
+        ],
+        portals: [
+          PT(13, 11, 'A', '#a855f7'), PT(2, 7, 'A', '#a855f7'),
+          PT(20, 11, 'B', '#06b6d4'), PT(31, 7, 'B', '#06b6d4')
+        ],
+        fans: [FN(1, 3, 3, 4, 335), FN(30, 3, 3, 4, 335)],
+        pools: [
+          PL('water', 8, 7, 4), PL('fire', 21, 7, 4),
+          PL('fire', 8, 4, 4), PL('water', 21, 4, 4)
+        ],
+        gems: [
+          GM('fire', 9, 18), GM('water', 24, 18),
+          GM('fire', 6, 14), GM('water', 27, 14),
+          GM('fire', 6, 10), GM('water', 27, 10),
+          GM('water', 9, 6), GM('fire', 24, 6),
+          GM('fire', 9, 3), GM('water', 24, 3)
+        ],
+        doors: DR(15, 4, 17, 4)
+      }),
+
+      mkLevel({
+        id: 18, chapter: 3, name: 'Màn 18: Kho Báu Phản Trọng Lực', parTime: 90,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 14, 1), W(20, 15, 13, 1),
+          W(4, 11, 26, 1),
+          W(1, 7, 14, 1), W(20, 7, 13, 1),
+          W(4, 4, 26, 1)
+        ],
+        ice: [IC(6, 19, 7), IC(10, 11, 14), IC(10, 4, 12)],
+        pools: [PL('acid', 14, 19, 6), PL('acid', 15, 7, 5)],
+        boxes: [BX(8, 15), BX(12, 11)],
+        portals: [
+          PT(13, 15, 'A', '#a855f7'), PT(28, 16, 'A', '#a855f7'),
+          PT(28, 11, 'B', '#06b6d4'), PT(2, 7, 'B', '#06b6d4')
+        ],
+        buttons: [BT(28, 19, 'gold', '#f59e0b'), BT(6, 7, 'cyan', '#06b6d4')],
+        platforms: [
+          PF(20, 18, 6, 0.5, 14, 18, 190, 'gold', '#f59e0b'),
+          PF(20, 6.5, 5, 0.5, 15, 6.5, 190, 'cyan', '#06b6d4')
+        ],
+        bounces: [BN(1.5, 19, 1.4), BN(30.5, 15, 1.4), BN(30.5, 7, 1.4)],
+        gems: [
+          GM('fire', 16, 16), GM('water', 18, 16),
+          GM('fire', 24, 14), GM('water', 10, 14),
+          GM('fire', 15, 10), GM('water', 20, 10),
+          GM('water', 17, 5), GM('fire', 25, 6),
+          GM('fire', 14, 3), GM('water', 19, 3)
+        ],
+        doors: DR(24, 4, 27, 4)
+      }),
+
+      mkLevel({
+        id: 19, chapter: 3, name: 'Màn 19: Tháp Gió Lốc Tối Thượng', parTime: 92,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 29, 1),
+          W(4, 11, 29, 1),
+          W(1, 7, 29, 1),
+          W(4, 4, 29, 1)
+        ],
+        bounces: [BN(30.5, 19, 1.4), BN(1.5, 15, 1.4)],
+        levers: [LV(16, 11, 'cyan', '#06b6d4'), LV(16, 7, 'gold', '#f59e0b')],
+        fans: [
+          FN(30, 6, 3, 5, 335, 'cyan', '#06b6d4'),
+          FN(1, 3, 3, 4, 335, 'gold', '#f59e0b')
+        ],
+        barriers: [
+          BR('fire', 13, 16, 3), BR('water', 20, 12, 3),
+          BR('fire', 13, 8, 3)
+        ],
+        portals: [
+          PT(10, 19, 'A', '#a855f7'), PT(17, 19, 'A', '#a855f7'),
+          PT(24, 15, 'B', '#06b6d4'), PT(15, 15, 'B', '#06b6d4'),
+          PT(10, 11, 'C', '#f59e0b'), PT(19, 11, 'C', '#f59e0b')
+        ],
+        pools: [
+          PL('fire', 21, 19, 4), PL('water', 8, 15, 4),
+          PL('fire', 22, 11, 4), PL('water', 21, 7, 4)
+        ],
+        gems: [
+          GM('fire', 22, 18), GM('water', 15, 18),
+          GM('water', 9, 14), GM('fire', 21, 14),
+          GM('fire', 23, 10), GM('water', 14, 10),
+          GM('water', 22, 6), GM('fire', 10, 6),
+          GM('fire', 15, 3), GM('water', 20, 3)
+        ],
+        doors: DR(28, 4, 30, 4)
+      }),
+
+      mkLevel({
+        id: 20, chapter: 3, name: 'Màn 20: Đại Đền Thờ Nguyên Tố', parTime: 105,
+        fireSpawn: SP(2, 19), waterSpawn: SP(4, 19),
+        walls: [
+          W(1, 15, 14, 1), W(20, 15, 13, 1),
+          W(4, 11, 26, 1),
+          W(1, 7, 14, 1), W(20, 7, 13, 1),
+          W(4, 4, 26, 1)
+        ],
+        ice: [IC(6, 19, 6), IC(10, 11, 14), IC(8, 4, 10)],
+        pools: [
+          PL('fire', 12, 19, 5), PL('water', 18, 19, 5),
+          PL('acid', 15, 15, 5),
+          PL('water', 8, 7, 4), PL('fire', 22, 7, 4)
+        ],
+        bounces: [BN(30.5, 19, 1.4), BN(1.5, 11, 1.4)],
+        movers: [
+          MV(15.5, 14.5, 3, 0.5, 17.5, 14.5, 110, '#f59e0b'),
+          MV(15.5, 7, 3, 0.5, 17.5, 7, 110, '#38bdf8')
+        ],
+        boxes: [BX(25, 15)],
+        portals: [
+          PT(22, 15, 'A', '#a855f7'), PT(3, 15, 'A', '#a855f7'),
+          PT(31, 7, 'B', '#06b6d4'), PT(2, 7, 'B', '#06b6d4')
+        ],
+        buttons: [BT(7, 15, 'gold', '#f59e0b')],
+        levers: [LV(11, 15, 'cyan', '#06b6d4'), LV(26, 11, 'purple', '#a855f7')],
+        fans: [
+          FN(1, 10, 3, 5, 335, 'cyan', '#06b6d4'),
+          FN(30, 6, 3, 5, 335, 'purple', '#a855f7'),
+          FN(1, 3, 3, 4, 335)
+        ],
+        barriers: [
+          BR('fire', 13, 1, 3), BR('water', 20, 1, 3)
+        ],
+        platforms: [
+          PF(16.5, 1, 1, 3, 16.5, -2, 185, 'gold', '#f59e0b')
+        ],
+        gems: [
+          GM('fire', 14, 18), GM('water', 20, 18),
+          GM('fire', 17, 12), GM('water', 26, 14),
+          GM('fire', 14, 10), GM('water', 20, 10),
+          GM('water', 9, 6), GM('fire', 23, 6),
+          GM('fire', 10, 3), GM('water', 23, 3)
+        ],
+        doors: DR(14.5, 4, 18, 4)
       })
     ];
 
     /* ==================== 3. LƯU TIẾN ĐỘ ==================== */
-    const STORAGE_KEY = 'lua_nuoc_20levels_v3';
+    const STORAGE_KEY = 'lua_nuoc_20levels_v4_1360';
     function loadProgress() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
     }
@@ -1161,19 +1254,21 @@
       } catch {}
     }
 
-    /* ==================== 4. TRẠNG THÁI & VẬT LÝ CHUYỂN ĐỘNG ==================== */
+    /* ==================== 4. TRẠNG THÁI & VẬT LÝ CHỐNG LỖI ==================== */
     const state = {
-      mode: 'menu',
-      playType: 'local',
+      mode: 'menu', // menu, levels, online, playing, paused, won, dying
+      playType: 'local', // local, host, guest
       hostRole: 'fire',
       levelIndex: 0,
       selectedChapter: 0,
       timer: 0,
       winHoldTimer: 0,
+      deathTimer: 0,
+      keysModalOpen: false,
       fire: null, water: null,
       walls: [], pools: [], buttons: [], levers: [], platforms: [],
       boxes: [], gems: [], fans: [], ice: [], bounces: [],
-      portals: [], barriers: [], movers: [], doors: null, torches: [],
+      portals: [], barriers: [], movers: [], doors: null,
       particles: [], bgSnow: [],
       animTime: 0,
       doorSoundPlayed: { fire: false, water: false }
@@ -1184,7 +1279,7 @@
       p1: { left: false, right: false, jump: false },
       p2: { left: false, right: false, jump: false }
     };
-    const remoteGuestInput = { left: false, right: false, jump: false };
+    const remoteGuestInput = { left: false, right: false, jump: false, down: false };
 
     function createPlayer(type, x, y) {
       return {
@@ -1192,9 +1287,11 @@
         vx: 0, vy: 0,
         grounded: false, onIce: false,
         coyote: 0, jumpBuf: 0, prevJumpPressed: false,
-        portalCooldown: 0,
+        prevDownPressed: false,
+        portalCooldown: 0, inPortal: null,
         facing: 1, scaleX: 1, scaleY: 1,
         blinkTimer: 2 + Math.random() * 2, isBlinking: false,
+        alive: true,
         targetX: x, targetY: y
       };
     }
@@ -1204,6 +1301,7 @@
       const lvl = LEVELS[state.levelIndex];
       state.timer = 0;
       state.winHoldTimer = 0;
+      state.deathTimer = 0;
       state.particles = [];
       state.doorSoundPlayed = { fire: false, water: false };
 
@@ -1212,11 +1310,21 @@
 
       state.walls = [...BORDER_WALLS, ...lvl.walls.map(w => ({ ...w }))];
       state.pools = lvl.pools.map(p => ({ ...p }));
-      state.buttons = lvl.buttons.map(b => ({ ...b, pressed: false, wasPressed: false }));
-      state.levers = lvl.levers.map(l => ({ ...l, active: false, cdFire: 0, cdWater: 0 }));
-      state.platforms = lvl.platforms.map(p => ({ ...p, prevX: p.x, prevY: p.y, dx: 0, dy: 0, targetX: p.x, targetY: p.y }));
-      state.movers = lvl.movers.map(m => ({ ...m, prevX: m.x, prevY: m.y, dx: 0, dy: 0, dir: 1, targetX: m.x, targetY: m.y }));
-      state.boxes = lvl.boxes.map(b => ({ x: b.x, y: b.y, w: BOX_SIZE, h: BOX_SIZE, vx: 0, vy: 0, grounded: false, portalCooldown: 0, targetX: b.x, targetY: b.y }));
+      state.buttons = lvl.buttons.map(b => ({ ...b, pressed: false, wasPressed: false, releaseTimer: 0 }));
+      state.levers = lvl.levers.map(l => ({
+        ...l, active: false, visualAngle: -0.55,
+        insideFire: false, insideWater: false, cooldown: 0
+      }));
+      state.platforms = lvl.platforms.map(p => ({
+        ...p, prevX: p.x, prevY: p.y, dx: 0, dy: 0, blocked: false, targetX: p.x, targetY: p.y
+      }));
+      state.movers = lvl.movers.map(m => ({
+        ...m, prevX: m.x, prevY: m.y, dx: 0, dy: 0, dir: 1, blocked: false, targetX: m.x, targetY: m.y
+      }));
+      state.boxes = lvl.boxes.map(b => ({
+        x: b.x, y: b.y, w: BOX_SIZE, h: BOX_SIZE, vx: 0, vy: 0,
+        grounded: false, onIce: false, portalCooldown: 0, inPortal: null, targetX: b.x, targetY: b.y
+      }));
       state.gems = lvl.gems.map(g => ({ ...g, collected: false }));
       state.fans = lvl.fans.map(f => ({ ...f, active: !f.group }));
       state.ice = lvl.ice.map(i => ({ ...i }));
@@ -1224,10 +1332,11 @@
       state.portals = lvl.portals.map(p => ({ ...p }));
       state.barriers = lvl.barriers.map(b => ({ ...b }));
       state.doors = {
-        fire: { x: lvl.doors.fire.x, y: lvl.doors.fire.y, w: 44, h: 58, open: 0 },
-        water: { x: lvl.doors.water.x, y: lvl.doors.water.y, w: 44, h: 58, open: 0 }
+        fire: { x: lvl.doors.fire.x, y: lvl.doors.fire.y, w: 46, h: 62, open: 0 },
+        water: { x: lvl.doors.water.x, y: lvl.doors.water.y, w: 46, h: 62, open: 0 }
       };
-      state.torches = lvl.torches.map(t => ({ ...t }));
+
+      rebuildStaticLayer();
       updateHUD();
     }
 
@@ -1241,13 +1350,15 @@
           return {
             left: !!(keys['ArrowLeft'] || touchInput.p1.left),
             right: !!(keys['ArrowRight'] || touchInput.p1.right),
-            jump: !!(keys['ArrowUp'] || touchInput.p1.jump)
+            jump: !!(keys['ArrowUp'] || touchInput.p1.jump),
+            down: !!keys['ArrowDown']
           };
         } else {
           return {
             left: !!(keys['KeyA'] || touchInput.p2.left),
             right: !!(keys['KeyD'] || touchInput.p2.right),
-            jump: !!(keys['KeyW'] || touchInput.p2.jump)
+            jump: !!(keys['KeyW'] || touchInput.p2.jump),
+            down: !!keys['KeyS']
           };
         }
       } else if (state.playType === 'host') {
@@ -1255,39 +1366,142 @@
           return {
             left: !!(keys['ArrowLeft'] || keys['KeyA'] || touchInput.p2.left || touchInput.p1.left),
             right: !!(keys['ArrowRight'] || keys['KeyD'] || touchInput.p2.right || touchInput.p1.right),
-            jump: !!(keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touchInput.p2.jump || touchInput.p1.jump)
+            jump: !!(keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touchInput.p2.jump || touchInput.p1.jump),
+            down: !!(keys['ArrowDown'] || keys['KeyS'])
           };
         } else {
           return remoteGuestInput;
         }
       }
-      return { left: false, right: false, jump: false };
+      return { left: false, right: false, jump: false, down: false };
     }
 
-    function spawnParticles(x, y, color, count = 6, speed = 75, life = 0.4, size = 2.5) {
+    function spawnParticles(x, y, color, count = 6, speed = 80, life = 0.4, size = 2.6) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = speed * (0.4 + Math.random() * 0.75);
         state.particles.push({
-          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 12,
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 14,
           color, life, maxLife: life, size: size * (0.7 + Math.random() * 0.5)
         });
       }
     }
 
+    /* ----- HÀM DI CHUYỂN THANG MÁY CHỐNG ĐÈ (ANTI-CRUSH) ----- */
+    function moveSolidWithAntiCrush(plat, targetX, targetY, allMovingSolids) {
+      plat.prevX = plat.x;
+      plat.prevY = plat.y;
+      plat.blocked = false;
+
+      const dx = targetX - plat.x;
+      const dy = targetY - plat.y;
+      if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+        plat.dx = 0; plat.dy = 0;
+        return;
+      }
+
+      const actors = [state.fire, state.water, ...state.boxes];
+      const otherSolids = [...state.walls, ...allMovingSolids.filter(s => s !== plat)];
+
+      // Lưu vị trí cũ để rollback nếu bị cản (chống đè 100%)
+      const saved = actors.map(a => ({ a, x: a.x, y: a.y }));
+
+      // Tìm thực thể đang đứng trên mặt thang
+      const riders = actors.filter(a =>
+        a.x + a.w > plat.x + 1 &&
+        a.x < plat.x + plat.w - 1 &&
+        Math.abs((a.y + a.h) - plat.y) <= 5
+      );
+
+      // Thử di chuyển thang
+      plat.x = targetX;
+      plat.y = targetY;
+
+      let crushed = false;
+
+      // 1. Mang theo riders
+      for (const r of riders) {
+        r.x += dx;
+        r.y += dy;
+        const rSolids = r.type ? [...otherSolids, ...state.barriers.filter(b => b.type !== r.type)] : [...otherSolids, ...state.barriers];
+        for (const s of rSolids) {
+          if (rectsOverlap(r, s)) {
+            crushed = true;
+            break;
+          }
+        }
+        if (crushed) break;
+      }
+
+      // 2. Kiểm tra va chạm với các thực thể bị thang đẩy/đè (không phải rider)
+      if (!crushed) {
+        for (const a of actors) {
+          if (riders.includes(a)) continue;
+          if (rectsOverlap(a, plat)) {
+            // Đẩy thực thể ra khỏi thang theo hướng di chuyển
+            if (dy > 0) a.y = plat.y + plat.h;
+            else if (dy < 0) a.y = plat.y - a.h;
+            if (dx > 0) a.x = plat.x + plat.w;
+            else if (dx < 0) a.x = plat.x - a.w;
+
+            // Kiểm tra xem sau khi đẩy có bị ép vào tường/sàn/trần không
+            const aSolids = a.type ? [...otherSolids, ...state.barriers.filter(b => b.type !== a.type)] : [...otherSolids, ...state.barriers];
+            for (const s of aSolids) {
+              if (rectsOverlap(a, s)) {
+                crushed = true;
+                break;
+              }
+            }
+            if (crushed) break;
+          }
+        }
+      }
+
+      // 3. Nếu có nguy cơ đè kẹt -> HỦY bước di chuyển của thang ở tick này
+      if (crushed) {
+        plat.x = plat.prevX;
+        plat.y = plat.prevY;
+        plat.dx = 0;
+        plat.dy = 0;
+        plat.blocked = true;
+        for (const s of saved) { s.a.x = s.x; s.a.y = s.y; }
+      } else {
+        plat.dx = plat.x - plat.prevX;
+        plat.dy = plat.y - plat.prevY;
+      }
+    }
+
     function stepPhysics(dt) {
+      if (state.mode === 'dying') {
+        state.deathTimer -= dt;
+        if (state.deathTimer <= 0) {
+          restartCurrentLevel();
+        }
+        return;
+      }
       if (state.mode !== 'playing') return;
       state.timer += dt;
 
-      // 1. Nút bấm & Cần gạt (debounce riêng cho Lửa / Nước)
       const groupActive = {};
       const actors = [state.fire, state.water, ...state.boxes];
 
+      // 1. Nút bấm (80ms debounce chống giật)
       for (const b of state.buttons) {
         b.wasPressed = b.pressed;
-        b.pressed = false;
         const tb = { x: b.x - 2, y: b.y - 6, w: b.w + 4, h: b.h + 8 };
-        for (const a of actors) { if (rectsOverlap(a, tb)) { b.pressed = true; break; } }
+        let touched = false;
+        for (const a of actors) { if (rectsOverlap(a, tb)) { touched = true; break; } }
+        if (touched) {
+          b.releaseTimer = 0.08;
+          b.pressed = true;
+        } else {
+          if (b.releaseTimer > 0) {
+            b.releaseTimer -= dt;
+            b.pressed = true;
+          } else {
+            b.pressed = false;
+          }
+        }
         if (b.pressed && !b.wasPressed) {
           sfx.play('button');
           if (state.playType === 'host') net.sendSound('button');
@@ -1295,75 +1509,90 @@
         if (b.pressed) groupActive[b.group] = true;
       }
 
+      // 2. Cần gạt (Edge-Trigger + Hysteresis 12px chống nháy 100%)
+      const fireCtrl = getPlayerControls('fire');
+      const waterCtrl = getPlayerControls('water');
+      const fireDownJust = fireCtrl.down && !state.fire.prevDownPressed;
+      const waterDownJust = waterCtrl.down && !state.water.prevDownPressed;
+      state.fire.prevDownPressed = fireCtrl.down;
+      state.water.prevDownPressed = waterCtrl.down;
+
       for (const l of state.levers) {
-        if (l.cdFire > 0) l.cdFire -= dt;
-        if (l.cdWater > 0) l.cdWater -= dt;
-        const lb = { x: l.x - 12, y: l.y - 10, w: 24, h: 36 };
-        if (l.cdFire <= 0 && rectsOverlap(state.fire, lb)) {
-          l.active = !l.active; l.cdFire = 0.5;
-          sfx.play('lever'); if (state.playType === 'host') net.sendSound('lever');
-          spawnParticles(l.x, l.y, l.color, 8, 80, 0.35, 2.5);
-        } else if (l.cdWater <= 0 && rectsOverlap(state.water, lb)) {
-          l.active = !l.active; l.cdWater = 0.5;
-          sfx.play('lever'); if (state.playType === 'host') net.sendSound('lever');
-          spawnParticles(l.x, l.y, l.color, 8, 80, 0.35, 2.5);
+        if (l.cooldown > 0) l.cooldown -= dt;
+        const trigBox = { x: l.x - 16, y: l.y - 12, w: 32, h: 42 };
+        const exitBox = { x: l.x - 28, y: l.y - 24, w: 56, h: 66 };
+
+        const fIn = rectsOverlap(state.fire, trigBox);
+        const fOut = !rectsOverlap(state.fire, exitBox);
+        const wIn = rectsOverlap(state.water, trigBox);
+        const wOut = !rectsOverlap(state.water, exitBox);
+
+        let toggled = false;
+        if (fIn && (!l.insideFire || fireDownJust) && l.cooldown <= 0) {
+          l.active = !l.active; l.cooldown = 0.35; l.insideFire = true; toggled = true;
+        } else if (fOut) {
+          l.insideFire = false;
         }
+
+        if (!toggled && wIn && (!l.insideWater || waterDownJust) && l.cooldown <= 0) {
+          l.active = !l.active; l.cooldown = 0.35; l.insideWater = true; toggled = true;
+        } else if (wOut) {
+          l.insideWater = false;
+        }
+
+        if (toggled) {
+          sfx.play('lever');
+          if (state.playType === 'host') net.sendSound('lever');
+          spawnParticles(l.x, l.y, l.color, 8, 85, 0.35, 2.5);
+        }
+
+        const targetAng = l.active ? 0.55 : -0.55;
+        l.visualAngle += (targetAng - l.visualAngle) * Math.min(1, 16 * dt);
         if (l.active) groupActive[l.group] = true;
       }
 
       for (const f of state.fans) { f.active = f.group ? !!groupActive[f.group] : true; }
 
-      // 2. Di chuyển sàn điều khiển & bệ bay tự động
+      // 3. Di chuyển thang máy & bệ bay có Anti-Crush
+      const allMoving = [...state.platforms, ...state.movers];
       for (const plat of state.platforms) {
-        plat.prevX = plat.x; plat.prevY = plat.y;
         const active = !!groupActive[plat.group];
         const tx = active ? plat.endX : plat.startX;
         const ty = active ? plat.endY : plat.startY;
         const dx = tx - plat.x, dy = ty - plat.y, dist = Math.hypot(dx, dy);
+        let nx = plat.x, ny = plat.y;
         if (dist > 0.5) {
           const step = Math.min(dist, plat.speed * dt);
-          plat.x += (dx / dist) * step; plat.y += (dy / dist) * step;
-        } else { plat.x = tx; plat.y = ty; }
-        plat.dx = plat.x - plat.prevX; plat.dy = plat.y - plat.prevY;
+          nx += (dx / dist) * step; ny += (dy / dist) * step;
+        } else { nx = tx; ny = ty; }
+        moveSolidWithAntiCrush(plat, nx, ny, allMoving);
       }
 
       for (const m of state.movers) {
-        m.prevX = m.x; m.prevY = m.y;
         const tx = m.dir === 1 ? m.endX : m.startX;
         const ty = m.dir === 1 ? m.endY : m.startY;
         const dx = tx - m.x, dy = ty - m.y, dist = Math.hypot(dx, dy);
+        let nx = m.x, ny = m.y;
         if (dist > 0.5) {
           const step = Math.min(dist, m.speed * dt);
-          m.x += (dx / dist) * step; m.y += (dy / dist) * step;
-        } else { m.x = tx; m.y = ty; m.dir *= -1; }
-        m.dx = m.x - m.prevX; m.dy = m.y - m.prevY;
+          nx += (dx / dist) * step; ny += (dy / dist) * step;
+        } else { nx = tx; ny = ty; m.dir *= -1; }
+        moveSolidWithAntiCrush(m, nx, ny, allMoving);
       }
 
-      const movingSolids = [...state.platforms, ...state.movers];
-      const carryEntity = (ent) => {
-        for (const plat of movingSolids) {
-          if (plat.dx === 0 && plat.dy === 0) continue;
-          const onTop = ent.x + ent.w > plat.prevX + 1 && ent.x < plat.prevX + plat.w - 1 && Math.abs((ent.y + ent.h) - plat.prevY) <= 5;
-          if (onTop) { ent.x += plat.dx; ent.y += plat.dy; break; }
-        }
-      };
-      carryEntity(state.fire); carryEntity(state.water); state.boxes.forEach(carryEntity);
-
-      // 3. Vật lý nhân vật mượt mà (gia tốc, ma sát, nhảy biến thiên, trọng lực bất đối xứng)
-      const updatePlayer = (p) => {
+      // 4. Vật lý nhân vật
+      const updatePlayer = (p, ctrl) => {
         if (p.portalCooldown > 0) p.portalCooldown -= dt;
-        const ctrl = getPlayerControls(p.type);
         const dir = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
         if (dir !== 0) p.facing = dir;
 
-        // Gia tốc & ma sát tự nhiên
         if (p.onIce) {
-          if (dir !== 0) p.vx += dir * 420 * dt;
-          else p.vx *= Math.pow(0.25, dt);
+          if (dir !== 0) p.vx += dir * 460 * dt;
+          else p.vx *= Math.pow(0.22, dt);
           p.vx = Math.max(-ICE_MAX_SPEED, Math.min(ICE_MAX_SPEED, p.vx));
         } else {
           const targetVx = dir * MAX_SPEED;
-          const accel = p.grounded ? (dir !== 0 ? 1950 : 2200) : (dir !== 0 ? 1350 : 650);
+          const accel = p.grounded ? (dir !== 0 ? 2200 : 2500) : (dir !== 0 ? 1500 : 700);
           if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
           else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
         }
@@ -1386,15 +1615,11 @@
           const snd = p.type === 'fire' ? 'jumpFire' : 'jumpWater';
           sfx.play(snd);
           if (state.playType === 'host') net.sendSound(snd);
-          spawnParticles(p.x + p.w / 2, p.y + p.h, p.type === 'fire' ? '#fb923c' : '#38bdf8', 5, 60, 0.28, 2.2);
+          spawnParticles(p.x + p.w / 2, p.y + p.h, p.type === 'fire' ? '#fb923c' : '#38bdf8', 5, 65, 0.26, 2.2);
         }
 
-        // Nhảy biến thiên: nhả phím sớm khi đang bay lên sẽ hãm mượt
-        if (jumpReleased && p.vy < -180) {
-          p.vy *= 0.56;
-        }
+        if (jumpReleased && p.vy < -200) p.vy *= 0.56;
 
-        // Quạt gió mượt
         let inFan = false;
         for (const f of state.fans) {
           if (f.active && rectsOverlap(p, f)) {
@@ -1410,9 +1635,10 @@
         }
 
         const blockingBarriers = state.barriers.filter(b => b.type !== p.type);
-        const solids = [...state.walls, ...movingSolids, ...blockingBarriers];
+        const solids = [...state.walls, ...allMoving, ...blockingBarriers];
+        const boxSolids = [...state.walls, ...allMoving, ...state.barriers];
 
-        // Trục X + đẩy thùng có lực cản nhẹ
+        // Trục X + đẩy thùng mượt
         p.x += p.vx * dt;
         for (const s of solids) {
           if (rectsOverlap(p, s)) {
@@ -1420,17 +1646,18 @@
             else if (p.vx < 0) { p.x = s.x + s.w; p.vx = 0; }
           }
         }
-        const boxSolids = [...state.walls, ...movingSolids, ...state.barriers];
         for (const box of state.boxes) {
           if (rectsOverlap(p, box)) {
             if (p.vx > 0) {
-              p.vx *= 0.82;
+              p.vx *= 0.80;
               box.x = p.x + p.w;
-              for (const s of boxSolids) { if (rectsOverlap(box, s)) { box.x = s.x - box.w; p.x = box.x - p.w; p.vx = 0; } }
+              box.vx = Math.max(box.vx, p.vx * 0.9);
+              for (const s of boxSolids) { if (rectsOverlap(box, s)) { box.x = s.x - box.w; p.x = box.x - p.w; p.vx = 0; box.vx = 0; } }
             } else if (p.vx < 0) {
-              p.vx *= 0.82;
+              p.vx *= 0.80;
               box.x = p.x - box.w;
-              for (const s of boxSolids) { if (rectsOverlap(box, s)) { box.x = s.x + s.w; p.x = box.x + box.w; p.vx = 0; } }
+              box.vx = Math.min(box.vx, p.vx * 0.9);
+              for (const s of boxSolids) { if (rectsOverlap(box, s)) { box.x = s.x + s.w; p.x = box.x + box.w; p.vx = 0; box.vx = 0; } }
             }
           }
         }
@@ -1445,10 +1672,7 @@
           if (rectsOverlap(p, s)) {
             if (p.vy > 0) {
               p.y = s.y - p.h; p.vy = 0; p.grounded = true;
-              if (!wasGrounded && impactVy > 160) {
-                p.scaleX = 1.20; p.scaleY = 0.82;
-                sfx.play('land');
-              }
+              if (!wasGrounded && impactVy > 180) { p.scaleX = 1.20; p.scaleY = 0.82; sfx.play('land'); }
             } else if (p.vy < 0) {
               p.y = s.y + s.h; p.vy = 0;
             }
@@ -1465,28 +1689,27 @@
         // Bệ nảy lò xo
         for (const bn of state.bounces) {
           if (rectsOverlap(p, bn) && p.vy >= -40) {
-            p.vy = BOUNCE_VEL;
-            p.grounded = false; p.onIce = false;
-            p.scaleX = 0.74; p.scaleY = 1.30;
-            bn.anim = 1;
-            sfx.play('bounce');
-            if (state.playType === 'host') net.sendSound('bounce');
-            spawnParticles(bn.x + bn.w / 2, bn.y, '#4ade80', 9, 100, 0.32, 2.5);
+            p.vy = BOUNCE_VEL; p.grounded = false; p.onIce = false;
+            p.scaleX = 0.74; p.scaleY = 1.30; bn.anim = 1;
+            sfx.play('bounce'); if (state.playType === 'host') net.sendSound('bounce');
+            spawnParticles(bn.x + bn.w / 2, bn.y, '#4ade80', 9, 105, 0.32, 2.5);
           }
         }
 
-        // Cổng dịch chuyển
-        if (p.portalCooldown <= 0) {
+        // Cổng dịch chuyển (cooldown 0.65s + phải rời khỏi cổng đích)
+        if (p.inPortal) {
+          const pb = { x: p.inPortal.x - 20, y: p.inPortal.y - 26, w: 40, h: 52 };
+          if (!rectsOverlap(p, pb)) p.inPortal = null;
+        }
+        if (p.portalCooldown <= 0 && !p.inPortal) {
           for (const pt of state.portals) {
             const pBox = { x: pt.x - 14, y: pt.y - 20, w: 28, h: 40 };
             if (rectsOverlap(p, pBox)) {
               const dest = state.portals.find(o => o !== pt && o.pairId === pt.pairId);
               if (dest) {
-                p.x = dest.x - p.w / 2;
-                p.y = dest.y - p.h / 2;
-                p.portalCooldown = 0.45;
-                sfx.play('portal');
-                if (state.playType === 'host') net.sendSound('portal');
+                p.x = dest.x - p.w / 2; p.y = dest.y - p.h / 2;
+                p.portalCooldown = 0.65; p.inPortal = dest;
+                sfx.play('portal'); if (state.playType === 'host') net.sendSound('portal');
                 spawnParticles(pt.x, pt.y, pt.color, 12, 110, 0.36, 2.6);
                 spawnParticles(dest.x, dest.y, dest.color, 12, 110, 0.36, 2.6);
                 break;
@@ -1502,20 +1725,32 @@
           p.isBlinking = !p.isBlinking;
           p.blinkTimer = p.isBlinking ? 0.11 : (2.2 + Math.random() * 2.4);
         }
-        if (Math.abs(p.vx) > 40 && Math.random() < 0.22) {
+        if (Math.abs(p.vx) > 45 && Math.random() < 0.22) {
           spawnParticles(p.x + p.w / 2, p.y + (p.type === 'fire' ? 6 : p.h - 3), p.type === 'fire' ? '#f97316' : '#38bdf8', 1, 22, 0.28, 1.8);
         }
       };
 
-      updatePlayer(state.fire);
-      updatePlayer(state.water);
+      updatePlayer(state.fire, fireCtrl);
+      updatePlayer(state.water, waterCtrl);
 
       for (const bn of state.bounces) { if (bn.anim > 0) bn.anim = Math.max(0, bn.anim - dt * 4.5); }
 
-      // 4. Vật lý thùng đá (trọng lực, quạt gió, bệ nảy, cổng dịch chuyển)
-      const boxSolids = [...state.walls, ...movingSolids, ...state.barriers];
+      // 5. Vật lý thùng đá (trượt băng, quạt gió, bệ nảy, cổng dịch chuyển)
+      const boxSolids = [...state.walls, ...allMoving, ...state.barriers];
       for (const box of state.boxes) {
         if (box.portalCooldown > 0) box.portalCooldown -= dt;
+        if (box.onIce) box.vx *= Math.pow(0.28, dt);
+        else box.vx *= Math.pow(0.001, dt);
+        if (Math.abs(box.vx) < 3) box.vx = 0;
+
+        box.x += box.vx * dt;
+        for (const s of boxSolids) {
+          if (rectsOverlap(box, s)) {
+            if (box.vx > 0) { box.x = s.x - box.w; box.vx = 0; }
+            else if (box.vx < 0) { box.x = s.x + s.w; box.vx = 0; }
+          }
+        }
+
         let boxInFan = false;
         for (const f of state.fans) {
           if (f.active && rectsOverlap(box, f)) {
@@ -1533,24 +1768,27 @@
             else if (box.vy < 0) { box.y = s.y + s.h; box.vy = 0; }
           }
         }
-        for (const bn of state.bounces) {
-          if (rectsOverlap(box, bn) && box.vy >= -20) {
-            box.vy = BOUNCE_VEL * 0.85; bn.anim = 1;
-            sfx.play('bounce');
-          }
+        box.onIce = false;
+        if (box.grounded) {
+          const foot = { x: box.x + 2, y: box.y + box.h - 2, w: box.w - 4, h: 6 };
+          for (const ic of state.ice) { if (rectsOverlap(foot, ic)) { box.onIce = true; break; } }
         }
-        if (box.portalCooldown <= 0) {
+        for (const bn of state.bounces) {
+          if (rectsOverlap(box, bn) && box.vy >= -20) { box.vy = BOUNCE_VEL * 0.85; bn.anim = 1; sfx.play('bounce'); }
+        }
+        if (box.inPortal) {
+          const pb = { x: box.inPortal.x - 22, y: box.inPortal.y - 26, w: 44, h: 52 };
+          if (!rectsOverlap(box, pb)) box.inPortal = null;
+        }
+        if (box.portalCooldown <= 0 && !box.inPortal) {
           for (const pt of state.portals) {
             const pBox = { x: pt.x - 14, y: pt.y - 20, w: 28, h: 40 };
             if (rectsOverlap(box, pBox)) {
               const dest = state.portals.find(o => o !== pt && o.pairId === pt.pairId);
               if (dest) {
-                box.x = dest.x - box.w / 2;
-                box.y = dest.y - box.h / 2;
-                box.vy = 0;
-                box.portalCooldown = 0.45;
-                sfx.play('portal');
-                if (state.playType === 'host') net.sendSound('portal');
+                box.x = dest.x - box.w / 2; box.y = dest.y - box.h / 2; box.vy = 0;
+                box.portalCooldown = 0.65; box.inPortal = dest;
+                sfx.play('portal'); if (state.playType === 'host') net.sendSound('portal');
                 spawnParticles(dest.x, dest.y, dest.color, 12, 100, 0.35, 2.5);
                 break;
               }
@@ -1559,40 +1797,51 @@
         }
       }
 
-      // 5. Ăn ngọc
+      // 6. Safety Guard (chống NaN & chống văng khỏi bản đồ tuyệt đối)
+      const lvl = LEVELS[state.levelIndex];
+      [state.fire, state.water].forEach(p => {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+          const sp = p.type === 'fire' ? lvl.fireSpawn : lvl.waterSpawn;
+          p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0;
+        }
+        p.x = Math.max(TILE, Math.min(CANVAS_W - TILE - p.w, p.x));
+        p.y = Math.max(TILE, Math.min(CANVAS_H - TILE - p.h, p.y));
+      });
+      state.boxes.forEach(b => {
+        if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) { b.x = TILE + 10; b.y = TILE + 10; b.vx = 0; b.vy = 0; }
+        b.x = Math.max(TILE, Math.min(CANVAS_W - TILE - b.w, b.x));
+        b.y = Math.max(TILE, Math.min(CANVAS_H - TILE - b.h, b.y));
+      });
+
+      // 7. Ăn ngọc
       for (const g of state.gems) {
         if (g.collected) continue;
-        const gb = { x: g.x - 11, y: g.y - 11, w: 22, h: 22 };
+        const gb = { x: g.x - 12, y: g.y - 12, w: 24, h: 24 };
         const collector = g.type === 'fire' ? state.fire : state.water;
         if (rectsOverlap(collector, gb)) {
           g.collected = true;
-          sfx.play('gem');
-          if (state.playType === 'host') net.sendSound('gem');
-          spawnParticles(g.x, g.y, g.type === 'fire' ? '#fb923c' : '#38bdf8', 12, 100, 0.4, 2.6);
+          sfx.play('gem'); if (state.playType === 'host') net.sendSound('gem');
+          spawnParticles(g.x, g.y, g.type === 'fire' ? '#fb923c' : '#38bdf8', 12, 105, 0.4, 2.6);
           updateHUD();
         }
       }
 
-      // 6. Hồ nguy hiểm (hitbox nới 4px công bằng)
+      // 8. Hồ nguy hiểm (thu gọn hitbox 6px mỗi bên mép để không chết oan)
       for (const pool of state.pools) {
-        const pb = { x: pool.x + 4, y: pool.y + 3, w: pool.w - 8, h: pool.h };
+        const pb = { x: pool.x + 6, y: pool.y + 3, w: Math.max(4, pool.w - 12), h: pool.h };
         if (rectsOverlap(state.fire, pb) && (pool.type === 'water' || pool.type === 'acid')) {
-          triggerLose(pool.type === 'water' ? 'Bé Lửa chạm vào hồ nước!' : 'Bé Lửa chạm vào hồ độc!');
-          spawnParticles(state.fire.x + 12, state.fire.y + 18, '#94a3b8', 20, 120, 0.6, 3);
-          return;
+          triggerDeath(state.fire); return;
         }
         if (rectsOverlap(state.water, pb) && (pool.type === 'fire' || pool.type === 'acid')) {
-          triggerLose(pool.type === 'fire' ? 'Bé Nước chạm vào hồ lửa!' : 'Bé Nước chạm vào hồ độc!');
-          spawnParticles(state.water.x + 12, state.water.y + 18, '#e2e8f0', 20, 120, 0.6, 3);
-          return;
+          triggerDeath(state.water); return;
         }
       }
 
-      // 7. Cổng về đích
-      const fireInDoor = rectsOverlap(state.fire, { x: state.doors.fire.x + 7, y: state.doors.fire.y + 8, w: 30, h: 50 });
-      const waterInDoor = rectsOverlap(state.water, { x: state.doors.water.x + 7, y: state.doors.water.y + 8, w: 30, h: 50 });
-      state.doors.fire.open += ((fireInDoor ? 1 : 0) - state.doors.fire.open) * 8 * dt;
-      state.doors.water.open += ((waterInDoor ? 1 : 0) - state.doors.water.open) * 8 * dt;
+      // 9. Cổng về đích (vòng sáng nạp 0.35s)
+      const fireInDoor = rectsOverlap(state.fire, { x: state.doors.fire.x + 8, y: state.doors.fire.y + 8, w: 30, h: 54 });
+      const waterInDoor = rectsOverlap(state.water, { x: state.doors.water.x + 8, y: state.doors.water.y + 8, w: 30, h: 54 });
+      state.doors.fire.open += ((fireInDoor ? 1 : 0) - state.doors.fire.open) * 9 * dt;
+      state.doors.water.open += ((waterInDoor ? 1 : 0) - state.doors.water.open) * 9 * dt;
 
       if (fireInDoor && !state.doorSoundPlayed.fire) { state.doorSoundPlayed.fire = true; sfx.play('door'); if (state.playType === 'host') net.sendSound('door'); }
       else if (!fireInDoor) state.doorSoundPlayed.fire = false;
@@ -1601,19 +1850,21 @@
 
       if (fireInDoor && waterInDoor) {
         state.winHoldTimer += dt;
-        if (state.winHoldTimer >= 0.5) triggerWin();
+        if (state.winHoldTimer >= 0.35) triggerWin();
       } else state.winHoldTimer = 0;
     }
 
-    function triggerLose(reason) {
-      state.mode = 'lost';
+    function triggerDeath(victim) {
+      state.mode = 'dying';
+      state.deathTimer = 0.65;
+      victim.alive = false;
       sfx.play('die');
-      if (state.playType === 'host') net.sendEvent('lose', { reason });
-      document.getElementById('lose-reason').textContent = reason;
-      document.getElementById('modal-lose').classList.remove('hidden');
+      spawnParticles(victim.x + victim.w / 2, victim.y + victim.h / 2, victim.type === 'fire' ? '#fb923c' : '#38bdf8', 26, 150, 0.55, 3.2);
+      if (state.playType === 'host') net.sendEvent('die', { who: victim.type });
     }
 
     function triggerWin() {
+      if (state.mode === 'won') return;
       state.mode = 'won';
       sfx.play('win');
       const lvl = LEVELS[state.levelIndex];
@@ -1645,14 +1896,24 @@
       document.getElementById('win-time').textContent = formatTime(time);
       document.getElementById('win-fire-gems').textContent = `${fGot}/${fTotal}`;
       document.getElementById('win-water-gems').textContent = `${wGot}/${wTotal}`;
-      document.getElementById('win-btn-next').textContent = state.levelIndex < LEVELS.length - 1 ? 'Màn tiếp theo →' : 'Chơi lại Màn 1';
+      document.getElementById('win-next-label').textContent = state.levelIndex < LEVELS.length - 1 ? 'Màn tiếp' : 'Màn 1';
       document.getElementById('modal-win').classList.remove('hidden');
+      setNavFocus('win', 1);
     }
 
-    /* ==================== 5. ĐỒ HỌA HIGH-DPI SẮC NÉT & TILE CACHE ==================== */
+    /* ==================== 5. ĐỒ HỌA HIGH-DPI & OFFSCREEN STATIC CACHING ==================== */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const staticCanvas = document.createElement('canvas');
+    const sctx = staticCanvas.getContext('2d');
     let currentDPR = 1;
+
+    const THEME_STYLES = {
+      forest: { bg1: '#141d17', bg2: '#090e0b', stone1: '#425246', stone2: '#232e26', bevel: '#6c8572', seam: '#151f17', line: 'rgba(134,239,172,0.04)', amb: '#86efac' },
+      ice:    { bg1: '#0d1e33', bg2: '#060f1a', stone1: '#3a5978', stone2: '#1d324a', bevel: '#7cb2e0', seam: '#112033', line: 'rgba(186,230,253,0.055)', amb: '#e0f2fe' },
+      space:  { bg1: '#18102b', bg2: '#0a0614', stone1: '#473669', stone2: '#251a3b', bevel: '#8c6fc4', seam: '#150e24', line: 'rgba(216,180,254,0.05)', amb: '#d8b4fe' },
+      temple: { bg1: '#241313', bg2: '#100707', stone1: '#573c2d', stone2: '#2e1e16', bevel: '#9e7255', seam: '#1c110c', line: 'rgba(251,191,36,0.055)', amb: '#fb923c' }
+    };
 
     function resizeHighDPICanvas() {
       const dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -1660,146 +1921,123 @@
       canvas.width = Math.round(CANVAS_W * dpr);
       canvas.height = Math.round(CANVAS_H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStonePatterns();
+
+      staticCanvas.width = canvas.width;
+      staticCanvas.height = canvas.height;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildStaticLayer();
     }
 
-    const THEME_STYLES = {
-      forest: { bg1: '#141d17', bg2: '#0a0f0c', stone1: '#425246', stone2: '#232e26', bevel: '#6a8270', seam: '#161f18', line: 'rgba(134,239,172,0.045)', amb: '#86efac' },
-      ice:    { bg1: '#0d1e33', bg2: '#07101c', stone1: '#3a5978', stone2: '#1d324a', bevel: '#7cb2e0', seam: '#122133', line: 'rgba(186,230,253,0.06)', amb: '#e0f2fe' },
-      space:  { bg1: '#18102b', bg2: '#0b0714', stone1: '#473669', stone2: '#251a3b', bevel: '#8c6fc4', seam: '#160f26', line: 'rgba(216,180,254,0.055)', amb: '#d8b4fe' },
-      temple: { bg1: '#241313', bg2: '#110808', stone1: '#573c2d', stone2: '#2e1e16', bevel: '#9e7255', seam: '#1c110c', line: 'rgba(251,191,36,0.06)', amb: '#fb923c' }
-    };
-
-    // Pre-render gạch đá sắc nét vào Offscreen Canvas để đạt 60-144fps không bị mờ
-    const stonePatterns = {};
-    function buildStonePatterns() {
-      Object.keys(THEME_STYLES).forEach(key => {
-        const st = THEME_STYLES[key];
-        const tc = document.createElement('canvas');
-        tc.width = 64; tc.height = 32;
-        const tctx = tc.getContext('2d');
-        const g = tctx.createLinearGradient(0, 0, 0, 32);
-        g.addColorStop(0, st.stone1); g.addColorStop(1, st.stone2);
-        tctx.fillStyle = g; tctx.fillRect(0, 0, 64, 32);
-        // Đường mạch gạch sắc nét 1px
-        tctx.fillStyle = st.seam;
-        tctx.fillRect(0, 15, 64, 1);
-        tctx.fillRect(0, 31, 64, 1);
-        tctx.fillRect(31, 0, 1, 16);
-        tctx.fillRect(63, 16, 1, 16);
-        tctx.fillStyle = 'rgba(255,255,255,0.07)';
-        tctx.fillRect(0, 0, 31, 1);
-        tctx.fillRect(32, 0, 32, 1);
-        tctx.fillRect(0, 16, 63, 1);
-        stonePatterns[key] = ctx.createPattern(tc, 'repeat');
-      });
-    }
-
-    for (let i = 0; i < 34; i++) {
-      state.bgSnow.push({ x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H, r: 1 + Math.random() * 1.6, s: 14 + Math.random() * 22 });
-    }
-
-    function drawBackground(theme, dt) {
+    function rebuildStaticLayer() {
+      const lvl = LEVELS[state.levelIndex];
+      const theme = CHAPTERS[lvl.chapter].theme;
       const st = THEME_STYLES[theme] || THEME_STYLES.forest;
-      const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+
+      // Nền đền
+      const grad = sctx.createLinearGradient(0, 0, 0, CANVAS_H);
       grad.addColorStop(0, st.bg1); grad.addColorStop(1, st.bg2);
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      sctx.fillStyle = grad; sctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      ctx.strokeStyle = st.line; ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let y = 36; y < CANVAS_H; y += 36) { ctx.moveTo(0, y + 0.5); ctx.lineTo(CANVAS_W, y + 0.5); }
-      for (let x = 64; x < CANVAS_W; x += 64) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, CANVAS_H); }
-      ctx.stroke();
+      // Lưới đá mờ
+      sctx.strokeStyle = st.line; sctx.lineWidth = 1;
+      sctx.beginPath();
+      for (let y = TILE; y < CANVAS_H; y += TILE) { sctx.moveTo(0, y + 0.5); sctx.lineTo(CANVAS_W, y + 0.5); }
+      for (let x = TILE; x < CANVAS_W; x += TILE) { sctx.moveTo(x + 0.5, 0); sctx.lineTo(x + 0.5, CANVAS_H); }
+      sctx.stroke();
 
-      ctx.fillStyle = st.amb;
-      for (const p of state.bgSnow) {
-        if (theme === 'temple') { p.y -= p.s * dt; if (p.y < 0) p.y = CANVAS_H; }
-        else { p.y += p.s * dt; if (p.y > CANVAS_H) p.y = 0; }
-        p.x += Math.sin(state.animTime + p.y * 0.02) * 7 * dt;
-        ctx.globalAlpha = 0.24;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.r, p.r);
+      // Vẽ trước toàn bộ tường đá nổi khối sắc nét
+      for (const w of state.walls) {
+        const g = sctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+        g.addColorStop(0, st.stone1); g.addColorStop(1, st.stone2);
+        sctx.fillStyle = g; sctx.fillRect(w.x, w.y, w.w, w.h);
+
+        // Mạch gạch 40x20
+        sctx.fillStyle = st.seam;
+        for (let yy = w.y + 20; yy < w.y + w.h; yy += 20) sctx.fillRect(w.x, yy, w.w, 1);
+        for (let row = 0; row * 20 < w.h; row++) {
+          const off = (row % 2) * 20;
+          for (let xx = w.x + off; xx < w.x + w.w; xx += 40) {
+            if (xx > w.x) sctx.fillRect(xx, w.y + row * 20, 1, Math.min(20, w.y + w.h - (w.y + row * 20)));
+          }
+        }
+        // Viền vát trên/dưới
+        sctx.fillStyle = st.bevel; sctx.fillRect(w.x, w.y, w.w, 2.5);
+        sctx.fillStyle = 'rgba(0,0,0,0.45)'; sctx.fillRect(w.x, w.y + w.h - 2.5, w.w, 2.5);
+        sctx.strokeStyle = 'rgba(0,0,0,0.55)'; sctx.lineWidth = 1;
+        sctx.strokeRect(w.x + 0.5, w.y + 0.5, w.w - 1, w.h - 1);
       }
-      ctx.globalAlpha = 1;
+
+      // Sàn băng tĩnh
+      for (const ic of state.ice) {
+        sctx.fillStyle = '#38bdf8'; sctx.fillRect(ic.x, ic.y, ic.w, ic.h);
+        sctx.fillStyle = '#e0f2fe'; sctx.fillRect(ic.x, ic.y, ic.w, 2);
+      }
     }
 
-    function drawStone(x, y, w, h, theme) {
-      const st = THEME_STYLES[theme] || THEME_STYLES.forest;
-      ctx.fillStyle = stonePatterns[theme] || st.stone1;
-      ctx.fillRect(x, y, w, h);
-      // Viền vát 2px sắc nét
-      ctx.fillStyle = st.bevel;
-      ctx.fillRect(x, y, w, 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(x, y + h - 2, w, 2);
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    for (let i = 0; i < 36; i++) {
+      state.bgSnow.push({ x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H, r: 1.2 + Math.random() * 1.6, s: 16 + Math.random() * 24 });
     }
 
     function drawCharacter(p, t) {
+      if (!p.alive) return;
       const cx = p.x + p.w / 2, by = p.y + p.h, isFire = p.type === 'fire';
       ctx.save();
       ctx.translate(cx, by);
-      ctx.rotate((p.vx / MAX_SPEED) * 0.09);
+      ctx.rotate((p.vx / MAX_SPEED) * 0.085);
       ctx.scale(p.scaleX, p.scaleY);
 
-      // Chân chạy nhịp nhàng
-      const walk = Math.abs(p.vx) > 15 && p.grounded ? Math.sin(t * 20) * 4 : 0;
+      const walk = Math.abs(p.vx) > 15 && p.grounded ? Math.sin(t * 20) * 4.5 : 0;
       ctx.strokeStyle = isFire ? '#dc2626' : '#1d4ed8';
-      ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.lineWidth = 4.2; ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-4.5, -10); ctx.lineTo(-5 + walk, -2);
-      ctx.moveTo(4.5, -10); ctx.lineTo(5 - walk, -2);
+      ctx.moveTo(-4.8, -10); ctx.lineTo(-5.2 + walk, -2);
+      ctx.moveTo(4.8, -10); ctx.lineTo(5.2 - walk, -2);
       ctx.stroke();
 
-      // Thân
-      const bg = ctx.createLinearGradient(0, -24, 0, -9);
+      const bg = ctx.createLinearGradient(0, -25, 0, -9);
       bg.addColorStop(0, isFire ? '#fb923c' : '#38bdf8');
       bg.addColorStop(1, isFire ? '#dc2626' : '#1d4ed8');
       ctx.fillStyle = bg;
-      ctx.beginPath(); ctx.roundRect(-8, -24, 16, 15, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-8.5, -25, 17, 16, 5); ctx.fill();
 
-      // Đầu
       ctx.fillStyle = isFire ? '#f97316' : '#0ea5e9';
-      ctx.beginPath(); ctx.arc(0, -28.5, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -30, 10, 0, Math.PI * 2); ctx.fill();
 
-      // Tóc Lửa / Tóc Nước sắc nét
       if (isFire) {
-        const f1 = Math.sin(t * 16) * 2.2, f2 = Math.cos(t * 20) * 2.2;
+        const f1 = Math.sin(t * 16) * 2.4, f2 = Math.cos(t * 20) * 2.4;
         ctx.fillStyle = '#fb923c';
         ctx.beginPath();
-        ctx.moveTo(-8.5, -31); ctx.quadraticCurveTo(-7, -43 + f1, -2, -46 + f2);
-        ctx.quadraticCurveTo(3, -42, 6.5, -44 - f1); ctx.quadraticCurveTo(9.5, -36, 8.5, -30);
+        ctx.moveTo(-9, -32); ctx.quadraticCurveTo(-7.5, -45 + f1, -2, -48 + f2);
+        ctx.quadraticCurveTo(3, -44, 7, -46 - f1); ctx.quadraticCurveTo(10, -37, 9, -31);
         ctx.fill();
         ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.moveTo(-4, -33); ctx.quadraticCurveTo(0, -42 + f2, 4, -33); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4.5, -34); ctx.quadraticCurveTo(0, -44 + f2, 4.5, -34); ctx.fill();
       } else {
-        const w1 = Math.sin(t * 10) * 1.8;
+        const w1 = Math.sin(t * 10) * 2;
         ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
-        ctx.moveTo(-9.5, -30); ctx.quadraticCurveTo(-2, -44 + w1, 2, -45);
-        ctx.quadraticCurveTo(9.5, -37, 9.5, -29); ctx.fill();
-        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(-2, -36, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(-10, -31); ctx.quadraticCurveTo(-2, -46 + w1, 2.5, -47);
+        ctx.quadraticCurveTo(10, -38, 10, -30); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(-2, -37.5, 2.4, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Mắt nhìn theo hướng di chuyển
-      const ex = p.facing * 2.4;
+      const ex = p.facing * 2.6;
       if (!p.isBlinking) {
         ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.ellipse(-3 + ex, -28.5, 2.4, 2.9, 0, 0, Math.PI * 2);
-        ctx.ellipse(3 + ex, -28.5, 2.4, 2.9, 0, 0, Math.PI * 2);
+        ctx.ellipse(-3.2 + ex, -30, 2.5, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(3.2 + ex, -30, 2.5, 3, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.arc(-2.5 + ex * 1.2, -28.5, 1.3, 0, Math.PI * 2);
-        ctx.arc(3.5 + ex * 1.2, -28.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(-2.6 + ex * 1.2, -30, 1.35, 0, Math.PI * 2);
+        ctx.arc(3.8 + ex * 1.2, -30, 1.35, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(-5.2 + ex, -28.5); ctx.lineTo(-0.8 + ex, -28.5);
-        ctx.moveTo(0.8 + ex, -28.5); ctx.lineTo(5.2 + ex, -28.5);
+        ctx.moveTo(-5.5 + ex, -30); ctx.lineTo(-0.8 + ex, -30);
+        ctx.moveTo(0.8 + ex, -30); ctx.lineTo(5.5 + ex, -30);
         ctx.stroke();
       }
       ctx.restore();
@@ -1810,55 +2048,57 @@
       const t = state.animTime;
       const lvl = LEVELS[state.levelIndex];
       const theme = CHAPTERS[lvl.chapter].theme;
+      const st = THEME_STYLES[theme] || THEME_STYLES.forest;
 
-      drawBackground(theme, dt);
+      // 1. Blit nền tĩnh siêu nhanh
+      ctx.drawImage(staticCanvas, 0, 0, CANVAS_W, CANVAS_H);
 
-      // Đuốc
-      for (const tc of state.torches) {
-        const fl = Math.sin(t * 14 + tc.x) * 2.5;
-        const g = ctx.createRadialGradient(tc.x, tc.y - 8, 2, tc.x, tc.y - 8, 56 + fl);
-        g.addColorStop(0, 'rgba(251,146,60,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tc.x, tc.y - 8, 56 + fl, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#475569'; ctx.fillRect(tc.x - 2, tc.y, 4, 16);
-        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(tc.x, tc.y - 8, 4, 7.5 + fl * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(tc.x, tc.y - 6.5, 2, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+      // Hạt môi trường nhẹ
+      ctx.fillStyle = st.amb;
+      for (const p of state.bgSnow) {
+        if (theme === 'temple') { p.y -= p.s * dt; if (p.y < 0) p.y = CANVAS_H; }
+        else { p.y += p.s * dt; if (p.y > CANVAS_H) p.y = 0; }
+        p.x += Math.sin(t + p.y * 0.02) * 8 * dt;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.r, p.r);
       }
+      ctx.globalAlpha = 1;
 
-      // Quạt gió
+      // 2. Quạt gió
       for (const f of state.fans) {
         ctx.fillStyle = f.active ? '#38bdf8' : '#334155';
-        ctx.fillRect(f.x, f.y + f.h - 8, f.w, 8);
+        ctx.fillRect(f.x, f.y + f.h - 9, f.w, 9);
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.fillRect(f.x, f.y + f.h - 8, f.w, 2);
+        ctx.fillRect(f.x, f.y + f.h - 9, f.w, 2);
         if (f.active) {
           const g = ctx.createLinearGradient(f.x, f.y + f.h, f.x, f.y);
-          g.addColorStop(0, 'rgba(56,189,248,0.26)'); g.addColorStop(1, 'rgba(56,189,248,0.02)');
-          ctx.fillStyle = g; ctx.fillRect(f.x, f.y, f.w, f.h - 8);
-          ctx.strokeStyle = 'rgba(186,230,253,0.5)'; ctx.lineWidth = 1.5;
+          g.addColorStop(0, 'rgba(56,189,248,0.25)'); g.addColorStop(1, 'rgba(56,189,248,0.02)');
+          ctx.fillStyle = g; ctx.fillRect(f.x, f.y, f.w, f.h - 9);
+          ctx.strokeStyle = 'rgba(186,230,253,0.5)'; ctx.lineWidth = 1.6;
           for (let i = 0; i < 4; i++) {
-            const lx = f.x + 12 + i * ((f.w - 24) / 3);
-            const ly = f.y + f.h - 12 - ((t * 175 + i * 45) % (f.h - 20));
-            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, Math.max(f.y, ly - 22)); ctx.stroke();
+            const lx = f.x + 14 + i * ((f.w - 28) / 3);
+            const ly = f.y + f.h - 14 - ((t * 185 + i * 48) % Math.max(20, f.h - 24));
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, Math.max(f.y, ly - 24)); ctx.stroke();
           }
         }
       }
 
-      // Cổng về đích
+      // 3. Cổng về đích + vòng nạp sáng
       if (state.doors) {
         ['fire', 'water'].forEach(type => {
           const d = state.doors[type], isFire = type === 'fire', acc = isFire ? '#f97316' : '#06b6d4';
           ctx.fillStyle = '#181e2c';
-          ctx.beginPath(); ctx.roundRect(d.x - 3, d.y - 3, d.w + 6, d.h + 3, [15, 15, 0, 0]); ctx.fill();
-          ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(d.x - 3, d.y - 3, d.w + 6, d.h + 3, [16, 16, 0, 0]); ctx.fill();
+          ctx.strokeStyle = acc; ctx.lineWidth = 2.2; ctx.stroke();
 
-          const ig = ctx.createRadialGradient(d.x + d.w / 2, d.y + d.h / 2, 3, d.x + d.w / 2, d.y + d.h / 2, 28);
+          const ig = ctx.createRadialGradient(d.x + d.w / 2, d.y + d.h / 2, 3, d.x + d.w / 2, d.y + d.h / 2, 30);
           ig.addColorStop(0, isFire ? '#fef08a' : '#e0f2fe'); ig.addColorStop(0.65, acc); ig.addColorStop(1, '#090b12');
-          ctx.fillStyle = ig; ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, d.h, [12, 12, 0, 0]); ctx.fill();
+          ctx.fillStyle = ig; ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, d.h, [13, 13, 0, 0]); ctx.fill();
 
           const ch = d.h * (1 - d.open);
           if (ch > 1) {
             ctx.fillStyle = '#262f42';
-            ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, ch, [12, 12, 0, 0]); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, ch, [13, 13, 0, 0]); ctx.fill();
             if (ch > 24) {
               ctx.fillStyle = acc;
               ctx.beginPath();
@@ -1866,25 +2106,19 @@
                 ctx.moveTo(d.x + d.w / 2, d.y + ch / 2 - 8);
                 ctx.lineTo(d.x + d.w / 2 + 6, d.y + ch / 2 + 5);
                 ctx.lineTo(d.x + d.w / 2 - 6, d.y + ch / 2 + 5);
-              } else {
-                ctx.arc(d.x + d.w / 2, d.y + ch / 2 + 1, 5.5, 0, Math.PI * 2);
-              }
+              } else ctx.arc(d.x + d.w / 2, d.y + ch / 2 + 1, 5.5, 0, Math.PI * 2);
               ctx.fill();
             }
+          }
+          if (state.winHoldTimer > 0) {
+            const p = Math.min(1, state.winHoldTimer / 0.35);
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(d.x + d.w / 2, d.y - 12, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
           }
         });
       }
 
-      // Tường tĩnh
-      for (const w of state.walls) drawStone(w.x, w.y, w.w, w.h, theme);
-
-      // Sàn băng sắc nét
-      for (const ic of state.ice) {
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(ic.x, ic.y, ic.w, ic.h);
-        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(ic.x, ic.y, ic.w, 2);
-      }
-
-      // Hồ Lửa / Nước / Độc
+      // 4. Hồ Lửa / Nước / Axit
       for (const pool of state.pools) {
         const c1 = pool.type === 'fire' ? '#f97316' : pool.type === 'water' ? '#38bdf8' : '#4ade80';
         const c2 = pool.type === 'fire' ? '#b91c1c' : pool.type === 'water' ? '#1d4ed8' : '#15803d';
@@ -1892,20 +2126,21 @@
         g.addColorStop(0, c1); g.addColorStop(1, c2);
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.moveTo(pool.x, pool.y + pool.h);
-        for (let i = 0; i <= pool.w; i += 8) ctx.lineTo(pool.x + i, pool.y + Math.sin(t * 5.5 + (pool.x + i) * 0.09) * 2);
+        for (let i = 0; i <= pool.w; i += 8) ctx.lineTo(pool.x + i, pool.y + Math.sin(t * 5.5 + (pool.x + i) * 0.08) * 2.2);
         ctx.lineTo(pool.x + pool.w, pool.y + pool.h); ctx.closePath(); ctx.fill();
-        if (Math.random() < 0.05) spawnParticles(pool.x + Math.random() * pool.w, pool.y, c1, 1, 16, 0.35, 1.6);
       }
 
-      // Sàn di chuyển & Bệ bay
+      // 5. Sàn di chuyển & Bệ bay
       for (const pl of [...state.platforms, ...state.movers]) {
-        ctx.fillStyle = '#1b2436'; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-        ctx.strokeStyle = pl.color; ctx.lineWidth = 2; ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
+        ctx.fillStyle = pl.blocked ? '#451a1a' : '#1b2436';
+        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+        ctx.strokeStyle = pl.blocked ? '#f87171' : pl.color;
+        ctx.lineWidth = 2.2; ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
         ctx.fillStyle = pl.color; ctx.globalAlpha = 0.5;
-        ctx.fillRect(pl.x + 4, pl.y + pl.h / 2 - 1.5, pl.w - 8, 3); ctx.globalAlpha = 1;
+        ctx.fillRect(pl.x + 4, pl.y + pl.h / 2 - 1.5, Math.max(2, pl.w - 8), 3); ctx.globalAlpha = 1;
       }
 
-      // Màn chắn nguyên tố
+      // 6. Màn chắn nguyên tố
       for (const br of state.barriers) {
         const col = br.type === 'fire' ? '#f97316' : '#06b6d4';
         ctx.fillStyle = br.type === 'fire' ? 'rgba(249,115,22,0.26)' : 'rgba(6,182,212,0.26)';
@@ -1914,7 +2149,7 @@
         ctx.beginPath(); ctx.moveTo(br.x + br.w / 2, br.y); ctx.lineTo(br.x + br.w / 2, br.y + br.h); ctx.stroke();
       }
 
-      // Bệ nảy lò xo
+      // 7. Bệ nảy lò xo
       for (const bn of state.bounces) {
         const lift = bn.anim * 6;
         ctx.fillStyle = '#166534'; ctx.fillRect(bn.x + 5, bn.y + 4, bn.w - 10, bn.h - 4);
@@ -1923,36 +2158,35 @@
         ctx.fillStyle = '#dcfce7'; ctx.fillRect(bn.x + 4, bn.y - lift + 1, bn.w - 8, 2);
       }
 
-      // Cổng dịch chuyển
+      // 8. Cổng dịch chuyển
       for (const pt of state.portals) {
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+        ctx.save(); ctx.translate(pt.x, pt.y);
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
         g.addColorStop(0, '#fff'); g.addColorStop(0.55, pt.color); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 13, 21, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 14, 22, 0, 0, Math.PI * 2); ctx.fill();
         ctx.rotate(t * 4.5);
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 1.35); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 1.35); ctx.stroke();
         ctx.restore();
       }
 
-      // Nút bấm & Cần gạt
+      // 9. Nút bấm & Cần gạt xoay mượt
       for (const b of state.buttons) {
         const h = b.pressed ? 3 : b.h;
         ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y + (b.h - h), b.w, h);
         ctx.fillStyle = '#334155'; ctx.fillRect(b.x - 3, b.y + b.h - 2, b.w + 6, 3);
       }
       for (const l of state.levers) {
-        ctx.save(); ctx.translate(l.x, l.y + 24);
-        ctx.fillStyle = '#475569'; ctx.fillRect(-9, -4, 18, 6);
-        ctx.rotate(l.active ? 0.55 : -0.55);
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -22); ctx.stroke();
-        ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(0, -24, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(l.x, l.y + 28);
+        ctx.fillStyle = '#475569'; ctx.fillRect(-10, -4, 20, 6);
+        ctx.rotate(l.visualAngle);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -24); ctx.stroke();
+        ctx.fillStyle = l.color; ctx.beginPath(); ctx.arc(0, -26, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Thùng đá
+      // 10. Thùng đá
       for (const bx of state.boxes) {
         const g = ctx.createLinearGradient(bx.x, bx.y, bx.x + bx.w, bx.y + bx.h);
         g.addColorStop(0, '#a16207'); g.addColorStop(1, '#713f12');
@@ -1962,15 +2196,15 @@
         ctx.beginPath(); ctx.moveTo(bx.x + 5, bx.y + 5); ctx.lineTo(bx.x + bx.w - 5, bx.y + bx.h - 5); ctx.stroke();
       }
 
-      // Ngọc
+      // 11. Ngọc
       for (const g of state.gems) {
         if (g.collected) continue;
         const gy = g.y + Math.sin(t * 4.2 + g.x) * 3, isFire = g.type === 'fire';
         ctx.save(); ctx.translate(g.x, gy);
         ctx.fillStyle = isFire ? '#f97316' : '#06b6d4';
-        ctx.beginPath(); ctx.moveTo(0, -9.5); ctx.lineTo(7.5, 0); ctx.lineTo(0, 9.5); ctx.lineTo(-7.5, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(8, 0); ctx.lineTo(0, 10); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
         ctx.fillStyle = isFire ? '#fef08a' : '#e0f2fe';
-        ctx.beginPath(); ctx.moveTo(0, -5.5); ctx.lineTo(3, 0); ctx.lineTo(0, 2.5); ctx.lineTo(-3, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -5.5); ctx.lineTo(3.2, 0); ctx.lineTo(0, 2.5); ctx.lineTo(-3.2, 0); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
@@ -1989,7 +2223,7 @@
     }
 
     /* ==================== 6. CHƠI 2 MÁY ONLINE (PEERJS) ==================== */
-    const PEER_PREFIX = 'luanuoc20hd-';
+    const PEER_PREFIX = 'luanuoc20hdv4-';
     class NetworkManager {
       constructor() {
         this.peer = null; this.conn = null; this.role = null;
@@ -2048,8 +2282,10 @@
         this.conn.on('data', (msg) => {
           if (!msg || !msg.t) return;
           if (this.role === 'host') {
-            if (msg.t === 'input') { remoteGuestInput.left = !!msg.l; remoteGuestInput.right = !!msg.r; remoteGuestInput.jump = !!msg.j; }
-            else if (msg.t === 'reqRestart') restartCurrentLevel();
+            if (msg.t === 'input') {
+              remoteGuestInput.left = !!msg.l; remoteGuestInput.right = !!msg.r;
+              remoteGuestInput.jump = !!msg.j; remoteGuestInput.down = !!msg.d;
+            } else if (msg.t === 'reqRestart') restartCurrentLevel();
           } else {
             if (msg.t === 'state') applyHostSnapshot(msg.d);
             else if (msg.t === 'sound') sfx.play(msg.s);
@@ -2057,9 +2293,13 @@
               state.hostRole = msg.hostRole || 'fire';
               updateOnlineBadge(true, state.hostRole === 'fire' ? '💧 Nước' : '🔥 Lửa');
               startGame('guest', msg.levelIndex);
+            } else if (msg.t === 'die') {
+              const v = msg.who === 'fire' ? state.fire : state.water;
+              if (v) { v.alive = false; sfx.play('die'); spawnParticles(v.x + v.w / 2, v.y + v.h / 2, msg.who === 'fire' ? '#fb923c' : '#38bdf8', 24, 140, 0.5, 3); }
+            } else if (msg.t === 'win') {
+              state.mode = 'won'; sfx.play('win');
+              showWinModal(msg.rank, msg.time, msg.fGot, msg.fTotal, msg.wGot, msg.wTotal);
             }
-            else if (msg.t === 'win') { state.mode = 'won'; sfx.play('win'); showWinModal(msg.rank, msg.time, msg.fGot, msg.fTotal, msg.wGot, msg.wTotal); }
-            else if (msg.t === 'lose') { state.mode = 'lost'; sfx.play('die'); document.getElementById('lose-reason').textContent = msg.reason; document.getElementById('modal-lose').classList.remove('hidden'); }
           }
         });
         this.conn.on('close', () => {
@@ -2097,8 +2337,9 @@
         const l = !!(keys['ArrowLeft'] || keys['KeyA'] || touchInput.p2.left || touchInput.p1.left);
         const r = !!(keys['ArrowRight'] || keys['KeyD'] || touchInput.p2.right || touchInput.p1.right);
         const j = !!(keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touchInput.p2.jump || touchInput.p1.jump);
-        const s = `${l?1:0}${r?1:0}${j?1:0}`;
-        if (s !== this.lastInputStr) { this.lastInputStr = s; this.send({ t: 'input', l, r, j }); }
+        const d = !!(keys['ArrowDown'] || keys['KeyS']);
+        const s = `${l?1:0}${r?1:0}${j?1:0}${d?1:0}`;
+        if (s !== this.lastInputStr) { this.lastInputStr = s; this.send({ t: 'input', l, r, j, d }); }
       }
     }
     const net = new NetworkManager();
@@ -2111,7 +2352,7 @@
       d.p.forEach((p, i) => { if (state.platforms[i]) { state.platforms[i].targetX = p[0]; state.platforms[i].targetY = p[1]; } });
       d.m.forEach((p, i) => { if (state.movers[i]) { state.movers[i].targetX = p[0]; state.movers[i].targetY = p[1]; } });
       d.bt.forEach((v, i) => { if (state.buttons[i]) state.buttons[i].pressed = !!v; });
-      d.lv.forEach((v, i) => { if (state.levers[i]) state.levers[i].active = !!v; });
+      d.lv.forEach((v, i) => { if (state.levers[i]) { state.levers[i].active = !!v; state.levers[i].visualAngle = v ? 0.55 : -0.55; } });
       d.fn.forEach((v, i) => { if (state.fans[i]) state.fans[i].active = !!v; });
       let gc = false;
       d.gm.forEach((v, i) => { if (state.gems[i] && state.gems[i].collected !== !!v) { state.gems[i].collected = !!v; gc = true; } });
@@ -2126,11 +2367,37 @@
       state.boxes.forEach(lerp); state.platforms.forEach(lerp); state.movers.forEach(lerp);
     }
 
-    /* ==================== 7. GIAO DIỆN & SỰ KIỆN ==================== */
+    /* ==================== 7. GIAO DIỆN & ĐIỀU HƯỚNG BÀN PHÍM TOÀN DIỆN ==================== */
+    const navState = { group: 'menu', index: 0 };
+
+    function getNavItems(group) {
+      if (group === 'levels') return Array.from(document.querySelectorAll('#levels-grid button'));
+      return Array.from(document.querySelectorAll(`[data-nav="${group}"]`));
+    }
+
+    function setNavFocus(group, idx = 0) {
+      document.querySelectorAll('.kbd-focus').forEach(el => el.classList.remove('kbd-focus'));
+      navState.group = group;
+      const items = getNavItems(group);
+      if (!items.length) return;
+      navState.index = ((idx % items.length) + items.length) % items.length;
+      items[navState.index].classList.add('kbd-focus');
+    }
+
+    function moveNavFocus(delta) {
+      setNavFocus(navState.group, navState.index + delta);
+    }
+
+    function activateNavFocus() {
+      const items = getNavItems(navState.group);
+      if (items[navState.index]) items[navState.index].click();
+    }
+
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
+
     function updateHUD() {
       const lvl = LEVELS[state.levelIndex];
       document.getElementById('hud-level-name').textContent = lvl.name;
@@ -2142,20 +2409,41 @@
       document.getElementById('hud-fire-gems').textContent = `${fG}/${fT}`;
       document.getElementById('hud-water-gems').textContent = `${wG}/${wT}`;
     }
+
     function updateOnlineBadge(vis, text = '') {
       const b = document.getElementById('hud-online-badge');
       if (vis) { b.classList.remove('hidden'); document.getElementById('hud-online-text').textContent = text; }
       else b.classList.add('hidden');
     }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
+
     function hideAllOverlays() {
-      ['screen-menu', 'screen-levels', 'screen-online', 'modal-pause', 'modal-win', 'modal-lose']
+      ['screen-menu', 'screen-levels', 'screen-online', 'modal-pause', 'modal-win', 'modal-keys']
         .forEach(id => document.getElementById(id).classList.add('hidden'));
+      state.keysModalOpen = false;
+    }
+
+    function toggleFullscreen() {
+      const el = document.getElementById('game-wrapper');
+      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('hud-sound-icon').textContent = sfx.enabled ? '🔊' : '🔇';
+      showToast(sfx.enabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+    }
+
+    function toggleKeysModal() {
+      state.keysModalOpen = !state.keysModalOpen;
+      document.getElementById('modal-keys').classList.toggle('hidden', !state.keysModalOpen);
     }
 
     function startGame(playType, levelIndex = 0) {
@@ -2167,11 +2455,37 @@
       document.getElementById('touch-right-group').classList.toggle('hidden', playType !== 'local');
     }
 
+    function switchLevelDelta(delta) {
+      if (state.playType === 'guest') { showToast('Chỉ Chủ phòng mới đổi màn!'); return; }
+      const next = (state.levelIndex + delta + LEVELS.length) % LEVELS.length;
+      if (state.playType === 'host') {
+        startGame('host', next);
+        net.sendEvent('start', { levelIndex: next, hostRole: state.hostRole });
+      } else {
+        startGame('local', next);
+      }
+    }
+
     function restartCurrentLevel() {
       if (state.playType === 'guest') { net.sendEvent('reqRestart'); return; }
       hideAllOverlays(); state.mode = 'playing';
       loadLevel(state.levelIndex);
       if (state.playType === 'host') net.sendEvent('start', { levelIndex: state.levelIndex, hostRole: state.hostRole });
+    }
+
+    function openLevelsScreen(ch = state.selectedChapter) {
+      state.mode = 'levels';
+      hideAllOverlays();
+      renderLevelGrid(ch);
+      document.getElementById('screen-levels').classList.remove('hidden');
+      setNavFocus('levels', 0);
+    }
+
+    function openOnlineScreen() {
+      state.mode = 'online';
+      hideAllOverlays();
+      document.getElementById('screen-online').classList.remove('hidden');
+      setNavFocus('online', 0);
     }
 
     function goToMenu() {
@@ -2181,6 +2495,19 @@
       document.getElementById('touch-controls').classList.add('hidden');
       document.getElementById('screen-menu').classList.remove('hidden');
       loadLevel(0);
+      setNavFocus('menu', 0);
+    }
+
+    function togglePause() {
+      if (state.mode === 'playing') {
+        state.mode = 'paused';
+        document.getElementById('pause-subtitle').textContent = LEVELS[state.levelIndex].name;
+        document.getElementById('modal-pause').classList.remove('hidden');
+        setNavFocus('pause', 0);
+      } else if (state.mode === 'paused') {
+        state.mode = 'playing';
+        document.getElementById('modal-pause').classList.add('hidden');
+      }
     }
 
     function renderLevelGrid(chapterIdx = state.selectedChapter) {
@@ -2201,7 +2528,7 @@
                           rank === 'B' ? 'text-emerald-300 border-emerald-400/50 bg-emerald-500/15' :
                           'text-slate-500 border-slate-700 bg-slate-800/50';
         const btn = document.createElement('button');
-        btn.className = 'btn-stone p-3 rounded-2xl text-left flex flex-col justify-between gap-2 min-h-[104px]';
+        btn.className = 'btn-stone p-3 rounded-2xl text-left flex flex-col justify-between gap-2 min-h-[110px]';
         btn.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-amber-400">MÀN ${lvl.id}</span>
@@ -2218,9 +2545,10 @@
         };
         grid.appendChild(btn);
       });
+      setNavFocus('levels', 0);
     }
 
-    // Populate dropdown chọn màn trong sảnh Online
+    // Populate dropdown chọn màn Online
     const onlineSelect = document.getElementById('online-level-select');
     LEVELS.forEach((lvl, idx) => {
       const opt = document.createElement('option');
@@ -2228,25 +2556,77 @@
       onlineSelect.appendChild(opt);
     });
 
+    /* ----- BỘ LẮNG NGHE PHÍM TẮT TOÀN CỤC ----- */
     window.addEventListener('resize', resizeHighDPICanvas);
     window.addEventListener('keydown', (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && state.mode === 'playing') e.preventDefault();
+      const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
       keys[e.code] = true;
-      if (e.code === 'KeyR' && (state.mode === 'playing' || state.mode === 'lost')) restartCurrentLevel();
-      if ((e.code === 'Escape' || e.code === 'KeyP') && (state.mode === 'playing' || state.mode === 'paused')) togglePause();
+
+      if (typing) {
+        if (e.code === 'Enter') { e.preventDefault(); document.getElementById('btn-join-room').click(); }
+        if (e.code === 'Escape') { document.activeElement.blur(); }
+        return;
+      }
+
+      // Đóng bảng phím tắt bằng Esc/K/H
+      if (state.keysModalOpen) {
+        if (['Escape', 'KeyK', 'KeyH'].includes(e.code)) { e.preventDefault(); toggleKeysModal(); }
+        return;
+      }
+
+      // Phím tắt toàn cục
+      if (e.code === 'KeyM') { e.preventDefault(); toggleSound(); return; }
+      if (e.code === 'KeyF') { e.preventDefault(); toggleFullscreen(); return; }
+      if (e.code === 'KeyK' || e.code === 'KeyH') { e.preventDefault(); toggleKeysModal(); return; }
+
+      // Điều hướng theo từng màn hình
+      if (state.mode === 'playing' || state.mode === 'dying') {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'KeyR') { e.preventDefault(); restartCurrentLevel(); }
+        else if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); togglePause(); }
+        else if (e.code === 'BracketLeft') { e.preventDefault(); switchLevelDelta(-1); }
+        else if (e.code === 'BracketRight') { e.preventDefault(); switchLevelDelta(1); }
+      } else if (state.mode === 'menu') {
+        if (['ArrowLeft', 'KeyA', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); moveNavFocus(-1); }
+        else if (['ArrowRight', 'KeyD', 'ArrowDown', 'KeyS'].includes(e.code)) { e.preventDefault(); moveNavFocus(1); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); activateNavFocus(); }
+        else if (e.code === 'Digit1') { e.preventDefault(); document.getElementById('menu-btn-local').click(); }
+        else if (e.code === 'Digit2') { e.preventDefault(); document.getElementById('menu-btn-online').click(); }
+        else if (e.code === 'Digit3') { e.preventDefault(); document.getElementById('menu-btn-levels').click(); }
+      } else if (state.mode === 'levels') {
+        if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); moveNavFocus(-1); }
+        else if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); moveNavFocus(1); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); activateNavFocus(); }
+        else if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); goToMenu(); }
+        else if (e.code === 'Digit1') renderLevelGrid(0);
+        else if (e.code === 'Digit2') renderLevelGrid(1);
+        else if (e.code === 'Digit3') renderLevelGrid(2);
+        else if (e.code === 'Digit4') renderLevelGrid(3);
+      } else if (state.mode === 'online') {
+        if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); goToMenu(); }
+        else if (e.code === 'KeyX') { e.preventDefault(); document.getElementById('btn-swap-role').click(); }
+        else if (e.code === 'KeyC') { e.preventDefault(); document.getElementById('btn-copy-code').click(); }
+        else if (e.code === 'BracketLeft') { onlineSelect.selectedIndex = (onlineSelect.selectedIndex - 1 + LEVELS.length) % LEVELS.length; }
+        else if (e.code === 'BracketRight') { onlineSelect.selectedIndex = (onlineSelect.selectedIndex + 1) % LEVELS.length; }
+        else if (e.code === 'Enter') { e.preventDefault(); document.getElementById('btn-create-room').click(); }
+      } else if (state.mode === 'paused') {
+        if (['ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); moveNavFocus(-1); }
+        else if (['ArrowDown', 'KeyS'].includes(e.code)) { e.preventDefault(); moveNavFocus(1); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); activateNavFocus(); }
+        else if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); togglePause(); }
+        else if (e.code === 'KeyR') { e.preventDefault(); restartCurrentLevel(); }
+        else if (e.code === 'KeyL') { e.preventDefault(); openLevelsScreen(LEVELS[state.levelIndex].chapter); }
+        else if (e.code === 'KeyQ') { e.preventDefault(); goToMenu(); }
+      } else if (state.mode === 'won') {
+        if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); moveNavFocus(-1); }
+        else if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); moveNavFocus(1); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); document.getElementById('win-btn-next').click(); }
+        else if (e.code === 'KeyR') { e.preventDefault(); restartCurrentLevel(); }
+        else if (e.code === 'KeyL') { e.preventDefault(); openLevelsScreen(LEVELS[state.levelIndex].chapter); }
+        else if (e.code === 'Escape') { e.preventDefault(); goToMenu(); }
+      }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-    function togglePause() {
-      if (state.mode === 'playing') {
-        state.mode = 'paused';
-        document.getElementById('pause-subtitle').textContent = LEVELS[state.levelIndex].name;
-        document.getElementById('modal-pause').classList.remove('hidden');
-      } else if (state.mode === 'paused') {
-        state.mode = 'playing';
-        document.getElementById('modal-pause').classList.add('hidden');
-      }
-    }
 
     document.querySelectorAll('[data-ctrl]').forEach(btn => {
       const [who, act] = btn.dataset.ctrl.split('-');
@@ -2257,58 +2637,54 @@
       btn.addEventListener('pointercancel', () => setV(false));
     });
 
-    document.querySelectorAll('.chapter-tab').forEach(tb => {
-      tb.onclick = () => renderLevelGrid(Number(tb.dataset.ch));
-    });
+    document.querySelectorAll('.chapter-tab').forEach(tb => { tb.onclick = () => renderLevelGrid(Number(tb.dataset.ch)); });
 
     document.getElementById('menu-btn-local').onclick = () => { sfx.init(); startGame('local', 0); };
-    document.getElementById('menu-btn-online').onclick = () => { sfx.init(); hideAllOverlays(); document.getElementById('screen-online').classList.remove('hidden'); };
-    document.getElementById('menu-btn-levels').onclick = () => { sfx.init(); renderLevelGrid(state.selectedChapter); hideAllOverlays(); document.getElementById('screen-levels').classList.remove('hidden'); };
-    document.getElementById('levels-btn-back').onclick = () => { hideAllOverlays(); document.getElementById('screen-menu').classList.remove('hidden'); };
-    document.getElementById('online-btn-back').onclick = () => { net.destroy(); hideAllOverlays(); document.getElementById('screen-menu').classList.remove('hidden'); };
+    document.getElementById('menu-btn-online').onclick = () => { sfx.init(); openOnlineScreen(); };
+    document.getElementById('menu-btn-levels').onclick = () => { sfx.init(); openLevelsScreen(state.selectedChapter); };
+    document.getElementById('levels-btn-back').onclick = () => goToMenu();
+    document.getElementById('online-btn-back').onclick = () => goToMenu();
 
-    document.getElementById('btn-swap-role').onclick = (e) => {
+    document.getElementById('btn-swap-role').onclick = () => {
       state.hostRole = state.hostRole === 'fire' ? 'water' : 'fire';
-      e.currentTarget.textContent = state.hostRole === 'fire' ? 'Vai: 🔥 Lửa' : 'Vai: 💧 Nước';
+      document.getElementById('swap-role-text').textContent = state.hostRole === 'fire' ? '🔥 Lửa' : '💧 Nước';
     };
     document.getElementById('btn-create-room').onclick = () => net.createRoom();
     document.getElementById('btn-join-room').onclick = () => net.joinRoom(document.getElementById('input-room-code').value);
     document.getElementById('btn-copy-code').onclick = () => {
       const code = document.getElementById('host-room-code').textContent;
+      if (!code || code === '------') return;
       const ta = document.createElement('textarea'); ta.value = code;
       document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); showToast('Đã sao chép: ' + code); } catch {}
       document.body.removeChild(ta);
     };
 
-    document.getElementById('btn-toggle-touch').onclick = () => document.getElementById('touch-controls').classList.toggle('hidden');
-    document.getElementById('btn-toggle-sound').onclick = (e) => { sfx.enabled = !sfx.enabled; e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇'; };
-    document.getElementById('btn-restart').onclick = () => restartCurrentLevel();
-    document.getElementById('btn-pause').onclick = () => togglePause();
+    document.getElementById('btn-hud-keys').onclick = () => toggleKeysModal();
+    document.getElementById('keys-btn-close').onclick = () => toggleKeysModal();
+    document.getElementById('btn-hud-fs').onclick = () => toggleFullscreen();
+    document.getElementById('btn-hud-sound').onclick = () => toggleSound();
+    document.getElementById('btn-hud-restart').onclick = () => restartCurrentLevel();
+    document.getElementById('btn-hud-pause').onclick = () => togglePause();
+
     document.getElementById('pause-btn-resume').onclick = () => togglePause();
     document.getElementById('pause-btn-restart').onclick = () => restartCurrentLevel();
-    document.getElementById('pause-btn-levels').onclick = () => { renderLevelGrid(LEVELS[state.levelIndex].chapter); hideAllOverlays(); document.getElementById('screen-levels').classList.remove('hidden'); };
+    document.getElementById('pause-btn-levels').onclick = () => openLevelsScreen(LEVELS[state.levelIndex].chapter);
     document.getElementById('pause-btn-menu').onclick = () => goToMenu();
 
     document.getElementById('win-btn-replay').onclick = () => restartCurrentLevel();
-    document.getElementById('win-btn-next').onclick = () => {
-      const next = (state.levelIndex + 1) % LEVELS.length;
-      if (state.playType === 'host') { startGame('host', next); net.sendEvent('start', { levelIndex: next, hostRole: state.hostRole }); }
-      else if (state.playType === 'guest') showToast('Đang chờ Chủ phòng...');
-      else startGame('local', next);
-    };
+    document.getElementById('win-btn-next').onclick = () => switchLevelDelta(1);
+    document.getElementById('win-btn-levels').onclick = () => openLevelsScreen(LEVELS[state.levelIndex].chapter);
     document.getElementById('win-btn-menu').onclick = () => goToMenu();
-    document.getElementById('lose-btn-retry').onclick = () => restartCurrentLevel();
-    document.getElementById('lose-btn-menu').onclick = () => goToMenu();
 
-    /* ==================== 8. VÒNG LẶP CHÍNH FIXED-TIMESTEP ==================== */
+    /* ==================== 8. VÒNG LẶP CHÍNH FIXED-TIMESTEP 60HZ ==================== */
     let lastTime = 0, accumulator = 0, hudTick = 0;
     function gameLoop(ts) {
       if (!lastTime) lastTime = ts;
       const frameDt = Math.min(0.05, (ts - lastTime) / 1000);
       lastTime = ts;
 
-      if (state.mode === 'playing') {
+      if (state.mode === 'playing' || state.mode === 'dying') {
         if (state.playType === 'guest') {
           net.tickGuestInput();
           interpolateGuest(frameDt);
@@ -2334,6 +2710,7 @@
     window.onload = function () {
       resizeHighDPICanvas();
       loadLevel(0);
+      setNavFocus('menu', 0);
       requestAnimationFrame(gameLoop);
     };
   </script>
