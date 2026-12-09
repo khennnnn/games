@@ -1,4 +1,4 @@
 {
-  "version": "9.0.0",
-  "note": "Tối ưu toàn diện giao diện Mobile (sửa lỗi thanh trên cùng, thêm phím cảm ứng cho Đấu Tăng/Rắn/Sumo), thêm nút Xem thêm/Thu gọn cho gọn màn hình và bổ sung 2 game mới (Kéo Co Neon & Caro Siêu Cấp — tổng 20 game)!"
+  "version": "10.0.0",
+  "note": "Tự động Random người đi trước 1 lần duy nhất khi vào game theo lượt, sửa lỗi link phòng khi về trang chủ, làm gọn nút Xem thêm, mở rộng bản đồ Nối Ô Vuông (7×7 / 8×8) và thêm 2 game mới: Cờ Lục Giác Hex & Đập Mục Tiêu Neon (tổng 22 game)!"
 }
