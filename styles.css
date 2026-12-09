@@ -776,7 +776,6 @@ kbd {
   box-shadow: 0 0 22px rgba(16, 185, 129, 0.34);
   animation: updateGlow 2.2s ease-in-out infinite;
 }
-.update-btn.checking svg { animation: spin 0.8s linear infinite; }
 .update-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: #34d399;

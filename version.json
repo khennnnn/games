@@ -1,4 +1,4 @@
 {
-  "version": "5.1.0",
-  "note": "Quản lý phiên bản tập trung 1 nơi tại version.json — tự động tải CSS & JS mới."
+  "version": "5.2.0",
+  "note": "Chỉ hiện thông báo & nút cập nhật khi có phiên bản mới."
 }

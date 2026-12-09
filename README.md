@@ -1,4 +1,4 @@
-# DUO ARENA — Cổng Game 2 Người & Đấu Máy (v5.1.0)
+# DUO ARENA — Cổng Game 2 Người & Đấu Máy (v5.2.0)
 
 Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), đồ họa sắc nét, quản lý phiên bản tập trung tại **duy nhất 1 tệp `version.json`** cho GitHub Pages.
 
@@ -12,7 +12,7 @@ Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), đồ h�
 
 ## Cách phát hành bản cập nhật mới (Chỉ sửa duy nhất 1 chỗ)
 Mỗi khi bạn cập nhật bất kỳ tệp CSS hoặc JS nào lên GitHub:
-1. Mở duy nhất tệp **`version.json`** và đổi giá trị `"version"` (ví dụ: `"5.1.0"` → `"5.1.1"`), có thể sửa thêm `"note"` nếu muốn hiện mô tả thay đổi.
+1. Mở duy nhất tệp **`version.json`** và đổi giá trị `"version"` (ví dụ: `"5.1.0"` → `"5.2.1"`), có thể sửa thêm `"note"` nếu muốn hiện mô tả thay đổi.
 2. Không cần sửa `index.html` hay bất kỳ tệp nào khác:
-   - Máy mở trang mới sẽ tự đọc `version.json` và tải ngay `styles.css?v=5.1.1` cùng toàn bộ 6 tệp `js/*.js?v=5.1.1`.
+   - Máy mở trang mới sẽ tự đọc `version.json` và tải ngay `styles.css?v=5.2.1` cùng toàn bộ 6 tệp `js/*.js?v=5.2.1`.
    - Máy đang mở sẵn bản cũ sẽ tự hiện thông báo **"Đã có phiên bản mới"** và nút **Cập nhật ngay** để xóa bộ nhớ đệm cũ và tải bản mới.
