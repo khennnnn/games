@@ -1,0 +1,1645 @@
+(function () {
+  'use strict';
+
+  const DuoArena = (window.DuoArena = window.DuoArena || {});
+
+  /* =========================================================================
+     1. CỜ BỐN HÀNG / CONNECT 4 (7×6 · MINIMAX AI · 1 MÁY · 2 MÁY · RANDOM LƯỢT)
+     ========================================================================= */
+  DuoArena.createConnect4Game = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var mySide = mode === 'online' ? (netRole === 'host' ? 1 : 2) : 1;
+
+    var COLS = 7, ROWS = 6;
+    var grid = new Array(COLS * ROWS).fill(0);
+    var turn = 1, winner = 0, winCells = [], hoverCol = -1;
+    var aiTimer = null;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group"><span class="status-banner p1" id="c4-status">Lượt Cam (P1)</span></div>' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam: ' + (mode === 'online' ? 'Chủ' : 'P1') + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<button type="button" class="btn-sm" id="c4-rand-turn">🎲 Random đi trước</button>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="c4-rematch">Đấu ván mới ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="c4-wrap"><div class="c4-board" id="c4-board"></div></div>' +
+      '</div>';
+
+    var statusEl = container.querySelector('#c4-status');
+    var boardEl = container.querySelector('#c4-board');
+    var randBtn = container.querySelector('#c4-rand-turn');
+    var rematchBtn = container.querySelector('#c4-rematch');
+
+    var cells = [];
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < COLS * ROWS; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'c4-cell';
+      btn.dataset.col = String(i % COLS);
+      cells.push(btn); frag.appendChild(btn);
+    }
+    boardEl.appendChild(frag);
+
+    function dropRow(b, col) {
+      for (var r = ROWS - 1; r >= 0; r--) {
+        if (b[r * COLS + col] === 0) return r;
+      }
+      return -1;
+    }
+
+    function findWin(b, p) {
+      var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (var r = 0; r < ROWS; r++) {
+        for (var c = 0; c < COLS; c++) {
+          if (b[r * COLS + c] !== p) continue;
+          for (var d = 0; d < 4; d++) {
+            var dr = dirs[d][0], dc = dirs[d][1], line = [r * COLS + c];
+            for (var k = 1; k < 4; k++) {
+              var rr = r + dr * k, cc = c + dc * k;
+              if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && b[rr * COLS + cc] === p) line.push(rr * COLS + cc);
+              else break;
+            }
+            if (line.length === 4) return line;
+          }
+        }
+      }
+      return null;
+    }
+
+    function scoreWindow(w, p) {
+      var opp = p === 1 ? 2 : 1, pc = 0, oc = 0, ec = 0;
+      for (var i = 0; i < 4; i++) {
+        if (w[i] === p) pc++; else if (w[i] === opp) oc++; else ec++;
+      }
+      if (pc === 4) return 10000;
+      if (pc === 3 && ec === 1) return 18;
+      if (pc === 2 && ec === 2) return 4;
+      if (oc === 3 && ec === 1) return -22;
+      if (oc === 2 && ec === 2) return -4;
+      return 0;
+    }
+
+    function evalBoard(b) {
+      var sc = 0;
+      for (var r = 0; r < ROWS; r++) {
+        if (b[r * COLS + 3] === 2) sc += 7;
+        else if (b[r * COLS + 3] === 1) sc -= 7;
+      }
+      var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (var rr = 0; rr < ROWS; rr++) {
+        for (var cc = 0; cc < COLS; cc++) {
+          for (var d = 0; d < 4; d++) {
+            var dr = dirs[d][0], dc = dirs[d][1];
+            var er = rr + dr * 3, ec = cc + dc * 3;
+            if (er < 0 || er >= ROWS || ec < 0 || ec >= COLS) continue;
+            sc += scoreWindow([b[rr*COLS+cc], b[(rr+dr)*COLS+(cc+dc)], b[(rr+dr*2)*COLS+(cc+dc*2)], b[er*COLS+ec]], 2);
+          }
+        }
+      }
+      return sc;
+    }
+
+    function minimax(b, depth, alpha, beta, maxing) {
+      if (findWin(b, 2)) return { col: -1, score: 100000 + depth };
+      if (findWin(b, 1)) return { col: -1, score: -100000 - depth };
+      var order = [3, 2, 4, 1, 5, 0, 6];
+      var valid = order.filter(function (c) { return b[c] === 0; });
+      if (valid.length === 0) return { col: -1, score: 0 };
+      if (depth === 0) return { col: valid[0], score: evalBoard(b) };
+
+      var best = { col: valid[0], score: maxing ? -Infinity : Infinity };
+      for (var i = 0; i < valid.length; i++) {
+        var c = valid[i], r = dropRow(b, c);
+        b[r * COLS + c] = maxing ? 2 : 1;
+        var res = minimax(b, depth - 1, alpha, beta, !maxing);
+        b[r * COLS + c] = 0;
+        if (maxing) {
+          if (res.score > best.score) best = { col: c, score: res.score };
+          alpha = Math.max(alpha, best.score);
+        } else {
+          if (res.score < best.score) best = { col: c, score: res.score };
+          beta = Math.min(beta, best.score);
+        }
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+
+    function canInteract() {
+      return !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
+    }
+
+    function playCol(col, fromNet) {
+      if (winner) return;
+      if (!fromNet && mode === 'online' && turn !== mySide) return;
+      if (!fromNet && mode === 'ai' && turn !== 1) return;
+      var r = dropRow(grid, col);
+      if (r < 0) return;
+
+      grid[r * COLS + col] = turn;
+      DuoArena.SFX.move();
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'c4_move', col: col });
+
+      var wl = findWin(grid, turn);
+      if (wl) { winner = turn; winCells = wl; DuoArena.SFX.win(); }
+      else if (grid.every(function (v) { return v !== 0; })) { winner = 3; }
+      else { turn = turn === 1 ? 2 : 1; }
+      render();
+
+      if (!winner && mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
+          if (pick >= 0) playCol(pick, true);
+        }, 260);
+      }
+    }
+
+    function render() {
+      rematchBtn.classList.toggle('hidden', !winner);
+      if (winner === 3) {
+        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
+      } else if (winner) {
+        statusEl.textContent = winner === 1
+          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) chiến thắng!')
+          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) chiến thắng!');
+        statusEl.className = 'status-banner win';
+      } else {
+        statusEl.textContent = mode === 'online'
+          ? (turn === mySide ? 'Lượt của bạn — Chọn cột thả đĩa!' : 'Đang chờ đối thủ thả đĩa...')
+          : (turn === 1 ? 'Lượt Cam (P1) — Chọn cột' : (mode === 'ai' ? 'AI (Xanh) đang tính...' : 'Lượt Xanh (P2) — Chọn cột'));
+        statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
+      }
+
+      var winSet = {};
+      winCells.forEach(function (idx) { winSet[idx] = true; });
+      var ok = canInteract();
+
+      for (var i = 0; i < COLS * ROWS; i++) {
+        var v = grid[i], c = i % COLS, cell = cells[i];
+        cell.className = 'c4-cell' + (winSet[i] ? ' win' : '') + (ok && c === hoverCol ? ' col-hover' : '');
+        cell.disabled = !ok || dropRow(grid, c) < 0;
+        if (cell.dataset.v !== String(v)) {
+          cell.innerHTML = v ? '<span class="c4-disc p' + v + '"></span>' : '';
+          cell.dataset.v = String(v);
+        }
+      }
+    }
+
+    function restart(broadcast, startTurn) {
+      if (aiTimer) clearTimeout(aiTimer);
+      grid = new Array(COLS * ROWS).fill(0);
+      turn = startTurn || 1; winner = 0; winCells = []; hoverCol = -1;
+      render();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'c4_restart', startTurn: turn });
+      if (mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
+          if (pick >= 0) playCol(pick, true);
+        }, 280);
+      }
+    }
+
+    function rollFirstTurn(picked) {
+      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
+      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
+        onDone: function (w) { restart(false, w); }
+      });
+    }
+
+    boardEl.addEventListener('pointermove', function (e) {
+      var b = e.target.closest('.c4-cell');
+      var nc = b ? Number(b.dataset.col) : -1;
+      if (nc !== hoverCol) { hoverCol = nc; render(); }
+    });
+    boardEl.addEventListener('pointerleave', function () {
+      if (hoverCol !== -1) { hoverCol = -1; render(); }
+    });
+    boardEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.c4-cell');
+      if (!b || b.disabled) return;
+      playCol(Number(b.dataset.col), false);
+    });
+
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    randBtn.onclick = function () {
+      randBtn.blur();
+      if (mode === 'online' && netRole !== 'host') { DuoArena.toast('Chủ phòng là người bấm Random đi trước.'); return; }
+      var picked = Math.random() < 0.5 ? 1 : 2;
+      if (mode === 'online') DuoArena.Net.send({ type: 'c4_rand_turn', firstTurn: picked });
+      rollFirstTurn(picked);
+    };
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (msg.type === 'c4_move') playCol(msg.col, true);
+        if (msg.type === 'c4_rand_turn') rollFirstTurn(msg.firstTurn);
+        if (msg.type === 'c4_restart') restart(false, msg.startTurn);
+      });
+    }
+
+    render();
+    return {
+      restart: function () { restart(true); },
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
+    };
+  };
+
+  /* =========================================================================
+     2. CỜ GÁNH VIỆT NAM (5×5 · LUẬT GÁNH + VÂY CHẸT · AI · 1 MÁY · 2 MÁY)
+     ========================================================================= */
+  DuoArena.createCoGanhGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var mySide = mode === 'online' ? (netRole === 'host' ? 1 : 2) : 1;
+
+    var board = new Array(25).fill(0);
+    var turn = 1, winner = 0, selected = -1, lastMove = null;
+    var aiTimer = null;
+
+    // Adjacency graph for 5x5 Co Ganh (diagonals exist when (r+c)%2 === 0)
+    var ADJ = [];
+    for (var idx = 0; idx < 25; idx++) {
+      var r = Math.floor(idx / 5), c = idx % 5;
+      var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      if ((r + c) % 2 === 0) dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      var nb = [];
+      dirs.forEach(function (d) {
+        var nr = r + d[0], nc = c + d[1];
+        if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) nb.push(nr * 5 + nc);
+      });
+      ADJ.push(nb);
+    }
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group"><span class="status-banner p1" id="cg-status">Lượt Cam (P1)</span></div>' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="cg-c1">8</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="cg-c2">8</strong></span>' +
+            '<button type="button" class="btn-sm" id="cg-rand-turn">🎲 Random đi trước</button>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="cg-rematch">Đấu ván mới ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cg-wrap"><div class="cg-card" id="cg-board"></div></div>' +
+      '</div>';
+
+    var statusEl = container.querySelector('#cg-status');
+    var boardEl = container.querySelector('#cg-board');
+    var c1El = container.querySelector('#cg-c1');
+    var c2El = container.querySelector('#cg-c2');
+    var randBtn = container.querySelector('#cg-rand-turn');
+    var rematchBtn = container.querySelector('#cg-rematch');
+
+    function initBoard() {
+      board = new Array(25).fill(0);
+      // Top side (P2 - Blue): 8 pieces
+      [0,1,2,3,4,5,9,10].forEach(function (i) { board[i] = 2; });
+      // Bottom side (P1 - Orange): 8 pieces
+      [14,15,19,20,21,22,23,24].forEach(function (i) { board[i] = 1; });
+      turn = 1; winner = 0; selected = -1; lastMove = null;
+    }
+
+    function applyCaptures(b, dest, side) {
+      var opp = side === 1 ? 2 : 1;
+      var flipped = 0;
+      var r = Math.floor(dest / 5), c = dest % 5;
+
+      // 1. Gánh (Sandwich): opposite neighbors along any line passing through dest
+      var pairs = [[[-1,0],[1,0]], [[0,-1],[0,1]]];
+      if ((r + c) % 2 === 0) pairs.push([[-1,-1],[1,1]], [[-1,1],[1,-1]]);
+      pairs.forEach(function (pr) {
+        var r1 = r + pr[0][0], c1 = c + pr[0][1];
+        var r2 = r + pr[1][0], c2 = c + pr[1][1];
+        if (r1 >= 0 && r1 < 5 && c1 >= 0 && c1 < 5 && r2 >= 0 && r2 < 5 && c2 >= 0 && c2 < 5) {
+          var i1 = r1 * 5 + c1, i2 = r2 * 5 + c2;
+          if (b[i1] === opp && b[i2] === opp) {
+            b[i1] = side; b[i2] = side; flipped += 2;
+          }
+        }
+      });
+
+      // 2. Chẹt / Vây: opponent connected components with ZERO empty liberties convert to side
+      var visited = new Array(25).fill(false);
+      for (var i = 0; i < 25; i++) {
+        if (b[i] !== opp || visited[i]) continue;
+        var q = [i], comp = [], hasLib = false;
+        visited[i] = true;
+        while (q.length > 0) {
+          var cur = q.shift();
+          comp.push(cur);
+          var nbs = ADJ[cur];
+          for (var k = 0; k < nbs.length; k++) {
+            var ni = nbs[k];
+            if (b[ni] === 0) hasLib = true;
+            else if (b[ni] === opp && !visited[ni]) { visited[ni] = true; q.push(ni); }
+          }
+        }
+        if (!hasLib) {
+          comp.forEach(function (ci) { b[ci] = side; flipped++; });
+        }
+      }
+      return flipped;
+    }
+
+    function allMoves(b, side) {
+      var list = [];
+      for (var i = 0; i < 25; i++) {
+        if (b[i] !== side) continue;
+        var nbs = ADJ[i];
+        for (var k = 0; k < nbs.length; k++) {
+          if (b[nbs[k]] === 0) list.push({ from: i, to: nbs[k] });
+        }
+      }
+      return list;
+    }
+
+    function countPieces(b) {
+      var a = 0, c = 0;
+      for (var i = 0; i < 25; i++) { if (b[i] === 1) a++; else if (b[i] === 2) c++; }
+      return { p1: a, p2: c };
+    }
+
+    function pickAIMove() {
+      var moves = allMoves(board, 2);
+      if (moves.length === 0) return null;
+      var best = moves[0], bestSc = -99999;
+      moves.forEach(function (mv) {
+        var nb = board.slice();
+        nb[mv.from] = 0; nb[mv.to] = 2;
+        var gained = applyCaptures(nb, mv.to, 2);
+        // Check worst reply from opponent (1-ply lookahead)
+        var oppBestGain = 0;
+        var oppMoves = allMoves(nb, 1);
+        for (var j = 0; j < oppMoves.length; j++) {
+          var ob = nb.slice();
+          ob[oppMoves[j].from] = 0; ob[oppMoves[j].to] = 1;
+          var g = applyCaptures(ob, oppMoves[j].to, 1);
+          if (g > oppBestGain) oppBestGain = g;
+        }
+        var centerBonus = (mv.to === 12 ? 3 : ((Math.floor(mv.to / 5) >= 1 && Math.floor(mv.to / 5) <= 3 && mv.to % 5 >= 1 && mv.to % 5 <= 3) ? 1.5 : 0));
+        var sc = gained * 28 - oppBestGain * 22 + centerBonus + Math.random() * 1.2;
+        if (sc > bestSc) { bestSc = sc; best = mv; }
+      });
+      return best;
+    }
+
+    function canInteract() {
+      return !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
+    }
+
+    function executeMove(from, to, fromNet) {
+      if (winner || board[from] !== turn || board[to] !== 0 || ADJ[from].indexOf(to) === -1) return;
+      board[from] = 0; board[to] = turn;
+      var flipped = applyCaptures(board, to, turn);
+      lastMove = { from: from, to: to };
+      selected = -1;
+      if (flipped > 0) {
+        DuoArena.SFX.gem();
+        DuoArena.toast('Gánh / Chẹt thành công +' + flipped + ' quân!');
+      } else {
+        DuoArena.SFX.move();
+      }
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'cg_move', from: from, to: to });
+
+      var cnt = countPieces(board);
+      var next = turn === 1 ? 2 : 1;
+      if (cnt.p1 === 0) { winner = 2; DuoArena.SFX.win(); }
+      else if (cnt.p2 === 0) { winner = 1; DuoArena.SFX.win(); }
+      else if (allMoves(board, next).length === 0) { winner = turn; DuoArena.SFX.win(); }
+      else { turn = next; }
+      render();
+
+      if (!winner && mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var mv = pickAIMove();
+          if (mv) executeMove(mv.from, mv.to, true);
+        }, 360);
+      }
+    }
+
+    function render() {
+      var cnt = countPieces(board);
+      c1El.textContent = String(cnt.p1); c2El.textContent = String(cnt.p2);
+      rematchBtn.classList.toggle('hidden', !winner);
+
+      if (winner) {
+        statusEl.textContent = winner === 1
+          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) chiến thắng!')
+          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) chiến thắng!');
+        statusEl.className = 'status-banner win';
+      } else {
+        statusEl.textContent = mode === 'online'
+          ? (turn === mySide ? 'Lượt của bạn — Chọn quân để đi' : 'Đang chờ đối thủ...')
+          : (turn === 1 ? 'Lượt Cam (P1) — Chọn quân để đi' : (mode === 'ai' ? 'AI (Xanh) đang suy nghĩ...' : 'Lượt Xanh (P2) — Chọn quân để đi'));
+        statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
+      }
+
+      var PAD = 50, STEP = 100, SIZE = PAD * 2 + 4 * STEP;
+      var ok = canInteract();
+      var destSet = {};
+      if (ok && selected >= 0) {
+        ADJ[selected].forEach(function (ni) { if (board[ni] === 0) destSet[ni] = true; });
+      }
+
+      var parts = ['<svg class="cg-svg" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" xmlns="http://www.w3.org/2000/svg">'];
+      // Grid lines + diagonals
+      parts.push('<g stroke="#4c3575" stroke-width="3">');
+      for (var i = 0; i < 5; i++) {
+        var pos = PAD + i * STEP;
+        parts.push('<line x1="' + PAD + '" y1="' + pos + '" x2="' + (PAD + 4 * STEP) + '" y2="' + pos + '"/>');
+        parts.push('<line x1="' + pos + '" y1="' + PAD + '" x2="' + pos + '" y2="' + (PAD + 4 * STEP) + '"/>');
+      }
+      parts.push('<line x1="' + PAD + '" y1="' + PAD + '" x2="' + (PAD + 4 * STEP) + '" y2="' + (PAD + 4 * STEP) + '"/>');
+      parts.push('<line x1="' + (PAD + 4 * STEP) + '" y1="' + PAD + '" x2="' + PAD + '" y2="' + (PAD + 4 * STEP) + '"/>');
+      parts.push('<line x1="' + (PAD + 2 * STEP) + '" y1="' + PAD + '" x2="' + PAD + '" y2="' + (PAD + 2 * STEP) + '"/>');
+      parts.push('<line x1="' + PAD + '" y1="' + (PAD + 2 * STEP) + '" x2="' + (PAD + 2 * STEP) + '" y2="' + (PAD + 4 * STEP) + '"/>');
+      parts.push('<line x1="' + (PAD + 2 * STEP) + '" y1="' + (PAD + 4 * STEP) + '" x2="' + (PAD + 4 * STEP) + '" y2="' + (PAD + 2 * STEP) + '"/>');
+      parts.push('<line x1="' + (PAD + 4 * STEP) + '" y1="' + (PAD + 2 * STEP) + '" x2="' + (PAD + 2 * STEP) + '" y2="' + PAD + '"/>');
+      parts.push('</g>');
+
+      if (lastMove) {
+        var fx = PAD + (lastMove.from % 5) * STEP, fy = PAD + Math.floor(lastMove.from / 5) * STEP;
+        var tx = PAD + (lastMove.to % 5) * STEP, ty = PAD + Math.floor(lastMove.to / 5) * STEP;
+        parts.push('<line x1="' + fx + '" y1="' + fy + '" x2="' + tx + '" y2="' + ty + '" stroke="#fde047" stroke-opacity="0.45" stroke-width="6" stroke-dasharray="8 6"/>');
+      }
+
+      for (var n = 0; n < 25; n++) {
+        var cx = PAD + (n % 5) * STEP, cy = PAD + Math.floor(n / 5) * STEP;
+        var v = board[n];
+        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#6b529c"/>');
+        if (destSet[n]) {
+          parts.push('<circle class="cg-node" data-cg="' + n + '" cx="' + cx + '" cy="' + cy + '" r="18" fill="rgba(52,211,153,0.28)" stroke="#34d399" stroke-width="3"/>');
+        }
+        if (v) {
+          var fill = v === 1 ? '#ea580c' : '#0284c7';
+          var stroke = n === selected ? '#fde047' : (v === 1 ? '#fed7aa' : '#bae6fd');
+          var sw = n === selected ? 5 : 3;
+          parts.push('<circle class="cg-node" data-cg="' + n + '" cx="' + cx + '" cy="' + cy + '" r="24" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>');
+          parts.push('<circle cx="' + (cx - 6) + '" cy="' + (cy - 6) + '" r="5" fill="rgba(255,255,255,0.3)" pointer-events="none"/>');
+        } else if (destSet[n]) {
+          parts.push('<circle class="cg-node" data-cg="' + n + '" cx="' + cx + '" cy="' + cy + '" r="30" fill="transparent"/>');
+        }
+      }
+      parts.push('</svg>');
+      boardEl.innerHTML = parts.join('');
+    }
+
+    boardEl.addEventListener('click', function (e) {
+      if (!canInteract()) return;
+      var el = e.target.closest('[data-cg]');
+      if (!el) return;
+      var idx = Number(el.dataset.cg);
+      if (board[idx] === turn) {
+        selected = selected === idx ? -1 : idx;
+        DuoArena.SFX.click();
+        render();
+      } else if (selected >= 0 && board[idx] === 0 && ADJ[selected].indexOf(idx) !== -1) {
+        executeMove(selected, idx, false);
+      }
+    });
+
+    function restart(broadcast, startTurn) {
+      if (aiTimer) clearTimeout(aiTimer);
+      initBoard();
+      if (startTurn === 1 || startTurn === 2) turn = startTurn;
+      render();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cg_restart', startTurn: turn });
+      if (mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var mv = pickAIMove();
+          if (mv) executeMove(mv.from, mv.to, true);
+        }, 360);
+      }
+    }
+
+    function rollFirstTurn(picked) {
+      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
+      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
+        onDone: function (w) { restart(false, w); }
+      });
+    }
+
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    randBtn.onclick = function () {
+      randBtn.blur();
+      if (mode === 'online' && netRole !== 'host') { DuoArena.toast('Chủ phòng là người bấm Random đi trước.'); return; }
+      var picked = Math.random() < 0.5 ? 1 : 2;
+      if (mode === 'online') DuoArena.Net.send({ type: 'cg_rand_turn', firstTurn: picked });
+      rollFirstTurn(picked);
+    };
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (msg.type === 'cg_move') executeMove(msg.from, msg.to, true);
+        if (msg.type === 'cg_rand_turn') rollFirstTurn(msg.firstTurn);
+        if (msg.type === 'cg_restart') restart(false, msg.startTurn);
+      });
+    }
+
+    initBoard(); render();
+    return {
+      restart: function () { restart(true); },
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
+    };
+  };
+
+  /* =========================================================================
+     3. ĐẤU SUMO NEON (VÕ ĐÀI THU HẸP · DASH HÚC · AI · 1 MÁY · 2 MÁY ONLINE)
+     ========================================================================= */
+  DuoArena.createSumoGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var W = 960, H = 600, CX = W / 2, CY = H / 2, PR = 32, WIN_SCORE = 5;
+    var ringR = 258, s1 = 0, s2 = 0, winner = 0, roundWait = 0.5;
+    var p1 = null, p2 = null;
+    var particles = [], rings = [], keys = {};
+    var remoteIn = { u: 0, d: 0, l: 0, r: 0, dash: 0 };
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="sm-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="sm-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
+              (mode === 'local' ? 'P1: WASD + Space (Húc) · P2: Mũi tên + Enter' : 'Di chuyển: WASD / Mũi tên · Húc Dash: Space / Enter') +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="sm-wrap">' +
+          '<canvas id="sm-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="sm-overlay"></div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#sm-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#sm-overlay');
+    var s1El = container.querySelector('#sm-s1');
+    var s2El = container.querySelector('#sm-s2');
+
+    function resize() {
+      var wrap = container.querySelector('#sm-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || W;
+      var maxH = Math.max(400, window.innerHeight - 134);
+      var scale = Math.min(maxW / W, maxH / H, 1.35);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(x, y, col, n) {
+      for (var i = 0; i < (n || 20); i++) {
+        var a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 260;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, max: 0.45, col: col, r: 3 + Math.random() * 3 });
+      }
+      rings.push({ x: x, y: y, r: 14, maxR: 85, col: col, life: 0.32, max: 0.32 });
+    }
+
+    function resetRound() {
+      ringR = 258; roundWait = 0.55;
+      p1 = { x: CX - 115, y: CY, vx: 0, vy: 0, fx: 1, fy: 0, dashCd: 0, dashTime: 0 };
+      p2 = { x: CX + 115, y: CY, vx: 0, vy: 0, fx: -1, fy: 0, dashCd: 0, dashTime: 0 };
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetRound();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'sm_restart' });
+    }
+
+    function showWin(who) {
+      winner = who;
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'ai' ? 'Bạn (Cam) vô địch võ đài!' : 'Sumo Cam (P1) chiến thắng!')
+        : (mode === 'ai' ? 'AI (Xanh) vô địch võ đài!' : 'Sumo Xanh (P2) chiến thắng!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="sm-rematch">Đấu lại ngay</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#sm-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function applyFighter(p, inp, dt) {
+      if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
+      if (p.dashTime > 0) p.dashTime = Math.max(0, p.dashTime - dt);
+      var ax = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+      var ay = (inp.d ? 1 : 0) - (inp.u ? 1 : 0);
+      var len = Math.hypot(ax, ay);
+      if (len > 0) { ax /= len; ay /= len; p.fx = ax; p.fy = ay; }
+
+      if (inp.dash && p.dashCd <= 0) {
+        p.vx += p.fx * 540; p.vy += p.fy * 540;
+        p.dashCd = 1.65; p.dashTime = 0.22;
+        DuoArena.SFX.bounce();
+        burst(p.x, p.y, '#fde047', 10);
+      }
+
+      p.vx += ax * 1050 * dt;
+      p.vy += ay * 1050 * dt;
+      var drag = Math.pow(0.06, dt);
+      p.vx *= drag; p.vy *= drag;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+
+    function computeAI() {
+      var distCenter = Math.hypot(p2.x - CX, p2.y - CY);
+      var tx = p1.x, ty = p1.y;
+      // If dangerously close to edge, recover toward center first
+      if (distCenter > ringR - 64) { tx = CX; ty = CY; }
+      var dx = tx - p2.x, dy = ty - p2.y;
+      var distOpp = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      var shouldDash = p2.dashCd <= 0 && distOpp < 165 && distCenter < ringR - 55;
+      return {
+        l: dx < -14 ? 1 : 0, r: dx > 14 ? 1 : 0,
+        u: dy < -14 ? 1 : 0, d: dy > 14 ? 1 : 0,
+        dash: shouldDash ? 1 : 0
+      };
+    }
+
+    function stepPhysics(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.92; pt.vy *= 0.92; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (var r = rings.length - 1; r >= 0; r--) {
+        rings[r].life -= dt;
+        if (rings[r].life <= 0) rings.splice(r, 1);
+      }
+
+      if (isGuest) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'sm_in',
+            u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0, d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
+            l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0, r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0,
+            dash: (keys['Space'] || keys['Enter']) ? 1 : 0
+          });
+        }
+        return;
+      }
+
+      if (winner) return;
+      if (roundWait > 0) { roundWait -= dt; return; }
+
+      ringR = Math.max(120, ringR - 6.5 * dt);
+
+      var i1 = {
+        u: (keys['KeyW'] || (mode !== 'local' && keys['ArrowUp'])) ? 1 : 0,
+        d: (keys['KeyS'] || (mode !== 'local' && keys['ArrowDown'])) ? 1 : 0,
+        l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft'])) ? 1 : 0,
+        r: (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight'])) ? 1 : 0,
+        dash: (keys['Space'] || (mode !== 'local' && keys['Enter'])) ? 1 : 0
+      };
+      var i2 = mode === 'local'
+        ? { u: keys['ArrowUp'] ? 1 : 0, d: keys['ArrowDown'] ? 1 : 0, l: keys['ArrowLeft'] ? 1 : 0, r: keys['ArrowRight'] ? 1 : 0, dash: keys['Enter'] ? 1 : 0 }
+        : (mode === 'ai' ? computeAI() : remoteIn);
+
+      applyFighter(p1, i1, dt);
+      applyFighter(p2, i2, dt);
+
+      // Fighter-to-fighter elastic collision with extra knockback if dashing
+      var dx = p2.x - p1.x, dy = p2.y - p1.y, dist = Math.hypot(dx, dy);
+      if (dist < PR * 2 && dist > 0.001) {
+        var nx = dx / dist, ny = dy / dist;
+        var overlap = (PR * 2 - dist) * 0.52;
+        p1.x -= nx * overlap; p1.y -= ny * overlap;
+        p2.x += nx * overlap; p2.y += ny * overlap;
+        var rvx = p2.vx - p1.vx, rvy = p2.vy - p1.vy;
+        var vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          var boost1 = p1.dashTime > 0 ? 1.55 : 1;
+          var boost2 = p2.dashTime > 0 ? 1.55 : 1;
+          var imp = -1.72 * vn + 140;
+          p1.vx -= nx * imp * 0.52 * boost2; p1.vy -= ny * imp * 0.52 * boost2;
+          p2.vx += nx * imp * 0.52 * boost1; p2.vy += ny * imp * 0.52 * boost1;
+          DuoArena.SFX.hit();
+          burst((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, '#fde047', 14);
+        }
+      }
+
+      // Check Ring-Out!
+      var out1 = Math.hypot(p1.x - CX, p1.y - CY) > ringR + PR * 0.35;
+      var out2 = Math.hypot(p2.x - CX, p2.y - CY) > ringR + PR * 0.35;
+      if (out1 || out2) {
+        DuoArena.SFX.goal();
+        if (out1 && out2) { DuoArena.toast('Cùng văng khỏi đài — Hòa hiệp!'); resetRound(); }
+        else if (out1) {
+          s2++; s2El.textContent = String(s2); burst(p1.x, p1.y, '#fb923c', 30);
+          if (s2 >= WIN_SCORE) showWin(2); else resetRound();
+        } else {
+          s1++; s1El.textContent = String(s1); burst(p2.x, p2.y, '#38bdf8', 30);
+          if (s1 >= WIN_SCORE) showWin(1); else resetRound();
+        }
+      }
+
+      if (isHost) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'sm_st', s1: s1, s2: s2, win: winner, r: Math.round(ringR),
+            p1: [Math.round(p1.x), Math.round(p1.y), +p1.fx.toFixed(2), +p1.fy.toFixed(2), +(p1.dashCd).toFixed(2)],
+            p2: [Math.round(p2.x), Math.round(p2.y), +p2.fx.toFixed(2), +p2.fy.toFixed(2), +(p2.dashCd).toFixed(2)]
+          });
+        }
+      }
+    }
+
+    function drawSumo(p, col, rim) {
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = p.dashTime > 0 ? 28 : 16;
+      ctx.fillStyle = col; ctx.strokeStyle = p.dashTime > 0 ? '#fde047' : rim; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Eyes pointing toward facing dir
+      var ang = Math.atan2(p.fy, p.fx);
+      var ex = p.x + Math.cos(ang) * 12, ey = p.y + Math.sin(ang) * 12;
+      var px = -Math.sin(ang) * 8, py = Math.cos(ang) * 8;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(ex + px, ey + py, 5, 0, Math.PI * 2); ctx.arc(ex - px, ey - py, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(ex + px + Math.cos(ang) * 2, ey + py + Math.sin(ang) * 2, 2.3, 0, Math.PI * 2);
+      ctx.arc(ex - px + Math.cos(ang) * 2, ey - py + Math.sin(ang) * 2, 2.3, 0, Math.PI * 2); ctx.fill();
+      // Dash cooldown arc underneath
+      var readyFrac = Math.max(0, 1 - p.dashCd / 1.65);
+      ctx.strokeStyle = readyFrac >= 1 ? '#fde047' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, PR + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * readyFrac); ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.fillStyle = '#070b15'; ctx.fillRect(0, 0, W, H);
+      // Danger void grid
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.08)'; ctx.lineWidth = 1;
+      for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (var gy = 40; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      // Neon Ring
+      ctx.save();
+      ctx.fillStyle = '#111a2e';
+      ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ringR < 165 ? '#f43f5e' : '#38bdf8';
+      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 22; ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.arc(CX, CY, ringR * 0.55, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      rings.forEach(function (rg) {
+        var frac = 1 - rg.life / rg.max;
+        ctx.save(); ctx.globalAlpha = (1 - frac) * 0.7; ctx.strokeStyle = rg.col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * frac, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      });
+
+      drawSumo(p1, '#ea580c', '#fed7aa');
+      drawSumo(p2, '#0284c7', '#bae6fd');
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
+      keys[e.code] = true;
+    }
+    function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
+    window.addEventListener('resize', resize);
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'sm_in') { remoteIn = msg; }
+        else if (isGuest && msg.type === 'sm_st') {
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          ringR = msg.r || ringR;
+          p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.fx = msg.p1[2]; p1.fy = msg.p1[3]; p1.dashCd = msg.p1[4];
+          p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.fx = msg.p2[2]; p2.fy = msg.p2[3]; p2.dashCd = msg.p2[4];
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'sm_restart') restartMatch(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetRound(); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearKeys);
+        window.removeEventListener('resize', resize);
+      }
+    };
+  };
+
+  /* =========================================================================
+     4. BÓNG BÀN NEON / CYBER PONG (XOÁY BÓNG · AI 3 CẤP · 1 MÁY · 2 MÁY)
+     ========================================================================= */
+  DuoArena.createPongGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var W = 1040, H = 560, PAD_W = 16, PAD_H = 112, BR = 11, WIN_SCORE = 7;
+    var aiLevel = 'medium';
+    var s1 = 0, s2 = 0, winner = 0, serveWait = 0.6;
+    var p1 = { y: H / 2, vy: 0, ty: null };
+    var p2 = { y: H / 2, vy: 0, ty: null };
+    var ball = { x: W / 2, y: H / 2, vx: 440, vy: 120, spin: 0 };
+    var trail = [], particles = [], keys = {};
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="pg-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="pg-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            (mode === 'ai'
+              ? '<button type="button" class="btn-sm" data-pgai="easy">Dễ</button>' +
+                '<button type="button" class="btn-sm active" data-pgai="medium">Vừa</button>' +
+                '<button type="button" class="btn-sm" data-pgai="hard">Khó</button>'
+              : '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
+                  (mode === 'local' ? 'P1: W / S · P2: ↑ / ↓' : 'Điều khiển: Chuột / Chạm hoặc W S / ↑ ↓') +
+                '</span>') +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="pg-wrap">' +
+          '<canvas id="pg-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="pg-overlay"></div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#pg-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#pg-overlay');
+    var s1El = container.querySelector('#pg-s1');
+    var s2El = container.querySelector('#pg-s2');
+
+    function resize() {
+      var wrap = container.querySelector('#pg-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || W;
+      var maxH = Math.max(400, window.innerHeight - 134);
+      var scale = Math.min(maxW / W, maxH / H, 1.35);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(x, y, col, n) {
+      for (var i = 0; i < (n || 14); i++) {
+        var a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 220;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.4, max: 0.4, col: col, r: 2.5 + Math.random() * 2.5 });
+      }
+    }
+
+    function clampY(y) { return Math.max(PAD_H / 2 + 12, Math.min(H - PAD_H / 2 - 12, y)); }
+
+    function resetRally(dir) {
+      ball.x = W / 2; ball.y = H / 2;
+      var ang = (Math.random() - 0.5) * 0.7;
+      var spd = 470;
+      ball.vx = Math.cos(ang) * spd * (dir || (Math.random() < 0.5 ? 1 : -1));
+      ball.vy = Math.sin(ang) * spd;
+      ball.spin = 0;
+      trail = []; serveWait = 0.55;
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      p1.y = H / 2; p2.y = H / 2; p1.ty = null; p2.ty = null;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetRally(1);
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'pg_restart' });
+    }
+
+    function showWin(who) {
+      winner = who;
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'ai' ? 'Bạn (Cam) thắng AI!' : 'Người chơi 1 (Cam) thắng!')
+        : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="pg-rematch">Đấu lại ngay</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#pg-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function stepPhysics(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      var kSpd = 610;
+      if (isGuest) {
+        var gdy = (keys['ArrowDown'] || keys['KeyS'] ? 1 : 0) - (keys['ArrowUp'] || keys['KeyW'] ? 1 : 0);
+        if (gdy) { p2.ty = null; p2.y = clampY(p2.y + gdy * kSpd * dt); }
+        else if (p2.ty !== null) p2.y = clampY(p2.y + (p2.ty - p2.y) * 0.35);
+        netAccum += dt;
+        if (netAccum >= 0.02) { netAccum = 0; DuoArena.Net.send({ type: 'pg_in', y: Math.round(p2.y) }); }
+        return;
+      }
+
+      if (winner) return;
+
+      // Move P1
+      var oy1 = p1.y;
+      var dy1 = (keys['KeyS'] || (mode !== 'local' && keys['ArrowDown']) ? 1 : 0) - (keys['KeyW'] || (mode !== 'local' && keys['ArrowUp']) ? 1 : 0);
+      if (dy1) { p1.ty = null; p1.y = clampY(p1.y + dy1 * kSpd * dt); }
+      else if (p1.ty !== null) p1.y = clampY(p1.y + (p1.ty - p1.y) * 0.38);
+      p1.vy = (p1.y - oy1) / dt;
+
+      // Move P2
+      var oy2 = p2.y;
+      if (mode === 'local') {
+        var dy2 = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
+        p2.y = clampY(p2.y + dy2 * kSpd * dt);
+      } else if (mode === 'ai') {
+        var aiSpd = aiLevel === 'easy' ? 320 : (aiLevel === 'hard' ? 670 : 485);
+        var aimY = ball.vx > 0 ? ball.y : H / 2;
+        var diff = aimY - p2.y;
+        if (Math.abs(diff) > 10) p2.y = clampY(p2.y + Math.sign(diff) * Math.min(Math.abs(diff), aiSpd * dt));
+      } else if (p2.ty !== null) {
+        p2.y = clampY(p2.y + (p2.ty - p2.y) * 0.45);
+      }
+      p2.vy = (p2.y - oy2) / dt;
+
+      if (serveWait > 0) {
+        serveWait -= dt;
+      } else {
+        ball.vy += ball.spin * dt;
+        ball.spin *= Math.pow(0.55, dt);
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+
+        if (ball.y < BR + 10) { ball.y = BR + 10; ball.vy = Math.abs(ball.vy); DuoArena.SFX.puck(); }
+        if (ball.y > H - BR - 10) { ball.y = H - BR - 10; ball.vy = -Math.abs(ball.vy); DuoArena.SFX.puck(); }
+
+        // Left paddle collision
+        var p1x = 42;
+        if (ball.vx < 0 && ball.x - BR <= p1x + PAD_W && ball.x + BR >= p1x && Math.abs(ball.y - p1.y) <= PAD_H / 2 + BR) {
+          ball.x = p1x + PAD_W + BR;
+          var rel1 = (ball.y - p1.y) / (PAD_H / 2);
+          var spd1 = Math.min(1060, Math.hypot(ball.vx, ball.vy) * 1.06 + 18);
+          var ang1 = rel1 * 1.02;
+          ball.vx = Math.abs(Math.cos(ang1) * spd1);
+          ball.vy = Math.sin(ang1) * spd1 + p1.vy * 0.22;
+          ball.spin = p1.vy * 0.35;
+          DuoArena.SFX.puck();
+          burst(ball.x, ball.y, '#fb923c', 10);
+        }
+
+        // Right paddle collision
+        var p2x = W - 42 - PAD_W;
+        if (ball.vx > 0 && ball.x + BR >= p2x && ball.x - BR <= p2x + PAD_W && Math.abs(ball.y - p2.y) <= PAD_H / 2 + BR) {
+          ball.x = p2x - BR;
+          var rel2 = (ball.y - p2.y) / (PAD_H / 2);
+          var spd2 = Math.min(1060, Math.hypot(ball.vx, ball.vy) * 1.06 + 18);
+          var ang2 = rel2 * 1.02;
+          ball.vx = -Math.abs(Math.cos(ang2) * spd2);
+          ball.vy = Math.sin(ang2) * spd2 + p2.vy * 0.22;
+          ball.spin = p2.vy * 0.35;
+          DuoArena.SFX.puck();
+          burst(ball.x, ball.y, '#38bdf8', 10);
+        }
+
+        if (ball.x < -BR) {
+          s2++; s2El.textContent = String(s2); DuoArena.SFX.goal(); burst(24, ball.y, '#38bdf8', 24);
+          if (s2 >= WIN_SCORE) showWin(2); else resetRally(1);
+        } else if (ball.x > W + BR) {
+          s1++; s1El.textContent = String(s1); DuoArena.SFX.goal(); burst(W - 24, ball.y, '#fb923c', 24);
+          if (s1 >= WIN_SCORE) showWin(1); else resetRally(-1);
+        }
+      }
+
+      trail.push({ x: ball.x, y: ball.y });
+      if (trail.length > 14) trail.shift();
+
+      if (isHost) {
+        netAccum += dt;
+        if (netAccum >= 0.02) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'pg_st', s1: s1, s2: s2, win: winner,
+            p1y: Math.round(p1.y), p2y: Math.round(p2.y),
+            bx: Math.round(ball.x), by: Math.round(ball.y)
+          });
+        }
+      }
+    }
+
+    function render() {
+      ctx.fillStyle = '#06110f'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, W - 16, H - 16);
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)'; ctx.lineWidth = 3; ctx.setLineDash([12, 12]);
+      ctx.beginPath(); ctx.moveTo(W / 2, 10); ctx.lineTo(W / 2, H - 10); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)'; ctx.fillText(String(s1), W * 0.25, H / 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fillText(String(s2), W * 0.75, H / 2);
+
+      // Paddles
+      ctx.save();
+      ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 18; ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.roundRect(42, p1.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill();
+      ctx.shadowColor = '#38bdf8'; ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(W - 42 - PAD_W, p2.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill();
+      ctx.restore();
+
+      for (var i = 0; i < trail.length; i++) {
+        var frac = (i + 1) / trail.length;
+        ctx.fillStyle = 'rgba(74, 222, 128, ' + (frac * 0.34) + ')';
+        ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.save(); ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 22; ctx.fillStyle = '#86efac';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function onPtrMove(e) {
+      if (mode === 'local') return;
+      var rect = canvas.getBoundingClientRect();
+      var y = ((e.clientY - rect.top) / rect.height) * H;
+      if (isGuest) p2.ty = clampY(y); else p1.ty = clampY(y);
+    }
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (['ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
+      keys[e.code] = true;
+    }
+    function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
+
+    canvas.addEventListener('pointermove', onPtrMove);
+    canvas.addEventListener('pointerdown', onPtrMove);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
+    window.addEventListener('resize', resize);
+
+    container.querySelectorAll('[data-pgai]').forEach(function (btn) {
+      btn.onclick = function () {
+        btn.blur(); aiLevel = btn.dataset.pgai;
+        container.querySelectorAll('[data-pgai]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        DuoArena.SFX.click();
+      };
+    });
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'pg_in') { p2.ty = clampY(msg.y); }
+        else if (isGuest && msg.type === 'pg_st') {
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          p1.y = msg.p1y; ball.x = msg.bx; ball.y = msg.by;
+          trail.push({ x: ball.x, y: ball.y }); if (trail.length > 14) trail.shift();
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'pg_restart') restartMatch(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetRally(1); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearKeys);
+        window.removeEventListener('resize', resize);
+      }
+    };
+  };
+
+  /* =========================================================================
+     5. DÒ MÌN SONG ĐẤU / MINESWEEPER DUEL (9×9 · 21 MÌN · AI SUY LUẬN · RANDOM)
+     ========================================================================= */
+  DuoArena.createMinesGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var mySide = mode === 'online' ? (isHost ? 1 : 2) : 1;
+
+    var N = 9, TOTAL_MINES = 21, WIN_TARGET = 11;
+    var mines = new Array(N * N).fill(false);
+    var adj = new Array(N * N).fill(0);
+    var opened = new Array(N * N).fill(0); // 0:closed, 1:safe open, 2:mine found by P1, 3:mine found by P2
+    var s1 = 0, s2 = 0, turn = 1, winner = 0;
+    var aiTimer = null;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group"><span class="status-banner p1" id="mn-status">Lượt Cam (P1) — Tìm mìn để ghi điểm!</span></div>' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="mn-s1">0</strong>/' + WIN_TARGET + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="mn-s2">0</strong>/' + WIN_TARGET + '</span>' +
+            '<button type="button" class="btn-sm" id="mn-rand-turn">🎲 Random đi trước</button>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="mn-rematch">Đấu ván mới ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mn-wrap"><div class="mn-board" id="mn-board"></div></div>' +
+      '</div>';
+
+    var statusEl = container.querySelector('#mn-status');
+    var boardEl = container.querySelector('#mn-board');
+    var s1El = container.querySelector('#mn-s1');
+    var s2El = container.querySelector('#mn-s2');
+    var randBtn = container.querySelector('#mn-rand-turn');
+    var rematchBtn = container.querySelector('#mn-rematch');
+
+    var cells = [];
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < N * N; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mn-cell'; btn.dataset.idx = String(i);
+      cells.push(btn); frag.appendChild(btn);
+    }
+    boardEl.appendChild(frag);
+
+    function neighbors(idx) {
+      var r = Math.floor(idx / N), c = idx % N, out = [];
+      for (var dr = -1; dr <= 1; dr++) {
+        for (var dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          var nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) out.push(nr * N + nc);
+        }
+      }
+      return out;
+    }
+
+    function makeMineIndices() {
+      var pool = [];
+      for (var i = 0; i < N * N; i++) pool.push(i);
+      for (var j = pool.length - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var t = pool[j]; pool[j] = pool[k]; pool[k] = t;
+      }
+      return pool.slice(0, TOTAL_MINES);
+    }
+
+    function setupField(mineList, startTurn, broadcast) {
+      if (aiTimer) clearTimeout(aiTimer);
+      mines = new Array(N * N).fill(false);
+      adj = new Array(N * N).fill(0);
+      opened = new Array(N * N).fill(0);
+      mineList.forEach(function (idx) { mines[idx] = true; });
+      for (var i = 0; i < N * N; i++) {
+        if (mines[i]) continue;
+        var cnt = 0;
+        neighbors(i).forEach(function (ni) { if (mines[ni]) cnt++; });
+        adj[i] = cnt;
+      }
+      s1 = 0; s2 = 0; turn = startTurn || 1; winner = 0;
+      render();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'mn_init', mines: mineList, startTurn: turn });
+      if (mode === 'ai' && turn === 2) aiTimer = setTimeout(runAITurn, 420);
+    }
+
+    function floodSafe(startIdx) {
+      var q = [startIdx];
+      opened[startIdx] = 1;
+      while (q.length > 0) {
+        var cur = q.shift();
+        if (adj[cur] !== 0) continue;
+        neighbors(cur).forEach(function (ni) {
+          if (opened[ni] === 0 && !mines[ni]) {
+            opened[ni] = 1;
+            if (adj[ni] === 0) q.push(ni);
+          }
+        });
+      }
+    }
+
+    function pickAICell() {
+      var closed = [];
+      for (var i = 0; i < N * N; i++) if (opened[i] === 0) closed.push(i);
+      if (closed.length === 0) return -1;
+
+      // Logical deduction: check revealed numbered cells for 100% certain mines!
+      var bestProb = -1, bestCand = -1;
+      for (var j = 0; j < N * N; j++) {
+        if (opened[j] !== 1 || adj[j] === 0) continue;
+        var nbs = neighbors(j);
+        var unop = [], foundMines = 0;
+        nbs.forEach(function (ni) {
+          if (opened[ni] === 0) unop.push(ni);
+          else if (opened[ni] >= 2) foundMines++;
+        });
+        var rem = adj[j] - foundMines;
+        if (unop.length > 0 && rem > 0) {
+          var prob = rem / unop.length;
+          if (prob > bestProb) { bestProb = prob; bestCand = unop[Math.floor(Math.random() * unop.length)]; }
+        }
+      }
+      if (bestProb >= 0.45 && bestCand >= 0) return bestCand;
+      return closed[Math.floor(Math.random() * closed.length)];
+    }
+
+    function runAITurn() {
+      if (winner || turn !== 2) return;
+      var pick = pickAICell();
+      if (pick >= 0) revealCell(pick, true);
+    }
+
+    function revealCell(idx, fromNet) {
+      if (winner || opened[idx] !== 0) return;
+      if (!fromNet && mode === 'online' && turn !== mySide) return;
+      if (!fromNet && mode === 'ai' && turn !== 1) return;
+
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'mn_open', idx: idx });
+
+      if (mines[idx]) {
+        opened[idx] = turn === 1 ? 2 : 3;
+        if (turn === 1) s1++; else s2++;
+        DuoArena.SFX.gem();
+        if (s1 >= WIN_TARGET || s2 >= WIN_TARGET) {
+          winner = s1 >= WIN_TARGET ? 1 : 2;
+          DuoArena.SFX.win();
+        }
+      } else {
+        floodSafe(idx);
+        DuoArena.SFX.move();
+        turn = turn === 1 ? 2 : 1;
+      }
+      render();
+
+      if (!winner && mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(runAITurn, 420);
+      }
+    }
+
+    function render() {
+      s1El.textContent = String(s1); s2El.textContent = String(s2);
+      rematchBtn.classList.toggle('hidden', !winner);
+
+      if (winner) {
+        statusEl.textContent = winner === 1
+          ? (mode === 'ai' ? 'Bạn (Cam) thắng săn mìn!' : 'Cam (P1) chiến thắng!')
+          : (mode === 'ai' ? 'AI (Xanh) thắng săn mìn!' : 'Xanh (P2) chiến thắng!');
+        statusEl.className = 'status-banner win';
+      } else {
+        statusEl.textContent = mode === 'online'
+          ? (turn === mySide ? 'Lượt của bạn — Mở ô tìm mìn (trúng mìn đi tiếp)!' : 'Đang chờ đối thủ mở ô...')
+          : (turn === 1 ? 'Lượt Cam (P1) — Trúng mìn +1 & đi tiếp!' : (mode === 'ai' ? 'AI (Xanh) đang suy luận...' : 'Lượt Xanh (P2) — Trúng mìn +1 & đi tiếp!'));
+        statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
+      }
+
+      var ok = !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
+      for (var i = 0; i < N * N; i++) {
+        var st = opened[i], cell = cells[i];
+        var cls = 'mn-cell', txt = '';
+        if (st === 1) {
+          cls += ' open' + (adj[i] > 0 ? ' mn-c' + Math.min(6, adj[i]) : '');
+          txt = adj[i] > 0 ? String(adj[i]) : '';
+        } else if (st === 2) {
+          cls += ' mine-p1'; txt = '💣';
+        } else if (st === 3) {
+          cls += ' mine-p2'; txt = '💣';
+        } else if (winner && mines[i]) {
+          cls += ' open'; txt = '💣';
+        }
+        cell.className = cls;
+        cell.textContent = txt;
+        cell.disabled = !ok || st !== 0;
+      }
+    }
+
+    boardEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.mn-cell');
+      if (!b || b.disabled) return;
+      revealCell(Number(b.dataset.idx), false);
+    });
+
+    function rollFirstTurn(picked, syncedMines) {
+      var p1Lbl = mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)';
+      var p2Lbl = mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)');
+      var nextMines = syncedMines || makeMineIndices();
+      if (mode === 'online' && isHost) {
+        DuoArena.Net.send({ type: 'mn_rand_turn', firstTurn: picked, mines: nextMines });
+      }
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
+        onDone: function (w) { setupField(nextMines, w, false); }
+      });
+    }
+
+    function restart(broadcast) {
+      if (mode === 'online' && !isHost && broadcast) {
+        DuoArena.Net.send({ type: 'mn_req_restart' });
+        DuoArena.toast('Đã gửi yêu cầu ván mới tới chủ phòng.');
+        return;
+      }
+      setupField(makeMineIndices(), 1, broadcast);
+    }
+
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    randBtn.onclick = function () {
+      randBtn.blur();
+      if (mode === 'online' && !isHost) { DuoArena.toast('Chủ phòng là người bấm Random đi trước.'); return; }
+      rollFirstTurn(Math.random() < 0.5 ? 1 : 2, null);
+    };
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (msg.type === 'mn_init' && Array.isArray(msg.mines)) setupField(msg.mines, msg.startTurn, false);
+        else if (msg.type === 'mn_rand_turn' && Array.isArray(msg.mines)) rollFirstTurn(msg.firstTurn, msg.mines);
+        else if (msg.type === 'mn_open') revealCell(msg.idx, true);
+        else if (msg.type === 'mn_req_restart' && isHost) setupField(makeMineIndices(), 1, true);
+      });
+    }
+
+    if (mode === 'online' && !isHost) {
+      statusEl.textContent = 'Đang đồng bộ bãi mìn từ chủ phòng...';
+      setupField(makeMineIndices(), 1, false);
+    } else {
+      setupField(makeMineIndices(), 1, mode === 'online');
+    }
+
+    return {
+      restart: function () { restart(true); },
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
+    };
+  };
+
+  /* =========================================================================
+     6. PHẢN XẠ SIÊU TỐC / QUICK DRAW REFLEX DUEL (BEST OF 5 · MS PRECISION)
+     ========================================================================= */
+  DuoArena.createReactionGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var WIN_SCORE = 3;
+    var s1 = 0, s2 = 0, winner = 0;
+    var phase = 'idle'; // 'idle' | 'wait' | 'go' | 'result' | 'over'
+    var goAt = 0;
+    var timers = [];
+
+    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="rx-s1">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Xanh (P2)')) + ': <strong id="rx-s2">0</strong>/' + WIN_SCORE + '</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            '<span class="status-banner" id="rx-status">Đợi đèn XANH rồi bấm nhanh nhất!</span>' +
+            '<button type="button" class="btn-sm btn-go" id="rx-start-btn">Bắt đầu hiệp ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rx-arena">' +
+          '<button type="button" class="rx-pad p1" id="rx-pad1">' +
+            '<h3>' + (mode === 'online' ? (isHost ? 'BẠN (CHỦ PHÒNG)' : 'CHỦ PHÒNG') : 'NGƯỜI CHƠI 1') + '</h3>' +
+            '<span class="rx-ms" id="rx-ms1">—</span>' +
+            '<span style="color:var(--text-soft);font-size:13px;">' + (mode === 'local' ? 'Phím A / Space hoặc Chạm' : 'Phím A / Space hoặc Chạm') + '</span>' +
+          '</button>' +
+          '<div class="rx-center">' +
+            '<div class="rx-lamp" id="rx-lamp">⚡</div>' +
+            '<div class="rx-msg" id="rx-msg">Nhấn Bắt đầu hiệp</div>' +
+          '</div>' +
+          '<button type="button" class="rx-pad p2" id="rx-pad2">' +
+            '<h3>' + (mode === 'ai' ? 'ĐỐI THỦ AI' : (mode === 'online' ? (isGuest ? 'BẠN (KHÁCH)' : 'KHÁCH') : 'NGƯỜI CHƠI 2')) + '</h3>' +
+            '<span class="rx-ms" id="rx-ms2">—</span>' +
+            '<span style="color:var(--text-soft);font-size:13px;">' + (mode === 'ai' ? 'Tự động phản xạ' : 'Phím L / Enter hoặc Chạm') + '</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    var statusEl = container.querySelector('#rx-status');
+    var startBtn = container.querySelector('#rx-start-btn');
+    var s1El = container.querySelector('#rx-s1');
+    var s2El = container.querySelector('#rx-s2');
+    var pad1 = container.querySelector('#rx-pad1');
+    var pad2 = container.querySelector('#rx-pad2');
+    var ms1El = container.querySelector('#rx-ms1');
+    var ms2El = container.querySelector('#rx-ms2');
+    var lampEl = container.querySelector('#rx-lamp');
+    var msgEl = container.querySelector('#rx-msg');
+
+    function setVisualState(st, msg) {
+      phase = st;
+      pad1.className = 'rx-pad p1' + (st === 'wait' ? ' wait' : (st === 'go' ? ' go' : ''));
+      pad2.className = 'rx-pad p2' + (st === 'wait' ? ' wait' : (st === 'go' ? ' go' : ''));
+      lampEl.className = 'rx-lamp' + (st === 'wait' ? ' wait' : (st === 'go' ? ' go' : ''));
+      lampEl.textContent = st === 'wait' ? '✋' : (st === 'go' ? '⚡' : '🏆');
+      if (msg) msgEl.textContent = msg;
+      startBtn.classList.toggle('hidden', st === 'wait' || st === 'go' || (mode === 'online' && isGuest));
+      startBtn.textContent = winner ? 'Đấu lại trận mới ▶' : 'Hiệp tiếp theo ▶';
+    }
+
+    function startRound(delayMs, fromNet) {
+      clearTimers();
+      if (winner) { s1 = 0; s2 = 0; winner = 0; s1El.textContent = '0'; s2El.textContent = '0'; }
+      ms1El.textContent = '...'; ms2El.textContent = '...';
+      var delay = typeof delayMs === 'number' ? delayMs : (1500 + Math.floor(Math.random() * 2400));
+      if (!fromNet && mode === 'online' && isHost) {
+        DuoArena.Net.send({ type: 'rx_start', delay: delay });
+      }
+      setVisualState('wait', 'CHỜ ĐÈN XANH...');
+      statusEl.textContent = 'Đừng bấm sớm — tập trung nhìn đèn!';
+      statusEl.className = 'status-banner';
+
+      schedule(function () {
+        if (phase !== 'wait') return;
+        goAt = performance.now();
+        setVisualState('go', 'BẮN NGAY!');
+        statusEl.textContent = 'XANH RỒI — BẤM NGAY!';
+        statusEl.className = 'status-banner win';
+        DuoArena.SFX.gem();
+
+        if (mode === 'ai') {
+          var aiMs = 215 + Math.floor(Math.random() * 160);
+          schedule(function () {
+            if (phase === 'go') triggerPress(2, aiMs, true);
+          }, aiMs);
+        }
+      }, delay);
+    }
+
+    function finishRound(roundWinner, ms1Txt, ms2Txt, foulSide, broadcast) {
+      clearTimers();
+      if (roundWinner === 1) s1++; else s2++;
+      s1El.textContent = String(s1); s2El.textContent = String(s2);
+      ms1El.textContent = ms1Txt; ms2El.textContent = ms2Txt;
+
+      if (s1 >= WIN_SCORE || s2 >= WIN_SCORE) {
+        winner = s1 >= WIN_SCORE ? 1 : 2;
+        DuoArena.SFX.win();
+        setVisualState('over', (winner === 1 ? 'Cam (P1)' : (mode === 'ai' ? 'AI' : 'Xanh (P2)')) + ' vô địch!');
+        statusEl.textContent = 'Kết thúc: ' + s1 + ' — ' + s2;
+        statusEl.className = 'status-banner win';
+      } else {
+        setVisualState('result', (roundWinner === 1 ? 'Cam' : (mode === 'ai' ? 'AI' : 'Xanh')) + ' thắng hiệp này!');
+        statusEl.textContent = foulSide ? ('Người chơi ' + foulSide + ' bấm sớm bị xử thua hiệp!') : 'Quá nhanh! Chuẩn bị hiệp sau.';
+        statusEl.className = 'status-banner ' + (roundWinner === 1 ? 'p1' : 'p2');
+      }
+
+      if (foulSide === 1) pad1.classList.add('foul');
+      else if (foulSide === 2) pad2.classList.add('foul');
+      if (roundWinner === 1) pad1.classList.add('win-round');
+      else pad2.classList.add('win-round');
+
+      if (broadcast && mode === 'online') {
+        DuoArena.Net.send({ type: 'rx_res', w: roundWinner, m1: ms1Txt, m2: ms2Txt, f: foulSide || 0 });
+      }
+    }
+
+    function triggerPress(side, forcedMs, fromNet) {
+      if (phase !== 'wait' && phase !== 'go') return;
+      if (!fromNet && mode === 'online') {
+        if ((isHost && side !== 1) || (isGuest && side !== 2)) return;
+      }
+      if (!fromNet && mode === 'ai' && side !== 1) return;
+
+      if (phase === 'wait') {
+        DuoArena.SFX.die();
+        var other = side === 1 ? 2 : 1;
+        finishRound(other, side === 1 ? 'PHẠM QUY' : 'THẮNG', side === 2 ? 'PHẠM QUY' : 'THẮNG', side, !fromNet);
+      } else if (phase === 'go') {
+        var ms = typeof forcedMs === 'number' ? forcedMs : Math.max(1, Math.round(performance.now() - goAt));
+        DuoArena.SFX.hit();
+        finishRound(side, side === 1 ? (ms + ' ms') : 'CHẬM', side === 2 ? (ms + ' ms') : 'CHẬM', 0, !fromNet);
+      }
+    }
+
+    pad1.addEventListener('pointerdown', function (e) { e.preventDefault(); triggerPress(1, null, false); });
+    pad2.addEventListener('pointerdown', function (e) { e.preventDefault(); triggerPress(2, null, false); });
+    startBtn.onclick = function () {
+      startBtn.blur();
+      if (mode === 'online' && isGuest) return;
+      startRound(null, false);
+    };
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space') e.preventDefault();
+      if (phase === 'wait' || phase === 'go') {
+        if (mode === 'local') {
+          if (e.code === 'KeyA' || e.code === 'Space') triggerPress(1, null, false);
+          if (e.code === 'KeyL' || e.code === 'Enter') triggerPress(2, null, false);
+        } else {
+          if (e.code === 'KeyA' || e.code === 'KeyL' || e.code === 'Space' || e.code === 'Enter') {
+            triggerPress(isGuest ? 2 : 1, null, false);
+          }
+        }
+      } else if (e.code === 'Space' && (!isGuest || mode !== 'online')) {
+        startRound(null, false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (msg.type === 'rx_start') startRound(msg.delay, true);
+        else if (msg.type === 'rx_res') finishRound(msg.w, msg.m1, msg.m2, msg.f, false);
+      });
+    }
+
+    function restart() {
+      clearTimers();
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      ms1El.textContent = '—'; ms2El.textContent = '—';
+      setVisualState('idle', 'Nhấn Bắt đầu hiệp');
+      if (mode !== 'online' || isHost) startRound(null, false);
+    }
+
+    setVisualState('idle', mode === 'online' && isGuest ? 'Đang chờ chủ phòng bắt đầu...' : 'Nhấn Bắt đầu hiệp');
+    return {
+      restart: restart,
+      destroy: function () { clearTimers(); window.removeEventListener('keydown', onKeyDown); }
+    };
+  };
+})();

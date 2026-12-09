@@ -1093,6 +1093,8 @@
 
     // Events
     function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) {
         e.preventDefault();
       }
@@ -1101,8 +1103,10 @@
       if (e.code === 'BracketRight' && !isGuest) loadLevel(lvIdx + 1, true);
     }
     function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
 
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('blur', clearKeys);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', resizeCanvas);
 
@@ -1150,6 +1154,7 @@
         cancelAnimationFrame(rafId);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearKeys);
         window.removeEventListener('resize', resizeCanvas);
       }
     };

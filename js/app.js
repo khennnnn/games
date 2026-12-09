@@ -116,6 +116,9 @@
   }
 
   function destroyCurrentGame(keepNet) {
+    if (DuoArena.TurnRandomizer && typeof DuoArena.TurnRandomizer.cancel === 'function') {
+      DuoArena.TurnRandomizer.cancel();
+    }
     if (currentInstance && typeof currentInstance.destroy === 'function') {
       try { currentInstance.destroy(); } catch (e) {}
     }
@@ -127,6 +130,7 @@
   }
 
   function showHub() {
+    if (DuoArena.Comms) DuoArena.Comms.closeSession();
     destroyCurrentGame(false);
     currentGameId = null; currentMode = null;
     stageView.classList.add('hidden');
@@ -171,16 +175,34 @@
 
     var opts = { mode: mode, netRole: netMeta ? netMeta.role : null, roomCode: netMeta ? netMeta.code : null };
     if (mode === 'online') {
-      DuoArena.Net.onClose(function () { DuoArena.toast('Người chơi kia đã rời phòng.', true); });
+      if (DuoArena.Comms) DuoArena.Comms.openSession(netMeta ? netMeta.code : DuoArena.Net.code, netMeta ? netMeta.role : DuoArena.Net.role);
+      DuoArena.Net.onClose(function () {
+        DuoArena.toast('Người chơi kia đã rời phòng.', true);
+        if (DuoArena.Comms) DuoArena.Comms.closeSession();
+      });
+    } else {
+      if (DuoArena.Comms) DuoArena.Comms.closeSession();
     }
 
     var factories = {
       firewater: DuoArena.createFireWaterGame,
       hockey: DuoArena.createHockeyGame,
       tank: DuoArena.createTankGame,
+      tron: DuoArena.createTronGame,
+      volley: DuoArena.createVolleyGame,
       battleship: DuoArena.createBattleshipGame,
       caro: DuoArena.createCaroGame,
-      othello: DuoArena.createOthelloGame
+      othello: DuoArena.createOthelloGame,
+      checkers: DuoArena.createCheckersGame,
+      oanquan: DuoArena.createOAnQuanGame,
+      dots: DuoArena.createDotsGame,
+      memory: DuoArena.createMemoryGame,
+      connect4: DuoArena.createConnect4Game,
+      coganh: DuoArena.createCoGanhGame,
+      sumo: DuoArena.createSumoGame,
+      pong: DuoArena.createPongGame,
+      mines: DuoArena.createMinesGame,
+      reaction: DuoArena.createReactionGame
     };
     if (factories[meta.id]) currentInstance = factories[meta.id](stageContainer, opts);
   }
@@ -381,4 +403,337 @@
   }
 
   DuoArena.Updater.startAutoCheck(showUpdateAvailable);
+
+  /* =========================================================================
+     IN-GAME LIVE CHAT & WEBRTC VOICE CALL (PeerJS P2P)
+     ========================================================================= */
+  (function () {
+    var btnToggle = document.getElementById('btn-chat-toggle');
+    var unreadBadge = document.getElementById('chat-unread-badge');
+    var callLiveDot = document.getElementById('call-live-dot');
+    var dock = document.getElementById('chat-dock');
+    var roomLabel = document.getElementById('chat-room-label');
+    var btnMinimize = document.getElementById('btn-chat-minimize');
+    var messagesEl = document.getElementById('chat-messages');
+    var chatForm = document.getElementById('chat-form');
+    var chatInput = document.getElementById('chat-input');
+
+    // Voice Call elements
+    var btnCall = document.getElementById('btn-voice-call');
+    var btnCallLabel = document.getElementById('btn-voice-label');
+    var btnMute = document.getElementById('btn-voice-mute');
+    var callStrip = document.getElementById('call-strip');
+    var callStripText = document.getElementById('call-strip-text');
+    var btnAccept = document.getElementById('btn-call-accept');
+    var btnHangup = document.getElementById('btn-call-hangup');
+    var remoteAudio = document.getElementById('remote-voice-audio');
+
+    var activeRoom = null;
+    var myRole = 'host';
+    var unreadCount = 0;
+    var isMinimized = false;
+
+    var localStream = null;
+    var activeMediaCall = null;
+    var incomingMediaCall = null;
+    var micMuted = false;
+    var callSeconds = 0;
+    var callTimerId = null;
+
+    function formatTime() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function updateUnreadBadge() {
+      if (!unreadBadge) return;
+      if (unreadCount > 0 && isMinimized) {
+        unreadBadge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+        unreadBadge.classList.remove('hidden');
+      } else {
+        unreadBadge.classList.add('hidden');
+      }
+    }
+
+    function setMinimized(min) {
+      isMinimized = !!min;
+      if (!dock) return;
+      dock.classList.toggle('hidden', isMinimized);
+      if (!isMinimized) {
+        unreadCount = 0;
+        updateUnreadBadge();
+        if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+      } else {
+        updateUnreadBadge();
+      }
+    }
+
+    function appendMessage(kind, text, senderLabel) {
+      if (!messagesEl) return;
+      var div = document.createElement('div');
+      div.className = 'chat-msg ' + kind;
+      if (kind === 'sys') {
+        div.textContent = text;
+      } else {
+        var meta = document.createElement('span');
+        meta.className = 'chat-msg-meta';
+        meta.textContent = (senderLabel || (kind === 'me' ? 'Bạn' : 'Đối thủ')) + ' · ' + formatTime();
+        var body = document.createElement('span');
+        body.textContent = text;
+        div.appendChild(meta);
+        div.appendChild(body);
+      }
+      messagesEl.appendChild(div);
+      while (messagesEl.children.length > 80) {
+        messagesEl.removeChild(messagesEl.firstChild);
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function sendChatMessage(rawText) {
+      var txt = String(rawText || '').trim().slice(0, 200);
+      if (!txt || !DuoArena.Net.connected) return;
+      var ok = DuoArena.Net.send({ type: '__sys_chat', text: txt });
+      if (ok) {
+        appendMessage('me', txt, 'Bạn');
+        DuoArena.SFX.click();
+      } else {
+        DuoArena.toast('Chưa gửi được tin nhắn — kiểm tra kết nối.', true);
+      }
+    }
+
+    function stopCallTimer() {
+      if (callTimerId) { clearInterval(callTimerId); callTimerId = null; }
+      callSeconds = 0;
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      callTimerId = setInterval(function () {
+        callSeconds++;
+        var mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        var ss = String(callSeconds % 60).padStart(2, '0');
+        if (callStripText) callStripText.textContent = 'Đang gọi thoại · ' + mm + ':' + ss;
+      }, 1000);
+    }
+
+    function cleanupVoice(notifyPeer) {
+      stopCallTimer();
+      if (notifyPeer && DuoArena.Net.connected) {
+        DuoArena.Net.send({ type: '__sys_call_end' });
+      }
+      if (activeMediaCall) { try { activeMediaCall.close(); } catch (e) {} activeMediaCall = null; }
+      if (incomingMediaCall) { try { incomingMediaCall.close(); } catch (e) {} incomingMediaCall = null; }
+      if (localStream) {
+        localStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        localStream = null;
+      }
+      if (remoteAudio) { remoteAudio.srcObject = null; }
+      micMuted = false;
+      if (btnCall) { btnCall.classList.remove('active'); btnCall.disabled = false; }
+      if (btnCallLabel) btnCallLabel.textContent = 'Gọi thoại';
+      if (btnMute) { btnMute.classList.add('hidden'); btnMute.classList.remove('muted'); btnMute.textContent = '🎙️'; }
+      if (callStrip) callStrip.classList.add('hidden');
+      if (btnAccept) btnAccept.classList.add('hidden');
+      if (callLiveDot) callLiveDot.classList.add('hidden');
+    }
+
+    function requestMicStream() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        return Promise.reject(new Error('Trình duyệt không hỗ trợ micro hoặc trang chưa chạy qua HTTPS.'));
+      }
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      }).catch(function (err) {
+        var name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          throw new Error('Bạn chưa cấp quyền Micro cho trình duyệt.');
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          throw new Error('Không tìm thấy Micro trên thiết bị này.');
+        }
+        throw new Error('Không mở được Micro (' + (name || 'lỗi thiết bị') + ').');
+      });
+    }
+
+    function bindMediaStream(mediaConn) {
+      activeMediaCall = mediaConn;
+      mediaConn.on('stream', function (remoteStream) {
+        if (remoteAudio) {
+          remoteAudio.volume = 1;
+          remoteAudio.srcObject = remoteStream;
+          remoteAudio.play().catch(function () {});
+        }
+        if (btnCall) btnCall.classList.add('active');
+        if (btnCallLabel) btnCallLabel.textContent = 'Đang gọi';
+        if (btnMute) btnMute.classList.remove('hidden');
+        if (callLiveDot) callLiveDot.classList.remove('hidden');
+        if (callStrip) callStrip.classList.remove('hidden');
+        if (btnAccept) btnAccept.classList.add('hidden');
+        if (callStripText) callStripText.textContent = 'Đang gọi thoại · 00:00';
+        startCallTimer();
+        appendMessage('sys', '📞 Đã kết nối cuộc gọi thoại.');
+      });
+      mediaConn.on('close', function () {
+        if (activeMediaCall === mediaConn) {
+          cleanupVoice(false);
+          appendMessage('sys', 'Cuộc gọi thoại đã kết thúc.');
+        }
+      });
+      mediaConn.on('error', function () {
+        if (activeMediaCall === mediaConn) {
+          cleanupVoice(false);
+          DuoArena.toast('Đường truyền thoại bị ngắt.', true);
+        }
+      });
+    }
+
+    function startOutgoingCall() {
+      if (activeMediaCall || incomingMediaCall) {
+        cleanupVoice(true);
+        appendMessage('sys', 'Đã tắt cuộc gọi thoại.');
+        return;
+      }
+      if (!DuoArena.Net.connected) {
+        DuoArena.toast('Cần kết nối 2 máy trước khi gọi thoại.', true);
+        return;
+      }
+      if (btnCall) btnCall.disabled = true;
+      if (callStrip) callStrip.classList.remove('hidden');
+      if (btnAccept) btnAccept.classList.add('hidden');
+      if (callStripText) callStripText.textContent = 'Đang mở micro & gọi đối thủ...';
+
+      requestMicStream().then(function (stream) {
+        localStream = stream;
+        if (btnCall) btnCall.disabled = false;
+        DuoArena.Net.send({ type: '__sys_call_ring' });
+        var call = DuoArena.Net.callPeer(stream);
+        if (!call) {
+          cleanupVoice(false);
+          DuoArena.toast('Không thể khởi tạo cuộc gọi P2P.', true);
+          return;
+        }
+        if (callStripText) callStripText.textContent = 'Đang đổ chuông...';
+        bindMediaStream(call);
+      }).catch(function (err) {
+        cleanupVoice(false);
+        DuoArena.toast(err.message || 'Không thể bật micro.', true);
+      });
+    }
+
+    function answerIncomingCall() {
+      if (!incomingMediaCall) return;
+      var callToAnswer = incomingMediaCall;
+      incomingMediaCall = null;
+      if (btnAccept) btnAccept.classList.add('hidden');
+      if (callStripText) callStripText.textContent = 'Đang mở micro...';
+
+      requestMicStream().then(function (stream) {
+        localStream = stream;
+        callToAnswer.answer(stream);
+        bindMediaStream(callToAnswer);
+      }).catch(function (err) {
+        try { callToAnswer.close(); } catch (e) {}
+        cleanupVoice(true);
+        DuoArena.toast(err.message || 'Không thể trả lời cuộc gọi.', true);
+      });
+    }
+
+    if (btnToggle) {
+      btnToggle.onclick = function () { btnToggle.blur(); setMinimized(!isMinimized); };
+    }
+    if (btnMinimize) {
+      btnMinimize.onclick = function () { btnMinimize.blur(); setMinimized(true); };
+    }
+    if (chatForm) {
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!chatInput) return;
+        sendChatMessage(chatInput.value);
+        chatInput.value = '';
+      });
+    }
+    document.querySelectorAll('[data-qmsg]').forEach(function (chip) {
+      chip.onclick = function () { chip.blur(); sendChatMessage(chip.dataset.qmsg); };
+    });
+
+    if (btnCall) btnCall.onclick = function () { btnCall.blur(); startOutgoingCall(); };
+    if (btnAccept) btnAccept.onclick = function () { btnAccept.blur(); answerIncomingCall(); };
+    if (btnHangup) {
+      btnHangup.onclick = function () {
+        btnHangup.blur();
+        cleanupVoice(true);
+        appendMessage('sys', 'Đã kết thúc cuộc gọi.');
+      };
+    }
+    if (btnMute) {
+      btnMute.onclick = function () {
+        btnMute.blur();
+        if (!localStream) return;
+        micMuted = !micMuted;
+        localStream.getAudioTracks().forEach(function (t) { t.enabled = !micMuted; });
+        btnMute.classList.toggle('muted', micMuted);
+        btnMute.textContent = micMuted ? '🔇' : '🎙️';
+        DuoArena.toast(micMuted ? 'Đã tắt micro của bạn' : 'Đã bật lại micro');
+      };
+    }
+
+    DuoArena.Net.onSystemMessage(function (data) {
+      if (!data) return;
+      if (data.type === '__sys_chat' && data.text) {
+        var oppName = myRole === 'host' ? 'Khách' : 'Chủ phòng';
+        appendMessage('peer', String(data.text), oppName);
+        DuoArena.SFX.chat();
+        if (isMinimized) {
+          unreadCount++;
+          updateUnreadBadge();
+          DuoArena.toast('💬 ' + oppName + ': ' + String(data.text).slice(0, 48));
+        }
+      } else if (data.type === '__sys_call_ring') {
+        DuoArena.SFX.ring();
+        setMinimized(false);
+        if (callStrip) callStrip.classList.remove('hidden');
+        if (callStripText) callStripText.textContent = '📞 Đối thủ đang gọi thoại...';
+        if (btnAccept && incomingMediaCall) btnAccept.classList.remove('hidden');
+      } else if (data.type === '__sys_call_end') {
+        cleanupVoice(false);
+        appendMessage('sys', 'Đối thủ đã kết thúc cuộc gọi.');
+      }
+    });
+
+    DuoArena.Net.onCall(function (mediaConn) {
+      if (activeMediaCall) { try { mediaConn.close(); } catch (e) {} return; }
+      incomingMediaCall = mediaConn;
+      DuoArena.SFX.ring();
+      setMinimized(false);
+      if (callStrip) callStrip.classList.remove('hidden');
+      if (callStripText) callStripText.textContent = '📞 Cuộc gọi thoại đến...';
+      if (btnAccept) btnAccept.classList.remove('hidden');
+    });
+
+    DuoArena.Comms = {
+      openSession: function (code, role) {
+        var normCode = code || '------';
+        myRole = role || 'host';
+        if (btnToggle) btnToggle.classList.remove('hidden');
+        if (roomLabel) roomLabel.textContent = 'Phòng ' + normCode;
+        if (activeRoom !== normCode) {
+          activeRoom = normCode;
+          unreadCount = 0;
+          if (messagesEl) messagesEl.innerHTML = '';
+          appendMessage('sys', 'Đã vào phòng ' + normCode + ' — Có thể nhắn tin hoặc gọi thoại ngay!');
+        }
+        // Start minimized on narrow phones so the board is never obscured
+        setMinimized(window.innerWidth < 760);
+      },
+      closeSession: function () {
+        cleanupVoice(false);
+        activeRoom = null;
+        unreadCount = 0;
+        if (btnToggle) btnToggle.classList.add('hidden');
+        if (dock) dock.classList.add('hidden');
+      }
+    };
+  })();
 })();

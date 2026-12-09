@@ -149,6 +149,7 @@
     var p1 = makeBoard();
     var p2 = makeBoard();
     var phase = 'place1'; // 'place1' | 'place2' | 'wait_online' | 'battle' | 'over'
+    var firstTurn = 1;
     var turn = 1;
     var placingIdx = 0;
     var horiz = true;
@@ -190,7 +191,8 @@
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm" id="bs-rotate">' + DuoArena.ICONS.rotate + '<span id="bs-rot-txt">Xoay: Ngang (Chuột phải)</span></button>' +
             '<button type="button" class="btn-sm" id="bs-clear">' + DuoArena.ICONS.trash + '<span>Xếp lại</span></button>' +
-            '<button type="button" class="btn-sm" id="bs-random">' + DuoArena.ICONS.dice + '<span>Ngẫu nhiên</span></button>' +
+            '<button type="button" class="btn-sm" id="bs-random">' + DuoArena.ICONS.dice + '<span>Xếp ngẫu nhiên</span></button>' +
+            '<button type="button" class="btn-sm" id="bs-rand-turn">🎲 Random đi trước</button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-confirm">Sẵn sàng chiến đấu ▶</button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -215,6 +217,7 @@
     var rotTxt = container.querySelector('#bs-rot-txt');
     var clearBtn = container.querySelector('#bs-clear');
     var randomBtn = container.querySelector('#bs-random');
+    var randTurnBtn = container.querySelector('#bs-rand-turn');
     var confirmBtn = container.querySelector('#bs-confirm');
     var rematchBtn = container.querySelector('#bs-rematch');
 
@@ -462,8 +465,9 @@
       hoverCell = -1;
       if (mode === 'ai') {
         p2 = randomFleet();
-        phase = 'battle'; turn = 1;
+        phase = 'battle'; turn = firstTurn;
         renderState();
+        if (turn === 2) aiTimer = setTimeout(aiTurn, 540);
       } else if (mode === 'local') {
         if (phase === 'place1') {
           placingIdx = 0; horiz = true;
@@ -471,15 +475,16 @@
             phase = 'place2'; renderState();
           });
         } else {
-          showPassCurtain('Bắt đầu trận Hải Chiến!', 'Đưa máy cho Người chơi 1 khai hỏa lượt đầu tiên.', function () {
-            phase = 'battle'; turn = 1; renderState();
+          var starterLbl = firstTurn === 1 ? 'Người chơi 1' : 'Người chơi 2';
+          showPassCurtain('Bắt đầu trận Hải Chiến!', 'Đưa máy cho ' + starterLbl + ' khai hỏa lượt đầu tiên.', function () {
+            phase = 'battle'; turn = firstTurn; renderState();
           });
         }
       } else if (mode === 'online') {
         onlineLocalReady = true;
         var own = activeBoards().own;
         DuoArena.Net.send({ type: 'bs_ready', grid: own.grid, ships: own.ships });
-        if (onlineRemoteReady) { phase = 'battle'; turn = 1; }
+        if (onlineRemoteReady) { phase = 'battle'; turn = firstTurn; }
         else { phase = 'wait_online'; }
         renderState();
       }
@@ -592,14 +597,31 @@
       else { turn = 1; renderState(); }
     }
 
-    function restart(broadcast) {
+    function restart(broadcast, keepFirst) {
       if (aiTimer) clearTimeout(aiTimer);
+      if (!keepFirst) firstTurn = 1;
       p1 = makeBoard(); p2 = makeBoard();
-      phase = 'place1'; turn = 1; placingIdx = 0; horiz = true; hoverCell = -1;
+      phase = 'place1'; turn = firstTurn; placingIdx = 0; horiz = true; hoverCell = -1;
       onlineLocalReady = false; onlineRemoteReady = false; localLock = false; aiHits = []; aiQueue = [];
       curtain.classList.add('hidden');
       renderState();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bs_restart' });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bs_restart', firstTurn: firstTurn });
+    }
+
+    function applyRandomFirstTurn(picked) {
+      var p1Lbl = mode === 'online' ? 'Chủ phòng' : 'Người chơi 1';
+      var p2Lbl = mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Người chơi 2');
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
+        onDone: function (w) {
+          firstTurn = w;
+          if (phase === 'battle' || phase === 'over') restart(false, true);
+          else {
+            renderState();
+            DuoArena.toast((w === 1 ? p1Lbl : p2Lbl) + ' sẽ bắn trước khi vào trận!');
+          }
+        }
+      });
     }
 
     // Build stable DOM grids ONCE
@@ -666,6 +688,13 @@
       renderState();
     };
     confirmBtn.onclick = function () { confirmBtn.blur(); finishPlacement(); };
+    randTurnBtn.onclick = function () {
+      randTurnBtn.blur();
+      if (mode === 'online' && !isHost) { DuoArena.toast('Chủ phòng là người bấm Random đi trước.'); return; }
+      var picked = Math.random() < 0.5 ? 1 : 2;
+      if (mode === 'online') DuoArena.Net.send({ type: 'bs_rand_turn', firstTurn: picked });
+      applyRandomFirstTurn(picked);
+    };
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
 
     // Online sync
@@ -677,7 +706,7 @@
           enemy.grid = msg.grid;
           enemy.ships = msg.ships;
           onlineRemoteReady = true;
-          if (onlineLocalReady) { phase = 'battle'; turn = 1; }
+          if (onlineLocalReady) { phase = 'battle'; turn = firstTurn; }
           renderState();
         } else if (msg.type === 'bs_shot') {
           var own = activeBoards().own;
@@ -685,8 +714,11 @@
           if (res.won) { endGame(myPlayerNum() === 1 ? 2 : 1); return; }
           if (!res.hit) turn = myPlayerNum();
           renderState();
+        } else if (msg.type === 'bs_rand_turn') {
+          applyRandomFirstTurn(msg.firstTurn);
         } else if (msg.type === 'bs_restart') {
-          restart(false);
+          if (msg.firstTurn) firstTurn = msg.firstTurn;
+          restart(false, !!msg.firstTurn);
         }
       });
     }

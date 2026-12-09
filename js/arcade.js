@@ -349,8 +349,9 @@
       else if (e.buttons || pointers.has(e.pointerId)) assignPointer(e, false);
     }
     function onPtrUp(e) { pointers.delete(e.pointerId); }
-    function onKeyDown(e) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) !== -1) e.preventDefault(); keys[e.code] = true; }
+    function onKeyDown(e) { var tag = document.activeElement && document.activeElement.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA') return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) !== -1) e.preventDefault(); keys[e.code] = true; }
     function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
 
     canvas.addEventListener('pointerdown', onPtrDown);
     canvas.addEventListener('pointermove', onPtrMove);
@@ -358,6 +359,7 @@
     canvas.addEventListener('pointercancel', onPtrUp);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
     window.addEventListener('resize', resize);
 
     container.querySelectorAll('[data-ai]').forEach(function (btn) {
@@ -398,7 +400,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('resize', resize);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', clearKeys); window.removeEventListener('resize', resize);
       }
     };
   };
@@ -814,13 +816,17 @@
     }
 
     function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
       keys[e.code] = true;
     }
     function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
     window.addEventListener('resize', resize);
 
     mapBtn.onclick = function () {
@@ -866,7 +872,715 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('resize', resize);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', clearKeys); window.removeEventListener('resize', resize);
+      }
+    };
+  };
+
+  /* =========================================================================
+     3. RẮN ÁNH SÁNG NEON / TRON (AI NÉ TƯỜNG · 1 MÁY · 2 MÁY ONLINE)
+     ========================================================================= */
+  DuoArena.createTronGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var COLS = 108, ROWS = 60, CELL = 10;
+    var W = COLS * CELL, H = ROWS * CELL;
+    var WIN_SCORE = 5;
+    var DIRS = [[1,0],[0,1],[-1,0],[0,-1]]; // 0:R, 1:D, 2:L, 3:U
+
+    var grid = new Uint8Array(COLS * ROWS);
+    var s1 = 0, s2 = 0, winner = 0;
+    var roundState = 'countdown'; // 'countdown' | 'play' | 'between' | 'over'
+    var stateTimer = 1.0;
+    var p1 = null, p2 = null;
+    var particles = [], keys = {};
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+    var guestCmd = { dir: -1, boost: false };
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="tr-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="tr-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
+              (mode === 'local'
+                ? 'P1: WASD + Space (Turbo) · P2: Mũi tên + Enter'
+                : 'Lái: WASD / Mũi tên · Tăng tốc: Space / Enter') +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="tr-wrap">' +
+          '<canvas id="tr-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="tr-overlay"></div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#tr-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#tr-overlay');
+    var s1El = container.querySelector('#tr-s1');
+    var s2El = container.querySelector('#tr-s2');
+
+    function resize() {
+      var wrap = container.querySelector('#tr-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || W;
+      var maxH = Math.max(400, window.innerHeight - 134);
+      var scale = Math.min(maxW / W, maxH / H, 1.35);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(cx, cy, col) {
+      for (var i = 0; i < 28; i++) {
+        var a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 260;
+        particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, max: 0.55, col: col, r: 2.5 + Math.random() * 3.5 });
+      }
+    }
+
+    function makeCycle(id, x, y, dir) {
+      return { id: id, x: x, y: y, dir: dir, nextDir: dir, alive: true, boost: false, energy: 100, stepAcc: 0, trail: [[x, y]] };
+    }
+
+    function resetRound() {
+      grid.fill(0);
+      p1 = makeCycle(1, 22, Math.floor(ROWS / 2), 0);
+      p2 = makeCycle(2, COLS - 23, Math.floor(ROWS / 2), 2);
+      grid[p1.y * COLS + p1.x] = 1;
+      grid[p2.y * COLS + p2.x] = 2;
+      roundState = 'countdown';
+      stateTimer = 0.85;
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetRound();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'tr_restart' });
+    }
+
+    function showWin(who) {
+      winner = who; roundState = 'over';
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'ai' ? 'Bạn (Cam) đã chiến thắng!' : 'Người chơi 1 (Cam) thắng!')
+        : (mode === 'ai' ? 'AI (Xanh) đã chiến thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="tr-rematch">Đấu lại ngay</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#tr-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function isFree(x, y) {
+      return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y * COLS + x] === 0;
+    }
+
+    /* Smart survival AI: measures ray distance + open-space flood score */
+    function scoreDir(x, y, d) {
+      var nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+      if (!isFree(nx, ny)) return -1;
+      var ray = 0, rx = nx, ry = ny;
+      while (ray < 35 && isFree(rx, ry)) { ray++; rx += DIRS[d][0]; ry += DIRS[d][1]; }
+      // Check immediate neighbors (avoid tight 1-cell tunnels)
+      var openNb = 0;
+      for (var k = 0; k < 4; k++) if (isFree(nx + DIRS[k][0], ny + DIRS[k][1])) openNb++;
+      return ray * 3 + openNb * 7 + Math.random() * 1.8;
+    }
+
+    function chooseAIDir() {
+      var cands = [p2.dir, (p2.dir + 1) % 4, (p2.dir + 3) % 4];
+      var bestD = p2.dir, bestS = -999;
+      for (var i = 0; i < cands.length; i++) {
+        var sc = scoreDir(p2.x, p2.y, cands[i]);
+        // Slight preference to stay straight when safe so motion looks clean
+        if (cands[i] === p2.dir && sc > 18) sc += 5;
+        if (sc > bestS) { bestS = sc; bestD = cands[i]; }
+      }
+      p2.nextDir = bestD;
+      p2.boost = p2.energy > 45 && bestS > 45 && Math.hypot(p1.x - p2.x, p1.y - p2.y) < 34;
+    }
+
+    function advanceCycle(c) {
+      c.dir = c.nextDir;
+      var nx = c.x + DIRS[c.dir][0], ny = c.y + DIRS[c.dir][1];
+      if (!isFree(nx, ny)) {
+        c.alive = false;
+        burst(c.x * CELL + 5, c.y * CELL + 5, c.id === 1 ? '#fb923c' : '#38bdf8');
+        DuoArena.SFX.explode();
+        return;
+      }
+      c.x = nx; c.y = ny;
+      grid[ny * COLS + nx] = c.id;
+      c.trail.push([nx, ny]);
+    }
+
+    function stepPhysics(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      if (isGuest) {
+        netAccum += dt;
+        if (netAccum >= 0.03) {
+          netAccum = 0;
+          var boostNow = !!(keys['Space'] || keys['Enter']);
+          DuoArena.Net.send({ type: 'tr_in', dir: guestCmd.dir, boost: boostNow });
+        }
+        return;
+      }
+
+      if (roundState === 'over') return;
+      if (roundState === 'countdown') {
+        stateTimer -= dt;
+        if (stateTimer <= 0) roundState = 'play';
+        return;
+      }
+      if (roundState === 'between') {
+        stateTimer -= dt;
+        if (stateTimer <= 0) resetRound();
+        return;
+      }
+
+      // Boosting flags
+      p1.boost = !!(keys['Space'] || (mode !== 'local' && keys['Enter'])) && p1.energy > 5;
+      if (mode === 'local') p2.boost = !!keys['Enter'] && p2.energy > 5;
+      else if (mode === 'online') {
+        if (guestCmd.dir >= 0 && (guestCmd.dir + 2) % 4 !== p2.dir) p2.nextDir = guestCmd.dir;
+        p2.boost = !!guestCmd.boost && p2.energy > 5;
+      }
+
+      [p1, p2].forEach(function (c) {
+        if (c.boost) c.energy = Math.max(0, c.energy - 42 * dt);
+        else c.energy = Math.min(100, c.energy + 18 * dt);
+        var rate = c.boost ? 28 : 17; // cells/sec
+        c.stepAcc += rate * dt;
+      });
+
+      while ((p1.stepAcc >= 1 || p2.stepAcc >= 1) && roundState === 'play') {
+        if (p1.stepAcc >= 1) { p1.stepAcc -= 1; advanceCycle(p1); }
+        if (p2.stepAcc >= 1 && roundState === 'play') {
+          p2.stepAcc -= 1;
+          if (mode === 'ai') chooseAIDir();
+          advanceCycle(p2);
+        }
+        if (!p1.alive || !p2.alive) {
+          if (!p1.alive && !p2.alive) {
+            DuoArena.toast('Đâm nhau cùng lúc — Hòa hiệp!');
+            roundState = 'between'; stateTimer = 1.1;
+          } else if (!p1.alive) {
+            s2++; s2El.textContent = String(s2);
+            if (s2 >= WIN_SCORE) showWin(2); else { roundState = 'between'; stateTimer = 1.1; }
+          } else {
+            s1++; s1El.textContent = String(s1);
+            if (s1 >= WIN_SCORE) showWin(1); else { roundState = 'between'; stateTimer = 1.1; }
+          }
+          break;
+        }
+      }
+
+      if (isHost) {
+        netAccum += dt;
+        if (netAccum >= 0.032) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'tr_st', s1: s1, s2: s2, win: winner, rs: roundState,
+            t1: p1.trail, t2: p2.trail, a1: p1.alive ? 1 : 0, a2: p2.alive ? 1 : 0,
+            e1: Math.round(p1.energy), e2: Math.round(p2.energy)
+          });
+        }
+      }
+    }
+
+    function drawTrail(trail, mainCol, glowCol, alive) {
+      if (!trail || trail.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = glowCol; ctx.lineWidth = 10; ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.moveTo(trail[0][0] * CELL + 5, trail[0][1] * CELL + 5);
+      for (var i = 1; i < trail.length; i++) ctx.lineTo(trail[i][0] * CELL + 5, trail[i][1] * CELL + 5);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1; ctx.strokeStyle = mainCol; ctx.lineWidth = 5;
+      ctx.stroke();
+
+      if (alive) {
+        var head = trail[trail.length - 1];
+        ctx.shadowColor = mainCol; ctx.shadowBlur = 16; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(head[0] * CELL + 5, head[1] * CELL + 5, 6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.fillStyle = '#070614'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)'; ctx.lineWidth = 1;
+      for (var gx = 30; gx < W; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (var gy = 30; gy < H; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+
+      drawTrail(p1.trail, '#f97316', '#fb923c', p1.alive);
+      drawTrail(p2.trail, '#38bdf8', '#7dd3fc', p2.alive);
+
+      // Turbo bars at bottom corners
+      ctx.fillStyle = 'rgba(15,23,42,0.75)';
+      ctx.fillRect(18, H - 22, 130, 8); ctx.fillRect(W - 148, H - 22, 130, 8);
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(18, H - 22, 1.3 * p1.energy, 8);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(W - 18 - 1.3 * p2.energy, H - 22, 1.3 * p2.energy, 8);
+
+      if (roundState === 'countdown') {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+        ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('CHUẨN BỊ!', W / 2, H / 2);
+      }
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function setTurn(cycle, newD) {
+      if ((newD + 2) % 4 !== cycle.dir) cycle.nextDir = newD;
+    }
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
+      keys[e.code] = true;
+      var p1Map = { KeyD: 0, KeyS: 1, KeyA: 2, KeyW: 3 };
+      var p2Map = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 };
+
+      if (isGuest) {
+        var gd = p1Map[e.code] !== undefined ? p1Map[e.code] : p2Map[e.code];
+        if (gd !== undefined) guestCmd.dir = gd;
+        return;
+      }
+      if (mode === 'local') {
+        if (p1Map[e.code] !== undefined) setTurn(p1, p1Map[e.code]);
+        if (p2Map[e.code] !== undefined) setTurn(p2, p2Map[e.code]);
+      } else {
+        var d = p1Map[e.code] !== undefined ? p1Map[e.code] : p2Map[e.code];
+        if (d !== undefined) setTurn(p1, d);
+      }
+    }
+    function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
+    window.addEventListener('resize', resize);
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'tr_in') { guestCmd = msg; }
+        else if (isGuest && msg.type === 'tr_st') {
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.explode(); }
+          p1.trail = msg.t1 || []; p2.trail = msg.t2 || [];
+          p1.alive = !!msg.a1; p2.alive = !!msg.a2;
+          p1.energy = msg.e1 || 0; p2.energy = msg.e2 || 0;
+          roundState = msg.rs || 'play';
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'tr_restart') restartMatch(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetRound(); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', clearKeys); window.removeEventListener('resize', resize);
+      }
+    };
+  };
+
+  /* =========================================================================
+     4. BÓNG CHUYỀN NEON (VẬT LÝ 2D · AI ĐẬP BÓNG · 1 MÁY · 2 MÁY ONLINE)
+     ========================================================================= */
+  DuoArena.createVolleyGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var W = 1080, H = 580, FLOOR = 524, NET_X = W / 2, NET_W = 14, NET_H = 165;
+    var PR = 44, BR = 22, WIN_SCORE = 7;
+
+    var s1 = 0, s2 = 0, winner = 0, serveDelay = 0.6;
+    var p1 = { x: 240, y: FLOOR, vx: 0, vy: 0 };
+    var p2 = { x: W - 240, y: FLOOR, vx: 0, vy: 0 };
+    var ball = { x: 240, y: 240, vx: 0, vy: 0 };
+    var trail = [], particles = [], keys = {};
+    var remoteIn = { l: 0, r: 0, u: 0 };
+    var touch = { l1: 0, r1: 0, u1: 0, l2: 0, r2: 0, u2: 0 };
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="vl-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="vl-s2">0</strong></span>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
+              (mode === 'local' ? 'P1: A D + W nhảy · P2: ← → + ↑ nhảy' : 'Di chuyển: A D / ← → · Nhảy đập bóng: W / ↑ / Space') +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="canvas-wrap" id="vl-wrap">' +
+          '<canvas id="vl-canvas"></canvas>' +
+          '<div class="canvas-overlay hidden" id="vl-overlay"></div>' +
+        '</div>' +
+        '<div class="touch-controls">' +
+          '<div class="touch-pad">' +
+            '<button class="touch-btn fire" data-vk="l1">◀</button>' +
+            '<button class="touch-btn fire" data-vk="u1">▲</button>' +
+            '<button class="touch-btn fire" data-vk="r1">▶</button>' +
+          '</div>' +
+          '<div class="touch-pad">' +
+            '<button class="touch-btn water" data-vk="l2">◀</button>' +
+            '<button class="touch-btn water" data-vk="u2">▲</button>' +
+            '<button class="touch-btn water" data-vk="r2">▶</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = container.querySelector('#vl-canvas');
+    var ctx = canvas.getContext('2d');
+    var overlay = container.querySelector('#vl-overlay');
+    var s1El = container.querySelector('#vl-s1');
+    var s2El = container.querySelector('#vl-s2');
+
+    function resize() {
+      var wrap = container.querySelector('#vl-wrap');
+      if (!wrap) return;
+      var maxW = wrap.clientWidth || W;
+      var maxH = Math.max(400, window.innerHeight - 134);
+      var scale = Math.min(maxW / W, maxH / H, 1.35);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+      canvas.style.width = Math.floor(W * scale) + 'px';
+      canvas.style.height = Math.floor(H * scale) + 'px';
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(x, y, col, n) {
+      for (var i = 0; i < (n || 18); i++) {
+        var a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 240;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.45, max: 0.45, col: col, r: 2.5 + Math.random() * 3 });
+      }
+    }
+
+    function resetServe(side) {
+      p1.x = 240; p1.y = FLOOR; p1.vx = 0; p1.vy = 0;
+      p2.x = W - 240; p2.y = FLOOR; p2.vx = 0; p2.vy = 0;
+      ball.x = side === 2 ? W - 240 : 240;
+      ball.y = 220; ball.vx = 0; ball.vy = 0;
+      trail = []; serveDelay = 0.55;
+    }
+
+    function restartMatch(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      overlay.classList.add('hidden');
+      resetServe(1);
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'vl_restart' });
+    }
+
+    function showWin(who) {
+      winner = who;
+      DuoArena.SFX.win();
+      var title = who === 1
+        ? (mode === 'ai' ? 'Bạn (Cam) đã thắng AI!' : 'Người chơi 1 (Cam) thắng!')
+        : (mode === 'ai' ? 'AI (Xanh) đã thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="vl-rematch">Đấu lại ngay</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#vl-rematch').onclick = function () { restartMatch(true); };
+    }
+
+    function updateStriker(p, inp, minX, maxX, dt) {
+      var dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+      p.vx = dir * 420;
+      if (inp.u && p.y >= FLOOR - 1) { p.vy = -700; DuoArena.SFX.jump(); }
+      p.vy += 1780 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.y > FLOOR) { p.y = FLOOR; p.vy = 0; }
+      if (p.x < minX) p.x = minX;
+      if (p.x > maxX) p.x = maxX;
+    }
+
+    function collideStriker(p, col) {
+      var dx = ball.x - p.x, dy = ball.y - p.y;
+      var dist = Math.hypot(dx, dy), minD = PR + BR;
+      if (dist < minD && dist > 0.001 && dy <= 16) {
+        var nx = dx / dist, ny = dy / dist;
+        ball.x = p.x + nx * (minD + 1);
+        ball.y = p.y + ny * (minD + 1);
+        var speed = Math.max(580, Math.min(820, Math.hypot(ball.vx, ball.vy) * 1.05));
+        ball.vx = nx * speed + p.vx * 0.42;
+        ball.vy = ny * speed + p.vy * 0.35;
+        if (ball.vy > -260) ball.vy = -Math.max(460, Math.abs(ball.vy));
+        DuoArena.SFX.bounce();
+        burst(ball.x, ball.y, col, 8);
+      }
+    }
+
+    function computeAI() {
+      var targetX = W * 0.74;
+      var jump = 0;
+      if (ball.x > NET_X - 40 || ball.vx > 20) {
+        // Predict landing X
+        var simX = ball.x, simY = ball.y, svx = ball.vx, svy = ball.vy;
+        for (var i = 0; i < 65 && simY < FLOOR - PR; i++) {
+          svy += 1180 * (1 / 60);
+          simX += svx * (1 / 60); simY += svy * (1 / 60);
+          if (simX > W - BR) { simX = W - BR; svx = -svx; }
+        }
+        if (simX > NET_X + 10) targetX = Math.max(NET_X + PR + 14, Math.min(W - PR - 14, simX + 14));
+        if (ball.x > NET_X && Math.abs(ball.x - p2.x) < 75 && ball.y < FLOOR - 45 && ball.y > FLOOR - 185 && ball.vy > -100) {
+          jump = 1;
+        }
+      }
+      return { l: p2.x > targetX + 14 ? 1 : 0, r: p2.x < targetX - 14 ? 1 : 0, u: jump };
+    }
+
+    function stepPhysics(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 450 * dt; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      if (isGuest) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'vl_in',
+            l: (keys['ArrowLeft'] || keys['KeyA'] || touch.l1 || touch.l2) ? 1 : 0,
+            r: (keys['ArrowRight'] || keys['KeyD'] || touch.r1 || touch.r2) ? 1 : 0,
+            u: (keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touch.u1 || touch.u2) ? 1 : 0
+          });
+        }
+        return;
+      }
+
+      if (winner) return;
+
+      var i1 = {
+        l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft']) || touch.l1) ? 1 : 0,
+        r: (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight']) || touch.r1) ? 1 : 0,
+        u: (keys['KeyW'] || (mode !== 'local' && (keys['ArrowUp'] || keys['Space'])) || touch.u1) ? 1 : 0
+      };
+      var i2 = mode === 'local'
+        ? { l: (keys['ArrowLeft'] || touch.l2) ? 1 : 0, r: (keys['ArrowRight'] || touch.r2) ? 1 : 0, u: (keys['ArrowUp'] || touch.u2) ? 1 : 0 }
+        : (mode === 'ai' ? computeAI() : remoteIn);
+
+      updateStriker(p1, i1, PR + 10, NET_X - NET_W / 2 - PR - 4, dt);
+      updateStriker(p2, i2, NET_X + NET_W / 2 + PR + 4, W - PR - 10, dt);
+
+      if (serveDelay > 0) {
+        serveDelay -= dt;
+      } else {
+        ball.vy += 1180 * dt;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        // Side walls & ceiling
+        if (ball.x < BR + 8) { ball.x = BR + 8; ball.vx = Math.abs(ball.vx) * 0.9; DuoArena.SFX.puck(); }
+        if (ball.x > W - BR - 8) { ball.x = W - BR - 8; ball.vx = -Math.abs(ball.vx) * 0.9; DuoArena.SFX.puck(); }
+        if (ball.y < BR + 8) { ball.y = BR + 8; ball.vy = Math.abs(ball.vy) * 0.85; }
+
+        // Net collision
+        var netTop = FLOOR - NET_H;
+        var nx = Math.max(NET_X - NET_W / 2, Math.min(ball.x, NET_X + NET_W / 2));
+        var ny = Math.max(netTop, Math.min(ball.y, FLOOR));
+        var ndx = ball.x - nx, ndy = ball.y - ny, nd2 = ndx * ndx + ndy * ndy;
+        if (nd2 < BR * BR && nd2 > 0.001) {
+          var nd = Math.sqrt(nd2);
+          var ux = ndx / nd, uy = ndy / nd;
+          ball.x = nx + ux * (BR + 1); ball.y = ny + uy * (BR + 1);
+          var dot = ball.vx * ux + ball.vy * uy;
+          if (dot < 0) { ball.vx -= 1.85 * dot * ux; ball.vy -= 1.85 * dot * uy; }
+          DuoArena.SFX.puck();
+        }
+
+        collideStriker(p1, '#fb923c');
+        collideStriker(p2, '#38bdf8');
+
+        // Floor scoring
+        if (ball.y > FLOOR - BR) {
+          DuoArena.SFX.goal();
+          if (ball.x < NET_X) {
+            s2++; s2El.textContent = String(s2); burst(ball.x, FLOOR, '#38bdf8', 26);
+            if (s2 >= WIN_SCORE) showWin(2); else resetServe(2);
+          } else {
+            s1++; s1El.textContent = String(s1); burst(ball.x, FLOOR, '#fb923c', 26);
+            if (s1 >= WIN_SCORE) showWin(1); else resetServe(1);
+          }
+        }
+      }
+
+      trail.push({ x: ball.x, y: ball.y });
+      if (trail.length > 12) trail.shift();
+
+      if (isHost) {
+        netAccum += dt;
+        if (netAccum >= 0.025) {
+          netAccum = 0;
+          DuoArena.Net.send({
+            type: 'vl_st', s1: s1, s2: s2, win: winner,
+            p1: [Math.round(p1.x), Math.round(p1.y)],
+            p2: [Math.round(p2.x), Math.round(p2.y)],
+            b: [Math.round(ball.x), Math.round(ball.y)]
+          });
+        }
+      }
+    }
+
+    function drawDome(p, col, rim, faceRight) {
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 18;
+      ctx.fillStyle = col; ctx.strokeStyle = rim; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, PR, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      var ex = p.x + (faceRight ? 18 : -18), ey = p.y - 22;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
+      var ang = Math.atan2(ball.y - ey, ball.x - ex);
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex + Math.cos(ang) * 3, ey + Math.sin(ang) * 3, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function render() {
+      var bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#091024'); bg.addColorStop(1, '#081e30');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Court floor
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, FLOOR, W, 4);
+
+      // Score watermark
+      ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)'; ctx.fillText(String(s1), W * 0.25, 180);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fillText(String(s2), W * 0.75, 180);
+
+      // Central net
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.roundRect(NET_X - NET_W / 2, FLOOR - NET_H, NET_W, NET_H, [6, 6, 0, 0]); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(NET_X - NET_W / 2, FLOOR - NET_H, NET_W, 12);
+
+      // Ball trail & ball
+      for (var i = 0; i < trail.length; i++) {
+        var frac = (i + 1) / trail.length;
+        ctx.fillStyle = 'rgba(253, 224, 71, ' + (frac * 0.26) + ')';
+        ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac * 0.88, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 20; ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+
+      drawDome(p1, '#ea580c', '#fed7aa', true);
+      drawDome(p2, '#0284c7', '#bae6fd', false);
+
+      particles.forEach(function (pt) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
+      keys[e.code] = true;
+    }
+    function onKeyUp(e) { keys[e.code] = false; }
+    function clearKeys() { keys = {}; }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearKeys);
+    window.addEventListener('resize', resize);
+
+    container.querySelectorAll('[data-vk]').forEach(function (btn) {
+      var k = btn.dataset.vk;
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); touch[k] = 1; });
+      btn.addEventListener('pointerup', function () { touch[k] = 0; });
+      btn.addEventListener('pointerleave', function () { touch[k] = 0; });
+      btn.addEventListener('pointercancel', function () { touch[k] = 0; });
+    });
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'vl_in') { remoteIn = msg; }
+        else if (isGuest && msg.type === 'vl_st') {
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          p1.x = msg.p1[0]; p1.y = msg.p1[1];
+          p2.x = msg.p2[0]; p2.y = msg.p2[1];
+          ball.x = msg.b[0]; ball.y = msg.b[1];
+          trail.push({ x: ball.x, y: ball.y }); if (trail.length > 12) trail.shift();
+          if (msg.win && !winner) showWin(msg.win);
+        } else if (msg.type === 'vl_restart') restartMatch(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize(); resetServe(1); rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restartMatch(true); },
+      destroy: function () {
+        destroyed = true; cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', clearKeys); window.removeEventListener('resize', resize);
       }
     };
   };
