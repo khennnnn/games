@@ -5,13 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DUO ARENA — Cổng Game 2 Người &amp; Đấu Máy</title>
   <meta name="description" content="Cổng game 2 người đồ họa sắc nét: Lửa &amp; Nước 16 màn, Hải Chiến mô phỏng tàu thật, Đấu Tăng Neon, Khúc Côn Cầu Neon, Cờ Caro 15×15, Cờ Lật Othello." />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234f46e5'/%3E%3Cpath d='M10 24V12l8 6-8 6z' fill='%23fb923c'/%3E%3Cpath d='M26 24V12l-8 6 8 6z' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <style id="boot-cloak">
+    html, body { margin: 0; background: #070b14; color: #f8fafc; }
+    body.app-booting { opacity: 0; }
+    body { transition: opacity 0.16s ease; }
+  </style>
+  <script>
+    /* Single-source version loader: reads version.json ONCE to bust cache for CSS & all JS */
+    (function () {
+      var isLocal = window.location.protocol === 'file:';
+      function reveal() {
+        if (document.body) document.body.classList.remove('app-booting');
+        else document.addEventListener('DOMContentLoaded', function () { document.body.classList.remove('app-booting'); });
+      }
+      function loadCss(ver) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = isLocal ? 'styles.css' : ('styles.css?v=' + encodeURIComponent(ver));
+        link.onload = reveal;
+        link.onerror = reveal;
+        document.head.appendChild(link);
+        setTimeout(reveal, 1200);
+      }
+      if (isLocal) {
+        window.__APP_VERSION = 'local';
+        window.__APP_NOTE = '';
+        window.__versionPromise = Promise.resolve('local');
+        loadCss('local');
+        return;
+      }
+      var settled = false;
+      window.__versionPromise = new Promise(function (resolve) {
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          var fallback = String(Date.now());
+          window.__APP_VERSION = 'offline';
+          window.__APP_NOTE = '';
+          loadCss(fallback);
+          resolve(fallback);
+        }, 2500);
+
+        fetch('version.json?_=' + Date.now(), {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            var ver = (data && data.version) ? String(data.version).trim() : String(Date.now());
+            window.__APP_VERSION = ver;
+            window.__APP_NOTE = (data && data.note) ? String(data.note) : '';
+            loadCss(ver);
+            resolve(ver);
+          })
+          .catch(function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            var fallback = String(Date.now());
+            window.__APP_VERSION = 'offline';
+            window.__APP_NOTE = '';
+            loadCss(fallback);
+            resolve(fallback);
+          });
+      });
+    })();
+  </script>
 </head>
-<body>
+<body class="app-booting">
   <!-- ANIMATED AMBIENT BACKDROP -->
   <div class="bg-ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
@@ -83,6 +154,11 @@
       <div class="topbar-actions">
         <button type="button" class="icon-btn hidden" id="btn-ingame-restart" title="Chơi lại (R)">
           <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="update-btn" id="btn-update" title="Kiểm tra &amp; tải phiên bản mới nhất">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4.5 14.5v1a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="btn-update-label">Cập nhật</span>
+          <span class="update-dot hidden" id="btn-update-dot" aria-hidden="true"></span>
         </button>
         <button type="button" class="icon-btn" id="btn-sound" title="Bật/Tắt âm thanh (M)">
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-on"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -241,6 +317,21 @@
     </div>
   </div>
 
+  <!-- AUTO-UPDATE BANNER (shown when a newer version is detected) -->
+  <div class="update-banner hidden" id="update-banner" role="status" aria-live="polite">
+    <div class="update-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v9m0 0l-3.2-3.2M10 12l3.2-3.2M4 15.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="update-banner-body">
+      <strong id="update-banner-title">Đã có phiên bản mới!</strong>
+      <span id="update-banner-note">Bấm cập nhật để tải bản mới nhất, không bị lưu bộ nhớ cũ.</span>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" class="btn-update-now" id="btn-banner-update">Cập nhật ngay</button>
+      <button type="button" class="btn-update-later" id="btn-banner-close" aria-label="Đóng">✕</button>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
@@ -262,11 +353,27 @@
       });
     });
   </script>
-  <script src="js/core.js"></script>
-  <script src="js/firewater.js"></script>
-  <script src="js/battleship.js"></script>
-  <script src="js/arcade.js"></script>
-  <script src="js/board.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var isLocal = window.location.protocol === 'file:';
+      var files = [
+        'js/core.js',
+        'js/firewater.js',
+        'js/battleship.js',
+        'js/arcade.js',
+        'js/board.js',
+        'js/app.js'
+      ];
+      (window.__versionPromise || Promise.resolve('local')).then(function (ver) {
+        var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
+        files.forEach(function (src) {
+          var s = document.createElement('script');
+          s.src = src + qs;
+          s.async = false; // Download in parallel, execute strictly in order
+          document.body.appendChild(s);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
