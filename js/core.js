@@ -45,7 +45,9 @@
     sumo: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="6.7" cy="9" r="2.3" fill="currentColor"/><circle cx="11.5" cy="9" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>',
     pong: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4" width="2.2" height="7" rx="1" fill="currentColor"/><rect x="13.3" y="7" width="2.2" height="7" rx="1" fill="currentColor"/><circle cx="9" cy="8.5" r="1.8" fill="currentColor"/></svg>',
     mines: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9.5" r="4.2" fill="currentColor"/><path d="M9 2.5v2.5M9 14v2M2.5 9.5h2.5M13 9.5h2.5M4.5 5l1.6 1.6M13.5 5l-1.6 1.6M4.5 14l1.6-1.6M13.5 14l-1.6-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    reaction: '<svg viewBox="0 0 18 18" fill="none"><path d="M10.2 2L4.2 10h4.6l-1 6 6-8h-4.6l1-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+    reaction: '<svg viewBox="0 0 18 18" fill="none"><path d="M10.2 2L4.2 10h4.6l-1 6 6-8h-4.6l1-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    tug: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9h13M5.5 6.5L2.5 9l3 2.5M12.5 6.5L15.5 9l-3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="2" fill="currentColor"/></svg>',
+    uttt: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 2.2v13.6M11.2 2.2v13.6M2.2 6.8h13.6M2.2 11.2h13.6" stroke="currentColor" stroke-width="1.2" opacity="0.75"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -254,6 +256,28 @@
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
       desc: 'Đo tốc độ phản xạ đến từng mili-giây! Chờ đèn chuyển Xanh để bấm nhanh hơn đối thủ, bấm sớm sẽ bị phạt mất điểm.'
+    },
+    {
+      id: 'tug',
+      title: 'Kéo Co Neon',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#f97316',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bấm nhịp liên tục kéo dây ánh sáng vượt vạch đích, tích năng lượng tung Siêu Lực — cực đã khi chạm 2 bên trên điện thoại.'
+    },
+    {
+      id: 'uttt',
+      title: 'Caro Siêu Cấp',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#38bdf8',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: '9 bàn cờ 3×3 lồng trong 1 bàn lớn: vị trí bạn đánh sẽ ép đối thủ sang bàn kế tiếp, thắng 3 bàn thẳng hàng để vô địch.'
     }
   ];
 
@@ -893,6 +917,36 @@
           '<path d="M245 106L222 140H240L234 166L258 130H240L245 106Z" fill="#fde047"/>' +
           '<text x="119" y="144" text-anchor="middle" fill="#fdba74" font-size="24" font-weight="800" font-family="monospace">178ms</text>' +
           '<text x="361" y="144" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="800" font-family="monospace">204ms</text>' +
+        '</svg>'
+      );
+    },
+    tug: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0b1020"/>' +
+          '<rect x="30" y="96" width="420" height="78" rx="39" fill="#111a30" stroke="#334155" stroke-width="2.5"/>' +
+          '<rect x="30" y="96" width="66" height="78" rx="39" fill="#f97316" fill-opacity="0.28"/>' +
+          '<rect x="384" y="96" width="66" height="78" rx="39" fill="#0ea5e9" fill-opacity="0.28"/>' +
+          '<line x1="240" y1="84" x2="240" y2="186" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 6"/>' +
+          '<line x1="68" y1="135" x2="412" y2="135" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>' +
+          '<circle cx="212" cy="135" r="24" fill="#f59e0b" stroke="#fff" stroke-width="4"/>' +
+          '<path d="M126 135H90M90 135L104 121M90 135L104 149" stroke="#fb923c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M354 135H390M390 135L376 121M390 135L376 149" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>'
+      );
+    },
+    uttt: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#091022"/>' +
+          '<rect x="122" y="18" width="236" height="234" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<g stroke="#334155" stroke-width="2.5"><path d="M200 18V252M280 18V252M122 96H358M122 174H358"/></g>' +
+          '<rect x="206" y="102" width="68" height="66" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<path d="M142 38L180 76M180 38L142 76" stroke="#fb7185" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="319" cy="57" r="20" stroke="#38bdf8" stroke-width="5.5"/>' +
+          '<path d="M222 194L260 232M260 194L222 232" stroke="#fb7185" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="161" cy="213" r="20" stroke="#38bdf8" stroke-width="5.5"/>' +
+          '<g stroke="#fde047" stroke-width="3.5" stroke-linecap="round"><path d="M226 120L240 134M240 120L226 134"/><circle cx="255" cy="149" r="7"/></g>' +
         '</svg>'
       );
     }

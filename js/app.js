@@ -3,6 +3,9 @@
 
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
+  var INITIAL_VISIBLE = 6;
+  var STEP_VISIBLE = 6;
+  var visibleCount = INITIAL_VISIBLE;
   var activeCategory = 'all';
   var currentGameId = null;
   var currentMode = null;
@@ -14,6 +17,7 @@
   var stageView = document.getElementById('stage-view');
   var stageContainer = document.getElementById('stage-container');
   var gamesGrid = document.getElementById('games-grid');
+  var hubMoreWrap = document.getElementById('hub-more-wrap');
   var filtersEl = document.getElementById('hub-filters');
   var quickJoinBox = document.getElementById('hub-quick-join');
   var quickRoomInput = document.getElementById('quick-room-input');
@@ -67,13 +71,14 @@
 
   function renderHub() {
     var list = filteredGames();
+    var shown = list.slice(0, visibleCount);
     gamesGrid.innerHTML = '';
 
-    list.forEach(function (g, idx) {
+    shown.forEach(function (g, idx) {
       var card = document.createElement('article');
       card.className = 'game-card';
       card.style.setProperty('--card-accent', g.accent);
-      card.style.animationDelay = (idx * 45) + 'ms';
+      card.style.animationDelay = ((idx % STEP_VISIBLE) * 40) + 'ms';
       card.tabIndex = 0;
 
       var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
@@ -113,6 +118,48 @@
 
       gamesGrid.appendChild(card);
     });
+
+    if (hubMoreWrap) {
+      var remaining = list.length - shown.length;
+      if (list.length <= INITIAL_VISIBLE) {
+        hubMoreWrap.classList.add('hidden');
+        hubMoreWrap.innerHTML = '';
+      } else {
+        hubMoreWrap.classList.remove('hidden');
+        var nextAdd = Math.min(STEP_VISIBLE, remaining);
+        hubMoreWrap.innerHTML =
+          '<span class="hub-more-meta">Đang hiển thị ' + shown.length + ' / ' + list.length + ' trò chơi</span>' +
+          '<div class="hub-more-actions">' +
+            (remaining > 0
+              ? '<button type="button" class="btn-load-more" id="btn-hub-more">' +
+                  '<span>Xem thêm +' + nextAdd + ' game (còn ' + remaining + ')</span>' +
+                  '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                '</button>'
+              : '') +
+            (shown.length > INITIAL_VISIBLE
+              ? '<button type="button" class="btn-collapse-more" id="btn-hub-collapse">Thu gọn ▲</button>'
+              : '') +
+          '</div>';
+
+        var moreBtn = hubMoreWrap.querySelector('#btn-hub-more');
+        if (moreBtn) {
+          moreBtn.onclick = function () {
+            DuoArena.SFX.click();
+            visibleCount += STEP_VISIBLE;
+            renderHub();
+          };
+        }
+        var colBtn = hubMoreWrap.querySelector('#btn-hub-collapse');
+        if (colBtn) {
+          colBtn.onclick = function () {
+            DuoArena.SFX.click();
+            visibleCount = INITIAL_VISIBLE;
+            renderHub();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+        }
+      }
+    }
   }
 
   function destroyCurrentGame(keepNet) {
@@ -202,7 +249,9 @@
       sumo: DuoArena.createSumoGame,
       pong: DuoArena.createPongGame,
       mines: DuoArena.createMinesGame,
-      reaction: DuoArena.createReactionGame
+      reaction: DuoArena.createReactionGame,
+      tug: DuoArena.createTugGame,
+      uttt: DuoArena.createUltimateTTTGame
     };
     if (factories[meta.id]) currentInstance = factories[meta.id](stageContainer, opts);
   }
@@ -311,6 +360,7 @@
   filtersEl.querySelectorAll('[data-cat]').forEach(function (btn) {
     btn.onclick = function () {
       activeCategory = btn.dataset.cat;
+      visibleCount = INITIAL_VISIBLE;
       filtersEl.querySelectorAll('[data-cat]').forEach(function (b) { b.classList.toggle('active', b === btn); });
       DuoArena.SFX.click(); renderHub();
     };

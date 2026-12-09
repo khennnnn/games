@@ -589,6 +589,15 @@
           '<canvas id="sm-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="sm-overlay"></div>' +
         '</div>' +
+        '<div class="touch-controls">' +
+          '<div class="touch-dpad">' +
+            '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
+            '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
+            '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
+            '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
+          '</div>' +
+          '<button type="button" class="touch-action-big" data-smbtn="Space">⚡ HÚC</button>' +
+        '</div>' +
       '</div>';
 
     var canvas = container.querySelector('#sm-canvas');
@@ -842,6 +851,14 @@
     }
     function onKeyUp(e) { keys[e.code] = false; }
     function clearKeys() { keys = {}; }
+
+    container.querySelectorAll('[data-smbtn]').forEach(function (btn) {
+      var kc = btn.dataset.smbtn;
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[kc] = true; });
+      btn.addEventListener('pointerup', function () { keys[kc] = false; });
+      btn.addEventListener('pointerleave', function () { keys[kc] = false; });
+      btn.addEventListener('pointercancel', function () { keys[kc] = false; });
+    });
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -1640,6 +1657,454 @@
     return {
       restart: restart,
       destroy: function () { clearTimers(); window.removeEventListener('keydown', onKeyDown); }
+    };
+  };
+
+  /* =========================================================================
+     7. KÉO CO NEON / TUG OF WAR (CHẠM CỰC ĐÃ TRÊN MOBILE · AI 3 CẤP · 2 MÁY)
+     ========================================================================= */
+  DuoArena.createTugGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var isHost = mode === 'online' && netRole === 'host';
+    var isGuest = mode === 'online' && netRole === 'guest';
+
+    var WIN_SCORE = 3;
+    var aiLevel = 'medium';
+    var s1 = 0, s2 = 0, winner = 0;
+    var rope = 0; // -100 (P1 wins) .. +100 (P2 wins)
+    var vel = 0;
+    var ch1 = 0, ch2 = 0; // 0..100 overdrive charge
+    var roundLock = 0.55;
+    var destroyed = false, rafId = 0, lastT = 0, aiAcc = 0, netAcc = 0;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="tg-s1">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Xanh (P2)')) + ': <strong id="tg-s2">0</strong>/' + WIN_SCORE + '</span>' +
+          '</div>' +
+          '<div class="subbar-group">' +
+            (mode === 'ai'
+              ? '<button type="button" class="btn-sm" data-tgai="easy">Dễ</button>' +
+                '<button type="button" class="btn-sm active" data-tgai="medium">Vừa</button>' +
+                '<button type="button" class="btn-sm" data-tgai="hard">Khó</button>'
+              : '<span class="status-banner" id="tg-status">Chạm liên tục để kéo dây về phía bạn!</span>') +
+            '<button type="button" class="btn-sm btn-go hidden" id="tg-rematch">Đấu trận mới ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tug-wrap">' +
+          '<div class="tug-stage">' +
+            '<div class="tug-track">' +
+              '<div class="tug-zone-left"></div>' +
+              '<div class="tug-zone-right"></div>' +
+              '<div class="tug-center-line"></div>' +
+              '<div class="tug-rope"></div>' +
+              '<div class="tug-knot" id="tg-knot">⚡</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tug-pads">' +
+            '<button type="button" class="tug-pad p1" id="tg-pad1">' +
+              '<strong>🔥 KÉO TRÁI (' + (mode === 'online' ? (isHost ? 'BẠN' : 'CHỦ') : 'P1') + ')</strong>' +
+              '<span>Chạm liên tục hoặc phím A / Space</span>' +
+              '<div class="tug-charge"><div class="tug-charge-fill" id="tg-ch1"></div></div>' +
+            '</button>' +
+            '<button type="button" class="tug-pad p2" id="tg-pad2">' +
+              '<strong>❄️ KÉO PHẢI (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? (isGuest ? 'BẠN' : 'KHÁCH') : 'P2')) + ')</strong>' +
+              '<span>' + (mode === 'ai' ? 'Đối thủ AI tự động kéo' : 'Chạm liên tục hoặc phím L / Enter') + '</span>' +
+              '<div class="tug-charge"><div class="tug-charge-fill" id="tg-ch2"></div></div>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var s1El = container.querySelector('#tg-s1');
+    var s2El = container.querySelector('#tg-s2');
+    var knotEl = container.querySelector('#tg-knot');
+    var pad1 = container.querySelector('#tg-pad1');
+    var pad2 = container.querySelector('#tg-pad2');
+    var ch1El = container.querySelector('#tg-ch1');
+    var ch2El = container.querySelector('#tg-ch2');
+    var rematchBtn = container.querySelector('#tg-rematch');
+
+    function resetRound() {
+      rope = 0; vel = 0; ch1 = 0; ch2 = 0; roundLock = 0.65;
+      updateDOM();
+    }
+
+    function restart(broadcast) {
+      s1 = 0; s2 = 0; winner = 0;
+      s1El.textContent = '0'; s2El.textContent = '0';
+      rematchBtn.classList.add('hidden');
+      resetRound();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'tg_restart' });
+    }
+
+    function applyPull(side, fromNet) {
+      if (winner || roundLock > 0) return;
+      if (!fromNet && mode === 'ai' && side !== 1) return;
+      if (!fromNet && mode === 'online') {
+        if (isHost && side !== 1) return;
+        if (isGuest) {
+          if (side !== 2) return;
+          DuoArena.Net.send({ type: 'tg_pull' });
+          DuoArena.SFX.click();
+          return;
+        }
+      }
+
+      var power = 20;
+      if (side === 1) {
+        ch1 = Math.min(100, ch1 + 14);
+        if (ch1 >= 100) { power = 48; ch1 = 0; DuoArena.SFX.gem(); pad1.classList.add('surge'); setTimeout(function () { pad1.classList.remove('surge'); }, 220); }
+        else DuoArena.SFX.click();
+        vel -= power;
+      } else {
+        ch2 = Math.min(100, ch2 + 14);
+        if (ch2 >= 100) { power = 48; ch2 = 0; DuoArena.SFX.gem(); pad2.classList.add('surge'); setTimeout(function () { pad2.classList.remove('surge'); }, 220); }
+        else DuoArena.SFX.click();
+        vel += power;
+      }
+    }
+
+    function updateDOM() {
+      var pct = 50 + (rope / 100) * 38;
+      knotEl.style.left = pct.toFixed(2) + '%';
+      ch1El.style.width = Math.round(ch1) + '%';
+      ch2El.style.width = Math.round(ch2) + '%';
+    }
+
+    function step(dt) {
+      if (isGuest || winner) return;
+      if (roundLock > 0) { roundLock -= dt; return; }
+
+      if (mode === 'ai') {
+        var rate = aiLevel === 'easy' ? 3.5 : (aiLevel === 'hard' ? 7.6 : 5.4);
+        aiAcc += dt * rate;
+        if (aiAcc >= 1) { aiAcc -= 1; applyPull(2, true); }
+      }
+
+      rope += vel * dt;
+      vel *= Math.pow(0.08, dt);
+      ch1 = Math.max(0, ch1 - 12 * dt);
+      ch2 = Math.max(0, ch2 - 12 * dt);
+
+      if (rope <= -100) {
+        s1++; s1El.textContent = String(s1); DuoArena.SFX.goal();
+        if (s1 >= WIN_SCORE) { winner = 1; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('🔥 Cam (P1) vô địch Kéo Co!'); }
+        else { DuoArena.toast('🔥 Cam thắng hiệp này!'); resetRound(); }
+      } else if (rope >= 100) {
+        s2++; s2El.textContent = String(s2); DuoArena.SFX.goal();
+        if (s2 >= WIN_SCORE) { winner = 2; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ' vô địch Kéo Co!'); }
+        else { DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh') + ' thắng hiệp này!'); resetRound(); }
+      }
+
+      updateDOM();
+
+      if (isHost) {
+        netAcc += dt;
+        if (netAcc >= 0.03) {
+          netAcc = 0;
+          DuoArena.Net.send({ type: 'tg_st', r: Math.round(rope), c1: Math.round(ch1), c2: Math.round(ch2), s1: s1, s2: s2, win: winner });
+        }
+      }
+    }
+
+    pad1.addEventListener('pointerdown', function (e) { e.preventDefault(); applyPull(1, false); });
+    pad2.addEventListener('pointerdown', function (e) { e.preventDefault(); applyPull(2, false); });
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+
+    container.querySelectorAll('[data-tgai]').forEach(function (btn) {
+      btn.onclick = function () {
+        btn.blur(); aiLevel = btn.dataset.tgai;
+        container.querySelectorAll('[data-tgai]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        DuoArena.SFX.click();
+      };
+    });
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
+      if (e.code === 'Space') e.preventDefault();
+      if (mode === 'local') {
+        if (e.code === 'KeyA' || e.code === 'Space') applyPull(1, false);
+        if (e.code === 'KeyL' || e.code === 'Enter') applyPull(2, false);
+      } else {
+        if (e.code === 'KeyA' || e.code === 'KeyL' || e.code === 'Space' || e.code === 'Enter') {
+          applyPull(isGuest ? 2 : 1, false);
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (isHost && msg.type === 'tg_pull') applyPull(2, true);
+        else if (isGuest && msg.type === 'tg_st') {
+          rope = msg.r || 0; ch1 = msg.c1 || 0; ch2 = msg.c2 || 0;
+          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); }
+          updateDOM();
+        } else if (msg.type === 'tg_restart') restart(false);
+      });
+    }
+
+    function loop(now) {
+      if (destroyed) return;
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      step(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resetRound();
+    rafId = requestAnimationFrame(loop);
+    return {
+      restart: function () { restart(true); },
+      destroy: function () { destroyed = true; cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKeyDown); }
+    };
+  };
+
+  /* =========================================================================
+     8. CARO SIÊU CẤP / ULTIMATE TIC-TAC-TOE (9 BÀN 3×3 · AI · 2 MÁY · RANDOM)
+     ========================================================================= */
+  DuoArena.createUltimateTTTGame = function (container, options) {
+    var mode = options.mode || 'ai';
+    var netRole = options.netRole || null;
+    var mySide = mode === 'online' ? (netRole === 'host' ? 1 : 2) : 1;
+
+    var SVG_X = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke="#fb7185" stroke-width="3.8" stroke-linecap="round"/></svg>';
+    var SVG_O = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#38bdf8" stroke-width="3.6"/></svg>';
+    var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    var subs = []; // 9 arrays of 9 cells
+    var meta = new Array(9).fill(0); // 0:open, 1:X won, 2:O won, 3:draw
+    var activeSub = -1; // -1 means any open sub-board
+    var turn = 1, winner = 0, lastKey = '';
+    var aiTimer = null;
+
+    container.innerHTML =
+      '<div class="game-shell">' +
+        '<div class="game-subbar">' +
+          '<div class="subbar-group"><span class="status-banner p1" id="ut-status">Lượt X (P1) — Chọn ô bất kỳ</span></div>' +
+          '<div class="subbar-group">' +
+            '<span class="pill-stat">X: ' + (mode === 'online' ? 'Chủ' : 'P1') + ' · O: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<button type="button" class="btn-sm" id="ut-rand-turn">🎲 Random đi trước</button>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="ut-rematch">Đấu ván mới ▶</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="uttt-wrap"><div class="uttt-meta" id="ut-board"></div></div>' +
+      '</div>';
+
+    var statusEl = container.querySelector('#ut-status');
+    var boardEl = container.querySelector('#ut-board');
+    var randBtn = container.querySelector('#ut-rand-turn');
+    var rematchBtn = container.querySelector('#ut-rematch');
+
+    var subEls = [];
+    var cellEls = [];
+    var badgeEls = [];
+
+    function buildBoardDOM() {
+      var frag = document.createDocumentFragment();
+      for (var s = 0; s < 9; s++) {
+        var subDiv = document.createElement('div');
+        subDiv.className = 'uttt-sub';
+        var cellsArr = [];
+        for (var c = 0; c < 9; c++) {
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'uttt-cell';
+          btn.dataset.s = String(s); btn.dataset.c = String(c);
+          cellsArr.push(btn); subDiv.appendChild(btn);
+        }
+        var badge = document.createElement('div');
+        badge.className = 'uttt-sub-badge hidden';
+        subDiv.appendChild(badge);
+        subEls.push(subDiv); cellEls.push(cellsArr); badgeEls.push(badge);
+        frag.appendChild(subDiv);
+      }
+      boardEl.appendChild(frag);
+    }
+
+    function checkLineWinner(arr) {
+      for (var i = 0; i < LINES.length; i++) {
+        var a = LINES[i][0], b = LINES[i][1], c = LINES[i][2];
+        if (arr[a] && arr[a] !== 3 && arr[a] === arr[b] && arr[a] === arr[c]) return arr[a];
+      }
+      return 0;
+    }
+
+    function isSubPlayable(s) {
+      return meta[s] === 0 && (activeSub === -1 || activeSub === s);
+    }
+
+    function canInteract() {
+      return !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
+    }
+
+    function pickAIMove() {
+      var legal = [];
+      for (var s = 0; s < 9; s++) {
+        if (!isSubPlayable(s)) continue;
+        for (var c = 0; c < 9; c++) if (subs[s][c] === 0) legal.push({ s: s, c: c });
+      }
+      if (legal.length === 0) return null;
+
+      var best = legal[0], bestSc = -9999;
+      legal.forEach(function (mv) {
+        var sc = Math.random() * 2;
+        var subCopy = subs[mv.s].slice();
+        // 1. Does this win the sub-board?
+        subCopy[mv.c] = 2;
+        if (checkLineWinner(subCopy) === 2) {
+          sc += 65;
+          var metaCopy = meta.slice();
+          metaCopy[mv.s] = 2;
+          if (checkLineWinner(metaCopy) === 2) sc += 500;
+        }
+        // 2. Does this block P1 from winning the sub-board?
+        subCopy[mv.c] = 1;
+        if (checkLineWinner(subCopy) === 1) sc += 42;
+        // 3. Center / corner heuristics
+        if (mv.c === 4) sc += 8;
+        else if (mv.c === 0 || mv.c === 2 || mv.c === 6 || mv.c === 8) sc += 4;
+        if (mv.s === 4) sc += 6;
+        // 4. Avoid sending P1 to an already-decided sub-board (giving them a free choice!)
+        if (meta[mv.c] !== 0) sc -= 24;
+        if (sc > bestSc) { bestSc = sc; best = mv; }
+      });
+      return best;
+    }
+
+    function playMove(s, c, fromNet) {
+      if (winner || !isSubPlayable(s) || subs[s][c] !== 0) return;
+      if (!fromNet && mode === 'online' && turn !== mySide) return;
+      if (!fromNet && mode === 'ai' && turn !== 1) return;
+
+      subs[s][c] = turn;
+      lastKey = s + ':' + c;
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ut_move', s: s, c: c });
+
+      var subW = checkLineWinner(subs[s]);
+      if (subW) { meta[s] = subW; DuoArena.SFX.gem(); }
+      else if (subs[s].every(function (v) { return v !== 0; })) { meta[s] = 3; DuoArena.SFX.move(); }
+      else { DuoArena.SFX.move(); }
+
+      var metaW = checkLineWinner(meta);
+      if (metaW) { winner = metaW; DuoArena.SFX.win(); }
+      else if (meta.every(function (v) { return v !== 0; })) { winner = 3; }
+      else {
+        activeSub = meta[c] === 0 ? c : -1;
+        turn = turn === 1 ? 2 : 1;
+      }
+      render();
+
+      if (!winner && mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var mv = pickAIMove();
+          if (mv) playMove(mv.s, mv.c, true);
+        }, 320);
+      }
+    }
+
+    function render() {
+      rematchBtn.classList.toggle('hidden', !winner);
+      if (winner === 3) {
+        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
+      } else if (winner) {
+        statusEl.textContent = winner === 1
+          ? (mode === 'ai' ? 'Bạn (X) đã vô địch Caro Siêu Cấp!' : 'X (P1) chiến thắng!')
+          : (mode === 'ai' ? 'AI (O) chiến thắng!' : 'O (P2) chiến thắng!');
+        statusEl.className = 'status-banner win';
+      } else {
+        var hint = activeSub === -1 ? 'Chọn ô ở bàn bất kỳ' : 'Đánh vào bàn sáng viền';
+        statusEl.textContent = mode === 'online'
+          ? (turn === mySide ? 'Lượt của bạn (' + (mySide === 1 ? 'X' : 'O') + ') · ' + hint : 'Đang chờ đối thủ...')
+          : (turn === 1 ? 'Lượt X (P1) · ' + hint : (mode === 'ai' ? 'AI (O) đang suy nghĩ...' : 'Lượt O (P2) · ' + hint));
+        statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
+      }
+
+      var ok = canInteract();
+      for (var s = 0; s < 9; s++) {
+        var m = meta[s];
+        var playable = !winner && isSubPlayable(s);
+        subEls[s].className = 'uttt-sub' +
+          (m ? (' won-' + m) : (playable ? (' active-p' + turn) : ''));
+        if (m) {
+          badgeEls[s].classList.remove('hidden');
+          badgeEls[s].textContent = m === 1 ? '✕' : (m === 2 ? '◯' : '—');
+        } else {
+          badgeEls[s].classList.add('hidden');
+        }
+        for (var c = 0; c < 9; c++) {
+          var v = subs[s][c], cell = cellEls[s][c];
+          cell.className = 'uttt-cell' + (lastKey === (s + ':' + c) ? ' last' : '');
+          cell.disabled = !ok || !playable || v !== 0;
+          if (cell.dataset.v !== String(v)) {
+            cell.innerHTML = v === 1 ? SVG_X : (v === 2 ? SVG_O : '');
+            cell.dataset.v = String(v);
+          }
+        }
+      }
+    }
+
+    function restart(broadcast, startTurn) {
+      if (aiTimer) clearTimeout(aiTimer);
+      subs = [];
+      for (var i = 0; i < 9; i++) subs.push(new Array(9).fill(0));
+      meta = new Array(9).fill(0);
+      activeSub = -1; turn = startTurn || 1; winner = 0; lastKey = '';
+      render();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ut_restart', startTurn: turn });
+      if (mode === 'ai' && turn === 2) {
+        aiTimer = setTimeout(function () {
+          var mv = pickAIMove();
+          if (mv) playMove(mv.s, mv.c, true);
+        }, 320);
+      }
+    }
+
+    function rollFirstTurn(picked) {
+      var p1Lbl = mode === 'online' ? 'Chủ phòng (X)' : 'P1 (X)';
+      var p2Lbl = mode === 'ai' ? 'AI (O)' : (mode === 'online' ? 'Khách (O)' : 'P2 (O)');
+      DuoArena.TurnRandomizer.roll({
+        p1Label: p1Lbl, p2Label: p2Lbl, forcedWinner: picked,
+        onDone: function (w) { restart(false, w); }
+      });
+    }
+
+    buildBoardDOM();
+    boardEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.uttt-cell');
+      if (!b || b.disabled) return;
+      playMove(Number(b.dataset.s), Number(b.dataset.c), false);
+    });
+
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    randBtn.onclick = function () {
+      randBtn.blur();
+      if (mode === 'online' && netRole !== 'host') { DuoArena.toast('Chủ phòng là người bấm Random đi trước.'); return; }
+      var picked = Math.random() < 0.5 ? 1 : 2;
+      if (mode === 'online') DuoArena.Net.send({ type: 'ut_rand_turn', firstTurn: picked });
+      rollFirstTurn(picked);
+    };
+
+    if (mode === 'online') {
+      DuoArena.Net.onMessage(function (msg) {
+        if (!msg) return;
+        if (msg.type === 'ut_move') playMove(msg.s, msg.c, true);
+        if (msg.type === 'ut_rand_turn') rollFirstTurn(msg.firstTurn);
+        if (msg.type === 'ut_restart') restart(false, msg.startTurn);
+      });
+    }
+
+    restart(false);
+    return {
+      restart: function () { restart(true); },
+      destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
     };
   };
 })();

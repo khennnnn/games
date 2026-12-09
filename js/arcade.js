@@ -473,6 +473,15 @@
           '<canvas id="tk-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tk-overlay"></div>' +
         '</div>' +
+        '<div class="touch-controls">' +
+          '<div class="touch-dpad">' +
+            '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
+            '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
+            '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
+            '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
+          '</div>' +
+          '<button type="button" class="touch-action-big" data-tkbtn="Space">🔥 BẮN</button>' +
+        '</div>' +
       '</div>';
 
     var canvas = container.querySelector('#tk-canvas');
@@ -829,6 +838,14 @@
     window.addEventListener('blur', clearKeys);
     window.addEventListener('resize', resize);
 
+    container.querySelectorAll('[data-tkbtn]').forEach(function (btn) {
+      var kc = btn.dataset.tkbtn;
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[kc] = true; });
+      btn.addEventListener('pointerup', function () { keys[kc] = false; });
+      btn.addEventListener('pointerleave', function () { keys[kc] = false; });
+      btn.addEventListener('pointercancel', function () { keys[kc] = false; });
+    });
+
     mapBtn.onclick = function () {
       mapBtn.blur();
       if (isGuest) { DuoArena.toast('Chủ phòng là người đổi bản đồ.'); return; }
@@ -919,6 +936,15 @@
         '<div class="canvas-wrap" id="tr-wrap">' +
           '<canvas id="tr-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tr-overlay"></div>' +
+        '</div>' +
+        '<div class="touch-controls">' +
+          '<div class="touch-dpad">' +
+            '<span></span><button type="button" class="touch-btn fire" data-trdir="3">▲</button><span></span>' +
+            '<button type="button" class="touch-btn fire" data-trdir="2">◀</button>' +
+            '<button type="button" class="touch-btn fire" data-trdir="1">▼</button>' +
+            '<button type="button" class="touch-btn fire" data-trdir="0">▶</button>' +
+          '</div>' +
+          '<button type="button" class="touch-action-big cyan" id="tr-boost-btn">⚡ TURBO</button>' +
         '</div>' +
       '</div>';
 
@@ -1185,6 +1211,19 @@
     }
     function onKeyUp(e) { keys[e.code] = false; }
     function clearKeys() { keys = {}; }
+
+    container.querySelectorAll('[data-trdir]').forEach(function (btn) {
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        var d = Number(btn.dataset.trdir);
+        if (isGuest) guestCmd.dir = d; else setTurn(p1, d);
+      });
+    });
+    var trBoostBtn = container.querySelector('#tr-boost-btn');
+    trBoostBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys['Space'] = true; });
+    trBoostBtn.addEventListener('pointerup', function () { keys['Space'] = false; });
+    trBoostBtn.addEventListener('pointerleave', function () { keys['Space'] = false; });
+    trBoostBtn.addEventListener('pointercancel', function () { keys['Space'] = false; });
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
