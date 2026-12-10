@@ -613,16 +613,24 @@
       if (winner || inShop) return;
       if (isGuest) {
         [p1, p2].forEach(function (m) {
-          if (typeof m.tAngle === 'number') m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 24);
+          if (m.state === 'swing' && typeof m.tAngle === 'number') {
+            var aDiff = m.tAngle - m.angle;
+            if (Math.abs(aDiff) > 0.35) m.angle = m.tAngle;
+            else m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 22);
+          } else if (typeof m.tAngle === 'number') {
+            m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 26);
+          }
           if (typeof m.tLen === 'number') {
             var prevL = m.len;
-            m.len = DuoArena.smooth(m.len, m.tLen, dt, 24);
+            if (m.state === 'extend') m.len += 430 * dt;
+            m.len = DuoArena.smooth(m.len, m.tLen, dt, 22);
             m.crankAng += (m.len - prevL) * 0.1;
           }
         });
         for (var gi = 0; gi < items.length; gi++) {
           var git = items[gi];
           if (typeof git.tx === 'number') {
+            if (git.type === 'mole' && git.vx) git.x += git.vx * 55 * dt;
             git.x = DuoArena.smooth(git.x, git.tx, dt, 20);
             git.y = DuoArena.smooth(git.y, git.ty, dt, 20);
           }
@@ -1006,7 +1014,15 @@
     }
 
     function sendGuestAction(act) {
-      if (isGuest) DuoArena.Net.send({ type: 'gm_in', act: act });
+      if (isGuest) {
+        if (act === 'drop' && p2.state === 'swing') {
+          p2.state = 'extend';
+          DuoArena.SFX.click();
+          DuoArena.Net.send({ type: 'gm_in', act: act, ang: Math.round(p2.angle * 100) });
+        } else {
+          DuoArena.Net.send({ type: 'gm_in', act: act });
+        }
+      }
     }
 
     function onKeyDown(e) {
@@ -1061,8 +1077,12 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'gm_in') {
-          if (msg.act === 'drop') triggerDrop(p2);
-          else if (msg.act === 'tnt') triggerDynamite(p2);
+          if (msg.act === 'drop') {
+            if (p2.state === 'swing' && typeof msg.ang === 'number') {
+              p2.angle = Math.max(0.24, Math.min(Math.PI - 0.24, msg.ang / 100));
+            }
+            triggerDrop(p2);
+          } else if (msg.act === 'tnt') triggerDynamite(p2);
         } else if (msg.type === 'gm_restart') {
           restartMatch(false);
         } else if (isGuest && msg.type === 'gm_st') {
@@ -1543,14 +1563,7 @@
         step.sendIn({ u: gu, d: gd, l: gl, r: gr });
         if (players[1] && players[1].alive) {
           movePlayer(players[1], gr - gl, gd - gu, dt);
-          if (typeof players[1].tx === 'number') {
-            var err = Math.hypot(players[1].tx - players[1].x, players[1].ty - players[1].y);
-            if (err > 65) { players[1].x = players[1].tx; players[1].y = players[1].ty; }
-            else {
-              players[1].x = DuoArena.smooth(players[1].x, players[1].tx, dt, 10);
-              players[1].y = DuoArena.smooth(players[1].y, players[1].ty, dt, 10);
-            }
-          }
+          DuoArena.reconcile(players[1], players[1].tx, players[1].ty, dt, !!(gu || gd || gl || gr), 140);
         }
         for (var gi = 0; gi < players.length; gi++) {
           if (gi === 1) continue;
@@ -1692,15 +1705,21 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.04) {
+        if (netAccum >= 0.032) {
           netAccum = 0;
-          DuoArena.Net.send({
-            type: 'bm_st', e: Math.round(elapsed), w: matchWinner, ws: wins, g: grid,
+          var gSig = grid.join('');
+          step.gTick = (step.gTick || 0) + 1;
+          var sendGrid = (gSig !== step.lastGSig) || (step.gTick % 35 === 0);
+          if (sendGrid) step.lastGSig = gSig;
+          var pkt = {
+            type: 'bm_st', e: Math.round(elapsed), w: matchWinner, ws: wins,
             pl: players.map(function (x) { return [Math.round(x.x), Math.round(x.y), x.alive ? 1 : 0, x.maxBombs, x.range, x.shield ? 1 : 0, x.canKick ? 1 : 0, x.pierce ? 1 : 0]; }),
             bm: bombs.map(function (x) { return [Math.round(x.x), Math.round(x.y), Math.round(x.fuse * 10), x.pierce ? 1 : 0]; }),
             fl: flames.map(function (x) { return [x.c, x.r, x.pierce ? 1 : 0]; }),
             pu: powerups.map(function (x) { return [x.c, x.r, x.type]; })
-          });
+          };
+          if (sendGrid) pkt.g = grid;
+          DuoArena.Net.send(pkt);
         }
       }
     }
@@ -2452,14 +2471,8 @@
             moveEntity(p2, gr - gl, gd - gu, gSpdLoc, dt, false);
           }
         }
-        if (typeof p2.tx === 'number') {
-          var gErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
-          if (gErr > 75 || p2.hiding) { p2.x = p2.tx; p2.y = p2.ty; }
-          else {
-            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
-            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
-          }
-        }
+        if (p2.hiding && typeof p2.tx === 'number') { p2.x = p2.tx; p2.y = p2.ty; }
+        else DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gu || gd || gl || gr), 150);
         // Smooth 60fps interpolation for Host (p1) and Granny!
         if (typeof p1.tx === 'number') {
           p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);

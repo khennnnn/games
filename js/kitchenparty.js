@@ -456,14 +456,7 @@
         step.sendIn({ u: gu, d: gd, l: gl, r: gr });
         // Client-side local 60fps prediction for Guest chef (p2) + smooth reconciliation!
         moveChef(p2, gr - gl, gd - gu, dt);
-        if (typeof p2.tx === 'number') {
-          var oErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
-          if (oErr > 80) { p2.x = p2.tx; p2.y = p2.ty; }
-          else {
-            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
-            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
-          }
-        }
+        DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gu || gd || gl || gr), 150);
         // Smooth 60fps interpolation for Host chef (p1)!
         if (typeof p1.tx === 'number') {
           var ox = p1.x, oy = p1.y;
@@ -1164,14 +1157,7 @@
         var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
         step.sendIn({ u: gu, d: gd, l: gl, r: gr });
         moveStaff(p2, gr - gl, gd - gu, dt);
-        if (typeof p2.tx === 'number') {
-          var fErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
-          if (fErr > 80) { p2.x = p2.tx; p2.y = p2.ty; }
-          else {
-            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
-            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
-          }
-        }
+        DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gu || gd || gl || gr), 150);
         if (typeof p1.tx === 'number') {
           var ox = p1.x, oy = p1.y;
           p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);

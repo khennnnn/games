@@ -719,12 +719,26 @@
       }
 
       if (isGuest) {
-        netTick += dt;
-        if (netTick >= 0.03) {
-          netTick = 0;
-          var inp = readInputs().w;
-          DuoArena.Net.send({ type: 'fw_input', l: inp.l, r: inp.r, u: inp.u, d: inp.d });
+        if (!stepPhysics.sendIn) stepPhysics.sendIn = DuoArena.createInputSender('fw_input', 180);
+        var inp = readInputs().w;
+        stepPhysics.sendIn({ l: inp.l ? 1 : 0, r: inp.r ? 1 : 0, u: inp.u ? 1 : 0, d: inp.d ? 1 : 0 });
+        if (state === 'playing' && water.alive) {
+          updatePlayer(water, inp, dt);
+          DuoArena.reconcile(water, water.tx, water.ty, dt, !!(inp.l || inp.r || inp.u), 150);
         }
+        if (typeof fire.tx === 'number') {
+          if (Math.hypot(fire.tx - fire.x, fire.ty - fire.y) > 180) { fire.x = fire.tx; fire.y = fire.ty; }
+          else { fire.x = DuoArena.smooth(fire.x, fire.tx, dt, 22); fire.y = DuoArena.smooth(fire.y, fire.ty, dt, 22); }
+        }
+        lv.gates.forEach(function (g) {
+          if (typeof g.tx === 'number') { g.x = DuoArena.smooth(g.x, g.tx, dt, 20); g.y = DuoArena.smooth(g.y, g.ty, dt, 20); }
+        });
+        lv.movers.forEach(function (m) {
+          if (typeof m.tx === 'number') { m.x = DuoArena.smooth(m.x, m.tx, dt, 20); m.y = DuoArena.smooth(m.y, m.ty, dt, 20); }
+        });
+        lv.boxes.forEach(function (b) {
+          if (typeof b.tx === 'number') { b.x = DuoArena.smooth(b.x, b.tx, dt, 20); b.y = DuoArena.smooth(b.y, b.ty, dt, 20); }
+        });
         return;
       }
 
@@ -1088,15 +1102,18 @@
           DuoArena.SFX.win();
           showWinOverlay();
         } else if (isGuest && msg.type === 'fw_state') {
-          if (msg.lvIdx !== lvIdx) loadLevel(msg.lvIdx, false);
+          var changedLv = msg.lvIdx !== lvIdx;
+          if (changedLv) loadLevel(msg.lvIdx, false);
           timer = msg.timer || 0;
           var wasFAlive = fire.alive, wasWAlive = water.alive;
-          fire.x = msg.f[0]; fire.y = msg.f[1]; fire.facing = msg.f[2]; fire.alive = !!msg.f[3];
-          water.x = msg.w[0]; water.y = msg.w[1]; water.facing = msg.w[2]; water.alive = !!msg.w[3];
+          fire.tx = msg.f[0]; fire.ty = msg.f[1]; fire.facing = msg.f[2]; fire.alive = !!msg.f[3];
+          water.tx = msg.w[0]; water.ty = msg.w[1]; water.facing = msg.w[2]; water.alive = !!msg.w[3];
+          if (changedLv || (!wasFAlive && fire.alive)) { fire.x = fire.tx; fire.y = fire.ty; }
+          if (changedLv || (!wasWAlive && water.alive)) { water.x = water.tx; water.y = water.ty; water.vx = 0; water.vy = 0; }
           if ((wasFAlive && !fire.alive) || (wasWAlive && !water.alive)) DuoArena.SFX.die();
-          (msg.g || []).forEach(function (p, i) { if (lv.gates[i]) { lv.gates[i].x = p[0]; lv.gates[i].y = p[1]; } });
-          (msg.m || []).forEach(function (p, i) { if (lv.movers[i]) { lv.movers[i].x = p[0]; lv.movers[i].y = p[1]; } });
-          (msg.b || []).forEach(function (p, i) { if (lv.boxes[i]) { lv.boxes[i].x = p[0]; lv.boxes[i].y = p[1]; } });
+          (msg.g || []).forEach(function (p, i) { if (lv.gates[i]) { lv.gates[i].tx = p[0]; lv.gates[i].ty = p[1]; if (changedLv) { lv.gates[i].x = p[0]; lv.gates[i].y = p[1]; } } });
+          (msg.m || []).forEach(function (p, i) { if (lv.movers[i]) { lv.movers[i].tx = p[0]; lv.movers[i].ty = p[1]; if (changedLv) { lv.movers[i].x = p[0]; lv.movers[i].y = p[1]; } } });
+          (msg.b || []).forEach(function (p, i) { if (lv.boxes[i]) { lv.boxes[i].tx = p[0]; lv.boxes[i].ty = p[1]; if (changedLv) { lv.boxes[i].x = p[0]; lv.boxes[i].y = p[1]; } } });
           var leverHit = false, gemHit = false;
           (msg.l || []).forEach(function (v, i) { if (lv.levers[i] && lv.levers[i].on !== !!v) { lv.levers[i].on = !!v; leverHit = true; } });
           (msg.bt || []).forEach(function (v, i) { if (lv.buttons[i]) lv.buttons[i].pressed = !!v; });

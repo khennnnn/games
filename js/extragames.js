@@ -893,6 +893,7 @@
     function flap(who, fromNet) {
       if (winner || roundWait > 0) return;
       if (!fromNet && isGuest) {
+        if (b2 && b2.alive) b2.vy = -410;
         DuoArena.Net.send({ type: 'fl_flap' });
         DuoArena.SFX.jump();
         return;
@@ -931,7 +932,27 @@
         pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
         if (pt.life <= 0) particles.splice(i, 1);
       }
-      if (isGuest || winner) return;
+      if (winner) return;
+      if (isGuest) {
+        if (roundWait > 0) return;
+        for (var gpi = pipes.length - 1; gpi >= 0; gpi--) {
+          pipes[gpi].x -= speed * dt;
+          if (typeof pipes[gpi].tx === 'number') {
+            pipes[gpi].x = DuoArena.smooth(pipes[gpi].x, pipes[gpi].tx, dt, 10);
+          }
+          if (pipes[gpi].x + PIPE_W < -30) pipes.splice(gpi, 1);
+        }
+        [b1, b2].forEach(function (gb) {
+          if (!gb || !gb.alive) return;
+          gb.vy += 1160 * dt;
+          gb.y = Math.max(BR, Math.min(H - BR, gb.y + gb.vy * dt));
+          if (typeof gb.ty === 'number') {
+            if (Math.abs(gb.ty - gb.y) > 95) gb.y = gb.ty;
+            else gb.y = DuoArena.smooth(gb.y, gb.ty, dt, 12);
+          }
+        });
+        return;
+      }
       if (roundWait > 0) { roundWait -= dt; return; }
 
       speed = Math.min(330, speed + 4.5 * dt);
@@ -984,7 +1005,7 @@
         if (scoredNow || winner || netAcc >= 0.025) {
           netAcc = 0;
           DuoArena.Net.send({
-            type: 'fl_st', s1: s1, s2: s2, win: winner, rw: roundWait > 0 ? 1 : 0, force: (scoredNow || winner) ? 1 : 0,
+            type: 'fl_st', s1: s1, s2: s2, win: winner, rw: roundWait > 0 ? 1 : 0, spd: Math.round(speed), force: (scoredNow || winner) ? 1 : 0,
             b1: [Math.round(b1.y), Math.round(b1.vy), b1.alive ? 1 : 0],
             b2: [Math.round(b2.y), Math.round(b2.vy), b2.alive ? 1 : 0],
             ps: pipes.map(function (p) { return [Math.round(p.x), Math.round(p.gapY)]; })
@@ -1103,11 +1124,26 @@
         if (!msg) return;
         if (isHost && msg.type === 'fl_flap') flap(2, true);
         else if (isGuest && msg.type === 'fl_st') {
-          if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
+          var scored = msg.s1 !== s1 || msg.s2 !== s2;
+          if (scored) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           roundWait = msg.rw ? 0.3 : 0;
-          b1.y = msg.b1[0]; b1.vy = msg.b1[1]; b1.alive = !!msg.b1[2];
-          b2.y = msg.b2[0]; b2.vy = msg.b2[1]; b2.alive = !!msg.b2[2];
-          pipes = (msg.ps || []).map(function (p) { return { x: p[0], gapY: p[1] }; });
+          if (msg.spd) speed = msg.spd;
+          if (scored || msg.rw) {
+            b1.y = msg.b1[0]; b1.vy = msg.b1[1]; b1.alive = !!msg.b1[2]; b1.ty = msg.b1[0];
+            b2.y = msg.b2[0]; b2.vy = msg.b2[1]; b2.alive = !!msg.b2[2]; b2.ty = msg.b2[0];
+            pipes = (msg.ps || []).map(function (p) { return { x: p[0], tx: p[0], gapY: p[1] }; });
+          } else {
+            b1.ty = msg.b1[0]; b1.vy = msg.b1[1]; b1.alive = !!msg.b1[2];
+            b2.ty = msg.b2[0]; b2.vy = msg.b2[1]; b2.alive = !!msg.b2[2];
+            var incoming = msg.ps || [];
+            pipes = incoming.map(function (p) {
+              var match = null;
+              for (var k = 0; k < pipes.length; k++) {
+                if (pipes[k].gapY === p[1] && Math.abs(pipes[k].x - p[0]) < 85) { match = pipes[k]; break; }
+              }
+              return match ? { x: match.x, tx: p[0], gapY: p[1] } : { x: p[0], tx: p[0], gapY: p[1] };
+            });
+          }
           if (msg.win && !winner) showWin(msg.win);
         } else if (msg.type === 'fl_restart') restart(false);
       });
