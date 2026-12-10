@@ -12,9 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='36' y2='36' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23f97316'/%3E%3Cstop offset='.55' stop-color='%23ec4899'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M13.5 11.2L25.5 18L13.5 24.8V11.2Z' fill='%23fff'/%3E%3Ccircle cx='26.5' cy='10.5' r='2.6' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://0.peerjs.com" crossorigin />
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+  <link rel="dns-prefetch" href="https://broker.emqx.io" />
+  <link rel="dns-prefetch" href="https://broker.hivemq.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style id="boot-cloak">
     html, body { margin: 0; background: #0e1420; color: #f1f5f9; }
@@ -32,7 +31,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.5.1" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=18.0.1" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +45,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '17.5.1';
+      var BAKED_VER = '18.0.1';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -403,7 +402,7 @@
           <span class="mm-radar-ico" id="mm-radar-ico">🎮</span>
         </div>
         <div class="mm-timer" id="mm-timer">00:00</div>
-        <div class="mm-status" id="mm-status">Đang kết nối mạng P2P...</div>
+        <div class="mm-status" id="mm-status">Đang kết nối máy chủ ghép trận...</div>
         <div class="mm-sub" id="mm-sub">Tự động ghép với người chơi cùng trò hoặc người đang chọn Chơi Ngẫu Nhiên.</div>
 
         <!-- Appears automatically at 30 seconds -->
@@ -473,7 +472,7 @@
         <strong id="chat-room-label">Phòng ------</strong>
       </div>
       <div class="chat-dock-tools">
-        <button type="button" class="call-action-btn" id="btn-voice-call" title="Gọi thoại WebRTC P2P">
+        <button type="button" class="call-action-btn" id="btn-voice-call" title="Gọi thoại trực tiếp">
           <svg viewBox="0 0 18 18" fill="none"><path d="M4.2 3.2h2.4l1.1 3-1.5 1.2a9.2 9.2 0 0 0 4.4 4.4l1.2-1.5 3 1.1v2.4a1.4 1.4 0 0 1-1.5 1.4A11.5 11.5 0 0 1 2.8 4.7 1.4 1.4 0 0 1 4.2 3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           <span id="btn-voice-label">Gọi thoại</span>
         </button>
@@ -530,69 +529,6 @@
   <!-- TOAST -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <!-- PeerJS staggered-race 3-CDN loader (fastest in VN/Asia first, instant resolve) -->
-  <script>
-    (function () {
-      var CDNS = [
-        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
-        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
-      ];
-      var inflight = null;
-
-      window.__loadPeerLib = function () {
-        if (typeof window.Peer !== 'undefined') return Promise.resolve(true);
-        if (inflight) return inflight;
-
-        inflight = new Promise(function (resolve) {
-          var settled = false;
-          var nextIdx = 0;
-          var failedCount = 0;
-          var timers = [];
-
-          function finish(ok) {
-            if (settled) return;
-            settled = true;
-            timers.forEach(clearTimeout);
-            timers = [];
-            inflight = null;
-            resolve(ok);
-          }
-
-          function launchNext() {
-            if (settled || nextIdx >= CDNS.length) return;
-            var src = CDNS[nextIdx++];
-            var s = document.createElement('script');
-            s.src = src;
-            s.async = true;
-            s.onload = function () {
-              if (typeof window.Peer !== 'undefined') finish(true);
-              else onFail(s);
-            };
-            s.onerror = function () { onFail(s); };
-            document.head.appendChild(s);
-
-            if (nextIdx < CDNS.length) {
-              timers.push(setTimeout(launchNext, 1600));
-            }
-          }
-
-          function onFail(s) {
-            try { s.remove(); } catch (e) {}
-            failedCount++;
-            if (settled) return;
-            if (nextIdx < CDNS.length) launchNext();
-            else if (failedCount >= CDNS.length) finish(false);
-          }
-
-          timers.push(setTimeout(function () { finish(typeof window.Peer !== 'undefined'); }, 7500));
-          launchNext();
-        });
-        return inflight;
-      };
-      window.__peerLoadPromise = window.__loadPeerLib();
-    })();
-  </script>
   <script>
     (function () {
       var isLocal = window.location.protocol === 'file:';

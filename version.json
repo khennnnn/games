@@ -1,4 +1,4 @@
 {
-  "version": "17.5.1",
-  "note": "Bản dọn dẹp hoàn hảo từng dòng (v17.5.1): gộp bỏ 2 bộ chọn CSS trùng lặp (sửa màu lỗ Cờ Bốn Hàng đúng chuẩn sáng), chuẩn hóa dòng trống & nhận xét đồng nhất toàn bộ 17 file, đồng bộ hướng dẫn cảm ứng cho Hải Chiến!"
+  "version": "18.0.1",
+  "note": "Tối ưu sâu tầng truyền tải WebSocket (v18.0.1): xử lý khung nhận zero-copy không cấp phát mảng thừa 25 lần/giây, chống nghẽn hàng đợi gửi trên 4G yếu (bufferedAmount), phát hiện kết nối treo nửa chừng qua PINGRESP, tự khôi phục cả phía Khách & Ghép Trận khi ẩn app trên iPhone và chống chồng vòng lặp tìm trận!"
 }
