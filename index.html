@@ -29,7 +29,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.1.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -43,7 +43,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '17.0.0';
+      var BAKED_VER = '17.1.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -331,6 +331,9 @@
               <span class="room-code-label">MÃ PHÒNG CỦA BẠN</span>
               <div class="room-code-value" id="host-room-code">------</div>
             </div>
+            <button type="button" class="btn-primary btn-full btn-share-room" id="btn-share-room">
+              <span>📤 Gửi link cho bạn bè (không mất phòng)</span>
+            </button>
             <div class="room-copy-row">
               <button type="button" class="btn-secondary" id="btn-copy-code">Sao chép mã</button>
               <button type="button" class="btn-secondary" id="btn-copy-link">Sao chép link</button>
@@ -376,7 +379,7 @@
 
       <div class="online-error hidden" id="online-error"></div>
       <div class="online-tip">
-        Mẹo: Mở 2 tab trình duyệt khác nhau để thử kết nối 2 máy ngay trên cùng máy tính, hoặc gửi link phòng cho bạn bè.
+        Mẹo trên iPhone/Android: Bấm <strong>Gửi link cho bạn bè</strong> để gửi qua Zalo/Messenger ngay trong trình duyệt. Nếu lỡ thoát app để gửi, chỉ cần quay lại tab này là phòng tự khôi phục đúng mã cũ!
       </div>
     </div>
   </div>
@@ -525,23 +528,56 @@
   <!-- TOAST -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <!-- PeerJS with automatic CDN fallback -->
+  <!-- PeerJS with 3-CDN fallback, per-CDN timeout & on-demand retry -->
   <script>
-    window.__peerLoadPromise = new Promise(function (resolve) {
-      function loadScript(src, onFail) {
-        var s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.onload = function () { resolve(typeof window.Peer !== 'undefined'); };
-        s.onerror = onFail;
-        document.head.appendChild(s);
-      }
-      loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', function () {
-        loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', function () {
-          resolve(false);
+    (function () {
+      var CDNS = [
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+      ];
+      var inflight = null;
+      window.__loadPeerLib = function () {
+        if (typeof window.Peer !== 'undefined') return Promise.resolve(true);
+        if (inflight) return inflight;
+        inflight = new Promise(function (resolve) {
+          var idx = 0;
+          function tryNext() {
+            if (typeof window.Peer !== 'undefined') { inflight = null; resolve(true); return; }
+            if (idx >= CDNS.length) { inflight = null; resolve(false); return; }
+            var src = CDNS[idx++];
+            var done = false;
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            var t = setTimeout(function () {
+              if (done) return;
+              done = true;
+              try { s.remove(); } catch (e) {}
+              tryNext();
+            }, 8000);
+            s.onload = function () {
+              if (done) return;
+              done = true;
+              clearTimeout(t);
+              if (typeof window.Peer !== 'undefined') { inflight = null; resolve(true); }
+              else tryNext();
+            };
+            s.onerror = function () {
+              if (done) return;
+              done = true;
+              clearTimeout(t);
+              try { s.remove(); } catch (e) {}
+              tryNext();
+            };
+            document.head.appendChild(s);
+          }
+          tryNext();
         });
-      });
-    });
+        return inflight;
+      };
+      window.__peerLoadPromise = window.__loadPeerLib();
+    })();
   </script>
   <script>
     (function () {

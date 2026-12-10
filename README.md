@@ -1,8 +1,8 @@
-# CHƠI ĐÊ — Chơi game đê (v17.0.0)
+# CHƠI ĐÊ — Chơi game đê (v17.1.0)
 
 Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build), hỗ trợ **Ghép trận ngẫu nhiên P2P**, **1–4 người chơi**, **đấu AI** và **tạo phòng mã 6 ký tự kèm Chat & Gọi thoại**.
 
-## Điểm mới ở v17.0.0
+## Điểm mới ở v17.1.0
 - **Ghép trận ngẫu nhiên P2P (Serverless — chạy thẳng trên GitHub Pages):**
   - Bấm vào thẻ game (hoặc mục *Vừa chơi gần đây*) sẽ vào ngay hàng chờ ghép đối thủ trực tuyến cho trò đó (3 nút **Đấu máy / 1 máy / 2 máy** trên thẻ vẫn giữ nguyên để chọn trực tiếp).
   - Bấm **🎲 Chơi Ngẫu Nhiên** ở trang chủ cũng vào hàng chờ ghép trận và **tự động ghép chéo** với người đang chờ một trò chơi cụ thể (hoặc ghép với người Chơi Ngẫu Nhiên khác rồi bốc 1 trong 46 game).
@@ -10,3 +10,9 @@ Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần bui
 - **Hoàn thiện tối ưu Mobile cho đủ 46/46 game:**
   - Bổ sung đầy đủ cụm phím cảm ứng 2 người ở chế độ **1 máy** cho **Đấu Tăng**, **Rắn Ánh Sáng (Tron)**, **Đấu Sumo** và **Xếp Gạch Đối Kháng**.
   - Sửa bóng mờ xếp tàu cảm ứng trên **Hải Chiến** và khóa `touch-action: none` trên toàn bộ phím cảm ứng.
+
+## Nâng cấp Đường Truyền P2P & Chống Mất Phòng (v17.1.0)
+- **Không còn mất phòng khi ra ngoài gửi link trên iPhone/Android:** Tự động nối lại WebSocket tín hiệu (`peer.reconnect()`) và tự giành lại **đúng mã phòng 6 ký tự cũ** ngay khi quay lại tab; lưu phòng chờ vào `sessionStorage` phòng trường hợp iOS Safari tải lại trang; giữ sáng màn hình bằng Wake Lock khi đang chờ phòng hoặc trong trận.
+- **Nút 📤 Gửi link cho bạn bè (Native Share Sheet):** Gửi trực tiếp sang Zalo/Messenger ngay trong Safari mà không bị đóng kết nối nền.
+- **Khắc phục lỗi bạn bè không vào được phòng (4G/5G ↔ Wi-Fi):** Bổ sung đầy đủ máy chủ **TURN Relay (UDP/TCP/TLS cổng 80 & 443)** song song STUN để xuyên NAT nhà mạng; phía Khách tự động thử kết nối lại tới **10 lần trong 30 giây** (nếu chủ phòng chưa kịp quay lại từ Zalo là tự khớp ngay khi chủ phòng mở lại tab) và tự thay kết nối mới nếu ICE bị treo.
+- **Ổn định xuyên suốt trận đấu:** Heartbeat `__ping`/`__pong` mỗi 3.5 giây, tự động nối lại trong 10 giây nếu mạng chập chờn giữa ván, báo rời phòng tức thì khi đối thủ chủ động thoát và dự phòng 3 CDN cho thư viện PeerJS.

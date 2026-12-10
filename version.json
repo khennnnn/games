@@ -1,4 +1,4 @@
 {
-  "version": "17.0.0",
-  "note": "CHƠI ĐÊ v17.0.0 — Ra mắt Ghép Trận Ngẫu Nhiên P2P không cần server: bấm vào game hoặc bấm Chơi Ngẫu Nhiên sẽ tự tìm đối thủ (hỗ trợ ghép chéo người chọn game riêng với người Chơi Ngẫu Nhiên), sau 30 giây tự hiện hỏi có muốn đấu AI hay tiếp tục chờ; hoàn thiện cụm phím cảm ứng 2 người trên Mobile cho Đấu Tăng, Rắn Ánh Sáng, Sumo, Xếp Gạch và Hải Chiến!"
+  "version": "17.1.0",
+  "note": "Tối ưu toàn diện đường truyền P2P & chống mất phòng trên iPhone/Android (v17.1.0): bổ sung máy chủ TURN xuyên NAT 4G/5G ↔ Wi-Fi, tự khôi phục đúng mã phòng cũ ngay khi quay lại từ Zalo/Messenger (kể cả khi Safari tải lại tab), thêm nút Gửi link trực tiếp qua Share Sheet không rời trình duyệt, tự động thử kết nối lại cho Khách trong 30 giây, nhịp tim heartbeat 3.5s & tự nối lại khi mạng chập chờn giữa trận!"
 }
