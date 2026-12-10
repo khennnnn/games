@@ -49,7 +49,15 @@
     tug: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9h13M5.5 6.5L2.5 9l3 2.5M12.5 6.5L15.5 9l-3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="2" fill="currentColor"/></svg>',
     uttt: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 2.2v13.6M11.2 2.2v13.6M2.2 6.8h13.6M2.2 11.2h13.6" stroke="currentColor" stroke-width="1.2" opacity="0.75"/></svg>',
     hex: '<svg viewBox="0 0 18 18" fill="none"><polygon points="9,2 15,5.5 15,12.5 9,16 3,12.5 3,5.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
-    whack: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    whack: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    snake: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 13.5h5.5a2.5 2.5 0 0 0 0-5h-1a2.5 2.5 0 0 1 0-5H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="3.5" r="1.5" fill="currentColor"/></svg>',
+    penalty: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.3" stroke="currentColor" stroke-width="1.5"/><polygon points="9,5.5 11.8,7.6 10.7,11 7.3,11 6.2,7.6" fill="currentColor"/></svg>',
+    flappy: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 10.5c1.5-4 5.5-5.5 9.5-3.5l2.5 1.5-2.5 1.5c-1.5 2.5-5 3.5-9.5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10.5" cy="8.2" r="1" fill="currentColor"/></svg>',
+    nim: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="4" r="1.6" fill="currentColor"/><circle cx="6.2" cy="9" r="1.6" fill="currentColor"/><circle cx="11.8" cy="9" r="1.6" fill="currentColor"/><circle cx="4" cy="14" r="1.6" fill="currentColor"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>',
+    mancala: '<svg viewBox="0 0 18 18" fill="none"><rect x="1.8" y="4.5" width="14.4" height="9" rx="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="9" cy="7.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="10.5" r="1.1" fill="currentColor"/></svg>',
+    mathduel: '<svg viewBox="0 0 18 18" fill="none"><path d="M4 6h4M6 4v4M10.5 6h3.5M4.5 13.5l3-3m0 3l-3-3M10.5 11.2h3.5M10.5 13.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    colorrush: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6.2" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="6.2" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/></svg>',
+    rps: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 4-2.1 6.5H5.6L3.5 6.5 9 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.8" fill="currentColor"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -58,7 +66,7 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 22 diverse games across Action, Strategy, Puzzle & Reflex.
+  /* 30 diverse games across Action, Strategy, Puzzle & Reflex.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
@@ -302,6 +310,94 @@
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
       desc: 'Chạm siêu tốc mục tiêu bật sáng trong 35 giây: ăn ⚡ (+1), săn 💎 (+3), tránh 💣 (-2) — cực cuốn khi chơi điện thoại.'
+    },
+    {
+      id: 'snake',
+      title: 'Rắn Săn Mồi Đấu Trường',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#22c55e',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: '2 con rắn neon tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 60 giây, né tường & cắt đầu đối thủ cực cuốn.'
+    },
+    {
+      id: 'penalty',
+      title: 'Sút Luân Lưu Neon',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#10b981',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đấu trí 5 lượt sút luân lưu (kèm đá Sudden Death): chọn 1 trong 5 góc sút hiểm hóc hoặc bay người cản phá ngoạn mục.'
+    },
+    {
+      id: 'flappy',
+      title: 'Bay Vượt Cột Song Đấu',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#38bdf8',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: '2 phi thuyền neon cùng lách qua khe cột laser tăng tốc dần — chạm 2 nửa màn hình trên điện thoại, chạm 3 điểm thắng.'
+    },
+    {
+      id: 'nim',
+      title: 'Bốc Đá Chiến Thuật',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#f59e0b',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Trò chơi toán học kinh điển 4 hàng đá (1–3–5–7): bốc bao nhiêu viên tùy thích trên 1 hàng, đổi nhanh luật Thường / Misère.'
+    },
+    {
+      id: 'mancala',
+      title: 'Rải Sỏi Kalah',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#fb923c',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bàn cờ Mancala 6×2 quốc tế: rải sỏi rơi đúng Kho để đi tiếp lượt, rơi hố trống để cướp sạch sỏi hố đối diện.'
+    },
+    {
+      id: 'mathduel',
+      title: 'Tính Nhẩm Tốc Độ',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
+      accent: '#6366f1',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'So tài tính nhẩm (+, −, ×) siêu tốc chạm 7 điểm thắng — chia 2 bàn bấm riêng trên 1 máy hoặc đua cùng AI 3 cấp độ.'
+    },
+    {
+      id: 'colorrush',
+      title: 'Đấu Trí Màu Sắc',
+      category: 'puzzle',
+      categoryLabel: 'Phản xạ',
+      accent: '#ec4899',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Thử thách "lừa não" Stroop cực vui: phân biệt nhanh MÀU MỰC và NGHĨA CỦA CHỮ dưới áp lực tốc độ.'
+    },
+    {
+      id: 'rps',
+      title: 'Oẳn Tù Tì 5 Nguyên Tố',
+      category: 'puzzle',
+      categoryLabel: 'Phản xạ',
+      accent: '#a855f7',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Búa – Bao – Kéo – Thằn Lằn – Sấm Sét (hoặc chuyển nhanh về 3 món cổ điển): chọn kín đồng thời trên 2 máy cực công bằng.'
     }
   ];
 
@@ -1026,6 +1122,114 @@
           '<polygon points="285,119 301,137 285,155 269,137" fill="#38bdf8"/>' +
           '<circle cx="129" cy="209" r="13" fill="#f43f5e"/>' +
           '<path d="M366 191L351 211H363L358 227L375 207H363L366 191Z" fill="#fde047"/>' +
+        '</svg>'
+      );
+    },
+    snake: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#07101d"/>' +
+          '<g stroke="#132238" stroke-width="1"><path d="M40 0V270M80 0V270M120 0V270M160 0V270M200 0V270M240 0V270M280 0V270M320 0V270M360 0V270M400 0V270M440 0V270M0 45H480M0 90H480M0 135H480M0 180H480M0 225H480"/></g>' +
+          '<path d="M72 200H152V120H216" stroke="#ea580c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="216" cy="120" r="13" fill="#fdba74"/><circle cx="220" cy="116" r="2.5" fill="#0f172a"/><circle cx="220" cy="124" r="2.5" fill="#0f172a"/>' +
+          '<path d="M408 72H328V160H268" stroke="#0284c7" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="268" cy="160" r="13" fill="#7dd3fc"/><circle cx="264" cy="156" r="2.5" fill="#0f172a"/><circle cx="264" cy="164" r="2.5" fill="#0f172a"/>' +
+          '<polygon points="240,68 256,84 240,100 224,84" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>' +
+          '<circle cx="152" cy="68" r="12" fill="#fb7185"/><circle cx="348" cy="206" r="12" fill="#fb7185"/>' +
+        '</svg>'
+      );
+    },
+    penalty: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#071324"/>' +
+          '<rect x="0" y="182" width="480" height="88" fill="#093625"/>' +
+          '<path d="M108 182V46H372V182" stroke="#f8fafc" stroke-width="6" stroke-linejoin="round"/>' +
+          '<g stroke="#94a3b8" stroke-opacity="0.25" stroke-width="1.5"><path d="M148 46V182M188 46V182M228 46V182M268 46V182M308 46V182M348 46V182M108 80H372M108 114H372M108 148H372"/></g>' +
+          '<g transform="translate(278,132) rotate(26)"><rect x="-14" y="-22" width="28" height="44" rx="8" fill="#0ea5e9"/><circle cx="0" cy="-30" r="10" fill="#fde68a"/><circle cx="-22" cy="-12" r="7" fill="#fff"/><circle cx="22" cy="-12" r="7" fill="#fff"/></g>' +
+          '<path d="M240 232Q188 158 148 82" stroke="#fde047" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>' +
+          '<circle cx="148" cy="82" r="15" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><circle cx="148" cy="82" r="5" fill="#0f172a"/>' +
+        '</svg>'
+      );
+    },
+    flappy: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#081124"/>' +
+          '<g fill="#142442" stroke="#34d399" stroke-width="3">' +
+            '<rect x="214" y="-4" width="48" height="88"/><rect x="214" y="178" width="48" height="96"/>' +
+            '<rect x="356" y="-4" width="48" height="128"/><rect x="356" y="218" width="48" height="56"/>' +
+          '</g>' +
+          '<circle cx="136" cy="116" r="20" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/><circle cx="143" cy="111" r="5" fill="#fff"/><circle cx="145" cy="111" r="2.3" fill="#0f172a"/><polygon points="154,114 166,118 154,122" fill="#fde047"/>' +
+          '<circle cx="176" cy="154" r="20" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><circle cx="183" cy="149" r="5" fill="#fff"/><circle cx="185" cy="149" r="2.3" fill="#0f172a"/><polygon points="194,152 206,156 194,160" fill="#fde047"/>' +
+        '</svg>'
+      );
+    },
+    nim: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#130f1e"/>' +
+          '<g fill="#f59e0b" stroke="#fef08a" stroke-width="2.5">' +
+            '<circle cx="240" cy="52" r="16"/>' +
+            '<circle cx="196" cy="106" r="16"/><circle cx="240" cy="106" r="16"/><circle cx="284" cy="106" r="16"/>' +
+            '<circle cx="152" cy="160" r="16"/><circle cx="196" cy="160" r="16"/><circle cx="240" cy="160" r="16"/><circle cx="284" cy="160" r="16" fill="#38bdf8" stroke="#e0f2fe"/><circle cx="328" cy="160" r="16" fill="#38bdf8" stroke="#e0f2fe"/>' +
+            '<circle cx="108" cy="214" r="16"/><circle cx="152" cy="214" r="16"/><circle cx="196" cy="214" r="16"/><circle cx="240" cy="214" r="16"/><circle cx="284" cy="214" r="16"/><circle cx="328" cy="214" r="16"/><circle cx="372" cy="214" r="16"/>' +
+          '</g>' +
+        '</svg>'
+      );
+    },
+    mancala: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#140d16"/>' +
+          '<rect x="30" y="56" width="420" height="158" rx="34" fill="#23172b" stroke="#fb923c" stroke-width="3"/>' +
+          '<rect x="46" y="74" width="48" height="122" rx="24" fill="#120b18" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<rect x="386" y="74" width="48" height="122" rx="24" fill="#120b18" stroke="#fb923c" stroke-width="2.5"/>' +
+          '<g fill="#120b18" stroke="#64748b" stroke-width="2">' +
+            '<circle cx="128" cy="104" r="20"/><circle cx="174" cy="104" r="20"/><circle cx="220" cy="104" r="20"/><circle cx="266" cy="104" r="20"/><circle cx="312" cy="104" r="20"/><circle cx="358" cy="104" r="20"/>' +
+            '<circle cx="128" cy="166" r="20"/><circle cx="174" cy="166" r="20"/><circle cx="220" cy="166" r="20"/><circle cx="266" cy="166" r="20"/><circle cx="312" cy="166" r="20"/><circle cx="358" cy="166" r="20"/>' +
+          '</g>' +
+          '<g fill="#38bdf8"><circle cx="124" cy="100" r="5"/><circle cx="133" cy="107" r="5"/><circle cx="218" cy="102" r="5"/><circle cx="310" cy="105" r="5"/><circle cx="70" cy="135" r="6"/></g>' +
+          '<g fill="#fb923c"><circle cx="174" cy="164" r="5"/><circle cx="264" cy="162" r="5"/><circle cx="272" cy="170" r="5"/><circle cx="356" cy="166" r="5"/><circle cx="410" cy="135" r="6"/></g>' +
+        '</svg>'
+      );
+    },
+    mathduel: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0c1026"/>' +
+          '<rect x="76" y="34" width="328" height="104" rx="20" fill="#131c3d" stroke="#818cf8" stroke-width="3"/>' +
+          '<text x="240" y="100" text-anchor="middle" fill="#f8fafc" font-size="44" font-weight="800" font-family="monospace">12 × 7 = ?</text>' +
+          '<rect x="76" y="160" width="154" height="68" rx="16" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>' +
+          '<text x="153" y="204" text-anchor="middle" fill="#fdba74" font-size="30" font-weight="800" font-family="monospace">84</text>' +
+          '<rect x="250" y="160" width="154" height="68" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<text x="327" y="204" text-anchor="middle" fill="#7dd3fc" font-size="30" font-weight="800" font-family="monospace">78</text>' +
+        '</svg>'
+      );
+    },
+    colorrush: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#120c20"/>' +
+          '<rect x="64" y="36" width="352" height="114" rx="22" fill="#17142e" stroke="#ec4899" stroke-width="2.8"/>' +
+          '<text x="240" y="114" text-anchor="middle" fill="#38bdf8" font-size="56" font-weight="900" font-family="sans-serif">ĐỎ</text>' +
+          '<circle cx="126" cy="204" r="24" fill="#f43f5e" stroke="#fff" stroke-width="2.5"/>' +
+          '<circle cx="202" cy="204" r="24" fill="#38bdf8" stroke="#fde047" stroke-width="4"/>' +
+          '<circle cx="278" cy="204" r="24" fill="#34d399" stroke="#fff" stroke-width="2.5"/>' +
+          '<circle cx="354" cy="204" r="24" fill="#facc15" stroke="#fff" stroke-width="2.5"/>' +
+        '</svg>'
+      );
+    },
+    rps: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#110b22"/>' +
+          '<circle cx="240" cy="135" r="84" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="8 6" stroke-opacity="0.6"/>' +
+          '<circle cx="240" cy="54" r="28" fill="#1e1538" stroke="#fb923c" stroke-width="3"/><text x="240" y="64" text-anchor="middle" font-size="26">✊</text>' +
+          '<circle cx="318" cy="112" r="28" fill="#1e1538" stroke="#38bdf8" stroke-width="3"/><text x="318" y="122" text-anchor="middle" font-size="26">✋</text>' +
+          '<circle cx="288" cy="200" r="28" fill="#1e1538" stroke="#f43f5e" stroke-width="3"/><text x="288" y="210" text-anchor="middle" font-size="26">✌️</text>' +
+          '<circle cx="192" cy="200" r="28" fill="#1e1538" stroke="#34d399" stroke-width="3"/><text x="192" y="210" text-anchor="middle" font-size="26">🦎</text>' +
+          '<circle cx="162" cy="112" r="28" fill="#1e1538" stroke="#fde047" stroke-width="3"/><text x="162" y="122" text-anchor="middle" font-size="26">⚡</text>' +
         '</svg>'
       );
     }

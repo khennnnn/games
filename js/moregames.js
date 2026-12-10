@@ -1552,14 +1552,14 @@
       startBtn.textContent = winner ? 'Đấu lại trận mới ▶' : 'Hiệp tiếp theo ▶';
     }
 
-    function startRound(delayMs, fromNet) {
+    function startRound(delayMs, fromNet, forceReset) {
       clearTimers();
       guestSent = false;
-      if (winner) { s1 = 0; s2 = 0; winner = 0; s1El.textContent = '0'; s2El.textContent = '0'; }
+      if (winner || forceReset) { s1 = 0; s2 = 0; winner = 0; s1El.textContent = '0'; s2El.textContent = '0'; }
       ms1El.textContent = '...'; ms2El.textContent = '...';
       var delay = typeof delayMs === 'number' ? delayMs : (1500 + Math.floor(Math.random() * 2400));
       if (!fromNet && mode === 'online' && isHost) {
-        DuoArena.Net.send({ type: 'rx_start', delay: delay });
+        DuoArena.Net.send({ type: 'rx_start', delay: delay, reset: !!forceReset });
       }
       setVisualState('wait', 'CHỜ ĐÈN XANH...');
       statusEl.textContent = 'Đừng bấm sớm — tập trung nhìn đèn!';
@@ -1673,7 +1673,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'rx_start') startRound(msg.delay, true);
+        if (msg.type === 'rx_start') startRound(msg.delay, true, !!msg.reset);
         else if (isHost && msg.type === 'rx_press') {
           if (phase !== 'wait' && phase !== 'go') return;
           if (msg.early || phase === 'wait') {
@@ -1697,7 +1697,7 @@
       s1El.textContent = '0'; s2El.textContent = '0';
       ms1El.textContent = '—'; ms2El.textContent = '—';
       setVisualState('idle', 'Nhấn Bắt đầu hiệp');
-      if (mode !== 'online' || isHost) startRound(null, false);
+      if (mode !== 'online' || isHost) startRound(null, false, true);
     }
 
     setVisualState('idle', mode === 'online' && isGuest ? 'Đang chờ chủ phòng bắt đầu...' : 'Nhấn Bắt đầu hiệp');
@@ -1838,11 +1838,14 @@
       ch1 = Math.max(0, ch1 - 12 * dt);
       ch2 = Math.max(0, ch2 - 12 * dt);
 
+      var scoredNow = false;
       if (rope <= -100) {
+        scoredNow = true;
         s1++; s1El.textContent = String(s1); DuoArena.SFX.goal();
         if (s1 >= WIN_SCORE) { winner = 1; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('🔥 Cam (P1) vô địch Kéo Co!'); }
         else { DuoArena.toast('🔥 Cam thắng hiệp này!'); resetRound(); }
       } else if (rope >= 100) {
+        scoredNow = true;
         s2++; s2El.textContent = String(s2); DuoArena.SFX.goal();
         if (s2 >= WIN_SCORE) { winner = 2; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ' vô địch Kéo Co!'); }
         else { DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh') + ' thắng hiệp này!'); resetRound(); }
@@ -1852,7 +1855,7 @@
 
       if (isHost) {
         netAcc += dt;
-        if (netAcc >= 0.03) {
+        if (scoredNow || netAcc >= 0.03) {
           netAcc = 0;
           DuoArena.Net.send({ type: 'tg_st', r: Math.round(rope), c1: Math.round(ch1), c2: Math.round(ch2), s1: s1, s2: s2, win: winner, lk: roundLock > 0 ? 1 : 0 });
         }
@@ -2669,6 +2672,7 @@
         if (msg.type === 'wh_start') startMatch(false);
         else if (isHost && msg.type === 'wh_hit') handleHit(2, msg.idx, true);
         else if (isGuest && msg.type === 'wh_st') {
+          if (!running && !finished) running = true;
           holes1 = msg.h || holes1;
           s1 = msg.s1; s2 = msg.s2;
           s1El.textContent = String(s1); s2El.textContent = String(s2);

@@ -3,14 +3,16 @@
 
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
-  var INITIAL_VISIBLE = 6;
-  var STEP_VISIBLE = 6;
+  var INITIAL_VISIBLE = 9;
+  var STEP_VISIBLE = 9;
   var visibleCount = INITIAL_VISIBLE;
   var activeCategory = 'all';
+  var searchQuery = '';
   var currentGameId = null;
   var currentMode = null;
   var currentInstance = null;
   var pendingOnlineGameId = 'firewater';
+  var isHandlingPopstate = false;
 
   // DOM refs
   var hubView = document.getElementById('hub-view');
@@ -19,6 +21,8 @@
   var gamesGrid = document.getElementById('games-grid');
   var hubMoreWrap = document.getElementById('hub-more-wrap');
   var filtersEl = document.getElementById('hub-filters');
+  var hubSearchInput = document.getElementById('hub-search-input');
+  var hubSearchClear = document.getElementById('hub-search-clear');
   var quickJoinBox = document.getElementById('hub-quick-join');
   var quickRoomInput = document.getElementById('quick-room-input');
   var btnQuickJoin = document.getElementById('btn-quick-join');
@@ -47,22 +51,62 @@
   var btnCloseOnline = document.getElementById('btn-close-online');
   var keysModal = document.getElementById('keys-modal');
 
+  function normalizeVi(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .trim();
+  }
+
   function filteredGames() {
-    if (activeCategory === 'all') return DuoArena.GAMES;
-    return DuoArena.GAMES.filter(function (g) { return g.category === activeCategory; });
+    var base = activeCategory === 'all'
+      ? DuoArena.GAMES
+      : DuoArena.GAMES.filter(function (g) { return g.category === activeCategory; });
+    var q = normalizeVi(searchQuery);
+    if (!q) return base;
+    return base.filter(function (g) {
+      var hay = normalizeVi(g.title + ' ' + g.desc + ' ' + g.categoryLabel + ' ' + g.id);
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function buildCleanUrl(hash) {
+    try {
+      var base = window.location.href.split('#')[0];
+      if (window.location.protocol !== 'file:') {
+        var u = new URL(base);
+        u.searchParams.delete('room');
+        u.searchParams.delete('_');
+        u.searchParams.delete('v');
+        var qs = u.searchParams.toString();
+        base = u.pathname + (qs ? '?' + qs : '');
+      }
+      return hash ? (base + '#' + hash) : base;
+    } catch (e) {
+      return hash ? ('#' + hash) : '';
+    }
+  }
+
+  function pushNavState(stateObj, hash) {
+    if (isHandlingPopstate) return;
+    try {
+      window.history.pushState(stateObj, '', buildCleanUrl(hash));
+    } catch (e) {}
+  }
+
+  function replaceNavState(stateObj, hash) {
+    try {
+      window.history.replaceState(stateObj, '', buildCleanUrl(hash));
+    } catch (e) {}
   }
 
   function clearRoomUrl() {
     try {
-      var url = new URL(window.location.href);
-      if (url.searchParams.has('room') || url.searchParams.has('_') || url.searchParams.has('v')) {
-        url.searchParams.delete('room');
-        url.searchParams.delete('_');
-        url.searchParams.delete('v');
-        var qs = url.searchParams.toString();
-        var clean = url.pathname + (qs ? '?' + qs : '') + url.hash;
-        window.history.replaceState(null, '', clean);
-      }
+      var curState = window.history.state || { duoView: 'hub' };
+      var hash = currentGameId ? ('play-' + currentGameId) : '';
+      replaceNavState(curState, hash);
     } catch (e) {}
   }
 
@@ -85,8 +129,19 @@
 
   function renderHub() {
     var list = filteredGames();
-    var shown = list.slice(0, visibleCount);
+    var isSearching = !!normalizeVi(searchQuery);
+    var shown = isSearching ? list : list.slice(0, visibleCount);
     gamesGrid.innerHTML = '';
+
+    if (shown.length === 0) {
+      gamesGrid.innerHTML =
+        '<div class="hub-empty">' +
+          '<strong>Không tìm thấy trò chơi phù hợp</strong>' +
+          '<span>Thử từ khóa khác hoặc bấm nút xóa để xem đủ ' + DuoArena.GAMES.length + ' trò chơi.</span>' +
+        '</div>';
+      if (hubMoreWrap) { hubMoreWrap.classList.add('hidden'); hubMoreWrap.innerHTML = ''; }
+      return;
+    }
 
     shown.forEach(function (g, idx) {
       var card = document.createElement('article');
@@ -138,7 +193,7 @@
 
     if (hubMoreWrap) {
       var remaining = list.length - shown.length;
-      if (list.length <= INITIAL_VISIBLE) {
+      if (isSearching || list.length <= INITIAL_VISIBLE) {
         hubMoreWrap.classList.add('hidden');
         hubMoreWrap.innerHTML = '';
       } else {
@@ -191,8 +246,7 @@
     }
   }
 
-  function showHub() {
-    clearRoomUrl();
+  function showHub(fromPop) {
     if (DuoArena.Comms) DuoArena.Comms.closeSession();
     destroyCurrentGame(false);
     currentGameId = null; currentMode = null;
@@ -203,6 +257,18 @@
     ingameBar.classList.add('hidden');
     btnIngameRestart.classList.add('hidden');
     renderHub();
+    if (!fromPop) {
+      replaceNavState({ duoView: 'hub' }, '');
+    }
+  }
+
+  function navigateToHub() {
+    var st = window.history.state;
+    if (st && (st.duoView === 'game' || st.duoView === 'modal')) {
+      window.history.back();
+      return;
+    }
+    showHub(false);
   }
 
   function renderIngameModeSwitch(meta, activeMode) {
@@ -221,11 +287,18 @@
     });
   }
 
-  function startMountedGame(gameId, mode, netMeta) {
+  function startMountedGame(gameId, mode, netMeta, navOpts) {
     var meta = DuoArena.getGameMeta(gameId);
+    var wasInGame = !!currentGameId;
     destroyCurrentGame(mode === 'online');
 
     currentGameId = meta.id; currentMode = mode;
+    var nav = navOpts || {};
+    var nextState = { duoView: 'game', gameId: meta.id, mode: mode };
+    if (!nav.fromPop) {
+      if (nav.replaceHistory || wasInGame) replaceNavState(nextState, 'play-' + meta.id);
+      else pushNavState(nextState, 'play-' + meta.id);
+    }
     document.body.classList.add('in-game');
     hubView.classList.add('hidden');
     stageView.classList.remove('hidden');
@@ -246,7 +319,6 @@
         if (DuoArena.Comms) DuoArena.Comms.closeSession();
       });
     } else {
-      clearRoomUrl();
       if (DuoArena.Comms) DuoArena.Comms.closeSession();
     }
 
@@ -272,7 +344,15 @@
       tug: DuoArena.createTugGame,
       uttt: DuoArena.createUltimateTTTGame,
       hex: DuoArena.createHexGame,
-      whack: DuoArena.createWhackGame
+      whack: DuoArena.createWhackGame,
+      snake: DuoArena.createSnakeGame,
+      penalty: DuoArena.createPenaltyGame,
+      flappy: DuoArena.createFlappyGame,
+      nim: DuoArena.createNimGame,
+      mancala: DuoArena.createMancalaGame,
+      mathduel: DuoArena.createMathDuelGame,
+      colorrush: DuoArena.createColorRushGame,
+      rps: DuoArena.createRpsGame
     };
     if (factories[meta.id]) currentInstance = factories[meta.id](stageContainer, opts);
   }
@@ -301,6 +381,7 @@
 
   function openOnlineModal(gameId, prefillCode) {
     pendingOnlineGameId = gameId || 'firewater';
+    var alreadyOpen = !onlineModal.classList.contains('hidden');
     if (gameId) {
       var meta = DuoArena.getGameMeta(pendingOnlineGameId);
       onlineGameTag.textContent = '2 MÁY (ONLINE) · ' + meta.title.toUpperCase();
@@ -312,14 +393,36 @@
     resetOnlineModalUI();
     guestRoomInput.value = DuoArena.cleanCode(prefillCode || '');
     onlineModal.classList.remove('hidden');
+    if (!alreadyOpen) {
+      pushNavState({ duoView: 'modal', modal: 'online' }, 'modal-online');
+    }
     if (prefillCode && prefillCode.length === 6) triggerGuestJoin();
   }
 
-  function closeOnlineModal(cancelPending) {
+  function closeOnlineModal(cancelPending, fromPop) {
+    if (!fromPop && window.history.state && window.history.state.duoView === 'modal' && window.history.state.modal === 'online') {
+      if (cancelPending && !DuoArena.Net.connected) DuoArena.Net.disconnect(true);
+      onlineModal.classList.add('hidden');
+      window.history.back();
+      return;
+    }
     onlineModal.classList.add('hidden');
     if (cancelPending && !DuoArena.Net.connected) {
       DuoArena.Net.disconnect(true);
-      clearRoomUrl();
+    }
+  }
+
+  function openKeysModal() {
+    if (!keysModal.classList.contains('hidden')) return;
+    keysModal.classList.remove('hidden');
+    pushNavState({ duoView: 'modal', modal: 'keys' }, 'modal-keys');
+  }
+
+  function closeKeysModal(fromPop) {
+    if (keysModal.classList.contains('hidden')) return;
+    keysModal.classList.add('hidden');
+    if (!fromPop && window.history.state && window.history.state.duoView === 'modal' && window.history.state.modal === 'keys') {
+      window.history.back();
     }
   }
 
@@ -336,8 +439,8 @@
         hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang chờ người chơi thứ 2 nhập mã <strong>' + code + '</strong>...</span>';
       },
       onConnected: function (info) {
-        closeOnlineModal(false); DuoArena.SFX.win(); DuoArena.toast('Đã kết nối thành công! Vào trận ngay.');
-        startMountedGame(info.gameId, 'online', info);
+        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('Đã kết nối thành công! Vào trận ngay.');
+        startMountedGame(info.gameId, 'online', info, { replaceHistory: true });
       },
       onError: function (msg) {
         hostIdleView.classList.remove('hidden'); hostActiveView.classList.add('hidden');
@@ -361,8 +464,8 @@
     DuoArena.Net.joinRoom(code, pendingOnlineGameId, {
       onStatus: function (st) { guestStatusText.textContent = st; },
       onConnected: function (info) {
-        closeOnlineModal(false); DuoArena.SFX.win(); DuoArena.toast('Đã vào phòng ' + info.code + '!');
-        startMountedGame(info.gameId, 'online', info);
+        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('Đã vào phòng ' + info.code + '!');
+        startMountedGame(info.gameId, 'online', info, { replaceHistory: true });
       },
       onError: function (msg) { showOnlineError(msg); }
     });
@@ -395,8 +498,28 @@
     };
   });
 
-  document.getElementById('btn-brand-home').onclick = function () { DuoArena.SFX.click(); showHub(); };
-  document.getElementById('btn-back-hub').onclick = function () { DuoArena.SFX.click(); showHub(); };
+  if (hubSearchInput) {
+    hubSearchInput.addEventListener('input', function () {
+      searchQuery = hubSearchInput.value || '';
+      if (hubSearchClear) hubSearchClear.classList.toggle('hidden', !searchQuery.trim());
+      renderHub();
+    });
+  }
+  if (hubSearchClear) {
+    hubSearchClear.onclick = function () {
+      searchQuery = '';
+      if (hubSearchInput) { hubSearchInput.value = ''; hubSearchInput.focus(); }
+      hubSearchClear.classList.add('hidden');
+      renderHub();
+    };
+  }
+
+  document.getElementById('btn-brand-home').onclick = function () {
+    DuoArena.SFX.click();
+    if (currentGameId) navigateToHub();
+    else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  };
+  document.getElementById('btn-back-hub').onclick = function () { DuoArena.SFX.click(); navigateToHub(); };
   btnIngameRestart.onclick = function () {
     btnIngameRestart.blur();
     if (currentInstance && typeof currentInstance.restart === 'function') { DuoArena.SFX.click(); currentInstance.restart(); }
@@ -404,24 +527,49 @@
   document.getElementById('btn-sound').onclick = function () {
     var muted = DuoArena.SFX.toggleMute(); DuoArena.toast(muted ? 'Đã tắt âm thanh' : 'Đã bật âm thanh');
   };
-  document.getElementById('btn-keys').onclick = function () { keysModal.classList.toggle('hidden'); };
-  document.getElementById('btn-close-keys').onclick = function () { keysModal.classList.add('hidden'); };
+  document.getElementById('btn-keys').onclick = function () {
+    if (keysModal.classList.contains('hidden')) openKeysModal();
+    else closeKeysModal(false);
+  };
+  document.getElementById('btn-close-keys').onclick = function () { closeKeysModal(false); };
   document.getElementById('btn-fullscreen').onclick = function () {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
     else document.exitFullscreen().catch(function () {});
   };
 
-  onlineModal.addEventListener('click', function (e) { if (e.target === onlineModal) closeOnlineModal(true); });
-  keysModal.addEventListener('click', function (e) { if (e.target === keysModal) keysModal.classList.add('hidden'); });
+  onlineModal.addEventListener('click', function (e) { if (e.target === onlineModal) closeOnlineModal(true, false); });
+  keysModal.addEventListener('click', function (e) { if (e.target === keysModal) closeKeysModal(false); });
+
+  window.addEventListener('popstate', function (e) {
+    isHandlingPopstate = true;
+    var st = e.state;
+    // Close any open modal when navigating back
+    if (!onlineModal.classList.contains('hidden')) {
+      closeOnlineModal(true, true);
+    }
+    if (!keysModal.classList.contains('hidden')) {
+      closeKeysModal(true);
+    }
+    if (!st || st.duoView === 'hub') {
+      if (currentGameId) showHub(true);
+    } else if (st.duoView === 'game' && st.gameId) {
+      if (currentGameId !== st.gameId) {
+        var meta = DuoArena.getGameMeta(st.gameId);
+        var safeMode = (st.mode && st.mode !== 'online' && meta.modes.indexOf(st.mode) !== -1) ? st.mode : meta.defaultMode;
+        startMountedGame(st.gameId, safeMode, null, { fromPop: true });
+      }
+    }
+    isHandlingPopstate = false;
+  });
 
   window.addEventListener('keydown', function (e) {
     var tag = document.activeElement && document.activeElement.tagName;
     var typing = tag === 'INPUT' || tag === 'TEXTAREA';
 
     if (e.key === 'Escape') {
-      if (!onlineModal.classList.contains('hidden')) { closeOnlineModal(true); return; }
-      if (!keysModal.classList.contains('hidden')) { keysModal.classList.add('hidden'); return; }
-      if (currentGameId) { showHub(); return; }
+      if (!onlineModal.classList.contains('hidden')) { closeOnlineModal(true, false); return; }
+      if (!keysModal.classList.contains('hidden')) { closeKeysModal(false); return; }
+      if (currentGameId) { navigateToHub(); return; }
     }
     if (typing) return;
     if (!onlineModal.classList.contains('hidden') || !keysModal.classList.contains('hidden')) return;
@@ -435,10 +583,14 @@
   });
 
   renderHub();
+  var initialRoomParam = '';
   try {
-    var roomParam = DuoArena.cleanCode(new URLSearchParams(window.location.search).get('room') || '');
-    if (roomParam.length === 6) openOnlineModal(null, roomParam);
+    initialRoomParam = DuoArena.cleanCode(new URLSearchParams(window.location.search).get('room') || '');
   } catch (e) {}
+  replaceNavState({ duoView: 'hub' }, '');
+  if (initialRoomParam.length === 6) {
+    openOnlineModal(null, initialRoomParam);
+  }
 
   /* =========================================================================
      ON-DEMAND UPDATE REMINDER (Hidden until a newer version is detected)

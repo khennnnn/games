@@ -343,7 +343,7 @@
       else { var l = clampP1(pt.x, pt.y); p1.tx = l.x; p1.ty = l.y; }
     }
 
-    function onPtrDown(e) { e.preventDefault(); canvas.setPointerCapture(e.pointerId); assignPointer(e, true); }
+    function onPtrDown(e) { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} assignPointer(e, true); }
     function onPtrMove(e) {
       if (e.pointerType === 'mouse' && mode !== 'local') assignPointer(e, false);
       else if (e.buttons || pointers.has(e.pointerId)) assignPointer(e, false);
