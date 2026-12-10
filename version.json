@@ -1,4 +1,4 @@
 {
-  "version": "17.4.1",
-  "note": "Rà soát từng dòng bản chốt (v17.4.1): sửa lỗi tự hủy Peer khi Khách nối lại giữa trận ở chế độ TURN, chuẩn hóa luân phiên song song/TURN (bỏ biểu thức dư), nâng cấp bộ bắt lỗi ICE qua cả sự kiện gốc PeerJS & RTCPeerConnection, và gộp gọn luồng mở kết nối onConnOpen!"
+  "version": "17.5.1",
+  "note": "Bản dọn dẹp hoàn hảo từng dòng (v17.5.1): gộp bỏ 2 bộ chọn CSS trùng lặp (sửa màu lỗ Cờ Bốn Hàng đúng chuẩn sáng), chuẩn hóa dòng trống & nhận xét đồng nhất toàn bộ 17 file, đồng bộ hướng dẫn cảm ứng cho Hải Chiến!"
 }
