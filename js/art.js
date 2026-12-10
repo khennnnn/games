@@ -11,70 +11,81 @@
     goldminer: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><linearGradient id="a_gm_bg" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#334155"/><stop offset="0.32" stop-color="#5c3a21"/><stop offset="1" stop-color="#23140b"/></linearGradient></defs>' +
-          '<rect width="480" height="270" fill="url(#a_gm_bg)"/>' +
-          '<rect x="0" y="76" width="480" height="10" fill="#78350f"/><rect x="0" y="76" width="480" height="3" fill="#b45309"/>' +
-          '<rect x="108" y="42" width="56" height="34" rx="6" fill="#292524" stroke="#f97316" stroke-width="3"/>' +
-          '<rect x="316" y="42" width="56" height="34" rx="6" fill="#292524" stroke="#38bdf8" stroke-width="3"/>' +
-          '<line x1="136" y1="76" x2="188" y2="178" stroke="#cbd5e1" stroke-width="3.5"/>' +
-          '<line x1="344" y1="76" x2="296" y2="162" stroke="#cbd5e1" stroke-width="3.5"/>' +
-          '<polygon points="188,162 214,178 206,210 174,212 162,186" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>' +
-          '<polygon points="296,144 314,162 296,184 278,162" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>' +
-          '<rect x="358" y="182" width="38" height="44" rx="5" fill="#dc2626" stroke="#1f2937" stroke-width="3"/>' +
-          '<rect x="358" y="198" width="38" height="12" fill="#fef08a"/>' +
-          '<circle cx="94" cy="204" r="24" fill="#64748b" stroke="#334155" stroke-width="3"/>' +
-          '<circle cx="242" cy="218" r="18" fill="#b45309" stroke="#fde68a" stroke-width="2.5"/>' +
+          '<defs>' +
+            '<linearGradient id="a_gm_sky" x1="0" y1="0" x2="0" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#1e1b4b"/><stop offset="0.55" stop-color="#c2410c"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>' +
+            '<linearGradient id="a_gm_soil" x1="0" y1="84" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#7c4720"/><stop offset="0.45" stop-color="#452410"/><stop offset="1" stop-color="#1c0d06"/></linearGradient>' +
+            '<radialGradient id="a_gm_gold" cx="0.35" cy="0.35" r="0.7"><stop stop-color="#fef9c3"/><stop offset="0.45" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient>' +
+          '</defs>' +
+          '<rect width="480" height="86" fill="url(#a_gm_sky)"/>' +
+          '<circle cx="240" cy="82" r="34" fill="#fde047" opacity="0.45"/>' +
+          '<rect y="84" width="480" height="186" fill="url(#a_gm_soil)"/>' +
+          '<rect y="78" width="480" height="12" fill="#451a03"/><rect y="76" width="480" height="3" fill="#cbd5e1"/>' +
+          '<rect x="94" y="42" width="68" height="36" rx="7" fill="#5c2808" stroke="#f97316" stroke-width="3"/>' +
+          '<circle cx="128" cy="34" r="10" fill="#fed7aa"/><path d="M116 32a12 12 0 0 1 24 0z" fill="#f97316"/><circle cx="128" cy="24" r="3.5" fill="#fef08a"/>' +
+          '<rect x="318" y="42" width="68" height="36" rx="7" fill="#5c2808" stroke="#38bdf8" stroke-width="3"/>' +
+          '<circle cx="352" cy="34" r="10" fill="#fed7aa"/><path d="M340 32a12 12 0 0 1 24 0z" fill="#38bdf8"/><circle cx="352" cy="24" r="3.5" fill="#fef08a"/>' +
+          '<line x1="128" y1="78" x2="188" y2="184" stroke="#e2e8f0" stroke-width="3.5" stroke-dasharray="6 4"/>' +
+          '<line x1="352" y1="78" x2="294" y2="162" stroke="#e2e8f0" stroke-width="3.5" stroke-dasharray="6 4"/>' +
+          '<polygon points="188,164 218,182 210,218 170,220 156,190" fill="url(#a_gm_gold)" stroke="#fef08a" stroke-width="3"/>' +
+          '<polygon points="294,142 316,162 294,188 272,162" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>' +
+          '<rect x="364" y="182" width="40" height="48" rx="6" fill="#dc2626" stroke="#1f2937" stroke-width="3"/>' +
+          '<rect x="364" y="198" width="40" height="14" fill="#fef08a"/>' +
+          '<text x="384" y="209" text-anchor="middle" fill="#7f1d1d" font-family="monospace" font-weight="900" font-size="11">TNT</text>' +
+          '<circle cx="88" cy="206" r="24" fill="#475569" stroke="#1e293b" stroke-width="3"/>' +
+          '<ellipse cx="242" cy="222" rx="20" ry="17" fill="#b45309" stroke="#fde68a" stroke-width="2.5"/>' +
+          '<text x="242" y="228" text-anchor="middle" fill="#fef08a" font-weight="900" font-size="18">?</text>' +
         '</svg>'
       );
     },
     overcooked: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#fef3c7"/>' +
-          '<rect x="0" y="0" width="480" height="58" fill="#1e293b"/>' +
-          '<rect x="24" y="10" width="124" height="38" rx="8" fill="#fffbeb"/><rect x="34" y="34" width="96" height="6" rx="3" fill="#22c55e"/>' +
-          '<rect x="164" y="10" width="124" height="38" rx="8" fill="#fffbeb"/><rect x="174" y="34" width="66" height="6" rx="3" fill="#f59e0b"/>' +
-          '<rect x="40" y="88" width="400" height="148" rx="18" fill="#f8fafc" stroke="#92400e" stroke-width="10"/>' +
-          '<circle cx="155" cy="162" r="34" fill="#f97316" stroke="#ffffff" stroke-width="4"/><circle cx="155" cy="146" r="18" fill="#fff7ed"/>' +
-          '<circle cx="325" cy="162" r="34" fill="#38bdf8" stroke="#ffffff" stroke-width="4"/><circle cx="325" cy="146" r="18" fill="#e0f2fe"/>' +
-          '<circle cx="240" cy="168" r="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>' +
-          '<rect x="216" y="150" width="48" height="16" rx="8" fill="#d97706"/>' +
-          '<rect x="214" y="166" width="52" height="9" rx="4" fill="#16a34a"/>' +
-          '<rect x="216" y="174" width="48" height="10" rx="5" fill="#7c2d12"/>' +
+          '<rect width="480" height="270" fill="#f5ead6"/>' +
+          '<rect x="0" y="0" width="480" height="62" fill="#0f172a"/>' +
+          '<rect x="20" y="10" width="128" height="42" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><rect x="30" y="38" width="102" height="6" rx="3" fill="#22c55e"/>' +
+          '<rect x="164" y="10" width="128" height="42" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><rect x="174" y="38" width="68" height="6" rx="3" fill="#f59e0b"/>' +
+          '<rect x="308" y="10" width="128" height="42" rx="9" fill="#fef2f2" stroke="#ef4444" stroke-width="2.5"/><rect x="318" y="38" width="32" height="6" rx="3" fill="#ef4444"/>' +
+          '<rect x="36" y="86" width="408" height="156" rx="20" fill="#faf6ef" stroke="#92400e" stroke-width="12"/>' +
+          '<circle cx="144" cy="168" r="34" fill="#f97316" stroke="#ffffff" stroke-width="4"/><circle cx="144" cy="164" r="20" fill="#fed7aa"/><circle cx="137" cy="162" r="3" fill="#0f172a"/><circle cx="151" cy="162" r="3" fill="#0f172a"/><circle cx="144" cy="136" r="17" fill="#fff7ed" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<circle cx="336" cy="168" r="34" fill="#38bdf8" stroke="#ffffff" stroke-width="4"/><circle cx="336" cy="164" r="20" fill="#fed7aa"/><circle cx="329" cy="162" r="3" fill="#0f172a"/><circle cx="343" cy="162" r="3" fill="#0f172a"/><circle cx="336" cy="136" r="17" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="2"/>' +
+          '<circle cx="240" cy="170" r="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>' +
+          '<ellipse cx="240" cy="182" rx="24" ry="10" fill="#d97706"/><ellipse cx="240" cy="174" rx="23" ry="9" fill="#5c2416"/><rect x="218" y="164" width="44" height="7" rx="3" fill="#facc15"/><ellipse cx="240" cy="162" rx="24" ry="8" fill="#22c55e"/><path d="M216 158a24 16 0 0 1 48 0z" fill="#f59e0b"/>' +
         '</svg>'
       );
     },
     bomberman: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#1e293b"/>' +
-          '<rect x="32" y="24" width="416" height="222" rx="14" fill="#263344" stroke="#475569" stroke-width="6"/>' +
-          '<rect x="84" y="64" width="52" height="52" rx="6" fill="#9a3412" stroke="#431407" stroke-width="3"/>' +
-          '<rect x="344" y="152" width="52" height="52" rx="6" fill="#9a3412" stroke="#431407" stroke-width="3"/>' +
-          '<rect x="190" y="112" width="100" height="46" rx="10" fill="#f97316" opacity="0.85"/>' +
-          '<rect x="217" y="64" width="46" height="142" rx="10" fill="#f97316" opacity="0.85"/>' +
-          '<rect x="228" y="84" width="24" height="102" rx="8" fill="#fef08a"/>' +
-          '<rect x="206" y="123" width="68" height="24" rx="8" fill="#fef08a"/>' +
-          '<circle cx="240" cy="135" r="26" fill="#0f172a" stroke="#ef4444" stroke-width="4"/>' +
-          '<circle cx="254" cy="112" r="7" fill="#fde047"/>' +
-          '<circle cx="110" cy="182" r="24" fill="#f97316" stroke="#fff" stroke-width="3"/>' +
-          '<circle cx="370" cy="92" r="24" fill="#38bdf8" stroke="#fff" stroke-width="3"/>' +
+          '<rect width="480" height="270" fill="#0f172a"/>' +
+          '<rect x="28" y="22" width="424" height="226" rx="16" fill="#212e40" stroke="#475569" stroke-width="6"/>' +
+          '<rect x="78" y="60" width="52" height="52" rx="7" fill="#c2410c" stroke="#431407" stroke-width="3"/>' +
+          '<rect x="350" y="154" width="52" height="52" rx="7" fill="#c2410c" stroke="#431407" stroke-width="3"/>' +
+          '<rect x="176" y="110" width="128" height="50" rx="14" fill="#ea580c" opacity="0.9"/>' +
+          '<rect x="215" y="54" width="50" height="162" rx="14" fill="#ea580c" opacity="0.9"/>' +
+          '<rect x="227" y="76" width="26" height="118" rx="9" fill="#fef08a"/>' +
+          '<rect x="198" y="122" width="84" height="26" rx="9" fill="#fef08a"/>' +
+          '<circle cx="240" cy="135" r="27" fill="#0f172a" stroke="#ef4444" stroke-width="4"/>' +
+          '<circle cx="256" cy="110" r="8" fill="#fef08a"/>' +
+          '<circle cx="108" cy="186" r="24" fill="#f97316" stroke="#fff" stroke-width="3"/><rect x="94" y="178" width="28" height="14" rx="6" fill="#0f172a"/><circle cx="102" cy="185" r="3" fill="#fff"/><circle cx="114" cy="185" r="3" fill="#fff"/>' +
+          '<circle cx="372" cy="88" r="24" fill="#38bdf8" stroke="#fff" stroke-width="3"/><rect x="358" y="80" width="28" height="14" rx="6" fill="#0f172a"/><circle cx="366" cy="87" r="3" fill="#fff"/><circle cx="378" cy="87" r="3" fill="#fff"/>' +
         '</svg>'
       );
     },
     granny: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#18181b"/>' +
-          '<circle cx="240" cy="135" r="115" fill="#7e22ce" fill-opacity="0.18"/>' +
-          '<rect x="184" y="28" width="112" height="156" rx="12" fill="#451a03" stroke="#d97706" stroke-width="4"/>' +
-          '<line x1="184" y1="78" x2="296" y2="96" stroke="#a16207" stroke-width="10"/>' +
-          '<line x1="184" y1="130" x2="296" y2="112" stroke="#a16207" stroke-width="10"/>' +
-          '<circle cx="240" cy="106" r="18" fill="#facc15" stroke="#713f12" stroke-width="3"/>' +
-          '<circle cx="112" cy="196" r="22" fill="#38bdf8" stroke="#fff" stroke-width="3"/>' +
-          '<circle cx="368" cy="196" r="22" fill="#f97316" stroke="#fff" stroke-width="3"/>' +
-          '<circle cx="240" cy="212" r="26" fill="#e2e8f0" stroke="#ef4444" stroke-width="4"/>' +
-          '<circle cx="231" cy="208" r="4" fill="#dc2626"/><circle cx="249" cy="208" r="4" fill="#dc2626"/>' +
+          '<defs><radialGradient id="a_gr_fl" cx="0.5" cy="0.5" r="0.65"><stop stop-color="#3b2618"/><stop offset="0.65" stop-color="#181210"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>' +
+          '<rect width="480" height="270" fill="url(#a_gr_fl)"/>' +
+          '<polygon points="0,0 165,42 165,228 0,270" fill="#2c221a" opacity="0.7"/>' +
+          '<polygon points="480,0 315,42 315,228 480,270" fill="#261d16" opacity="0.7"/>' +
+          '<rect x="176" y="28" width="128" height="184" rx="10" fill="#5c1e12" stroke="#b45309" stroke-width="4"/>' +
+          '<line x1="174" y1="84" x2="306" y2="104" stroke="#b45309" stroke-width="12"/>' +
+          '<line x1="174" y1="142" x2="306" y2="122" stroke="#b45309" stroke-width="12"/>' +
+          '<circle cx="240" cy="112" r="16" fill="#facc15" stroke="#713f12" stroke-width="3"/>' +
+          '<circle cx="240" cy="216" r="34" fill="#e2e8f0" stroke="#dc2626" stroke-width="4"/>' +
+          '<circle cx="228" cy="212" r="7" fill="#09090b"/><circle cx="252" cy="212" r="7" fill="#09090b"/>' +
+          '<circle cx="228" cy="212" r="3.5" fill="#ef4444"/><circle cx="252" cy="212" r="3.5" fill="#ef4444"/>' +
+          '<text x="240" y="24" text-anchor="middle" fill="#dc2626" font-family="serif" font-weight="900" font-size="16" letter-spacing="4">3D HORROR · DAY 1</text>' +
         '</svg>'
       );
     },
@@ -82,28 +93,32 @@
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
           '<rect width="480" height="270" fill="#fdf2f8"/>' +
-          '<rect x="0" y="0" width="480" height="68" fill="#4c1d95"/>' +
-          '<rect x="108" y="102" width="66" height="106" rx="14" fill="#b45309" stroke="#ffffff" stroke-width="5"/>' +
-          '<rect x="108" y="102" width="66" height="26" rx="10" fill="#fef3c7"/>' +
-          '<circle cx="128" cy="188" r="6" fill="#1c1917"/><circle cx="144" cy="192" r="6" fill="#1c1917"/><circle cx="158" cy="186" r="6" fill="#1c1917"/>' +
-          '<rect x="207" y="90" width="66" height="118" rx="14" fill="#16a34a" stroke="#ffffff" stroke-width="5"/>' +
-          '<rect x="207" y="90" width="66" height="28" rx="10" fill="#f8fafc"/>' +
-          '<rect x="306" y="102" width="66" height="106" rx="14" fill="#db2777" stroke="#ffffff" stroke-width="5"/>' +
-          '<rect x="306" y="102" width="66" height="26" rx="10" fill="#ffe4e6"/>' +
-          '<rect x="234" y="54" width="12" height="44" rx="6" fill="#f43f5e"/>' +
+          '<rect x="0" y="0" width="480" height="68" fill="#312e81"/>' +
+          '<polygon points="104,102 174,102 164,212 114,212" fill="#b45309" stroke="#ffffff" stroke-width="5"/>' +
+          '<ellipse cx="139" cy="108" rx="33" ry="11" fill="#fef3c7"/>' +
+          '<circle cx="128" cy="196" r="6" fill="#1c1917"/><circle cx="142" cy="200" r="6" fill="#1c1917"/><circle cx="154" cy="194" r="6" fill="#1c1917"/>' +
+          '<polygon points="205,88 275,88 265,212 215,212" fill="#16a34a" stroke="#ffffff" stroke-width="5"/>' +
+          '<ellipse cx="240" cy="96" rx="33" ry="12" fill="#ffffff"/>' +
+          '<rect x="234" y="48" width="12" height="48" rx="6" fill="#f43f5e"/>' +
+          '<polygon points="306,102 376,102 366,212 316,212" fill="#db2777" stroke="#ffffff" stroke-width="5"/>' +
+          '<ellipse cx="341" cy="108" rx="33" ry="11" fill="#ffe4e6"/>' +
         '</svg>'
       );
     },
     bubbleshooter: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0f172a"/>' +
-          '<circle cx="120" cy="64" r="26" fill="#ef4444"/><circle cx="174" cy="64" r="26" fill="#ef4444"/>' +
-          '<circle cx="228" cy="64" r="26" fill="#38bdf8"/><circle cx="282" cy="64" r="26" fill="#22c55e"/>' +
-          '<circle cx="336" cy="64" r="26" fill="#facc15"/><circle cx="147" cy="110" r="26" fill="#ef4444"/>' +
-          '<circle cx="201" cy="110" r="26" fill="#a855f7"/><circle cx="255" cy="110" r="26" fill="#38bdf8"/>' +
-          '<circle cx="309" cy="110" r="26" fill="#22c55e"/>' +
-          '<line x1="240" y1="230" x2="174" y2="128" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="8 8"/>' +
+          '<rect width="480" height="270" fill="#0b1120"/>' +
+          '<circle cx="120" cy="64" r="26" fill="#ef4444"/><circle cx="111" cy="55" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="174" cy="64" r="26" fill="#ef4444"/><circle cx="165" cy="55" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="228" cy="64" r="26" fill="#38bdf8"/><circle cx="219" cy="55" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="282" cy="64" r="26" fill="#22c55e"/><circle cx="273" cy="55" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="336" cy="64" r="26" fill="#facc15"/><circle cx="327" cy="55" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="147" cy="110" r="26" fill="#ef4444"/><circle cx="138" cy="101" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="201" cy="110" r="26" fill="#a855f7"/><circle cx="192" cy="101" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="255" cy="110" r="26" fill="#38bdf8"/><circle cx="246" cy="101" r="7" fill="#fff" opacity="0.55"/>' +
+          '<circle cx="309" cy="110" r="26" fill="#22c55e"/><circle cx="300" cy="101" r="7" fill="#fff" opacity="0.55"/>' +
+          '<line x1="240" y1="230" x2="174" y2="128" stroke="#ffffff" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="8 8"/>' +
           '<circle cx="240" cy="230" r="26" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>' +
         '</svg>'
       );

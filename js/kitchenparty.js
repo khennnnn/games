@@ -598,73 +598,110 @@
     }
 
     function draw() {
-      // Top Order Ticket Rail
+      // Top Order Ticket Rail (authentic Overcooked stainless rail)
       var railG = ctx.createLinearGradient(0, 0, 0, TOP_Y);
       railG.addColorStop(0, '#0f172a'); railG.addColorStop(1, '#1e293b');
       ctx.fillStyle = railG; ctx.fillRect(0, 0, W, TOP_Y);
-      ctx.fillStyle = '#475569'; ctx.fillRect(0, 4, W, 4);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(0, 4, W, 5);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, 4, W, 2);
 
       for (var o = 0; o < orders.length; o++) {
         var ord = orders[o];
         var ox = 14 + o * 182, oy = 10;
-        ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(ox, oy, 172, 74, 10); ctx.fill();
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.stroke();
+        var pct = Math.max(0, ord.t / ord.maxT);
+        var urgent = pct < 0.25 && Math.sin(animT * 14) > 0;
+        ctx.fillStyle = urgent ? '#fef2f2' : '#fffbeb';
+        ctx.beginPath(); ctx.roundRect(ox, oy, 172, 74, 10); ctx.fill();
+        ctx.strokeStyle = urgent ? '#ef4444' : '#d97706'; ctx.lineWidth = urgent ? 3 : 2; ctx.stroke();
+        // Ticket clip
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox + 72, oy - 4, 28, 7);
         ctx.fillStyle = '#1e293b'; ctx.font = '800 12px Plus Jakarta Sans, sans-serif';
         ctx.textAlign = 'left'; ctx.fillText(ord.name + ' ($' + ord.pay + ')', ox + 8, oy + 20);
         ctx.font = '18px sans-serif';
         ctx.fillText(ord.need.map(function (n) { return ICONS[n]; }).join(' '), ox + 8, oy + 46);
-        var pct = Math.max(0, ord.t / ord.maxT);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(ox + 8, oy + 60, 156, 7);
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(ox + 8, oy + 60, 156, 7, 4); ctx.fill();
         ctx.fillStyle = pct > 0.45 ? '#22c55e' : (pct > 0.22 ? '#f59e0b' : '#ef4444');
-        ctx.fillRect(ox + 8, oy + 60, 156 * pct, 7);
+        ctx.beginPath(); ctx.roundRect(ox + 8, oy + 60, Math.max(4, 156 * pct), 7, 4); ctx.fill();
       }
 
-      // Highlighted target tiles in front of chefs
       var hl1 = frontTile(p1), hl2 = frontTile(p2);
 
-      var ST_LABELS = { B: '🍞', M: '🥩', L: '🥬', T: '🍅', H: '🧀', K: '🔪', S: '🔥', P: '🍽️', D: '🛎️', X: '🗑️' };
-      var ST_TOP = { C: '#a16207', B: '#d97706', M: '#b91c1c', L: '#16a34a', T: '#dc2626', H: '#eab308', K: '#d4a373', S: '#475569', P: '#64748b', D: '#10b981', X: '#334155' };
-      var ST_SIDE = { C: '#713f12', B: '#92400e', M: '#7f1d1d', L: '#14532d', T: '#991b1b', H: '#a16207', K: '#92400e', S: '#1e293b', P: '#334155', D: '#047857', X: '#0f172a' };
+      var ST_LABELS = { B: '🍞', M: '🥩', L: '🥬', T: '🍅', H: '🧀', K: '', S: '', P: '🍽️', D: '', X: '🗑️' };
+      var ST_TOP = { C: '#b47429', B: '#d97706', M: '#b91c1c', L: '#16a34a', T: '#dc2626', H: '#eab308', K: '#d4a373', S: '#475569', P: '#64748b', D: '#1e293b', X: '#334155' };
+      var ST_SIDE = { C: '#713f12', B: '#92400e', M: '#7f1d1d', L: '#14532d', T: '#991b1b', H: '#a16207', K: '#92400e', S: '#1e293b', P: '#334155', D: '#0f172a', X: '#0f172a' };
 
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
           var x = c * TILE, y = TOP_Y + r * TILE;
           var st = LAYOUT[r][c];
           if (st === '.') {
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#f8fafc' : '#e2e8f0';
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#faf6ef' : '#ebe3d5';
             ctx.fillRect(x, y, TILE, TILE);
+            // Subtle ambient occlusion shadow below top counters
+            if (r > 0 && LAYOUT[r - 1][c] !== '.') {
+              ctx.fillStyle = 'rgba(0,0,0,0.12)';
+              ctx.fillRect(x, y, TILE, 8);
+            }
           } else {
-            // 2.5D Extruded Counter Block
-            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.fillStyle = 'rgba(0,0,0,0.24)';
             ctx.fillRect(x + 3, y + 6, TILE - 2, TILE - 2);
             ctx.fillStyle = ST_SIDE[st] || '#334155';
             ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 7); ctx.fill();
             ctx.fillStyle = ST_TOP[st] || '#64748b';
             ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 12, 6); ctx.fill();
+            // Wood crate slats for ingredient crates
+            if ('BMLTH'.indexOf(st) !== -1) {
+              ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(x + 4, y + 18); ctx.lineTo(x + TILE - 4, y + 18);
+              ctx.moveTo(x + 4, y + 36); ctx.lineTo(x + TILE - 4, y + 36);
+              ctx.stroke();
+            }
 
-            // Special Stove Burner rings
+            // Stove Burner + Cast-Iron Frying Pan!
             if (st === 'S') {
               ctx.fillStyle = '#0f172a';
-              ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 20, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 21, 0, Math.PI * 2); ctx.fill();
               var slS = counters[c + ',' + r];
-              ctx.strokeStyle = (slS && slS.item) ? (Math.sin(animT * 18) > 0 ? '#f97316' : '#facc15') : '#334155';
+              var hot = !!(slS && slS.item);
+              ctx.strokeStyle = hot ? (Math.sin(animT * 18) > 0 ? '#f97316' : '#facc15') : '#334155';
               ctx.lineWidth = 3; ctx.stroke();
+              // Pan handle
+              ctx.strokeStyle = '#334155'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(x + TILE / 2 + 14, y + TILE / 2 - 4); ctx.lineTo(x + TILE - 5, y + TILE / 2 + 10); ctx.stroke();
+              ctx.fillStyle = '#1e293b';
+              ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 15, 0, Math.PI * 2); ctx.fill();
             } else if (st === 'K') {
-              // Cutting board wood rectangle
-              ctx.fillStyle = '#fef3c7';
-              ctx.beginPath(); ctx.roundRect(x + 12, y + 10, TILE - 24, TILE - 28, 4); ctx.fill();
+              // Butcher-block cutting board + shiny cleaver knife
+              ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.roundRect(x + 10, y + 9, TILE - 20, TILE - 28, 4); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + TILE - 22, y + 13, 8, 16);
+              ctx.fillStyle = '#451a03'; ctx.fillRect(x + TILE - 20, y + 29, 4, 8);
+            } else if (st === 'D') {
+              // Animated Moving Conveyor Delivery Belt!
+              var beltOff = (animT * 28) % 14;
+              ctx.save();
+              ctx.beginPath(); ctx.roundRect(x + 4, y + 4, TILE - 8, TILE - 14, 5); ctx.clip();
+              ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 14);
+              ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+              for (var bx = x - 14 + beltOff; bx < x + TILE; bx += 14) {
+                ctx.beginPath(); ctx.moveTo(bx, y + 4); ctx.lineTo(bx, y + TILE - 10); ctx.stroke();
+              }
+              ctx.fillStyle = '#34d399'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('▶▶', x + TILE / 2, y + TILE / 2 - 3);
+              ctx.restore();
             }
 
             if (ST_LABELS[st]) {
-              ctx.globalAlpha = st === 'S' ? 0.3 : 0.6;
+              ctx.globalAlpha = 0.85;
               ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText(ST_LABELS[st], x + TILE / 2, y + TILE / 2 - 4);
               ctx.globalAlpha = 1;
             }
 
-            // Selection glow frame when chef faces this counter
+            // Crisp golden selection highlight frame
             if ((hl1 && hl1.c === c && hl1.r === r) || (hl2 && hl2.c === c && hl2.r === r)) {
-              ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+              ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
               ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
             }
 
@@ -685,29 +722,41 @@
         }
       }
 
-      // 2.5D Chefs with bobbing toque hat & directional hands
+      // Expressive Overcooked 2.5D Chefs with directional eyes, pleated toque & hands!
       [p1, p2].forEach(function (ch) {
         var bob = Math.sin(ch.walkT || 0) * 2.5;
         ctx.save(); ctx.translate(ch.x, ch.y);
-        // Drop shadow
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath(); ctx.ellipse(0, 18, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
         ctx.translate(0, -Math.abs(bob));
-        // Apron body
+        // Dash ring glow
+        if (ch.dashT > 0) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Chef apron body
         ctx.fillStyle = ch.col; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        // Puffy Chef Toque Hat
+        // Cute face + directional eyes
+        var ex = (ch.fx || 0) * 5, ey = (ch.fy || 0) * 4;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(ex * 0.5, -2 + ey * 0.4, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(ex * 0.8 - 4, -2 + ey * 0.6, 2.2, 0, Math.PI * 2);
+        ctx.arc(ex * 0.8 + 4, -2 + ey * 0.6, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Puffy pleated Chef Toque Hat
         ctx.fillStyle = ch.hat; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(-6, -12, 8, 0, Math.PI * 2); ctx.arc(6, -12, 8, 0, Math.PI * 2); ctx.arc(0, -16, 9, 0, Math.PI * 2);
+        ctx.arc(-6, -15, 7.5, 0, Math.PI * 2); ctx.arc(6, -15, 7.5, 0, Math.PI * 2); ctx.arc(0, -19, 9, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = '800 11px Plus Jakarta Sans, sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText(ch.id === 1 ? 'P1' : (ch.isBot ? 'AI' : 'P2'), 0, 12);
-        if (ch.hold) drawItemBadge(ch.fx * 22, ch.fy * 22, ch.hold);
+        ctx.fillStyle = '#fff'; ctx.font = '800 10px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(ch.id === 1 ? 'P1' : (ch.isBot ? 'AI' : 'P2'), 0, 14);
+        if (ch.hold) drawItemBadge(ch.fx * 23, ch.fy * 23, ch.hold);
         ctx.restore();
       });
 
-      // Active Steam / Smoke / Sparkle Particles!
       for (var p = 0; p < particles.length; p++) {
         var pt = particles[p];
         ctx.globalAlpha = Math.max(0, pt.life / pt.max);
@@ -1211,25 +1260,29 @@
     }
 
     function draw() {
-      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, TOP_Y);
+      var topG = ctx.createLinearGradient(0, 0, 0, TOP_Y);
+      topG.addColorStop(0, '#1e1b4b'); topG.addColorStop(1, '#312e81');
+      ctx.fillStyle = topG; ctx.fillRect(0, 0, W, TOP_Y);
       for (var i = 0; i < 4; i++) {
         var sx = (SEATS[i] + 0.5) * TILE;
         var cust = customers[i];
         if (!cust) {
           ctx.fillStyle = 'rgba(255,255,255,0.08)';
-          ctx.beginPath(); ctx.roundRect(sx - 54, 12, 108, 64, 12); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(sx - 56, 12, 112, 64, 12); ctx.fill();
           continue;
         }
         var bObj = BASES.find(function (b) { return b.id === cust.base; });
         var tIcons = cust.tops.map(function (id) { return TOPS.find(function (z) { return z.id === id; }).icon; }).join('');
         var pct = Math.max(0, cust.t / cust.maxT);
-        ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(sx - 60, 8, 120, 72, 12); ctx.fill();
-        ctx.strokeStyle = pct > 0.35 ? '#ec4899' : '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText((bObj ? bObj.icon : '') + ' ' + tIcons, sx, 34);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(sx - 50, 62, 100, 8);
+        var mood = pct > 0.5 ? '😊' : (pct > 0.25 ? '😰' : '😡');
+        ctx.fillStyle = pct < 0.25 ? '#fef2f2' : '#fffbeb';
+        ctx.beginPath(); ctx.roundRect(sx - 62, 8, 124, 72, 12); ctx.fill();
+        ctx.strokeStyle = pct > 0.35 ? '#ec4899' : '#ef4444'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(mood + ' ' + (bObj ? bObj.icon : '') + tIcons, sx, 34);
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(sx - 52, 60, 104, 8, 4); ctx.fill();
         ctx.fillStyle = pct > 0.45 ? '#22c55e' : (pct > 0.22 ? '#f59e0b' : '#ef4444');
-        ctx.fillRect(sx - 50, 62, 100 * pct, 8);
+        ctx.beginPath(); ctx.roundRect(sx - 52, 60, Math.max(4, 104 * pct), 8, 4); ctx.fill();
       }
 
       for (var r = 0; r < ROWS; r++) {
@@ -1238,6 +1291,7 @@
           if (!isWall(c, r)) {
             ctx.fillStyle = (r + c) % 2 === 0 ? '#fdf2f8' : '#fce7f3';
             ctx.fillRect(x, y, TILE, TILE);
+            if (r === 1) { ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(x, y, TILE, 7); }
           } else {
             ctx.fillStyle = '#3b0764';
             ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 6); ctx.fill();
@@ -1248,7 +1302,7 @@
       }
 
       for (var s = 0; s < 4; s++) {
-        ctx.fillStyle = '#db2777';
+        ctx.fillStyle = customers[s] ? '#ec4899' : '#9d174d';
         ctx.beginPath(); ctx.roundRect(SEATS[s] * TILE + 4, TOP_Y + 4, TILE - 8, TILE - 12, 6); ctx.fill();
         ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('🛎️', (SEATS[s] + 0.5) * TILE, TOP_Y + TILE / 2 - 3);
@@ -1267,6 +1321,11 @@
         ctx.font = '24px sans-serif'; ctx.fillText(bm.icon, bx + TILE / 2, by + TILE / 2 - 3);
         var ms = machines[bm.id];
         if (ms) {
+          // Animated pouring liquid stream while brewing!
+          if (!ms.cup.ready) {
+            ctx.strokeStyle = bm.col; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(bx + TILE / 2, by + 12); ctx.lineTo(bx + TILE / 2, by + TILE / 2 - 14); ctx.stroke();
+          }
           drawCup(bx + TILE / 2, by + TILE / 2 - 4, ms.cup);
           ctx.fillStyle = '#0f172a'; ctx.fillRect(bx + 8, by + 6, TILE - 16, 7);
           ctx.fillStyle = ms.cup.ready ? '#fde047' : '#38bdf8';
@@ -1296,8 +1355,17 @@
         ctx.translate(0, -Math.abs(bob));
         ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 11px Plus Jakarta Sans, sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText(st.id === 1 ? 'P1' : (st.isBot ? 'AI' : 'P2'), 0, 4);
+        // Cute barista face + directional eyes + visor cap
+        var ex = (st.fx || 0) * 4.5, ey = (st.fy || 0) * 3.5;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(ex * 0.5, -2 + ey * 0.4, 12.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(ex * 0.8 - 3.8, -2 + ey * 0.6, 2, 0, Math.PI * 2);
+        ctx.arc(ex * 0.8 + 3.8, -2 + ey * 0.6, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 10px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(st.id === 1 ? 'P1' : (st.isBot ? 'AI' : 'P2'), 0, 14);
         if (st.hold) drawCup(st.fx * 24, st.fy * 24, st.hold);
         ctx.restore();
       });
