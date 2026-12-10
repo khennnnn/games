@@ -1,14 +1,17 @@
-# DUO ARENA — Cổng 30 Game 2 Người & Đấu Máy (v11.0.0)
+# DUO ARENA — Cổng 40 Game 2–4 Người & 8 Thế Giới Đồ Họa (v13.0.0)
 
-Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), tối ưu mượt mà cho cả **Điện thoại (iOS/Android)** và **Máy tính**, tích hợp **Chat & Gọi thoại P2P**, **Tự động Random người đi trước hồi hộp**, **Hỗ trợ nút Back trình duyệt/điện thoại** và quản lý phiên bản tập trung tại **`version.json`**.
+Cổng game web tĩnh thuần HTML/CSS/JavaScript (không cần build), tối ưu mượt mà cho cả **Điện thoại (iOS/Android)** và **Máy tính**, tích hợp **4 giao diện Web (Sáng/Tối/Retro/Matcha)**, **8 Thế Giới Đồ Họa riêng biệt cho từng game**, **Chat & Gọi thoại P2P**, **Tự động Random lượt đi hồi hộp**, **Nút Back trình duyệt chuẩn SPA** và **Tương thích bộ gõ Tiếng Việt Unikey**.
 
-## 30 Trò Chơi Đa Dạng
-- **Hành động (10):** Khúc Côn Cầu Neon, Đấu Tăng Neon, Rắn Ánh Sáng (Tron), Bóng Chuyền Neon, Đấu Sumo Neon, Bóng Bàn Neon, Kéo Co Neon, Rắn Săn Mồi Đấu Trường, Sút Luân Lưu Neon, Bay Vượt Cột Song Đấu.
-- **Chiến thuật (11):** Hải Chiến (5 tàu SVG), Cờ Caro 15×15, Cờ Lật Othello, Cờ Đam 8×8, Ô Ăn Quan, Cờ Bốn Hàng, Cờ Gánh Việt Nam, Caro Siêu Cấp, Cờ Lục Giác Hex 9×9, Bốc Đá Chiến Thuật (Nim), Rải Sỏi Kalah (Mancala).
-- **Giải đố & Phản xạ (9):** Lửa & Nước (16 màn), Nối Ô Vuông (6×6 – 8×8), Lật Thẻ Song Đấu, Dò Mìn Song Đấu, Phản Xạ Siêu Tốc, Đập Mục Tiêu Neon, Tính Nhẩm Tốc Độ, Đấu Trí Màu Sắc (Stroop), Oẳn Tù Tì 5 Nguyên Tố.
-
-## Nâng cấp ở bản v11.0.0
-- **Sửa triệt để lỗi nút Back trình duyệt/điện thoại:** Tích hợp SPA History Router (`pushState` / `replaceState` / `popstate`) hoạt động trên cả `https://` lẫn `file://` — bấm Back khi đang chơi game sẽ quay về Trang chủ, bấm Back khi mở hộp thoại Phòng Online / Hướng dẫn sẽ đóng hộp thoại thay vì thoát khỏi web.
-- **Thêm 8 game mới (tổng 30 game):** Đầy đủ ảnh bìa SVG, biểu tượng riêng, đấu AI, 1 máy và 2 máy Online.
-- **Tìm kiếm nhanh tiếng Việt không dấu:** Lọc tức thì trong 30 trò chơi ngay trên trang chủ.
-- **Vá lỗi & tối ưu:** Đồng bộ điểm tức thì cho Kéo Co Online, reset điểm khi chơi lại giữa trận ở Phản Xạ Online, tự kích hoạt nhận chạm cho Khách ở Đập Mục Tiêu và bảo vệ `setPointerCapture` trên trình duyệt di động.
+## Đợt Đại Cải Cách Giao Diện (v13.0.0)
+- **4 Giao diện Toàn Web (Đổi tức thì, lưu bộ nhớ):**
+  1. **🌙 Midnight Glass** — Tối hiện đại, tinh tế.
+  2. **☀️ Daylight Paper** — Sáng tinh khôi, cực dễ nhìn ban ngày.
+  3. **🕹️ Retro Synth** — Tím hồng Arcade cá tính.
+  4. **🍵 Matcha Warm** — Xanh rêu & kem ấm kiểu Nhật êm mắt.
+- **8 Thế Giới Đồ Họa Độc Bản (40 game không còn na ná nhau):**
+  - **🪵 Gỗ Cổ Điển:** Caro 15×15 bàn gỗ sồi, Cờ Đam gỗ óc chó & thích, Ô Ăn Quan gỗ gụ & sỏi cuội, Cờ Gánh son mài vàng, Quoridor gỗ tuyết tùng, Bốc Đá Nim, Rải Sỏi Kalah.
+  - **🃏 Sòng Bài & Nỉ:** Othello nỉ xanh viền gỗ gụ, Bài UNO bàn nỉ + thẻ bầu dục 3D, Xí Ngầu Tham Lam bàn Casino, Cờ Cá Ngựa tabletop sáng, Lật Thẻ hoàng gia.
+  - **📓 Sổ Tay Kẻ Ô:** Nối Ô Vuông giấy vở ô ly & mực đỏ/xanh, Đoán Mã Bí Mật & Đấu Trường 2048 tông giấy sáng cổ điển.
+  - **🏟️ Sân Vận Động:** Khúc Côn Cầu sân băng NHL sáng lạnh, Bóng Bàn xanh dương Olympic, Bóng Chuyền bãi biển hoàng hôn, Sumo võ đài cát Dohyo truyền thống, Sút Luân Lưu sân cỏ đêm.
+  - **⚓ Tác Chiến · 🌿 Rừng & Đền Cổ · 🕹️ Thùng Arcade · ✨ Gameshow Pop:** Mỗi nhóm mang bản sắc màu sắc, chất liệu khung, địa hình và hiệu ứng riêng biệt.
+- **Tiện ích Hub 2.0:** Mục **Yêu thích ❤️**, **⚡ Vừa chơi gần đây**, nút **🎲 Chơi Ngẫu Nhiên** và tìm kiếm tiếng Việt không dấu.
