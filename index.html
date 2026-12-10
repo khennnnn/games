@@ -13,7 +13,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style id="boot-cloak">
-    html, body { margin: 0; background: #070b14; color: #f8fafc; }
+    html, body { margin: 0; background: #f5f7fb; color: #0f172a; }
+    html[data-theme="daylight"], html[data-theme="daylight"] body { background: #f5f7fb; color: #0f172a; }
+    html[data-theme="matcha"], html[data-theme="matcha"] body { background: #f3f1e7; color: #1f2e22; }
+    html[data-theme="midnight"], html[data-theme="midnight"] body { background: #0e1420; color: #f8fafc; }
+    html[data-theme="sunset"], html[data-theme="sunset"] body { background: #1d1522; color: #fdf2f8; }
     .hidden { display: none !important; }
     button {
       background: transparent;
@@ -26,21 +30,22 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     body { transition: opacity 0.16s ease; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=13.2.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=15.1.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
       try {
         var savedTheme = localStorage.getItem('duoarena_hub_theme');
-        if (savedTheme === 'daylight' || savedTheme === 'arcade' || savedTheme === 'matcha' || savedTheme === 'midnight') {
+        if (savedTheme === 'arcade') savedTheme = 'sunset';
+        if (savedTheme === 'daylight' || savedTheme === 'sunset' || savedTheme === 'matcha' || savedTheme === 'midnight') {
           document.documentElement.setAttribute('data-theme', savedTheme);
         } else {
-          document.documentElement.setAttribute('data-theme', 'midnight');
+          document.documentElement.setAttribute('data-theme', 'daylight');
         }
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'midnight');
+        document.documentElement.setAttribute('data-theme', 'daylight');
       }
-      var BAKED_VER = '13.2.0';
+      var BAKED_VER = '15.1.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -158,7 +163,7 @@
         </span>
         <span class="brand-text">
           <strong>CHƠI ĐÊ</strong>
-          <span>40 game giải trí</span>
+          <span>46 game giải trí</span>
         </span>
       </button>
 
@@ -204,6 +209,9 @@
           <span class="chat-unread-badge hidden" id="chat-unread-badge">0</span>
           <span class="call-live-dot hidden" id="call-live-dot" aria-hidden="true"></span>
         </button>
+        <button type="button" class="icon-btn hidden" id="btn-ingame-share" title="Sao chép link trò chơi này">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M8.5 11.5l3-3M7.2 14.3l-1.4 1.4a3 3 0 0 1-4.2-4.2l2.1-2.1a3 3 0 0 1 4.2 0M12.8 5.7l1.4-1.4a3 3 0 0 1 4.2 4.2l-2.1 2.1a3 3 0 0 1-4.2 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <button type="button" class="icon-btn hidden" id="btn-ingame-restart" title="Chơi lại (R)">
           <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -213,8 +221,8 @@
           <span class="update-dot" aria-hidden="true"></span>
         </button>
         <button type="button" class="theme-btn" id="btn-theme" title="Đổi phong cách giao diện Web (4 chủ đề)">
-          <span id="btn-theme-icon" aria-hidden="true">🌙</span>
-          <span id="btn-theme-label">Midnight</span>
+          <span id="btn-theme-icon" aria-hidden="true">☀️</span>
+          <span id="btn-theme-label">Sáng</span>
         </button>
         <button type="button" class="icon-btn" id="btn-sound" title="Bật/Tắt âm thanh (M)">
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-on"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -238,7 +246,7 @@
         <div class="hero-copy">
           <div class="hero-eyebrow">
             <span class="hero-pill-dot"></span>
-            <span>40 GAME · 1–4 NGƯỜI · ĐẤU AI &amp; ONLINE</span>
+            <span>46 GAME · 1–4 NGƯỜI · ĐẤU AI &amp; ONLINE</span>
           </div>
           <h1><span>CHƠI ĐÊ</span></h1>
           <p class="hero-desc">Chơi game đê</p>
@@ -248,14 +256,14 @@
             <span class="hero-act-ico">🎲</span>
             <span>
               <strong>Chơi Ngẫu Nhiên</strong>
-              <small>Bốc ngay 1 trong 40 game</small>
+              <small>Bốc ngay 1 trong 46 game</small>
             </span>
           </button>
           <button type="button" class="btn-hero-theme" id="btn-hero-theme">
             <span class="hero-act-ico" id="hero-theme-ico">🎨</span>
             <span>
               <strong>Đổi Giao Diện Web</strong>
-              <small id="hero-theme-name">Midnight Glass</small>
+              <small id="hero-theme-name">Sáng Tinh Khôi</small>
             </span>
           </button>
         </div>
@@ -268,7 +276,7 @@
       <div class="filter-pills" id="hub-filters">
         <button type="button" class="filter-pill active" data-cat="all">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          Tất cả <span>40</span>
+          Tất cả <span>46</span>
         </button>
         <button type="button" class="filter-pill" data-cat="fav" id="filter-pill-fav">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 15.2s-5.8-3.6-5.8-7.8A3.4 3.4 0 0 1 9 5.1a3.4 3.4 0 0 1 5.8 2.3c0 4.2-5.8 7.8-5.8 7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -276,15 +284,15 @@
         </button>
         <button type="button" class="filter-pill" data-cat="party">
           <svg viewBox="0 0 18 18" fill="none"><circle cx="6" cy="6.5" r="2.2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6.5" r="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.2-2 1.6-3.2 3.5-3.2 1.2 0 2.2.4 3 1.2.8-.8 1.8-1.2 3-1.2 1.9 0 3.3 1.2 3.5 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Nhóm 2–4P <span>5</span>
+          Nhóm 2–4P <span>8</span>
         </button>
         <button type="button" class="filter-pill" data-cat="action">
           <svg viewBox="0 0 18 18" fill="none"><path d="M10 2L4.5 10H9l-1 6 5.5-8H9l1-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Hành động <span>11</span>
+          Hành động <span>13</span>
         </button>
         <button type="button" class="filter-pill" data-cat="strategy">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 2.5v4.3c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V5L9 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Chiến thuật <span>13</span>
+          Chiến thuật <span>14</span>
         </button>
         <button type="button" class="filter-pill" data-cat="puzzle">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5L11 6.5l4.4.6-3.2 3.1.8 4.4L9 12.5 5 14.6l.8-4.4-3.2-3.1L7 6.5 9 2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -293,7 +301,7 @@
       </div>
       <div class="hub-search">
         <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8.2" cy="8.2" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M12.2 12.2L15.5 15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <input type="search" id="hub-search-input" class="hub-search-input" placeholder="Tìm nhanh trong 40 game..." autocomplete="off" spellcheck="false" aria-label="Tìm kiếm trò chơi" />
+        <input type="search" id="hub-search-input" class="hub-search-input" placeholder="Tìm nhanh trong 46 game..." autocomplete="off" spellcheck="false" aria-label="Tìm kiếm trò chơi" />
         <button type="button" id="hub-search-clear" class="hub-search-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
       </div>
     </section>
@@ -405,8 +413,8 @@
         <div class="keys-row"><span>Lửa &amp; Nước (1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
         <div class="keys-row"><span>Đấu Tăng &amp; Rắn Ánh Sáng (1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
         <div class="keys-row"><span>Bóng Chuyền, Sumo &amp; Bóng Bàn</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co Neon (1 máy)</span><span>P1: <kbd>A</kbd>/<kbd>Space</kbd> · P2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm 2 bên)</span></div>
-        <div class="keys-row"><span>Rắn Săn Mồi &amp; Bay Vượt Cột (1 máy)</span><span>P1: <kbd>WASD</kbd>/<kbd>Space</kbd> · P2: <kbd>Mũi tên</kbd>/<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co (1 máy)</span><span>Người chơi 1: <kbd>A</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm 2 bên)</span></div>
+        <div class="keys-row"><span>Rắn Săn Mồi &amp; Bay Vượt Cột (1 máy)</span><span>Người chơi 1: <kbd>WASD</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>Mũi tên</kbd>/<kbd>Enter</kbd></span></div>
       </div>
     </div>
   </div>
@@ -515,6 +523,7 @@
       /* Core + App boot immediately (~5.5x lighter); game modules load on-demand with hover prefetch */
       var files = [
         'js/core.js',
+        'js/art.js',
         'js/app.js'
       ];
       (window.__versionPromise || Promise.resolve('local')).then(function (ver) {

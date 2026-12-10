@@ -1,4 +1,4 @@
 {
-  "version": "13.2.0",
-  "note": "Đổi tên mới siêu gọn thành CHƠI ĐÊ — Chơi game đê, làm mới logo & rút gọn trang chủ tinh tế hơn!"
+  "version": "15.1.0",
+  "note": "Sửa triệt để hệ thống đường dẫn & deep-link (v15.1.0): mở trực tiếp #play-<ten-game> hoặc #play-<ten-game>/local vào thẳng game không về trang chủ, giữ nút Back mượt về trang chủ, cập nhật tiêu đề tab theo tên game, nâng cấp link mời phòng (?room=...&game=...) và thêm nút 1 chạm sao chép link trò chơi!"
 }

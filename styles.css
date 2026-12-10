@@ -2301,7 +2301,7 @@ kbd {
 }
 
 /* =========================================================================
-   CHƠI ĐÊ v13.2.0 — ĐẠI CẢI CÁCH GIAO DIỆN
+   CHƠI ĐÊ v15.0.0 — ĐỒNG BỘ HOÀN HẢO & 46 TRÒ CHƠI
    4 HUB THEMES · HERO 2.0 · CARD 2.0 · 8 GAME WORLDS · TACTILE BOARD SKINS
    ========================================================================= */
 
@@ -2499,6 +2499,7 @@ kbd {
 /* --- THEME 2: DAYLIGHT PAPER (Clean Bright Editorial UI) --- */
 html[data-theme="daylight"] {
   --bg: #f4f6fb;
+  background: #f4f6fb;
   --bg-elev: #ffffff;
   --bg-card: rgba(255, 255, 255, 0.94);
   --bg-card-hover: #ffffff;
@@ -2581,37 +2582,45 @@ html[data-theme="daylight"] body:not(.in-game) .btn-collapse-more { background: 
 html[data-theme="daylight"] body:not(.in-game) .hub-empty { background: #ffffff; }
 html[data-theme="daylight"] body:not(.in-game) .hub-empty strong { color: #0f172a; }
 
-/* --- THEME 3: RETRO SYNTHWAVE ARCADE --- */
-html[data-theme="arcade"] {
-  --bg: #120624;
-  --bg-elev: #1c0b36;
-  --bg-card: rgba(29, 12, 54, 0.84);
-  --bg-card-hover: rgba(42, 17, 78, 0.95);
-  --border: rgba(232, 121, 249, 0.24);
-  --border-strong: rgba(232, 121, 249, 0.45);
-  --text: #fdf4ff;
-  --text-soft: #d8b4fe;
-  --text-muted: #a855f7;
-  --accent: #f472b6;
+/* --- THEME 3: HOÀNG HÔN ẤM (SUNSET DUSK — ZERO HARSH NEON) --- */
+html[data-theme="sunset"] {
+  --bg: #1c1522;
+  background: #1c1522;
+  --bg-elev: #271d30;
+  --bg-card: rgba(39, 29, 48, 0.9);
+  --bg-card-hover: rgba(49, 37, 60, 0.96);
+  --border: rgba(251, 191, 36, 0.16);
+  --border-strong: rgba(251, 146, 60, 0.32);
+  --text: #fef3eb;
+  --text-soft: #d6c3c9;
+  --text-muted: #9e8a93;
+  --accent: #fb923c;
 }
-html[data-theme="arcade"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #ec4899, transparent 70%); opacity: 0.34; }
-html[data-theme="arcade"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #22d3ee, transparent 70%); opacity: 0.3; }
-html[data-theme="arcade"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #f59e0b, transparent 70%); opacity: 0.26; }
-html[data-theme="arcade"] body:not(.in-game) .bg-grid {
-  background-image:
-    linear-gradient(rgba(232, 121, 249, 0.11) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.11) 1px, transparent 1px);
-  background-size: 38px 38px;
+html[data-theme="sunset"] body:not(.in-game) { background: #1c1522; color: #fef3eb; }
+html[data-theme="sunset"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #f97316, transparent 70%); opacity: 0.2; }
+html[data-theme="sunset"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #e11d48, transparent 70%); opacity: 0.16; }
+html[data-theme="sunset"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #f59e0b, transparent 70%); opacity: 0.14; }
+html[data-theme="sunset"] body:not(.in-game) .bg-grid {
+  background-image: radial-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-html[data-theme="arcade"] body:not(.in-game) .topbar { background: rgba(18, 6, 36, 0.86); border-bottom-color: rgba(232, 121, 249, 0.3); }
-html[data-theme="arcade"] body:not(.in-game) .hero {
-  background: linear-gradient(135deg, rgba(46, 16, 101, 0.92), rgba(24, 9, 48, 0.88));
-  border-color: rgba(244, 114, 182, 0.45);
+html[data-theme="sunset"] body:not(.in-game) .topbar { background: rgba(28, 21, 34, 0.9); border-bottom-color: rgba(251, 146, 60, 0.22); }
+html[data-theme="sunset"] body:not(.in-game) .hero {
+  background: linear-gradient(135deg, rgba(56, 36, 58, 0.92), rgba(33, 23, 42, 0.92));
+  border-color: rgba(251, 146, 60, 0.28);
+}
+html[data-theme="sunset"] body:not(.in-game) .hero-eyebrow {
+  background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.34); color: #fdba74;
+}
+html[data-theme="sunset"] body:not(.in-game) .filter-pill.active {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.3), rgba(225, 29, 72, 0.26));
+  border-color: rgba(251, 146, 60, 0.6); color: #fff7ed;
 }
 
 /* --- THEME 4: MATCHA WARM (Soft Japanese Cream & Sage) --- */
 html[data-theme="matcha"] {
   --bg: #f3f1e7;
+  background: #f3f1e7;
   --bg-elev: #fbfaf4;
   --bg-card: rgba(255, 253, 246, 0.94);
   --bg-card-hover: #fffdf6;
@@ -2829,47 +2838,107 @@ body.in-game[data-world="jungle"] .world-badge {
   background: rgba(34, 197, 94, 0.2); border-color: rgba(74, 222, 128, 0.5); color: #bbf7d0;
 }
 
-/* --- WORLD 7: CYBER (THÙNG MÁY ARCADE SYNTHWAVE) --- */
+/* --- WORLD 7: CYBER (ARCADE CỔ ĐIỂN — CLEAN SLATE STUDIO, NO HARSH NEON) --- */
 body.in-game[data-world="cyber"] {
-  background: radial-gradient(ellipse at 50% 0%, #2a0d4e, #120624 62%, #090314);
+  background: radial-gradient(ellipse at 50% 0%, #243047, #151c2c 62%, #0e1420);
 }
 body.in-game[data-world="cyber"] .bg-grid {
-  background-image:
-    linear-gradient(rgba(232, 121, 249, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.1) 1px, transparent 1px);
-  background-size: 36px 36px;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 body.in-game[data-world="cyber"] .topbar {
-  background: rgba(20, 7, 40, 0.9);
-  border-bottom-color: rgba(232, 121, 249, 0.35);
+  background: rgba(21, 28, 44, 0.92);
+  border-bottom-color: rgba(148, 163, 184, 0.22);
 }
 body.in-game[data-world="cyber"] .canvas-wrap {
-  border: 2px solid rgba(232, 121, 249, 0.45);
-  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.62), 0 0 32px rgba(168, 85, 247, 0.22);
+  border: 2px solid rgba(148, 163, 184, 0.32);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
 }
 body.in-game[data-world="cyber"] .world-badge {
-  background: rgba(217, 70, 239, 0.22); border-color: rgba(240, 171, 252, 0.5); color: #fae8ff;
+  background: rgba(148, 163, 184, 0.18); border-color: rgba(148, 163, 184, 0.38); color: #e2e8f0;
 }
 
-/* --- WORLD 8: POP (GAMESHOW TRUYỀN HÌNH RỰC RỠ) --- */
+/* --- WORLD 8: POP (STUDIO SÁNG TINH TẾ — BRIGHT EDITORIAL GAMESHOW!) --- */
 body.in-game[data-world="pop"] {
-  background: radial-gradient(ellipse at 50% 0%, #3730a3, #1e1b4b 58%, #131136);
+  background: linear-gradient(160deg, #f5f7fc, #eef2ff 55%, #fef6ee);
+  color: #0f172a;
+  --text: #0f172a;
+  --text-soft: #475569;
+  --text-muted: #64748b;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
 }
+body.in-game[data-world="pop"] .bg-stars,
+body.in-game[data-world="pop"] .orb { opacity: 0 !important; }
 body.in-game[data-world="pop"] .bg-grid {
-  background-image: radial-gradient(rgba(253, 224, 71, 0.14) 1.5px, transparent 1.5px);
-  background-size: 32px 32px;
+  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+  mask-image: none;
 }
 body.in-game[data-world="pop"] .topbar {
-  background: rgba(30, 27, 75, 0.9);
-  border-bottom-color: rgba(250, 204, 21, 0.35);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
-body.in-game[data-world="pop"] .game-subbar {
-  background: linear-gradient(135deg, rgba(49, 46, 129, 0.92), rgba(30, 27, 75, 0.94));
-  border-color: rgba(253, 224, 71, 0.38);
+body.in-game[data-world="pop"] .brand-text strong,
+body.in-game[data-world="pop"] .game-bar-title strong { color: #0f172a; }
+body.in-game[data-world="pop"] .brand-text span { color: #64748b; }
+body.in-game[data-world="pop"] .btn-back,
+body.in-game[data-world="pop"] .icon-btn,
+body.in-game[data-world="pop"] .theme-btn,
+body.in-game[data-world="pop"] .mode-switch,
+body.in-game[data-world="pop"] .game-subbar,
+body.in-game[data-world="pop"] .pill-stat,
+body.in-game[data-world="pop"] .btn-sm {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
-body.in-game[data-world="pop"] .world-badge {
-  background: rgba(250, 204, 21, 0.22); border-color: rgba(253, 224, 71, 0.55); color: #fef08a;
+body.in-game[data-world="pop"] .mode-switch-btn { color: #475569; }
+body.in-game[data-world="pop"] .mode-switch-btn.active,
+body.in-game[data-world="pop"] .btn-sm.active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+body.in-game[data-world="pop"] .status-banner { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+body.in-game[data-world="pop"] .status-banner.p1 { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+body.in-game[data-world="pop"] .status-banner.p2 { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+body.in-game[data-world="pop"] .status-banner.win { background: #ecfdf5; border-color: #34d399; color: #065f46; }
+body.in-game[data-world="pop"] .world-badge { background: #eef2ff; border-color: #a5b4fc; color: #4338ca; }
+body.in-game[data-world="pop"] .rand-pill { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+body.in-game[data-world="pop"] .stage-loading { background: #ffffff; border-color: rgba(15, 23, 42, 0.14); }
+
+/* Bright studio tactile cards for all Pop-world games (no dark neon!) */
+body.in-game[data-world="pop"] .quiz-prompt-card,
+body.in-game[data-world="pop"] .quiz-pad,
+body.in-game[data-world="pop"] .rps-slot,
+body.in-game[data-world="pop"] .hb-core,
+body.in-game[data-world="pop"] .hb-pcard,
+body.in-game[data-world="pop"] .hex-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
 }
+body.in-game[data-world="pop"] .quiz-big,
+body.in-game[data-world="pop"] .hb-task,
+body.in-game[data-world="pop"] .rps-pick-lbl { color: #0f172a; }
+body.in-game[data-world="pop"] .quiz-pad-head { color: #334155; }
+body.in-game[data-world="pop"] .quiz-opt-btn,
+body.in-game[data-world="pop"] .rps-btn {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+body.in-game[data-world="pop"] .quiz-opt-btn:hover:not(:disabled),
+body.in-game[data-world="pop"] .rps-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #4f46e5;
+}
+body.in-game[data-world="pop"] .rps-res-txt { color: #4338ca; }
+body.in-game[data-world="pop"] .uttt-meta { background: #e2e8f0; border-color: #94a3b8; box-shadow: 0 20px 48px rgba(15, 23, 42, 0.12); }
+body.in-game[data-world="pop"] .uttt-sub { background: #ffffff; border-color: #cbd5e1; }
+body.in-game[data-world="pop"] .uttt-cell { background: #f8fafc; border-color: #cbd5e1; }
+body.in-game[data-world="pop"] .uttt-cell:hover:not(:disabled) { background: #e0f2fe; border-color: #0284c7; }
+body.in-game[data-game="connect4"] .c4-cell { background: #eef2ff; }
 
 /* =========================================================================
    BESPOKE TACTILE BOARD OVERHAULS (NO TWO GAMES LOOK ALIKE!)
@@ -3118,6 +3187,142 @@ body.in-game[data-world="paper"] .stage-loading {
   border-color: rgba(30, 41, 59, 0.16);
 }
 
+
+/* v14.0.0 Subtle Editorial Refinement (Softer shadows, zero garish neon) */
+html[data-theme="midnight"] {
+  --bg: #0e1420;
+  background: #0e1420;
+  --bg-card: rgba(20, 28, 44, 0.88);
+  --bg-card-hover: rgba(28, 38, 58, 0.96);
+}
+html[data-theme="midnight"] body:not(.in-game) .orb { opacity: 0.15; }
+.card-art { background: #f1f5f9; }
+html[data-theme="daylight"] body:not(.in-game) .card-world-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+html[data-theme="matcha"] body:not(.in-game) .card-world-pill {
+  background: rgba(255, 253, 246, 0.9);
+  border-color: rgba(47, 125, 79, 0.22);
+  color: #1f2e22;
+}
+html[data-theme="daylight"] body:not(.in-game) .card-fav-btn,
+html[data-theme="matcha"] body:not(.in-game) .card-fav-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #475569;
+}
+html[data-theme="daylight"] body:not(.in-game) .card-fav-btn.active,
+html[data-theme="matcha"] body:not(.in-game) .card-fav-btn.active {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+}
+body.in-game[data-game="hex"] .hex-tile:not(.taken) { fill: #f1f5f9; stroke: #94a3b8; }
+body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97706; }
+
+
+/* =========================================================================
+   v15.0.0 — CLICKABLE RE-ROLL PILL & 6 NEW MASTER GAMES STYLES
+   ========================================================================= */
+.rand-pill-btn {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.16s ease;
+}
+.rand-pill-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
+}
+
+/* 1. CHESS 8x8 (CỜ VUA GỖ ÓC CHÓ & THÍCH) */
+.chess-wrap { width: 100%; max-width: min(640px, 74vh); margin: 0 auto; }
+.chess-board {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 10px; border-radius: 18px;
+  background: linear-gradient(145deg, #5c3418, #3d210d);
+  border: 7px solid #2b1507;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6), inset 0 1px 4px rgba(255, 224, 178, 0.28);
+}
+.chs-cell {
+  aspect-ratio: 1; border: none; padding: 0; position: relative;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.chs-cell.light { background: #f3dfc1; }
+.chs-cell.dark { background: #8b5a2b; }
+.chs-cell.last { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85); }
+.chs-cell.selected { background: #fde047 !important; }
+.chs-cell.movable::after {
+  content: ''; width: 28%; height: 28%; border-radius: 50%;
+  background: rgba(22, 163, 74, 0.72);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+.chs-cell.capture { box-shadow: inset 0 0 0 4px #ef4444; background: rgba(239, 68, 68, 0.35) !important; }
+.chs-cell.in-check { background: radial-gradient(circle, #ef4444, #991b1b) !important; }
+.chs-piece {
+  font-size: clamp(26px, 4.8vw, 44px); line-height: 1; user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
+}
+.chs-piece.p1 { color: #ffffff; -webkit-text-stroke: 1.1px #1e293b; }
+.chs-piece.p2 { color: #111827; -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.35); }
+
+/* 2. TETRIS BATTLE (XẾP GẠCH ĐỐI KHÁNG) */
+.tt-arena {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 310px));
+  gap: 20px; justify-content: center; margin: 4px auto 0;
+}
+.tt-panel {
+  padding: 12px; border-radius: 20px; background: rgba(15, 23, 42, 0.92);
+  border: 2px solid var(--border-strong); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+}
+.tt-panel.p1 { border-color: rgba(251, 146, 60, 0.55); }
+.tt-panel.p2 { border-color: rgba(56, 189, 248, 0.55); }
+.tt-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-soft); }
+.tt-head strong { color: #f8fafc; }
+.tt-canvas { width: 100%; max-width: 240px; height: auto; border-radius: 12px; border: 2px solid rgba(148, 163, 184, 0.25); }
+
+/* 3. CARROM TABLE WRAP */
+.carrom-wrap { max-width: 610px; margin: 0 auto; background: #5c3418; border: 4px solid #3d210d; }
+
+/* 4. BLACKJACK 21 (XÌ DÁCH 2–4P) */
+.bj-table {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; max-width: 1000px; width: 100%; margin: 4px auto 0;
+}
+.bj-seat {
+  padding: 16px; border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, #0f6848, #063d29 75%);
+  border: 2px solid rgba(253, 224, 71, 0.24);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.bj-seat.active { border-color: #fde047; box-shadow: 0 0 26px rgba(250, 204, 21, 0.34); }
+.bj-seat.won { border-color: #34d399; box-shadow: 0 0 30px rgba(52, 211, 153, 0.4); }
+.bj-seat-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: #f8fafc; }
+.bj-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 86px; align-items: center; }
+.bj-card {
+  width: 58px; height: 82px; border-radius: 10px; background: #fffdf7; border: 2px solid #cbd5e1;
+  color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-weight: 900; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36); animation: discPop 0.22s ease;
+}
+.bj-card.red { color: #dc2626; }
+.bj-card .bj-r { font-size: 19px; line-height: 1; font-family: var(--font-mono); }
+.bj-card .bj-s { font-size: 22px; line-height: 1; }
+.bj-card.back {
+  background: repeating-linear-gradient(45deg, #1e1b4b 0 7px, #312e81 7px 14px);
+  border-color: #eab308; color: #fde047; font-size: 22px;
+}
+.bj-eval { font-size: 13.5px; font-weight: 800; color: #fef08a; }
+.bj-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+
+/* 5. DARTS READOUT */
+.dr-last-hit { font-size: 16px; font-weight: 800; color: #fde047; min-height: 24px; }
+
 /* =========================================================================
    CONSOLIDATED RESPONSIVE LAYOUT (STRICT CASCADE: 1120 -> 900 -> 860 -> 820 -> 760 -> 640)
    ========================================================================= */
@@ -3287,6 +3492,11 @@ body.in-game[data-world="paper"] .stage-loading {
   .chain-orbs i { width: 10px; height: 10px; }
   .jg-board { gap: 3px; padding: 8px; }
   .hb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-arena { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tt-panel { padding: 8px; border-radius: 14px; }
+  .bj-card { width: 48px; height: 68px; }
+  .bj-card .bj-r { font-size: 16px; }
+  .bj-card .bj-s { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3297,3 +3507,13 @@ body.in-game[data-world="paper"] .stage-loading {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Crisp input text & brand contrast on light Hub themes */
+html[data-theme="daylight"] body:not(.in-game) .brand,
+html[data-theme="daylight"] body:not(.in-game) .quick-join-input,
+html[data-theme="daylight"] body:not(.in-game) .hub-search-input { color: #0f172a; }
+html[data-theme="matcha"] body:not(.in-game) .brand,
+html[data-theme="matcha"] body:not(.in-game) .quick-join-input,
+html[data-theme="matcha"] body:not(.in-game) .hub-search-input { color: #1f2e22; }
+html[data-theme="daylight"] body:not(.in-game) .card-body h3 { color: #0f172a; }
+html[data-theme="matcha"] body:not(.in-game) .card-body h3 { color: #1f2e22; }
