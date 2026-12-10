@@ -987,19 +987,48 @@
     };
   };
 
-  /* ROBUST PEERJS ONLINE MANAGER */
+  /* =========================================================================
+     ROBUST PEERJS ONLINE MANAGER (v17.1.0 — Mobile/iOS Background-Resilient)
+     - Multi-STUN + Public TURN Relay (4G/5G Symmetric NAT friendly)
+     - Host Auto-Reconnect & Exact-Code Room Resurrection after app switching
+     - Guest Smart Auto-Retry (up to 30s) when Host is returning from Zalo/Messenger
+     - In-Game Heartbeat (__ping/__pong), Graceful Reconnect & Clean Leave
+     - Screen Wake Lock during Lobby / Matchmaking / Online Matches
+     ========================================================================= */
   var PEER_PREFIX = 'duoarena26-';
   var MM_PREFIX = 'choide26-mm-';
   // Unikey-safe 26-char alphabet: excludes vowels, W, D, 0, 1 so generated room codes NEVER trigger Telex or VNI!
   var CODE_CHARS = 'BCFGHJKLMNPQRSTVXZ23456789';
   var PEER_CONFIG = {
     debug: 0,
+    pingInterval: 5000,
     config: {
+      iceCandidatePoolSize: 6,
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:80?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turns:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
       ]
     }
   };
@@ -1019,7 +1048,6 @@
       if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) {
         out += ch;
       } else if (ch === 'Ư') {
-        // If Unikey replaced a trailing 'U' with 'Ư' (same length), expand to 'UW'; otherwise lone 'W'
         if (prev && str.length === prev.length && prev[i] === 'U') out += 'UW';
         else out += 'W';
       } else if (TELEX_EXPAND[ch]) {
@@ -1033,13 +1061,212 @@
 
   DuoArena.Net = {
     peer: null, conn: null, role: null, code: null, gameId: null, remotePeerId: null, connected: false,
-    _msgHandler: null, _sysMsgHandler: null, _callHandler: null, _closeHandler: null, _watchdog: null,
+    pingMs: 0,
+    _session: 0,
+    _msgHandler: null, _sysMsgHandler: null, _callHandler: null, _closeHandler: null, _statusHandler: null,
+    _watchdog: null, _hbTimer: null, _lastPongAt: 0, _lastPingSentAt: 0,
+    _reconnecting: false, _reconnectTimer: null, _peerLeftCleanly: false,
+    _hostCb: null, _hostWaiting: false, _hostReopenTimer: null,
     _mmSession: 0, _mmPeers: [], _mmTimers: [],
+    _wakeLock: null, _lifecycleBound: false,
 
     onMessage: function (fn) { this._msgHandler = fn; },
     onSystemMessage: function (fn) { this._sysMsgHandler = fn; },
     onCall: function (fn) { this._callHandler = fn; },
     onClose: function (fn) { this._closeHandler = fn; },
+    onStatus: function (fn) { this._statusHandler = fn; },
+
+    _acquireWakeLock: function () {
+      var self = this;
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function' || document.hidden) return;
+      if (self._wakeLock) return;
+      navigator.wakeLock.request('screen').then(function (lock) {
+        self._wakeLock = lock;
+        lock.addEventListener('release', function () {
+          if (self._wakeLock === lock) self._wakeLock = null;
+        });
+      }).catch(function () {});
+    },
+
+    _releaseWakeLock: function () {
+      if (this._wakeLock) {
+        try { this._wakeLock.release(); } catch (e) {}
+        this._wakeLock = null;
+      }
+    },
+
+    _bindLifecycle: function () {
+      if (this._lifecycleBound) return;
+      this._lifecycleBound = true;
+      var self = this;
+
+      function onResume() {
+        if (document.hidden) return;
+        if (self._hostWaiting || self.connected || self._mmPeers.length > 0) {
+          self._acquireWakeLock();
+        }
+        // 1. Recover Host room immediately when user switches back from Messenger/Zalo!
+        if (self._hostWaiting && self.role === 'host' && self.code) {
+          self._ensureHostAlive();
+          return;
+        }
+        // 2. Recover active PeerJS signaling if backgrounded mid-match
+        if (self.connected && self.peer && !self.peer.destroyed && self.peer.disconnected) {
+          try { self.peer.reconnect(); } catch (e) {}
+        }
+        // 3. If DataChannel died while backgrounded mid-match, trigger live reconnect
+        if (self.connected && (!self.conn || !self.conn.open)) {
+          self._handleLiveDrop();
+        }
+        // 4. Keep Matchmaking peers alive after brief app switch
+        if (self._mmPeers && self._mmPeers.length > 0) {
+          self._mmPeers.forEach(function (p) {
+            if (p && !p.destroyed && p.disconnected) {
+              try { p.reconnect(); } catch (e) {}
+            }
+          });
+        }
+      }
+
+      document.addEventListener('visibilitychange', onResume);
+      window.addEventListener('focus', onResume);
+      window.addEventListener('online', onResume);
+      window.addEventListener('pageshow', function (e) { if (e.persisted) onResume(); });
+    },
+
+    _stopHeartbeat: function () {
+      if (this._hbTimer) { clearInterval(this._hbTimer); this._hbTimer = null; }
+      if (this._reconnectTimer) { clearTimeout(this._reconnectTimer); this._reconnectTimer = null; }
+      this._reconnecting = false;
+    },
+
+    _startHeartbeat: function () {
+      var self = this;
+      self._stopHeartbeat();
+      self._lastPongAt = Date.now();
+      var sess = self._session;
+      self._hbTimer = setInterval(function () {
+        if (sess !== self._session || !self.connected) { self._stopHeartbeat(); return; }
+        if (document.hidden) return;
+        // Keep PeerJS signaling socket alive too (needed for voice calls & reconnection)
+        if (self.peer && !self.peer.destroyed && self.peer.disconnected) {
+          try { self.peer.reconnect(); } catch (e) {}
+        }
+        if (self.conn && self.conn.open) {
+          self._lastPingSentAt = Date.now();
+          try { self.conn.send({ type: '__ping', t: self._lastPingSentAt }); } catch (e) {}
+        }
+        // If no pong for 13s while tab is visible, attempt graceful reconnect
+        if (Date.now() - self._lastPongAt > 13000 && !self._reconnecting) {
+          self._handleLiveDrop();
+        }
+      }, 3500);
+    },
+
+    _routeLiveData: function (data) {
+      if (!data) return;
+      this._lastPongAt = Date.now();
+      if (data.type === '__ping') {
+        this.send({ type: '__pong', t: data.t || 0 });
+        return;
+      }
+      if (data.type === '__pong') {
+        if (data.t) this.pingMs = Math.max(1, Date.now() - data.t);
+        return;
+      }
+      if (data.type === '__sys_leave') {
+        this._peerLeftCleanly = true;
+        this._stopHeartbeat();
+        var was = this.connected;
+        this.connected = false;
+        if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
+        if (was && typeof this._closeHandler === 'function') this._closeHandler();
+        return;
+      }
+      if (typeof data.type === 'string' && data.type.indexOf('__sys_') === 0) {
+        if (typeof this._sysMsgHandler === 'function') this._sysMsgHandler(data);
+        return;
+      }
+      if (typeof this._msgHandler === 'function') this._msgHandler(data);
+    },
+
+    _handleLiveDrop: function () {
+      var self = this;
+      if (!self.connected || self._reconnecting || self._peerLeftCleanly) return;
+      self._reconnecting = true;
+      var sess = self._session;
+      if (typeof self._statusHandler === 'function') {
+        self._statusHandler('reconnecting', 'Đường truyền chập chờn — đang tự kết nối lại...');
+      }
+
+      // Grace period (10s): Host stays ready on room ID; Guest tries re-dialing Host
+      var deadline = Date.now() + 10000;
+
+      if (self.role === 'host') {
+        if (self.peer && !self.peer.destroyed && self.peer.disconnected) {
+          try { self.peer.reconnect(); } catch (e) {}
+        }
+        self._reconnectTimer = setTimeout(function () {
+          if (sess !== self._session || !self._reconnecting) return;
+          self._reconnecting = false;
+          if (!self.conn || !self.conn.open) {
+            self._stopHeartbeat();
+            var was = self.connected;
+            self.connected = false;
+            if (was && typeof self._closeHandler === 'function') self._closeHandler();
+          }
+        }, 10500);
+        return;
+      }
+
+      // Guest actively attempts to re-establish DataConnection to Host
+      function tryRedial() {
+        if (sess !== self._session || !self._reconnecting || self._peerLeftCleanly) return;
+        if (self.conn && self.conn.open && (Date.now() - self._lastPongAt < 5000)) {
+          self._reconnecting = false;
+          if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đã khôi phục kết nối!');
+          return;
+        }
+        if (Date.now() >= deadline) {
+          self._reconnecting = false;
+          self._stopHeartbeat();
+          var was = self.connected;
+          self.connected = false;
+          if (was && typeof self._closeHandler === 'function') self._closeHandler();
+          return;
+        }
+        if (!self.peer || self.peer.destroyed) {
+          self.peer = new window.Peer(PEER_CONFIG);
+          self.peer.on('call', function (mc) { if (typeof self._callHandler === 'function') self._callHandler(mc); });
+        } else if (self.peer.disconnected) {
+          try { self.peer.reconnect(); } catch (e) {}
+        }
+        if (self.peer.open && self.remotePeerId) {
+          try {
+            var newConn = self.peer.connect(self.remotePeerId, { reliable: true, serialization: 'json' });
+            newConn.on('open', function () {
+              if (sess !== self._session) { try { newConn.close(); } catch (e) {} return; }
+              if (self.conn && self.conn !== newConn) { try { self.conn.close(); } catch (e) {} }
+              self.conn = newConn;
+              self._reconnecting = false;
+              self._lastPongAt = Date.now();
+              try { newConn.send({ type: '__rejoin', code: self.code }); } catch (e) {}
+              if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đã khôi phục kết nối!');
+            });
+            newConn.on('data', function (d) {
+              if (newConn !== self.conn) return;
+              if (d && d.type === '__rejoin_ok') { self._lastPongAt = Date.now(); return; }
+              self._routeLiveData(d);
+            });
+            newConn.on('close', function () {
+              if (newConn === self.conn && !self._peerLeftCleanly) self._handleLiveDrop();
+            });
+          } catch (e) {}
+        }
+        self._reconnectTimer = setTimeout(tryRedial, 2200);
+      }
+      tryRedial();
+    },
 
     send: function (payload) {
       if (this.conn && this.conn.open) {
@@ -1050,8 +1277,10 @@
 
     callPeer: function (localStream) {
       if (!this.peer || !this.remotePeerId || !this.connected) return null;
-      try { return this.peer.call(this.remotePeerId, localStream); }
-      catch (e) { return null; }
+      try {
+        if (this.peer.disconnected && !this.peer.destroyed) this.peer.reconnect();
+        return this.peer.call(this.remotePeerId, localStream);
+      } catch (e) { return null; }
     },
 
     cancelMatchmaking: function () {
@@ -1064,207 +1293,498 @@
         this._mmPeers.forEach(function (p) { try { p.destroy(); } catch (e) {} });
         this._mmPeers = [];
       }
+      if (!this.connected && !this._hostWaiting) this._releaseWakeLock();
     },
 
     disconnect: function (silent) {
+      this._session++;
       this.cancelMatchmaking();
+      this._stopHeartbeat();
       if (this._watchdog) { clearTimeout(this._watchdog); this._watchdog = null; }
+      if (this._hostReopenTimer) { clearTimeout(this._hostReopenTimer); this._hostReopenTimer = null; }
+      this._hostWaiting = false;
+      this._hostCb = null;
+      this._peerLeftCleanly = true;
+
       var wasConnected = this.connected;
-      this.connected = false; this.role = null; this.code = null; this.remotePeerId = null;
+      // Notify opponent cleanly before tearing down DataChannel
+      if (wasConnected && this.conn && this.conn.open) {
+        try { this.conn.send({ type: '__sys_leave' }); } catch (e) {}
+      }
+      this.connected = false; this.role = null; this.code = null; this.remotePeerId = null; this.pingMs = 0;
       if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
       if (this.peer) { try { this.peer.destroy(); } catch (e) {} this.peer = null; }
+      this._releaseWakeLock();
       if (!silent && wasConnected && typeof this._closeHandler === 'function') this._closeHandler();
     },
 
     _ensurePeerLib: function () {
-      var p = window.__peerLoadPromise || Promise.resolve(typeof window.Peer !== 'undefined');
+      if (typeof window.Peer !== 'undefined') return Promise.resolve(true);
+      if (typeof window.__loadPeerLib === 'function') return window.__loadPeerLib();
+      var p = window.__peerLoadPromise || Promise.resolve(false);
       return p.then(function (ok) { return ok && typeof window.Peer !== 'undefined'; });
     },
 
-    createRoom: function (gameId, callbacks) {
+    _ensureHostAlive: function () {
       var self = this;
+      if (!self._hostWaiting || self.role !== 'host' || !self.code) return;
+      var cb = self._hostCb || {};
+      var p = self.peer;
+
+      // Case 1: Signaling socket still healthy
+      if (p && !p.destroyed && !p.disconnected && p.open) {
+        if (typeof cb.onStatus === 'function') {
+          cb.onStatus('Đang chờ người chơi thứ 2 nhập mã <strong>' + self.code + '</strong>...', 'ready');
+        }
+        return;
+      }
+
+      // Case 2: Socket was suspended by iOS/Android backgrounding -> reconnect immediately
+      if (p && !p.destroyed && p.disconnected) {
+        if (typeof cb.onStatus === 'function') {
+          cb.onStatus('Đang khôi phục kết nối phòng <strong>' + self.code + '</strong>...', 'recovering');
+        }
+        try { p.reconnect(); } catch (e) {}
+        // If reconnect doesn't restore within 3.2s, resurrect the exact same room code!
+        if (self._hostReopenTimer) clearTimeout(self._hostReopenTimer);
+        var sess = self._session;
+        var savedCode = self.code;
+        var savedGame = self.gameId;
+        self._hostReopenTimer = setTimeout(function () {
+          if (sess !== self._session || !self._hostWaiting) return;
+          if (!self.peer || self.peer.destroyed || self.peer.disconnected) {
+            self._openHostPeer(savedCode, savedGame, cb, true);
+          }
+        }, 3200);
+        return;
+      }
+
+      // Case 3: Peer completely destroyed/expired -> resurrect exact same room code!
+      self._openHostPeer(self.code, self.gameId, cb, true);
+    },
+
+    _openHostPeer: function (targetCode, gameId, callbacks, isResurrect) {
+      var self = this;
+      var sess = self._session;
+      var cb = callbacks || {};
+      var attempts = 0;
+
+      function tryOpen(codeToUse) {
+        if (sess !== self._session) return;
+        attempts++;
+        var code = codeToUse || genCode();
+        self.code = code;
+
+        if (self.peer) { try { self.peer.destroy(); } catch (e) {} self.peer = null; }
+        var peer = new window.Peer(PEER_PREFIX + code, PEER_CONFIG);
+        self.peer = peer;
+        var opened = false;
+        var reconnectTries = 0;
+
+        if (self._watchdog) clearTimeout(self._watchdog);
+        self._watchdog = setTimeout(function () {
+          if (sess !== self._session || opened || self.connected) return;
+          if (isResurrect && self._hostWaiting) {
+            // Keep room code visible and retry resurrecting on flaky mobile networks
+            if (typeof cb.onStatus === 'function') {
+              cb.onStatus('Mạng chậm — đang thử giữ phòng <strong>' + code + '</strong>...', 'recovering');
+            }
+            tryOpen(code);
+          } else {
+            self.disconnect(true);
+            if (typeof cb.onError === 'function') {
+              cb.onError('Máy chủ định tuyến phản hồi chậm. Vui lòng thử tạo phòng lại.');
+            }
+          }
+        }, 12000);
+
+        peer.on('open', function () {
+          if (sess !== self._session || peer !== self.peer) { try { peer.destroy(); } catch (e) {} return; }
+          opened = true;
+          reconnectTries = 0;
+          if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
+          if (self._hostReopenTimer) { clearTimeout(self._hostReopenTimer); self._hostReopenTimer = null; }
+          if (typeof cb.onReady === 'function') cb.onReady(code, !!isResurrect);
+        });
+
+        peer.on('disconnected', function () {
+          if (sess !== self._session || peer !== self.peer) return;
+          if (self._hostWaiting && !self.connected) {
+            if (typeof cb.onStatus === 'function') {
+              cb.onStatus('Đang tự nối lại tín hiệu phòng <strong>' + self.code + '</strong>...', 'recovering');
+            }
+            if (!document.hidden && reconnectTries < 4) {
+              reconnectTries++;
+              setTimeout(function () {
+                if (sess !== self._session || peer !== self.peer || peer.destroyed) return;
+                if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+              }, reconnectTries * 900);
+            }
+          } else if (self.connected && !document.hidden) {
+            setTimeout(function () {
+              if (sess !== self._session || peer !== self.peer || peer.destroyed) return;
+              if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+            }, 1000);
+          }
+        });
+
+        peer.on('call', function (mediaConn) {
+          if (sess !== self._session) return;
+          if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
+        });
+
+        peer.on('connection', function (conn) {
+          if (sess !== self._session || peer !== self.peer) { try { conn.close(); } catch (e) {} return; }
+
+          // Support seamless mid-match guest rejoin!
+          if (self.connected) {
+            conn.on('data', function (data) {
+              if (data && data.type === '__rejoin') {
+                if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
+                self.conn = conn;
+                self.remotePeerId = conn.peer || self.remotePeerId;
+                self._reconnecting = false;
+                self._lastPongAt = Date.now();
+                if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
+                try { conn.send({ type: '__rejoin_ok' }); } catch (e) {}
+                if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đối thủ đã kết nối lại!');
+                return;
+              }
+              if (conn === self.conn) self._routeLiveData(data);
+            });
+            conn.on('close', function () {
+              if (conn === self.conn && !self._peerLeftCleanly) self._handleLiveDrop();
+            });
+            return;
+          }
+
+          if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
+          self.conn = conn;
+          self.remotePeerId = conn.peer || null;
+          var handshakeDone = false;
+          var welcomeTimer = null;
+
+          function sendWelcome() {
+            if (conn && conn.open && !handshakeDone) {
+              try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
+            }
+          }
+
+          function completeHostHandshake() {
+            if (handshakeDone || sess !== self._session) return;
+            handshakeDone = true;
+            if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
+            self._hostWaiting = false;
+            self._peerLeftCleanly = false;
+            self.connected = true;
+            self.remotePeerId = conn.peer || self.remotePeerId;
+            try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
+            self._startHeartbeat();
+            if (typeof cb.onConnected === 'function') {
+              cb.onConnected({ role: 'host', gameId: self.gameId, code: self.code });
+            }
+          }
+
+          conn.on('open', function () {
+            if (sess !== self._session) return;
+            self.remotePeerId = conn.peer || self.remotePeerId;
+            if (typeof cb.onStatus === 'function') {
+              cb.onStatus('Đối thủ đang vào phòng <strong>' + self.code + '</strong>...', 'ready');
+            }
+            sendWelcome();
+            if (!welcomeTimer) welcomeTimer = setInterval(sendWelcome, 600);
+          });
+
+          conn.on('data', function (data) {
+            if (sess !== self._session) return;
+            if (data && data.type === '__hello') { completeHostHandshake(); return; }
+            if (conn === self.conn) self._routeLiveData(data);
+          });
+
+          conn.on('close', function () {
+            if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
+            if (conn === self.conn && self.connected && !self._peerLeftCleanly) {
+              self._handleLiveDrop();
+            }
+          });
+
+          conn.on('error', function () {
+            if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
+            if (!self.connected && self._hostWaiting && typeof cb.onStatus === 'function') {
+              cb.onStatus('Đang chờ người chơi thứ 2 nhập mã <strong>' + self.code + '</strong>...', 'ready');
+            }
+          });
+
+          if (conn.open) {
+            sendWelcome();
+            welcomeTimer = setInterval(sendWelcome, 600);
+          }
+        });
+
+        peer.on('error', function (err) {
+          if (sess !== self._session || peer !== self.peer) return;
+          var kind = err && err.type ? err.type : '';
+          if (kind === 'unavailable-id' && !opened) {
+            try { peer.destroy(); } catch (e) {}
+            if (isResurrect && attempts < 4) {
+              // Server hasn't timed out our previous ghost socket yet — wait 1.5s and re-claim same code!
+              if (typeof cb.onStatus === 'function') {
+                cb.onStatus('Đang lấy lại mã phòng <strong>' + code + '</strong>...', 'recovering');
+              }
+              self._hostReopenTimer = setTimeout(function () { tryOpen(code); }, 1500);
+              return;
+            }
+            if (attempts < 4) { tryOpen(null); return; }
+          }
+          // Transient network error while room is already open -> DO NOT destroy room code, auto-recover!
+          if (self._hostWaiting && (kind === 'network' || kind === 'server-error' || kind === 'socket-error' || kind === 'socket-closed' || kind === 'disconnected')) {
+            if (typeof cb.onStatus === 'function') {
+              cb.onStatus('Mạng chập chờn — đang tự khôi phục phòng <strong>' + self.code + '</strong>...', 'recovering');
+            }
+            if (self._hostReopenTimer) clearTimeout(self._hostReopenTimer);
+            self._hostReopenTimer = setTimeout(function () {
+              if (sess === self._session && self._hostWaiting) self._ensureHostAlive();
+            }, 1800);
+            return;
+          }
+          if (!self.connected && !self._hostWaiting) {
+            if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
+            if (typeof cb.onError === 'function') {
+              cb.onError('Không thể tạo phòng (' + (kind || 'lỗi mạng') + '). Vui lòng thử lại.');
+            }
+          }
+        });
+      }
+
+      tryOpen(targetCode);
+    },
+
+    createRoom: function (gameId, callbacks, preferredCode) {
+      var self = this;
+      self._bindLifecycle();
       self.disconnect(true);
       self.gameId = gameId || 'firewater';
       self.role = 'host';
+      self._hostWaiting = true;
+      self._hostCb = callbacks || {};
+      self._peerLeftCleanly = false;
+      self._acquireWakeLock();
+
+      var initCode = preferredCode ? cleanCode(preferredCode) : '';
+      if (initCode.length !== 6) initCode = null;
+      var sess = self._session;
 
       self._ensurePeerLib().then(function (ready) {
-        if (!ready) { callbacks.onError('Không tải được thư viện PeerJS. Vui lòng kiểm tra kết nối mạng.'); return; }
-        var attempts = 0;
-        function tryOpen() {
-          attempts++;
-          var code = genCode();
-          self.code = code;
-          var peer = new window.Peer(PEER_PREFIX + code, PEER_CONFIG);
-          self.peer = peer;
-          var opened = false, handshakeDone = false;
-
-          self._watchdog = setTimeout(function () {
-            if (!opened) { self.disconnect(true); callbacks.onError('Máy chủ định tuyến phản hồi chậm. Vui lòng thử tạo phòng lại.'); }
-          }, 12000);
-
-          peer.on('open', function () {
-            opened = true;
-            if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
-            callbacks.onReady(code);
-          });
-
-          peer.on('call', function (mediaConn) {
-            if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
-          });
-
-          peer.on('connection', function (conn) {
-            if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
-            self.conn = conn;
-            self.remotePeerId = conn.peer || null;
-            handshakeDone = false;
-
-            function completeHostHandshake() {
-              if (handshakeDone) return;
-              handshakeDone = true;
-              self.connected = true;
-              self.remotePeerId = conn.peer || self.remotePeerId;
-              try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
-              callbacks.onConnected({ role: 'host', gameId: self.gameId, code: self.code });
-            }
-
-            conn.on('open', function () {
-              self.remotePeerId = conn.peer || self.remotePeerId;
-              try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
-            });
-            conn.on('data', function (data) {
-              if (data && data.type === '__hello') { completeHostHandshake(); return; }
-              if (data && data.type === '__ping') { self.send({ type: '__pong' }); return; }
-              if (data && typeof data.type === 'string' && data.type.indexOf('__sys_') === 0) {
-                if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
-                return;
-              }
-              if (typeof self._msgHandler === 'function') self._msgHandler(data);
-            });
-            conn.on('close', function () {
-              var was = self.connected; self.connected = false;
-              if (was && typeof self._closeHandler === 'function') self._closeHandler();
-            });
-            conn.on('error', function () {
-              if (!self.connected) callbacks.onError('Lỗi đường truyền khi kết nối khách.');
-            });
-            if (conn.open) {
-              try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
-            }
-          });
-
-          peer.on('error', function (err) {
-            var kind = err && err.type ? err.type : '';
-            if (kind === 'unavailable-id' && attempts < 3 && !opened) { try { peer.destroy(); } catch (e) {} tryOpen(); return; }
-            if (!self.connected) {
-              if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
-              callbacks.onError('Không thể tạo phòng (' + (kind || 'lỗi mạng') + '). Vui lòng thử lại.');
-            }
-          });
+        if (sess !== self._session) return;
+        if (!ready) {
+          self._hostWaiting = false;
+          if (callbacks && callbacks.onError) callbacks.onError('Không tải được thư viện P2P. Vui lòng kiểm tra kết nối mạng.');
+          return;
         }
-        tryOpen();
+        self._openHostPeer(initCode, self.gameId, callbacks, !!initCode);
       });
     },
 
     joinRoom: function (rawCode, expectedGameId, callbacks) {
       var self = this;
+      self._bindLifecycle();
       var code = cleanCode(rawCode);
-      if (code.length !== 6) { callbacks.onError('Mã phòng phải gồm đúng 6 ký tự chữ/số.'); return; }
+      if (code.length !== 6) {
+        if (callbacks && callbacks.onError) callbacks.onError('Mã phòng phải gồm đúng 6 ký tự chữ/số.');
+        return;
+      }
 
       self.disconnect(true);
-      self.role = 'guest'; self.code = code; self.gameId = expectedGameId || null;
+      self.role = 'guest';
+      self.code = code;
+      self.gameId = expectedGameId || null;
       self.remotePeerId = PEER_PREFIX + code;
-      callbacks.onStatus('Đang khởi tạo kết nối P2P...');
+      self._peerLeftCleanly = false;
+      self._acquireWakeLock();
+
+      var sess = self._session;
+      var cb = callbacks || {};
+      if (cb.onStatus) cb.onStatus('Đang khởi tạo kết nối P2P...');
 
       self._ensurePeerLib().then(function (ready) {
-        if (!ready) { callbacks.onError('Không tải được thư viện PeerJS. Vui lòng kiểm tra kết nối mạng.'); return; }
-        var peer = new window.Peer(PEER_CONFIG);
-        self.peer = peer;
-        var finished = false, helloTimer = null;
+        if (sess !== self._session) return;
+        if (!ready) {
+          if (cb.onError) cb.onError('Không tải được thư viện P2P. Vui lòng kiểm tra kết nối mạng.');
+          return;
+        }
+
+        var finished = false;
+        var helloTimer = null;
+        var attemptTimer = null;
+        var retryTimer = null;
+        var attemptNum = 0;
+        var MAX_ATTEMPTS = 10; // ~26-30s total patience while Host returns from Messenger/Zalo!
+        var peer = null;
+
+        function clearJoinTimers() {
+          if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+          if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
+          if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+          if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
+        }
 
         self._watchdog = setTimeout(function () {
-          if (!finished) {
-            if (helloTimer) clearInterval(helloTimer);
-            self.disconnect(true);
-            callbacks.onError('Không kết nối được tới phòng ' + code + '. Kiểm tra lại mã hoặc đảm bảo chủ phòng đang mở.');
-          }
-        }, 14000);
-
-        peer.on('call', function (mediaConn) {
-          if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
-        });
-
-        peer.on('open', function () {
-          callbacks.onStatus('Đang kết nối tới phòng ' + code + '...');
-          var conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
-          self.conn = conn;
-          function sendHello() {
-            if (conn && conn.open && !finished) { try { conn.send({ type: '__hello', version: 2 }); } catch (e) {} }
-          }
-          conn.on('open', function () {
-            callbacks.onStatus('Đã thấy phòng! Đang đồng bộ trò chơi...');
-            sendHello();
-            helloTimer = setInterval(sendHello, 600);
-          });
-          conn.on('data', function (data) {
-            if (data && data.type === '__welcome') {
-              if (finished) return;
-              finished = true;
-              if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
-              if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
-              try { conn.send({ type: '__hello', version: 2 }); } catch (e) {}
-              self.connected = true;
-              self.gameId = data.gameId || self.gameId || 'firewater';
-              callbacks.onConnected({ role: 'guest', gameId: self.gameId, code: code });
-              return;
-            }
-            if (data && typeof data.type === 'string' && data.type.indexOf('__sys_') === 0) {
-              if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
-              return;
-            }
-            if (typeof self._msgHandler === 'function') self._msgHandler(data);
-          });
-          conn.on('close', function () {
-            if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
-            var was = self.connected; self.connected = false;
-            if (was && typeof self._closeHandler === 'function') self._closeHandler();
-          });
-          conn.on('error', function () {
-            if (!finished) {
-              finished = true;
-              if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
-              if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
-              callbacks.onError('Kết nối P2P bị gián đoạn. Vui lòng thử lại.');
-            }
-          });
-        });
-
-        peer.on('error', function (err) {
-          if (finished) return;
+          if (finished || sess !== self._session) return;
           finished = true;
+          clearJoinTimers();
+          self.disconnect(true);
+          if (cb.onError) {
+            cb.onError('Không kết nối được tới phòng ' + code + '. Kiểm tra lại mã hoặc nhắc chủ phòng quay lại tab game.');
+          }
+        }, 30000);
+
+        function ensureGuestPeer(onOpen) {
+          if (peer && !peer.destroyed && peer.open) { onOpen(); return; }
+          if (peer && !peer.destroyed && peer.disconnected) {
+            try { peer.reconnect(); } catch (e) {}
+          }
+          if (peer) { try { peer.destroy(); } catch (e) {} }
+          peer = new window.Peer(PEER_CONFIG);
+          self.peer = peer;
+
+          peer.on('call', function (mediaConn) {
+            if (sess !== self._session) return;
+            if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
+          });
+
+          peer.on('open', function () {
+            if (finished || sess !== self._session) return;
+            onOpen();
+          });
+
+          peer.on('error', function (err) {
+            if (finished || sess !== self._session) return;
+            var kind = err && err.type ? err.type : '';
+            if (kind === 'peer-unavailable') {
+              scheduleRetry('Chưa thấy chủ phòng ' + code + ' — đang tự thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+            } else if (kind === 'network' || kind === 'server-error' || kind === 'socket-error' || kind === 'disconnected') {
+              try { peer.destroy(); } catch (e) {}
+              peer = null;
+              scheduleRetry('Mạng chập chờn — đang kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+            } else {
+              scheduleRetry('Đang thử kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+            }
+          });
+        }
+
+        function scheduleRetry(statusMsg) {
+          if (finished || sess !== self._session) return;
           if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
-          if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
-          var kind = err && err.type ? err.type : '';
-          callbacks.onError(kind === 'peer-unavailable'
-            ? 'Không tìm thấy phòng ' + code + '. Kiểm tra lại mã 6 ký tự hoặc nhắc chủ phòng giữ cửa sổ mở.'
-            : 'Lỗi kết nối (' + (kind || 'mạng không ổn định') + '). Vui lòng thử lại.');
-        });
+          if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
+          if (self.conn) { try { self.conn.close(); } catch (e) {} self.conn = null; }
+
+          if (attemptNum >= MAX_ATTEMPTS) {
+            finished = true;
+            clearJoinTimers();
+            self.disconnect(true);
+            if (cb.onError) {
+              cb.onError('Không tìm thấy phòng ' + code + '. Kiểm tra lại mã 6 ký tự hoặc nhắc chủ phòng mở lại tab game.');
+            }
+            return;
+          }
+          if (cb.onStatus) cb.onStatus(statusMsg);
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = setTimeout(dialOnce, 2200);
+        }
+
+        function dialOnce() {
+          if (finished || sess !== self._session) return;
+          attemptNum++;
+          if (cb.onStatus) {
+            cb.onStatus(attemptNum === 1
+              ? ('Đang kết nối tới phòng ' + code + '...')
+              : ('Đang kết nối phòng ' + code + ' (lần ' + attemptNum + '/' + MAX_ATTEMPTS + ')...'));
+          }
+
+          ensureGuestPeer(function () {
+            if (finished || sess !== self._session) return;
+            var conn;
+            try {
+              conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+            } catch (e) {
+              scheduleRetry('Đang thử kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+              return;
+            }
+            self.conn = conn;
+
+            // If this DataConnection stalls (e.g., silent ICE drop on 4G), retry cleanly after 6.5s
+            if (attemptTimer) clearTimeout(attemptTimer);
+            attemptTimer = setTimeout(function () {
+              if (!finished && sess === self._session) {
+                scheduleRetry('Kết nối chậm (đang thử đường truyền dự phòng ' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+              }
+            }, 6500);
+
+            function sendHello() {
+              if (conn && conn.open && !finished) {
+                try { conn.send({ type: '__hello', version: 3 }); } catch (e) {}
+              }
+            }
+
+            conn.on('open', function () {
+              if (finished || sess !== self._session || conn !== self.conn) return;
+              if (cb.onStatus) cb.onStatus('Đã thấy phòng! Đang đồng bộ trò chơi...');
+              sendHello();
+              if (helloTimer) clearInterval(helloTimer);
+              helloTimer = setInterval(sendHello, 500);
+            });
+
+            conn.on('data', function (data) {
+              if (sess !== self._session) return;
+              if (data && data.type === '__welcome') {
+                if (finished) return;
+                finished = true;
+                clearJoinTimers();
+                try { conn.send({ type: '__hello', version: 3 }); } catch (e) {}
+                self.connected = true;
+                self._peerLeftCleanly = false;
+                self.gameId = data.gameId || self.gameId || 'firewater';
+                self._startHeartbeat();
+                if (cb.onConnected) cb.onConnected({ role: 'guest', gameId: self.gameId, code: code });
+                return;
+              }
+              if (conn === self.conn) self._routeLiveData(data);
+            });
+
+            conn.on('close', function () {
+              if (finished && conn === self.conn && self.connected && !self._peerLeftCleanly) {
+                self._handleLiveDrop();
+              }
+            });
+
+            conn.on('error', function () {
+              if (!finished && conn === self.conn) {
+                scheduleRetry('Đường truyền gián đoạn — đang thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+              }
+            });
+
+            if (conn.open) {
+              sendHello();
+              helloTimer = setInterval(sendHello, 500);
+            }
+          });
+        }
+
+        dialOnce();
       });
     },
 
     /* =========================================================================
        SERVERLESS P2P RANDOM MATCHMAKING WITH CROSS-MATCHING
-       - Specific game waiter holds: g-<gameId>-0..1 AND open-0..2 beacon
-       - Random game waiter holds:   any-0..2
-       - Specific game seeker probes: g-<gameId>-0..1 + any-0..2
-       - Random game seeker probes:   open-0..2 (specific waiters!) + any-0..2
-       Zero backend needed — 100% static PeerJS compatible with Chat & Voice!
        ========================================================================= */
     findMatch: function (wantGameId, callbacks) {
       var self = this;
+      self._bindLifecycle();
       var cb = callbacks || {};
       var want = (wantGameId && DuoArena.findGameMeta(wantGameId)) ? wantGameId : 'any';
 
       self.disconnect(true);
+      self._acquireWakeLock();
       var mySession = ++self._mmSession;
       var matched = false;
       var localPeers = [];
@@ -1319,16 +1839,18 @@
         self.gameId = resolvedGameId;
         self.code = matchCode;
         self.remotePeerId = winConn.peer || null;
+        self._peerLeftCleanly = false;
         self.connected = true;
 
         winPeer.on('call', function (mediaConn) {
           if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
         });
         winConn.on('close', function () {
-          var was = self.connected;
-          self.connected = false;
-          if (was && typeof self._closeHandler === 'function') self._closeHandler();
+          if (winConn === self.conn && self.connected && !self._peerLeftCleanly) {
+            self._handleLiveDrop();
+          }
         });
+        self._startHeartbeat();
         if (typeof cb.onMatched === 'function') {
           cb.onMatched({
             role: role,
@@ -1337,15 +1859,6 @@
             crossMatched: !!crossMatched
           });
         }
-      }
-
-      function routeLiveData(data) {
-        if (data && data.type === '__ping') { self.send({ type: '__pong' }); return; }
-        if (data && typeof data.type === 'string' && data.type.indexOf('__sys_') === 0) {
-          if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
-          return;
-        }
-        if (typeof self._msgHandler === 'function') self._msgHandler(data);
       }
 
       function probeTargets(targetIds, onNoMatch) {
@@ -1365,7 +1878,7 @@
           if (onNoMatch) onNoMatch();
         }
 
-        addTimer(finishProbe, 3400);
+        addTimer(finishProbe, 3600);
 
         seeker.on('open', function () {
           if (isStale() || finishedProbe) { try { seeker.destroy(); } catch (e) {} return; }
@@ -1393,7 +1906,7 @@
             });
 
             conn.on('data', function (data) {
-              if (matched && conn === self.conn) { routeLiveData(data); return; }
+              if (matched && conn === self.conn) { self._routeLiveData(data); return; }
               if (isStale() || finishedProbe) return;
               if (data && data.type === '__mm_welcome' && data.gameId) {
                 finishedProbe = true;
@@ -1413,7 +1926,6 @@
 
         seeker.on('error', function (err) {
           var kind = err && err.type ? err.type : '';
-          // peer-unavailable is expected for empty queue slots; only abort probe on fatal network/server error
           if (kind !== 'peer-unavailable') finishProbe();
         });
       }
@@ -1436,13 +1948,21 @@
             }
           });
 
+          hostPeer.on('disconnected', function () {
+            if (isStale() || hostPeer.destroyed) return;
+            addTimer(function () {
+              if (!isStale() && !hostPeer.destroyed && hostPeer.disconnected) {
+                try { hostPeer.reconnect(); } catch (e) {}
+              }
+            }, 1200);
+          });
+
           hostPeer.on('connection', function (conn) {
             if (isStale()) { try { conn.close(); } catch (e) {} return; }
             var accepted = false;
 
             function acceptGuest(guestWant) {
               if (accepted || isStale()) return;
-              // Compatibility check
               var resolvedGame;
               var isCross = false;
               if (want !== 'any') {
@@ -1468,13 +1988,12 @@
             }
 
             conn.on('data', function (data) {
-              if (matched && conn === self.conn) { routeLiveData(data); return; }
+              if (matched && conn === self.conn) { self._routeLiveData(data); return; }
               if (data && data.type === '__mm_hello') {
                 acceptGuest(data.wantGame || 'any');
               }
             });
 
-            // Fallback in case open fires without hello within 1.5s
             addTimer(function () {
               if (!accepted && !isStale() && conn.open) acceptGuest('any');
             }, 1500);
@@ -1483,9 +2002,9 @@
           hostPeer.on('error', function (err) {
             if (isStale()) return;
             var kind = err && err.type ? err.type : '';
+            untrackPeer(hostPeer);
             try { hostPeer.destroy(); } catch (e) {}
             if (kind === 'unavailable-id') {
-              // Simultaneous click race recovery: immediately probe the occupied slot!
               if (!raceProbed && !isOpenBeacon) {
                 raceProbed = true;
                 addTimer(function () {
@@ -1509,7 +2028,6 @@
           hostOnSlotList(['any-0', 'any-1', 'any-2'], false);
         }
 
-        // Periodic gentle cross-check every 9s in case two peers joined during a brief signaling hiccup
         function schedulePeriodicProbe() {
           addTimer(function () {
             if (isStale()) return;
@@ -1517,7 +2035,7 @@
               ? [MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
               : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1'];
             probeTargets(targets, schedulePeriodicProbe);
-          }, 9000);
+          }, 8500);
         }
         schedulePeriodicProbe();
       }

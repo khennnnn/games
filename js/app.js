@@ -57,6 +57,7 @@
   var onlineErrorEl = document.getElementById('online-error');
   var btnCreateRoom = document.getElementById('btn-create-room');
   var btnJoinRoom = document.getElementById('btn-join-room');
+  var btnShareRoom = document.getElementById('btn-share-room');
   var btnCopyCode = document.getElementById('btn-copy-code');
   var btnCopyLink = document.getElementById('btn-copy-link');
   var btnCloseOnline = document.getElementById('btn-close-online');
@@ -468,7 +469,7 @@
     currentInstance = null;
     stageContainer.innerHTML = '';
     if (!keepNet) {
-      DuoArena.Net.onMessage(null); DuoArena.Net.onClose(null); DuoArena.Net.disconnect(true);
+      DuoArena.Net.onMessage(null); DuoArena.Net.onClose(null); DuoArena.Net.onStatus(null); DuoArena.Net.disconnect(true);
     }
   }
 
@@ -560,8 +561,12 @@
     var opts = { mode: mode, netRole: netMeta ? netMeta.role : null, roomCode: netMeta ? netMeta.code : null };
     if (mode === 'online') {
       if (DuoArena.Comms) DuoArena.Comms.openSession(netMeta ? netMeta.code : DuoArena.Net.code, netMeta ? netMeta.role : DuoArena.Net.role);
+      DuoArena.Net.onStatus(function (state, msg) {
+        if (state === 'reconnecting') DuoArena.toast('📶 ' + (msg || 'Đang tự kết nối lại...'), true);
+        else if (state === 'connected') DuoArena.toast('✅ ' + (msg || 'Đã khôi phục kết nối!'));
+      });
       DuoArena.Net.onClose(function () {
-        DuoArena.toast('Người chơi kia đã rời phòng.', true);
+        DuoArena.toast('Người chơi kia đã rời phòng hoặc mất kết nối.', true);
         if (DuoArena.Comms) DuoArena.Comms.closeSession();
       });
     } else {
@@ -695,7 +700,28 @@
     if (prefillCode && prefillCode.length === 6) triggerGuestJoin();
   }
 
+  var HOST_ROOM_KEY = 'choide_pending_host_room';
+  function savePendingHostRoom(code, gameId) {
+    try {
+      sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify({ code: code, gameId: gameId, ts: Date.now() }));
+    } catch (e) {}
+  }
+  function clearPendingHostRoom() {
+    try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (e) {}
+  }
+  function readPendingHostRoom() {
+    try {
+      var raw = sessionStorage.getItem(HOST_ROOM_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.code || !data.ts) return null;
+      if (Date.now() - data.ts > 600000) { clearPendingHostRoom(); return null; } // 10 min TTL
+      return data;
+    } catch (e) { return null; }
+  }
+
   function closeOnlineModal(cancelPending, fromPop) {
+    if (cancelPending) clearPendingHostRoom();
     if (!fromPop && window.history.state && window.history.state.duoView === 'modal' && window.history.state.modal === 'online') {
       if (cancelPending && !DuoArena.Net.connected) DuoArena.Net.disconnect(true);
       onlineModal.classList.add('hidden');
@@ -860,27 +886,45 @@
     });
   }
 
-  function triggerHostCreate() {
+  function buildCurrentRoomLink() {
+    var c = hostRoomCodeEl.textContent.trim();
+    if (c.length !== 6) return '';
+    return buildShareBaseUrl() + '?room=' + c + (pendingOnlineGameId ? ('&game=' + encodeURIComponent(pendingOnlineGameId)) : '');
+  }
+
+  function triggerHostCreate(preferredCode) {
     onlineErrorEl.classList.add('hidden');
     btnCreateRoom.disabled = true;
     hostIdleView.classList.add('hidden'); hostActiveView.classList.remove('hidden');
-    hostRoomCodeEl.textContent = '...';
-    hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang tạo mã phòng trên máy chủ P2P...</span>';
+    hostRoomCodeEl.textContent = preferredCode || '...';
+    hostStatusEl.className = 'online-status-line';
+    hostStatusEl.innerHTML = '<span class="spinner"></span><span>' +
+      (preferredCode ? ('Đang khôi phục phòng <strong>' + preferredCode + '</strong>...') : 'Đang tạo mã phòng trên máy chủ P2P...') +
+      '</span>';
 
     DuoArena.Net.createRoom(pendingOnlineGameId, {
-      onReady: function (code) {
+      onReady: function (code, wasRestored) {
         hostRoomCodeEl.textContent = code;
+        savePendingHostRoom(code, pendingOnlineGameId);
+        hostStatusEl.className = 'online-status-line';
         hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang chờ người chơi thứ 2 nhập mã <strong>' + code + '</strong>...</span>';
+        if (wasRestored) DuoArena.toast('✅ Đã giữ nguyên phòng ' + code + '!');
+      },
+      onStatus: function (htmlMsg, level) {
+        hostStatusEl.className = 'online-status-line' + (level === 'recovering' ? ' recovering' : '');
+        hostStatusEl.innerHTML = '<span class="spinner"></span><span>' + htmlMsg + '</span>';
       },
       onConnected: function (info) {
+        clearPendingHostRoom();
         closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('Đã kết nối thành công! Vào trận ngay.');
         startMountedGame(info.gameId, 'online', info, { replaceHistory: true });
       },
       onError: function (msg) {
+        clearPendingHostRoom();
         hostIdleView.classList.remove('hidden'); hostActiveView.classList.add('hidden');
         showOnlineError(msg);
       }
-    });
+    }, preferredCode || null);
   }
 
   function triggerGuestJoin() {
@@ -905,7 +949,7 @@
     });
   }
 
-  btnCreateRoom.onclick = triggerHostCreate;
+  btnCreateRoom.onclick = function () { triggerHostCreate(null); };
   btnJoinRoom.onclick = triggerGuestJoin;
   btnCloseOnline.onclick = function () { closeOnlineModal(true); };
 
@@ -928,10 +972,29 @@
   guestRoomInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); triggerGuestJoin(); } });
   btnCopyCode.onclick = function () { var c = hostRoomCodeEl.textContent.trim(); if (c.length === 6) copyText(c, 'mã phòng ' + c); };
   btnCopyLink.onclick = function () {
-    var c = hostRoomCodeEl.textContent.trim(); if (c.length !== 6) return;
-    var link = buildShareBaseUrl() + '?room=' + c + (pendingOnlineGameId ? ('&game=' + encodeURIComponent(pendingOnlineGameId)) : '');
+    var link = buildCurrentRoomLink();
+    if (!link) return;
     copyText(link, 'đường dẫn phòng');
   };
+  if (btnShareRoom) {
+    btnShareRoom.onclick = function () {
+      var link = buildCurrentRoomLink();
+      var c = hostRoomCodeEl.textContent.trim();
+      if (!link || c.length !== 6) return;
+      var meta = DuoArena.getGameMeta(pendingOnlineGameId);
+      if (navigator.share) {
+        navigator.share({
+          title: 'CHƠI ĐÊ — ' + meta.title,
+          text: 'Vào chơi ' + meta.title + ' với mình nhé! Mã phòng: ' + c,
+          url: link
+        }).catch(function (err) {
+          if (err && err.name !== 'AbortError') copyText(link, 'đường dẫn phòng');
+        });
+      } else {
+        copyText(link, 'đường dẫn phòng');
+      }
+    };
+  }
   function doQuickJoin() { openOnlineModal(null, DuoArena.cleanCode(quickRoomInput.value)); }
   btnQuickJoin.onclick = doQuickJoin;
   quickRoomInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doQuickJoin(); } });
@@ -1133,6 +1196,12 @@
     replaceNavState({ duoView: 'hub' }, '');
     if (initialRoute.type === 'unknown') {
       DuoArena.toast('Không tìm thấy trò chơi "' + initialRoute.raw + '" — đã về Trang chủ.', true);
+    } else {
+      var savedHost = readPendingHostRoom();
+      if (savedHost && savedHost.code && savedHost.gameId) {
+        openOnlineModal(savedHost.gameId, '');
+        triggerHostCreate(savedHost.code);
+      }
     }
   }
 
