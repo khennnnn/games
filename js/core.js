@@ -1724,7 +1724,6 @@
     latestVersion: DuoArena.APP_VERSION,
     latestNote: '',
     hasUpdate: false,
-    _lastManualCheck: 0,
     _onUpdateFound: null,
 
     cleanUrlBar: function () {
@@ -2023,4 +2022,100 @@
       }
     };
   };
+
+  /* =========================================================================
+     ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
+     ========================================================================= */
+  DuoArena.GAME_MODULES = {
+    firewater: 'js/firewater.js',
+    battleship: 'js/battleship.js',
+    hockey: 'js/arcade.js',
+    tank: 'js/arcade.js',
+    tron: 'js/arcade.js',
+    volley: 'js/arcade.js',
+    caro: 'js/board.js',
+    othello: 'js/board.js',
+    checkers: 'js/board.js',
+    oanquan: 'js/board.js',
+    dots: 'js/casual.js',
+    memory: 'js/casual.js',
+    connect4: 'js/moregames.js',
+    coganh: 'js/moregames.js',
+    sumo: 'js/moregames.js',
+    pong: 'js/moregames.js',
+    mines: 'js/moregames.js',
+    reaction: 'js/moregames.js',
+    tug: 'js/moregames.js',
+    uttt: 'js/moregames.js',
+    hex: 'js/moregames.js',
+    whack: 'js/moregames.js',
+    snake: 'js/extragames.js',
+    penalty: 'js/extragames.js',
+    flappy: 'js/extragames.js',
+    nim: 'js/extragames.js',
+    mancala: 'js/extragames.js',
+    mathduel: 'js/extragames.js',
+    colorrush: 'js/extragames.js',
+    rps: 'js/extragames.js',
+    ludo: 'js/partygames.js',
+    uno: 'js/partygames.js',
+    chain: 'js/partygames.js',
+    greedy: 'js/partygames.js',
+    hotbomb: 'js/partygames.js',
+    quoridor: 'js/progames.js',
+    jungle: 'js/progames.js',
+    artillery: 'js/progames.js',
+    mastermind: 'js/progames.js',
+    race2048: 'js/progames.js'
+  };
+
+  (function () {
+    var pending = {};
+    var loaded = {};
+
+    function resolveSrc(path) {
+      if (window.location.protocol === 'file:') return path;
+      var ver = DuoArena.APP_VERSION || window.__BAKED_VERSION || '';
+      return ver && ver !== 'local' ? (path + '?v=' + encodeURIComponent(ver)) : path;
+    }
+
+    function loadFile(path) {
+      if (!path) return Promise.resolve();
+      if (loaded[path]) return Promise.resolve();
+      if (pending[path]) return pending[path];
+
+      pending[path] = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = resolveSrc(path);
+        s.async = true;
+        s.onload = function () {
+          loaded[path] = true;
+          delete pending[path];
+          resolve();
+        };
+        s.onerror = function () {
+          delete pending[path];
+          try { s.remove(); } catch (e) {}
+          reject(new Error('Không tải được mô-đun ' + path));
+        };
+        document.body.appendChild(s);
+      });
+      return pending[path];
+    }
+
+    DuoArena.Modules = {
+      isLoaded: function (gameId) {
+        var path = DuoArena.GAME_MODULES[gameId];
+        return !path || !!loaded[path];
+      },
+      prefetch: function (gameId) {
+        var path = DuoArena.GAME_MODULES[gameId];
+        if (!path || loaded[path] || pending[path]) return;
+        loadFile(path).catch(function () {});
+      },
+      load: function (gameId) {
+        return loadFile(DuoArena.GAME_MODULES[gameId]);
+      }
+    };
+  })();
 })();

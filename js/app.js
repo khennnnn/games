@@ -13,6 +13,7 @@
   var currentInstance = null;
   var pendingOnlineGameId = 'firewater';
   var isHandlingPopstate = false;
+  var mountToken = 0;
 
   // DOM refs
   var hubView = document.getElementById('hub-view');
@@ -247,6 +248,9 @@
           '<div class="card-modes">' + modesHtml + '</div>' +
         '</div>';
 
+      card.addEventListener('pointerenter', function () {
+        if (DuoArena.Modules) DuoArena.Modules.prefetch(g.id);
+      }, { once: true });
       card.addEventListener('click', function () {
         DuoArena.SFX.click();
         launchGame(g.id, g.defaultMode);
@@ -333,6 +337,7 @@
   }
 
   function destroyCurrentGame(keepNet) {
+    mountToken++;
     if (DuoArena.TurnRandomizer && typeof DuoArena.TurnRandomizer.cancel === 'function') {
       DuoArena.TurnRandomizer.cancel();
     }
@@ -433,49 +438,82 @@
       if (DuoArena.Comms) DuoArena.Comms.closeSession();
     }
 
-    var factories = {
-      firewater: DuoArena.createFireWaterGame,
-      hockey: DuoArena.createHockeyGame,
-      tank: DuoArena.createTankGame,
-      tron: DuoArena.createTronGame,
-      volley: DuoArena.createVolleyGame,
-      battleship: DuoArena.createBattleshipGame,
-      caro: DuoArena.createCaroGame,
-      othello: DuoArena.createOthelloGame,
-      checkers: DuoArena.createCheckersGame,
-      oanquan: DuoArena.createOAnQuanGame,
-      dots: DuoArena.createDotsGame,
-      memory: DuoArena.createMemoryGame,
-      connect4: DuoArena.createConnect4Game,
-      coganh: DuoArena.createCoGanhGame,
-      sumo: DuoArena.createSumoGame,
-      pong: DuoArena.createPongGame,
-      mines: DuoArena.createMinesGame,
-      reaction: DuoArena.createReactionGame,
-      tug: DuoArena.createTugGame,
-      uttt: DuoArena.createUltimateTTTGame,
-      hex: DuoArena.createHexGame,
-      whack: DuoArena.createWhackGame,
-      snake: DuoArena.createSnakeGame,
-      penalty: DuoArena.createPenaltyGame,
-      flappy: DuoArena.createFlappyGame,
-      nim: DuoArena.createNimGame,
-      mancala: DuoArena.createMancalaGame,
-      mathduel: DuoArena.createMathDuelGame,
-      colorrush: DuoArena.createColorRushGame,
-      rps: DuoArena.createRpsGame,
-      ludo: DuoArena.createLudoGame,
-      uno: DuoArena.createUnoGame,
-      chain: DuoArena.createChainGame,
-      greedy: DuoArena.createGreedyGame,
-      hotbomb: DuoArena.createHotBombGame,
-      quoridor: DuoArena.createQuoridorGame,
-      jungle: DuoArena.createJungleGame,
-      artillery: DuoArena.createArtilleryGame,
-      mastermind: DuoArena.createMastermindGame,
-      race2048: DuoArena.createRace2048Game
+    var FACTORY_NAMES = {
+      firewater: 'createFireWaterGame',
+      hockey: 'createHockeyGame',
+      tank: 'createTankGame',
+      tron: 'createTronGame',
+      volley: 'createVolleyGame',
+      battleship: 'createBattleshipGame',
+      caro: 'createCaroGame',
+      othello: 'createOthelloGame',
+      checkers: 'createCheckersGame',
+      oanquan: 'createOAnQuanGame',
+      dots: 'createDotsGame',
+      memory: 'createMemoryGame',
+      connect4: 'createConnect4Game',
+      coganh: 'createCoGanhGame',
+      sumo: 'createSumoGame',
+      pong: 'createPongGame',
+      mines: 'createMinesGame',
+      reaction: 'createReactionGame',
+      tug: 'createTugGame',
+      uttt: 'createUltimateTTTGame',
+      hex: 'createHexGame',
+      whack: 'createWhackGame',
+      snake: 'createSnakeGame',
+      penalty: 'createPenaltyGame',
+      flappy: 'createFlappyGame',
+      nim: 'createNimGame',
+      mancala: 'createMancalaGame',
+      mathduel: 'createMathDuelGame',
+      colorrush: 'createColorRushGame',
+      rps: 'createRpsGame',
+      ludo: 'createLudoGame',
+      uno: 'createUnoGame',
+      chain: 'createChainGame',
+      greedy: 'createGreedyGame',
+      hotbomb: 'createHotBombGame',
+      quoridor: 'createQuoridorGame',
+      jungle: 'createJungleGame',
+      artillery: 'createArtilleryGame',
+      mastermind: 'createMastermindGame',
+      race2048: 'createRace2048Game'
     };
-    if (factories[meta.id]) currentInstance = factories[meta.id](stageContainer, opts);
+
+    var fnName = FACTORY_NAMES[meta.id];
+    var myToken = mountToken;
+
+    function mountNow() {
+      if (myToken !== mountToken) return;
+      var fn = fnName && DuoArena[fnName];
+      if (typeof fn === 'function') {
+        stageContainer.innerHTML = '';
+        currentInstance = fn(stageContainer, opts);
+      }
+    }
+
+    if (typeof DuoArena[fnName] === 'function' || !DuoArena.Modules) {
+      mountNow();
+    } else {
+      stageContainer.innerHTML =
+        '<div class="stage-loading">' +
+          '<div class="stage-loading-spinner" aria-hidden="true"></div>' +
+          '<strong>Đang mở ' + meta.title + '...</strong>' +
+          '<span>Tải gọn mô-đun trò chơi trong chớp mắt</span>' +
+        '</div>';
+      DuoArena.Modules.load(meta.id).then(mountNow).catch(function () {
+        if (myToken !== mountToken) return;
+        stageContainer.innerHTML =
+          '<div class="stage-loading">' +
+            '<strong>Không tải được ' + meta.title + '</strong>' +
+            '<span>Kiểm tra kết nối mạng rồi bấm Thử lại.</span>' +
+            '<button type="button" class="btn-primary" id="btn-retry-module">Thử lại</button>' +
+          '</div>';
+        var rb = stageContainer.querySelector('#btn-retry-module');
+        if (rb) rb.onclick = function () { startMountedGame(meta.id, mode, netMeta, { replaceHistory: true }); };
+      });
+    }
   }
 
   function launchGame(gameId, mode) {
@@ -504,6 +542,7 @@
     pendingOnlineGameId = gameId || 'firewater';
     var alreadyOpen = !onlineModal.classList.contains('hidden');
     if (gameId) {
+      if (DuoArena.Modules) DuoArena.Modules.prefetch(pendingOnlineGameId);
       var meta = DuoArena.getGameMeta(pendingOnlineGameId);
       onlineGameTag.textContent = '2 MÁY (ONLINE) · ' + meta.title.toUpperCase();
       onlineModalTitle.textContent = 'Kết nối phòng ' + meta.title;
