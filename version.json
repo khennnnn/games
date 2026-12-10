@@ -1,4 +1,4 @@
 {
-  "version": "18.0.1",
-  "note": "Tối ưu sâu tầng truyền tải WebSocket (v18.0.1): xử lý khung nhận zero-copy không cấp phát mảng thừa 25 lần/giây, chống nghẽn hàng đợi gửi trên 4G yếu (bufferedAmount), phát hiện kết nối treo nửa chừng qua PINGRESP, tự khôi phục cả phía Khách & Ghép Trận khi ẩn app trên iPhone và chống chồng vòng lặp tìm trận!"
+  "version": "19.0.0",
+  "note": "CHƠI ĐÊ v19.0.0 — Gỡ sạch nút quay random thừa trong 18 game đánh theo lượt, nâng cấp chuông gọi đến liên tục (kèm rung & nháy xanh + tiếng chờ gọi), và nâng cấp Gọi Thoại 2 lớp (WebRTC HD + Tự động chuyển sang Cloud WSS G.711 μ-law xuyên 100% mạng 4G/5G CGNAT) kèm mở khóa âm thanh chuẩn iOS Safari!"
 }

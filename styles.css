@@ -1079,6 +1079,15 @@ kbd {
   font-size: 12px; font-weight: 700; color: #ecfdf5;
 }
 .call-strip-btns { display: inline-flex; gap: 6px; }
+.call-strip.ringing {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.34), rgba(56, 189, 248, 0.28));
+  border-bottom-color: rgba(52, 211, 153, 0.65);
+  animation: callRingPulse 1s ease-in-out infinite;
+}
+@keyframes callRingPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
 .btn-call-accept {
   border: none; border-radius: 7px; padding: 4px 10px;
   background: #10b981; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
@@ -1612,12 +1621,6 @@ kbd {
 /* =========================================================================
    RANDOM FIRST-TURN BADGE (READ-ONLY SINGLE ROLL INDICATOR)
    ========================================================================= */
-.rand-pill {
-  border-color: rgba(250, 204, 21, 0.48);
-  background: rgba(250, 204, 21, 0.1);
-  color: #fef08a;
-}
-
 /* =========================================================================
    CỜ LỤC GIÁC / HEX 9x9
    ========================================================================= */
@@ -2866,9 +2869,7 @@ body.in-game[data-world="paper"] .status-banner.p1 { background: #fff1f2; border
 body.in-game[data-world="paper"] .status-banner.p2 { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 body.in-game[data-world="paper"] .status-banner.win { background: #ecfdf5; border-color: #34d399; color: #065f46; }
 body.in-game[data-world="paper"] .world-badge { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-body.in-game[data-world="paper"] .rand-pill { background: #fef9c3; border-color: #eab308; color: #854d0e; }
-
-/* --- WORLD 4: NAVAL (PHÒNG TÁC CHIẾN RADAR & THÉP) --- */
+body.in-game[data-world="paper"] /* --- WORLD 4: NAVAL (PHÒNG TÁC CHIẾN RADAR & THÉP) --- */
 body.in-game[data-world="naval"] {
   background: radial-gradient(ellipse at 50% 0%, #092638, #04131e 65%, #020a10);
 }
@@ -2971,8 +2972,7 @@ body.in-game[data-world="pop"] .status-banner.p1 { background: #ffedd5; border-c
 body.in-game[data-world="pop"] .status-banner.p2 { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
 body.in-game[data-world="pop"] .status-banner.win { background: #d1fae5; border-color: #34d399; color: #065f46; }
 body.in-game[data-world="pop"] .world-badge { background: #e0e7ff; border-color: #818cf8; color: #3730a3; }
-body.in-game[data-world="pop"] .rand-pill { background: #fef3c7; border-color: #d97706; color: #92400e; }
-body.in-game[data-world="pop"] .stage-loading { background: #f8f6ef; border-color: rgba(15, 23, 42, 0.14); }
+body.in-game[data-world="pop"] body.in-game[data-world="pop"] .stage-loading { background: #f8f6ef; border-color: rgba(15, 23, 42, 0.14); }
 
 /* Soft warm studio cards + crisp high-contrast text for all Pop-world games */
 body.in-game[data-world="pop"] .quiz-prompt-card,
@@ -3286,19 +3286,8 @@ body.in-game[data-game="hex"] .hex-tile:not(.taken) { fill: #f1f5f9; stroke: #94
 body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97706; }
 
 /* =========================================================================
-   CLICKABLE RE-ROLL PILL & 6 MASTER GAMES STYLES
+   6 MASTER GAMES STYLES
    ========================================================================= */
-.rand-pill-btn {
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.16s ease;
-}
-.rand-pill-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.12);
-  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
-}
-
 /* 1. CHESS 8x8 (CỜ VUA GỖ ÓC CHÓ & THÍCH) */
 .chess-wrap { width: 100%; max-width: min(640px, 74vh); margin: 0 auto; }
 .chess-board {
@@ -3787,7 +3776,7 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quick-join-dot, .call-live-dot, .ld-tok-pulse, .hb-bomb.ticking, .hb-bomb.hot {
+  .quick-join-dot, .call-live-dot, .ld-tok-pulse, .hb-bomb.ticking, .hb-bomb.hot, .call-strip.ringing {
     animation: none !important;
   }
   .game-card, .btn-primary, .btn-accent, .btn-secondary {

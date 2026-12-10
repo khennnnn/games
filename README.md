@@ -1,11 +1,10 @@
-# CHƠI ĐÊ — Chơi game đê (v18.0.1)
+# CHƠI ĐÊ — Chơi game đê (v19.0.0)
 
-Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại trực tiếp**.
+Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
 
-## Kiến trúc Đường Truyền Mới (v18.0.1 — Cloud WebSocket Relay)
-- **Thay thế hoàn toàn WebRTC DataChannel / PeerJS bằng Cloud WSS Relay (MQTT 3.1.1 over WebSocket TLS):**
-  - Chạy qua kết nối WebSocket mã hóa tiêu chuẩn giống Zalo/Messenger — **xuyên qua 100% mạng 4G/5G CGNAT (Viettel, VinaPhone, MobiFone) và mọi nhà mạng Wi-Fi (FPT, VNPT, Viettel)** ở bất kỳ khoảng cách nào.
-  - **Dự phòng 3 máy chủ toàn cầu tự động** (`broker.emqx.io` → `broker.hivemq.com` → `test.mosquitto.org`), tự mã hóa máy chủ vào ký tự đầu tiên của mã phòng 6 ký tự nên chỉ cần nhập mã là hai máy tự khớp đúng máy chủ.
-  - **Không còn mất phòng khi ra ngoài gửi link trên iPhone:** Quay lại Safari là tự đăng ký lại đúng kênh phòng cũ trong ~200ms, không bị lỗi trùng ID phòng.
-  - **Ghép trận ngẫu nhiên tức thì (< 0,6 giây)** hỗ trợ ghép chéo người chọn game riêng với người bấm Chơi Ngẫu Nhiên, kèm nhắc đấu AI sau 30 giây.
-  - **Không cần tải thư viện PeerJS từ CDN ngoài:** Giảm độ trễ khởi động và giữ nguyên gọi thoại WebRTC thông qua báo hiệu trực tiếp trên kênh WSS.
+## Điểm mới nổi bật ở bản v19.0.0
+- **Gọi thoại 2 lớp — Nói là nghe rõ ở bất kỳ khoảng cách nào:**
+  - Tự động mở khóa `AudioContext` và `<audio>` ngay trong thao tác chạm nút (khắc phục triệt để lỗi iPhone Safari chặn phát tiếng) và gắn listener chuẩn trước khi phát tín hiệu.
+  - Ưu tiên WebRTC HD (đủ STUN + TURN); nếu mạng 4G/5G CGNAT chặn WebRTC sau 3,6 giây, hai máy tự động chuyển sang luồng thoại nén **ITU-T G.711 μ-law 8kHz** đi thẳng qua kênh **Cloud WebSocket Relay** đang chạy game.
+- **Chuông gọi đến liên tục & rung báo rõ ràng:** Tự động đổ chuông giai điệu 2 nhịp lặp mỗi 2 giây kèm rung trên điện thoại và nháy sáng thanh cuộc gọi đến khi bấm **Nghe** hoặc **Từ chối**, kèm tiếng đổ chuông chờ nhẹ cho bên gọi.
+- **Gọn sạch giao diện trong trận:** Gỡ bỏ hoàn toàn nút quay random đi trước thừa sau khi đã quay lượt đầu ở đủ 18 game đánh theo lượt (vẫn giữ nguyên vòng quay 50/50 ở ván 1 và luân phiên công bằng ở các ván sau).
