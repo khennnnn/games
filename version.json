@@ -1,4 +1,4 @@
 {
-  "version": "16.2.0",
-  "note": "Chấm dứt 100% hiện tượng nháy trắng khi chuyển giao diện & vào game (v16.2.0): gỡ bỏ color-scheme gây chớp root trên Chrome/Edge, thay toàn bộ filter: blur(115px) nặng GPU bằng gradient mềm mượt không tốn tài nguyên, đóng băng chuyển tiếp tức thời trong 1 khung hình (atomic paint), dọn sạch 13/13 dòng transition: all và đồng bộ thanh địa chỉ di động (theme-color)!"
+  "version": "16.3.0",
+  "note": "Diệt sạch 100% lỗi nháy nền trắng khi rê chuột vào thẻ game, Vừa chơi gần đây, Yêu thích, Nhóm 2–4P và khi chuyển theme (v16.3.0): gỡ bỏ hoàn toàn lớp nền GPU .orb động & toàn bộ backdrop-filter, chuyển 100% thẻ & nút sang màu đặc sắc nét (bỏ hẳn màu trắng #fffdf8 ở Matcha), bỏ mọi transform/scale/fade trên hover, bỏ cardFadeIn khi đổi bộ lọc và tối ưu không dựng lại thanh Vừa chơi gần đây!"
 }

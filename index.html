@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CHƠI ĐÊ — Chơi game đê</title>
   <meta name="description" content="Chơi game đê" />
-  <meta name="theme-color" id="meta-theme-color" content="#f2efe4" />
+  <meta name="theme-color" id="meta-theme-color" content="#e9e5d6" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style id="boot-cloak">
-    html, body { margin: 0; background: #f2efe4; color: #1e2d22; }
-    html[data-theme="matcha"], html[data-theme="matcha"] body { background: #f2efe4; color: #1e2d22; }
-    html[data-theme="midnight"], html[data-theme="midnight"] body { background: #0f1521; color: #f1f5f9; }
+    html, body { margin: 0; background: #e9e5d6; color: #1e2d22; }
+    html[data-theme="matcha"], html[data-theme="matcha"] body { background: #e9e5d6; color: #1e2d22; }
+    html[data-theme="midnight"], html[data-theme="midnight"] body { background: #0e1420; color: #f1f5f9; }
     html[data-theme="sunset"], html[data-theme="sunset"] body { background: #1a1320; color: #fdf2ea; }
     .hidden { display: none !important; }
     button {
@@ -30,7 +30,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=16.2.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=16.3.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -40,13 +40,13 @@
         if (savedTheme === 'daylight') savedTheme = 'matcha';
         var activeTheme = (savedTheme === 'matcha' || savedTheme === 'midnight' || savedTheme === 'sunset') ? savedTheme : 'matcha';
         document.documentElement.setAttribute('data-theme', activeTheme);
-        var tcMap = { matcha: '#f2efe4', midnight: '#0f1521', sunset: '#1a1320' };
+        var tcMap = { matcha: '#e9e5d6', midnight: '#0e1420', sunset: '#1a1320' };
         var mtc = document.getElementById('meta-theme-color');
-        if (mtc) mtc.setAttribute('content', tcMap[activeTheme] || '#f2efe4');
+        if (mtc) mtc.setAttribute('content', tcMap[activeTheme] || '#e9e5d6');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'matcha');
       }
-      var BAKED_VER = '16.2.0';
+      var BAKED_VER = '16.3.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -135,15 +135,6 @@
   </script>
 </head>
 <body>
-  <!-- ANIMATED AMBIENT BACKDROP -->
-  <div class="bg-ambient" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div class="bg-grid"></div>
-    <div class="bg-stars"></div>
-  </div>
-
   <!-- TOP NAVIGATION -->
   <header class="topbar" id="main-topbar">
     <div class="topbar-inner">
