@@ -291,7 +291,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -566,7 +566,7 @@
     turnIntro.start();
 
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner && (mode !== 'online' || isHost)) firstTurn = turnIntro.alternate(true); restart(true); },
       destroy: function () { clearTimers(); turnIntro.destroy(); }
     };
   };

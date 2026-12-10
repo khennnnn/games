@@ -218,7 +218,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -460,7 +460,7 @@
     initBoard(); render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -781,7 +781,7 @@
     initBoard(); render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -1134,7 +1134,7 @@
     restart(false);
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { clearTimers(); turnIntro.destroy(); }
     };
   };

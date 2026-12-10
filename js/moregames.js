@@ -239,7 +239,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -535,7 +535,7 @@
     initBoard(); render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -753,7 +753,9 @@
       // Check Ring-Out!
       var out1 = Math.hypot(p1.x - CX, p1.y - CY) > ringR + PR * 0.35;
       var out2 = Math.hypot(p2.x - CX, p2.y - CY) > ringR + PR * 0.35;
+      var scoredNow = false;
       if (out1 || out2) {
+        scoredNow = true;
         DuoArena.SFX.goal();
         if (out1 && out2) { DuoArena.toast('Cùng văng khỏi đài — Hòa hiệp!'); resetRound(); }
         else if (out1) {
@@ -767,10 +769,10 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.025) {
+        if (scoredNow || winner || netAccum >= 0.025) {
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'sm_st', s1: s1, s2: s2, win: winner, r: Math.round(ringR),
+            type: 'sm_st', s1: s1, s2: s2, win: winner, r: Math.round(ringR), force: (scoredNow || winner) ? 1 : 0,
             p1: [Math.round(p1.x), Math.round(p1.y), +p1.fx.toFixed(2), +p1.fy.toFixed(2), +(p1.dashCd).toFixed(2), p1.dashTime > 0 ? 1 : 0],
             p2: [Math.round(p2.x), Math.round(p2.y), +p2.fx.toFixed(2), +p2.fy.toFixed(2), +(p2.dashCd).toFixed(2), p2.dashTime > 0 ? 1 : 0]
           });
@@ -1070,10 +1072,13 @@
           burst(ball.x, ball.y, '#38bdf8', 10);
         }
 
+        var scoredNow = false;
         if (ball.x < -BR) {
+          scoredNow = true;
           s2++; s2El.textContent = String(s2); DuoArena.SFX.goal(); burst(24, ball.y, '#38bdf8', 24);
           if (s2 >= WIN_SCORE) showWin(2); else resetRally(1);
         } else if (ball.x > W + BR) {
+          scoredNow = true;
           s1++; s1El.textContent = String(s1); DuoArena.SFX.goal(); burst(W - 24, ball.y, '#fb923c', 24);
           if (s1 >= WIN_SCORE) showWin(1); else resetRally(-1);
         }
@@ -1084,10 +1089,10 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.02) {
+        if (scoredNow || winner || netAccum >= 0.02) {
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'pg_st', s1: s1, s2: s2, win: winner,
+            type: 'pg_st', s1: s1, s2: s2, win: winner, force: (scoredNow || winner) ? 1 : 0,
             p1y: Math.round(p1.y), p2y: Math.round(p2.y),
             bx: Math.round(ball.x), by: Math.round(ball.y)
           });
@@ -1451,7 +1456,7 @@
     turnIntro.start();
 
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner && (mode !== 'online' || isHost)) firstTurn = turnIntro.alternate(true); restart(true); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -1577,7 +1582,7 @@
         statusEl.className = 'status-banner win';
       } else {
         setVisualState('result', DuoArena.Players.name(mode, roundWinner) + ' thắng hiệp này!');
-        statusEl.textContent = foulSide ? ('Người chơi ' + foulSide + ' bấm sớm bị xử thua hiệp!') : 'Quá nhanh! Chuẩn bị hiệp sau.';
+        statusEl.textContent = foulSide ? (DuoArena.Players.name(mode, foulSide) + ' bấm sớm bị xử thua hiệp!') : 'Quá nhanh! Chuẩn bị hiệp sau.';
         statusEl.className = 'status-banner ' + (roundWinner === 1 ? 'p1' : 'p2');
       }
 
@@ -1882,7 +1887,7 @@
             setTimeout(function () { pad2.classList.remove('surge'); }, 220);
           }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
-          if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); }
+          if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast(DuoArena.Players.win(mode, winner, 2)); }
           updateDOM();
         } else if (msg.type === 'tg_restart') restart(false);
       });
@@ -2131,7 +2136,7 @@
     restart(false);
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -2397,7 +2402,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };

@@ -1289,6 +1289,7 @@
     var callSeconds = 0;
     var callTimerId = null;
     var voiceSessionId = 0;
+    var lastRejectedAt = 0;
 
     function formatTime() {
       var d = new Date();
@@ -1463,6 +1464,9 @@
           remoteAudio.srcObject = remoteStream;
           remoteAudio.play().catch(function () {});
         }
+      });
+      mediaConn.on('live', function () {
+        if (activeMediaCall !== mediaConn) return;
         markCallLive(false);
       });
       mediaConn.on('relay', function () {
@@ -1585,6 +1589,7 @@
     if (btnHangup) {
       btnHangup.onclick = function () {
         btnHangup.blur();
+        lastRejectedAt = Date.now();
         cleanupVoice(true);
         appendMessage('sys', 'Đã kết thúc cuộc gọi.');
       };
@@ -1613,7 +1618,7 @@
           DuoArena.toast('💬 ' + oppName + ': ' + String(data.text).slice(0, 48));
         }
       } else if (data.type === '__sys_call_ring') {
-        if (activeMediaCall) return;
+        if (activeMediaCall || (Date.now() - lastRejectedAt < 1800)) return;
         DuoArena.SFX.startRingtone();
         setMinimized(false);
         if (callStrip) {
@@ -1629,7 +1634,7 @@
     });
 
     DuoArena.Net.onCall(function (mediaConn) {
-      if (activeMediaCall) { try { mediaConn.close(); } catch (e) {} return; }
+      if (activeMediaCall || (Date.now() - lastRejectedAt < 1800)) { try { mediaConn.close(); } catch (e) {} return; }
       incomingMediaCall = mediaConn;
       mediaConn.on('close', function () {
         if (incomingMediaCall === mediaConn) {

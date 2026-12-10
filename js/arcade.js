@@ -81,7 +81,7 @@
     }
 
     function restartMatch(broadcast) {
-      s1 = 0; s2 = 0; winner = 0; particles = []; remoteIn = { l: 0, r: 0, u: 0 }; goalFlash = 0; targetState = null; particles = []; rings = [];
+      s1 = 0; s2 = 0; winner = 0; goalFlash = 0; targetState = null; particles = []; rings = [];
       s1El.textContent = '0'; s2El.textContent = '0';
       overlay.classList.add('hidden');
       resetRound(0);
@@ -747,6 +747,7 @@
               burst(tk.x, tk.y, tk.id === 1 ? '#f97316' : '#38bdf8', 38, true);
               if (tk.id === 1) { s2++; s2El.textContent = String(s2); if (s2 >= WIN_SCORE) showWin(2); else roundDelay = 1.25; }
               else { s1++; s1El.textContent = String(s1); if (s1 >= WIN_SCORE) showWin(1); else roundDelay = 1.25; }
+              if (isHost) netAccum = 1;
             }
             break;
           }
@@ -756,10 +757,11 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.025) {
+        if (netAccum >= 0.025 || winner) {
+          var forceSend = !!(winner || netAccum >= 1);
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'tk_st', mapIdx: mapIdx, s1: s1, s2: s2, win: winner,
+            type: 'tk_st', mapIdx: mapIdx, s1: s1, s2: s2, win: winner, force: forceSend ? 1 : 0,
             t1: [Math.round(t1.x), Math.round(t1.y), +t1.ang.toFixed(2), t1.alive ? 1 : 0, t1.shield ? 1 : 0],
             t2: [Math.round(t2.x), Math.round(t2.y), +t2.ang.toFixed(2), t2.alive ? 1 : 0, t2.shield ? 1 : 0],
             bl: bullets.map(function (b) { return [Math.round(b.x), Math.round(b.y), b.owner]; }),
@@ -923,6 +925,7 @@
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
     var guestCmd = { dir: -1, boost: false };
     var roundId = 0;
+    var sentLen1 = 0, sentLen2 = 0, forceFullTrail = true;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -1008,6 +1011,7 @@
       grid[p2.y * COLS + p2.x] = 2;
       roundState = 'countdown';
       stateTimer = 0.85;
+      sentLen1 = 0; sentLen2 = 0; forceFullTrail = true;
     }
 
     function restartMatch(broadcast) {
@@ -1116,6 +1120,7 @@
         c.stepAcc += rate * dt;
       });
 
+      var roundEndedNow = false;
       while ((p1.stepAcc >= 1 || p2.stepAcc >= 1) && roundState === 'play') {
         if (p1.stepAcc >= 1) { p1.stepAcc -= 1; advanceCycle(p1); }
         if (p2.stepAcc >= 1 && roundState === 'play') {
@@ -1124,6 +1129,7 @@
           advanceCycle(p2);
         }
         if (!p1.alive || !p2.alive) {
+          roundEndedNow = true;
           if (!p1.alive && !p2.alive) {
             DuoArena.toast('Đâm nhau cùng lúc — Hòa hiệp!');
             roundState = 'between'; stateTimer = 1.1;
@@ -1140,13 +1146,29 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.032) {
+        if (roundEndedNow || winner || netAccum >= 0.042) {
           netAccum = 0;
-          DuoArena.Net.send({
+          var sendFull = forceFullTrail || sentLen1 > p1.trail.length || sentLen2 > p2.trail.length;
+          var payload = {
             type: 'tr_st', rid: roundId, s1: s1, s2: s2, win: winner, rs: roundState,
-            t1: p1.trail, t2: p2.trail, a1: p1.alive ? 1 : 0, a2: p2.alive ? 1 : 0,
-            e1: Math.round(p1.energy), e2: Math.round(p2.energy)
-          });
+            force: (roundEndedNow || winner) ? 1 : 0,
+            a1: p1.alive ? 1 : 0, a2: p2.alive ? 1 : 0,
+            e1: Math.round(p1.energy), e2: Math.round(p2.energy),
+            n1: p1.trail.length, n2: p2.trail.length
+          };
+          if (sendFull) {
+            payload.full = 1;
+            payload.t1 = p1.trail;
+            payload.t2 = p2.trail;
+          } else {
+            payload.d1 = p1.trail.slice(sentLen1);
+            payload.d2 = p2.trail.slice(sentLen2);
+          }
+          if (DuoArena.Net.send(payload)) {
+            if (sendFull) forceFullTrail = false;
+            sentLen1 = p1.trail.length;
+            sentLen2 = p2.trail.length;
+          }
         }
       }
     }
@@ -1249,13 +1271,25 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'tr_in') { guestCmd = msg; }
+        else if (isHost && msg.type === 'tr_full_req') { forceFullTrail = true; }
         else if (isGuest && msg.type === 'tr_st') {
           if (typeof msg.rid === 'number' && msg.rid !== roundId) {
             roundId = msg.rid;
             guestCmd.dir = -1;
+            p1.trail = []; p2.trail = [];
           }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.explode(); }
-          p1.trail = msg.t1 || []; p2.trail = msg.t2 || [];
+          if (msg.full || msg.t1) {
+            p1.trail = msg.t1 || []; p2.trail = msg.t2 || [];
+          } else {
+            var d1 = msg.d1 || [], d2 = msg.d2 || [];
+            if (p1.trail.length + d1.length === msg.n1 && p2.trail.length + d2.length === msg.n2) {
+              for (var k1 = 0; k1 < d1.length; k1++) p1.trail.push(d1[k1]);
+              for (var k2 = 0; k2 < d2.length; k2++) p2.trail.push(d2[k2]);
+            } else {
+              DuoArena.Net.send({ type: 'tr_full_req' });
+            }
+          }
           p1.alive = !!msg.a1; p2.alive = !!msg.a2;
           p1.energy = msg.e1 || 0; p2.energy = msg.e2 || 0;
           roundState = msg.rs || 'play';
@@ -1500,7 +1534,9 @@
         collideStriker(p2, '#38bdf8');
 
         // Floor scoring
+        var scoredNow = false;
         if (ball.y > FLOOR - BR) {
+          scoredNow = true;
           DuoArena.SFX.goal();
           if (ball.x < NET_X) {
             s2++; s2El.textContent = String(s2); burst(ball.x, FLOOR, '#38bdf8', 26);
@@ -1517,10 +1553,10 @@
 
       if (isHost) {
         netAccum += dt;
-        if (netAccum >= 0.025) {
+        if (scoredNow || winner || netAccum >= 0.025) {
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'vl_st', s1: s1, s2: s2, win: winner,
+            type: 'vl_st', s1: s1, s2: s2, win: winner, force: (scoredNow || winner) ? 1 : 0,
             p1: [Math.round(p1.x), Math.round(p1.y)],
             p2: [Math.round(p2.x), Math.round(p2.y)],
             b: [Math.round(ball.x), Math.round(ball.y)]

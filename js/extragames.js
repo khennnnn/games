@@ -462,6 +462,7 @@
     var s1 = 0, s2 = 0, k1 = 0, k2 = 0, winner = 0;
     var phase = 'choose'; // 'choose' | 'local_keeper' | 'anim' | 'over'
     var shootChoice = -1, keepChoice = -1;
+    var pendingGuestPick = null;
     var animT = 0, lastOutcome = '';
     var p1History = [];
     var destroyed = false, rafId = 0, lastT = 0, nextTimer = null;
@@ -591,6 +592,11 @@
           shooter = shooter === 1 ? 2 : 1;
           shootChoice = -1; keepChoice = -1;
           phase = 'choose';
+          if (isHost && pendingGuestPick && pendingGuestPick.k === kickNum) {
+            var q = pendingGuestPick;
+            pendingGuestPick = null;
+            if (q.role === 'shoot') shootChoice = q.z; else keepChoice = q.z;
+          }
           updateUI();
         }
       }, 1550);
@@ -621,9 +627,9 @@
         else return;
 
         if (isGuest) {
-          DuoArena.Net.send({ type: 'pn_pick', role: r, z: zId });
+          DuoArena.Net.send({ type: 'pn_pick', role: r, z: zId, k: kickNum });
         } else if (shootChoice >= 0 && keepChoice >= 0) {
-          DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice });
+          DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice, k: kickNum });
           resolveKick(shootChoice, keepChoice);
           return;
         }
@@ -725,7 +731,7 @@
     function restart(broadcast) {
       if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
       kickNum = 0; shooter = 1; s1 = 0; s2 = 0; k1 = 0; k2 = 0; winner = 0;
-      phase = 'choose'; shootChoice = -1; keepChoice = -1; animT = 0; p1History = [];
+      phase = 'choose'; shootChoice = -1; keepChoice = -1; pendingGuestPick = null; animT = 0; p1History = [];
       updateUI();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'pn_restart' });
     }
@@ -752,10 +758,15 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'pn_pick') {
+          if (typeof msg.k === 'number' && msg.k > kickNum) {
+            pendingGuestPick = msg;
+            return;
+          }
+          if (phase !== 'choose') return;
           if (msg.role === 'shoot') shootChoice = msg.z;
           else keepChoice = msg.z;
-          if (shootChoice >= 0 && keepChoice >= 0 && phase === 'choose') {
-            DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice });
+          if (shootChoice >= 0 && keepChoice >= 0) {
+            DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice, k: kickNum });
             resolveKick(shootChoice, keepChoice);
           }
         } else if (isGuest && msg.type === 'pn_res') {
@@ -938,7 +949,9 @@
         }
       });
 
+      var scoredNow = false;
       if (!b1.alive || !b2.alive) {
+        scoredNow = true;
         if (!b1.alive && !b2.alive) {
           DuoArena.toast('Cùng va cột — Hòa hiệp!');
           resetRound();
@@ -953,10 +966,10 @@
 
       if (isHost) {
         netAcc += dt;
-        if (netAcc >= 0.025) {
+        if (scoredNow || winner || netAcc >= 0.025) {
           netAcc = 0;
           DuoArena.Net.send({
-            type: 'fl_st', s1: s1, s2: s2, win: winner, rw: roundWait > 0 ? 1 : 0,
+            type: 'fl_st', s1: s1, s2: s2, win: winner, rw: roundWait > 0 ? 1 : 0, force: (scoredNow || winner) ? 1 : 0,
             b1: [Math.round(b1.y), Math.round(b1.vy), b1.alive ? 1 : 0],
             b2: [Math.round(b2.y), Math.round(b2.vy), b2.alive ? 1 : 0],
             ps: pipes.map(function (p) { return [Math.round(p.x), Math.round(p.gapY)]; })
@@ -1295,7 +1308,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -1555,7 +1568,7 @@
     restart(false);
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { clearTimers(); turnIntro.destroy(); }
     };
   };
@@ -2074,7 +2087,7 @@
     var WIN_SCORE = 5;
     var fiveMode = true;
     var s1 = 0, s2 = 0, winner = 0;
-    var p1Pick = -1, p2Pick = -1;
+    var p1Pick = -1, p2Pick = -1, roundNo = 0, pendingGuestRps = null;
     var phase = 'pick'; // 'pick' | 'local_p2' | 'reveal' | 'over'
     var p1Hist = [];
     var revealTimer = null;
@@ -2219,7 +2232,12 @@
         resEl.textContent = DuoArena.Players.win(mode, winner, isGuest ? 2 : 1, null, s1 + ' - ' + s2);
       } else {
         revealTimer = setTimeout(function () {
+          roundNo++;
           p1Pick = -1; p2Pick = -1; phase = 'pick';
+          if (isHost && pendingGuestRps && pendingGuestRps.r === roundNo) {
+            p2Pick = pendingGuestRps.id;
+            pendingGuestRps = null;
+          }
           resetIdleFaces(); renderChoices();
         }, 1450);
       }
@@ -2257,7 +2275,7 @@
         } else {
           if (p2Pick >= 0) return;
           p2Pick = id;
-          DuoArena.Net.send({ type: 'rp_pick', id: id });
+          DuoArena.Net.send({ type: 'rp_pick', id: id, r: roundNo });
           resetIdleFaces(); renderChoices();
         }
       }
@@ -2271,7 +2289,7 @@
 
     function restart(broadcast) {
       if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
-      s1 = 0; s2 = 0; winner = 0; p1Pick = -1; p2Pick = -1; phase = 'pick'; p1Hist = [];
+      s1 = 0; s2 = 0; winner = 0; roundNo = 0; pendingGuestRps = null; p1Pick = -1; p2Pick = -1; phase = 'pick'; p1Hist = [];
       s1El.textContent = '0'; s2El.textContent = '0';
       rematchBtn.classList.add('hidden');
       resetIdleFaces(); renderChoices();
@@ -2290,6 +2308,10 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'rp_pick') {
+          if (typeof msg.r === 'number' && msg.r > roundNo) {
+            pendingGuestRps = msg;
+            return;
+          }
           if (phase !== 'pick') return;
           p2Pick = msg.id;
           if (p1Pick >= 0) {

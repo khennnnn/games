@@ -798,9 +798,9 @@
           }
           if (mb.dead) finishMatch(isGuest ? 1 : 2);
           netAcc += dt;
-          if (netAcc >= 0.12) {
+          if (mb.dead || netAcc >= 0.12) {
             netAcc = 0;
-            DuoArena.Net.send({ type: 'tt_sync', g: mb.grid, sc: mb.score, ln: mb.lines, dead: mb.dead ? 1 : 0, cur: mb.cur });
+            DuoArena.Net.send({ type: 'tt_sync', g: mb.grid, sc: mb.score, ln: mb.lines, dead: mb.dead ? 1 : 0, cur: mb.cur, force: mb.dead ? 1 : 0 });
           }
         } else {
           b1.dropAcc += dt;
@@ -859,7 +859,7 @@
     var s1 = 0, s2 = 0, firstTurn = 1, turn = 1, winner = 0, rollingTurn = true;
     var moving = false, scoredThisShot = false, fouledThisShot = false;
     var dragging = false, dragX = 0, dragY = 0;
-    var destroyed = false, rafId = 0, lastT = 0, aiTimer = null;
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, aiTimer = null;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -1042,6 +1042,12 @@
           if (fouledThisShot || !scoredThisShot) turn = turn === 1 ? 2 : 1;
           placeStrikerForTurn();
         }
+        if (isHost) {
+          DuoArena.Net.send({
+            type: 'cm_settle', s1: s1, s2: s2, turn: turn, win: winner,
+            ds: discs.map(function (d) { return [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10, d.alive ? 1 : 0]; })
+          });
+        }
         updateHUD();
         if (!winner && mode === 'ai' && turn === 2) aiTimer = setTimeout(runAIShot, 520);
       }
@@ -1168,6 +1174,17 @@
           var st = striker();
           if (typeof msg.sx === 'number') { st.x = msg.sx; st.y = msg.sy; }
           shootStriker(msg.vx, msg.vy, true);
+        } else if (!isHost && msg.type === 'cm_settle' && Array.isArray(msg.ds)) {
+          moving = false;
+          accum = 0;
+          for (var di = 0; di < discs.length && di < msg.ds.length; di++) {
+            discs[di].x = msg.ds[di][0]; discs[di].y = msg.ds[di][1];
+            discs[di].vx = 0; discs[di].vy = 0; discs[di].alive = !!msg.ds[di][2];
+          }
+          s1 = msg.s1; s2 = msg.s2; turn = msg.turn;
+          if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); }
+          if (!winner) placeStrikerForTurn();
+          updateHUD();
         } else if (msg.type === 'cm_restart') restart(false, msg.startTurn, false);
       });
     }
@@ -1175,9 +1192,10 @@
     function loop(now) {
       if (destroyed) return;
       if (!lastT) lastT = now;
-      var dt = Math.min(0.04, (now - lastT) / 1000);
+      var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
-      stepPhysics(dt);
+      accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
       render();
       rafId = requestAnimationFrame(loop);
     }
@@ -1479,7 +1497,13 @@
           phase = msg.phase || 'play'; scores = msg.scores || scores;
           if (msg.winner >= 0 && winner < 0) DuoArena.SFX.win();
           winner = msg.winner;
-          if (phase === 'showdown' && winner < 0) statusEl.textContent = 'Đã mở bài! Chờ chủ phòng chia ván tiếp...';
+          if (winner >= 0) {
+            statusEl.textContent = '🏆 ' + pName(winner) + ' vô địch Xì Dách (' + scores[winner] + ' ván)!';
+            statusEl.className = 'status-banner win';
+          } else if (phase === 'showdown') {
+            statusEl.textContent = 'Đã mở bài! Chờ chủ phòng chia ván tiếp...';
+            statusEl.className = 'status-banner';
+          }
           render();
         }
       });

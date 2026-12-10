@@ -44,6 +44,7 @@
     var piecesPerPlayer = 2; // 2 (nhanh) or 4 (đủ bộ)
     var tokens = []; // tokens[p][t] = -1 (base), 0..39 (steps from start), 40..43 (home col), 44 (finished!)
     var turn = 0, dice = 0, rolled = false, winner = -1, rolling = false;
+    var pendingNet = [];
     var timers = [];
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
@@ -142,17 +143,40 @@
       return bestT;
     }
 
+    function flushPendingNet() {
+      if (winner >= 0 || rolling || pendingNet.length === 0) return;
+      var nxt = pendingNet[0];
+      if (nxt.type === 'ld_move') {
+        if (!rolled) return;
+        pendingNet.shift();
+        schedule(function () { executeMove(turn, nxt.t, true); }, 40);
+      } else if (nxt.type === 'ld_roll') {
+        if (rolled) return;
+        pendingNet.shift();
+        schedule(function () { doRoll(nxt.d, true); }, 40);
+      } else {
+        pendingNet.shift();
+      }
+    }
+
     function advanceTurn() {
       rolled = false; dice = 0;
       turn = (turn + 1) % numPlayers;
       render();
-      if (winner < 0 && isAIPlayer(turn)) {
+      if (winner < 0 && pendingNet.length > 0) {
+        flushPendingNet();
+      } else if (winner < 0 && isAIPlayer(turn)) {
         schedule(function () { doRoll(null, true); }, 520);
       }
     }
 
     function executeMove(p, tIdx, fromNet) {
-      if (winner >= 0 || !rolled || p !== turn) return;
+      if (winner >= 0) return;
+      if (fromNet && (rolling || !rolled)) {
+        pendingNet.push({ type: 'ld_move', t: tIdx });
+        return;
+      }
+      if (!rolled || p !== turn) return;
       var legal = movableTokens(p, dice);
       if (legal.indexOf(tIdx) === -1) return;
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ld_move', t: tIdx });
@@ -192,14 +216,20 @@
       if (dice === 6 || kicked || nextProg === 44) {
         rolled = false; dice = 0;
         render();
-        if (isAIPlayer(turn)) schedule(function () { doRoll(null, true); }, 520);
+        if (pendingNet.length > 0) flushPendingNet();
+        else if (isAIPlayer(turn)) schedule(function () { doRoll(null, true); }, 520);
       } else {
         advanceTurn();
       }
     }
 
     function doRoll(forcedDice, fromNet) {
-      if (winner >= 0 || rolled || rolling) return;
+      if (winner >= 0) return;
+      if (fromNet && (rolling || rolled)) {
+        pendingNet.push({ type: 'ld_roll', d: forcedDice });
+        return;
+      }
+      if (rolled || rolling) return;
       if (!fromNet && !canLocalControl()) return;
 
       var finalD = (typeof forcedDice === 'number' && forcedDice >= 1 && forcedDice <= 6)
@@ -231,6 +261,8 @@
           if (moves.length === 0) {
             hintEl.textContent = 'Ra ' + dice + ' — Không có nước đi hợp lệ, chuyển lượt!';
             schedule(advanceTurn, 720);
+          } else if (pendingNet.length > 0 && pendingNet[0].type === 'ld_move') {
+            flushPendingNet();
           } else if (isAIPlayer(turn)) {
             schedule(function () {
               var pick = pickAIToken(turn, dice);
@@ -388,6 +420,7 @@
 
     function restart(broadcast) {
       clearTimers();
+      pendingNet = [];
       tokens = [];
       for (var p = 0; p < 4; p++) {
         var arr = [];
@@ -586,8 +619,9 @@
 
     function finishTurn(step, msgText) {
       if (msgText) DuoArena.toast(msgText);
+      var prevTurn = turn;
       turn = nextPlayerIdx(step || 1);
-      if (mode === 'local' && winner < 0) passHidden = true;
+      if (mode === 'local' && winner < 0 && turn !== prevTurn) passHidden = true;
       render();
       if (isHost) syncNetState();
       if (winner < 0 && isAI(turn)) schedule(runAI, 680);
@@ -1058,6 +1092,7 @@
       if (winner >= 0) {
         statusEl.textContent = '🏆 ' + playerLabel(winner, mode, isHost, numPlayers) + ' làm chủ phản ứng dây chuyền!';
         statusEl.className = 'status-banner win';
+        statusEl.style.borderColor = ''; statusEl.style.background = '';
       } else {
         statusEl.textContent = 'Lượt: ' + playerLabel(turn, mode, isHost, numPlayers);
         statusEl.className = 'status-banner';
@@ -1134,7 +1169,8 @@
     var FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
     var numPlayers = mode === 'online' ? 2 : 3;
     var scores = [0, 0, 0, 0];
-    var turn = 0, pot = 0, d1 = 0, d2 = 0, winner = -1, rolling = false;
+    var turn = 0, pot = 0, d1 = 0, d2 = 0, winner = -1, rolling = false, waitingNextTurn = false;
+    var pendingNet = [];
     var timers = [];
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
@@ -1182,20 +1218,32 @@
 
     function isAI(p) { return mode === 'ai' && p > 0; }
     function canAct() {
-      if (winner >= 0 || rolling) return false;
+      if (winner >= 0 || rolling || waitingNextTurn) return false;
       if (mode === 'online') return turn === myIdx;
       return !isAI(turn);
     }
 
+    function flushPendingNet() {
+      if (winner >= 0 || rolling || waitingNextTurn || pendingNet.length === 0) return;
+      var nxt = pendingNet.shift();
+      if (nxt.type === 'gr_hold') {
+        schedule(function () { doHold(true); }, 40);
+      } else if (nxt.type === 'gr_roll') {
+        schedule(function () { doRoll(nxt.a, nxt.b, true); }, 40);
+      }
+    }
+
     function nextTurn() {
+      waitingNextTurn = false;
       pot = 0;
       turn = (turn + 1) % numPlayers;
       render();
-      if (winner < 0 && isAI(turn)) schedule(runAI, 640);
+      if (winner < 0 && pendingNet.length > 0) flushPendingNet();
+      else if (winner < 0 && isAI(turn)) schedule(runAI, 640);
     }
 
     function runAI() {
-      if (winner >= 0 || rolling || !isAI(turn)) return;
+      if (winner >= 0 || rolling || waitingNextTurn || !isAI(turn)) return;
       var goal = [18, 22, 27][turn - 1] || 22;
       if (scores[turn] + pot >= TARGET || pot >= goal) {
         doHold(true);
@@ -1205,7 +1253,12 @@
     }
 
     function doRoll(f1, f2, fromNet) {
-      if (winner >= 0 || rolling) return;
+      if (winner >= 0) return;
+      if (fromNet && (rolling || waitingNextTurn)) {
+        pendingNet.push({ type: 'gr_roll', a: f1, b: f2 });
+        return;
+      }
+      if (rolling || waitingNextTurn) return;
       if (!fromNet && !canAct()) return;
 
       var r1 = typeof f1 === 'number' ? f1 : (1 + Math.floor(Math.random() * 6));
@@ -1233,12 +1286,14 @@
 
           if (d1 === 1 && d2 === 1) {
             pot = 0; scores[turn] = Math.max(0, scores[turn] - 15);
+            waitingNextTurn = true;
             DuoArena.SFX.explode();
             msgEl.textContent = '💀 Đôi số 1! Mất lượt & trừ 15 điểm kho!';
             render();
             schedule(nextTurn, 950);
           } else if (d1 === 1 || d2 === 1) {
             pot = 0;
+            waitingNextTurn = true;
             DuoArena.SFX.die();
             msgEl.textContent = '💥 Dính số 1! Mất trắng điểm lượt này!';
             render();
@@ -1255,7 +1310,8 @@
             }
             pot += gain;
             render();
-            if (isAI(turn)) schedule(runAI, 720);
+            if (pendingNet.length > 0) flushPendingNet();
+            else if (isAI(turn)) schedule(runAI, 720);
           }
         }
       }
@@ -1263,7 +1319,12 @@
     }
 
     function doHold(fromNet) {
-      if (winner >= 0 || rolling || pot <= 0) return;
+      if (winner >= 0) return;
+      if (fromNet && (rolling || waitingNextTurn)) {
+        pendingNet.push({ type: 'gr_hold' });
+        return;
+      }
+      if (rolling || waitingNextTurn || pot <= 0) return;
       if (!fromNet && !canAct()) return;
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'gr_hold' });
 
@@ -1292,6 +1353,7 @@
       if (winner >= 0) {
         statusEl.textContent = '🏆 ' + playerLabel(winner, mode, isHost, numPlayers) + ' chiến thắng!';
         statusEl.className = 'status-banner win';
+        statusEl.style.borderColor = ''; statusEl.style.background = '';
       } else {
         statusEl.textContent = 'Lượt: ' + playerLabel(turn, mode, isHost, numPlayers);
         statusEl.className = 'status-banner';
@@ -1320,6 +1382,7 @@
 
     function restart(broadcast) {
       clearTimers();
+      pendingNet = []; waitingNextTurn = false;
       scores = [0, 0, 0, 0]; turn = 0; pot = 0; d1 = 0; d2 = 0; winner = -1; rolling = false;
       d1El.textContent = '🎲'; d2El.textContent = '🎲';
       msgEl.textContent = 'Ra số 1 mất sạch điểm lượt · Ra ĐÔI giống nhau nhân x2!';
@@ -1359,7 +1422,7 @@
 
     var numPlayers = mode === 'online' ? 2 : 3;
     var hearts = [3, 3, 3, 3];
-    var holder = 0, winner = -1, running = false;
+    var holder = 0, winner = -1, running = false, exploded = false;
     var fuseLeft = 0, tickAcc = 0, aiAcc = 0, netAcc = 0;
     var curTask = null; // { prompt, opts, ans }
     var destroyed = false, rafId = 0, lastT = 0, pauseTimer = null;
@@ -1455,7 +1518,7 @@
       if (!isHost) return;
       DuoArena.Net.send({
         type: 'hb_st', hearts: hearts, holder: holder, winner: winner,
-        running: running ? 1 : 0, task: curTask, hot: fuseLeft < 3.5 ? 1 : 0
+        running: running ? 1 : 0, exploded: exploded ? 1 : 0, task: curTask, hot: fuseLeft < 3.5 ? 1 : 0
       });
     }
 
@@ -1472,7 +1535,7 @@
       }
       if (hearts[holder] <= 0) holder = al[0];
       fuseLeft = 8.5 + Math.random() * 8.5;
-      tickAcc = 0; aiAcc = 0; running = true;
+      tickAcc = 0; aiAcc = 0; running = true; exploded = false;
       curTask = genTask();
       startBtn.classList.add('hidden');
       render(false);
@@ -1501,6 +1564,7 @@
         DuoArena.SFX.die();
         fuseLeft = Math.max(0.2, fuseLeft - 1.2);
         DuoArena.toast('Sai rồi! Dây cháy nhanh hơn (-1.2s)!', true);
+        if (isHost && fromNet) DuoArena.Net.send({ type: 'hb_wrong' });
       }
     }
 
@@ -1511,8 +1575,13 @@
       if (winner >= 0) {
         statusEl.textContent = '🏆 ' + playerLabel(winner, mode, isHost, numPlayers) + ' sống sót cuối cùng!';
         statusEl.className = 'status-banner win';
+        statusEl.style.borderColor = ''; statusEl.style.background = '';
         startBtn.textContent = 'Chơi lại ▶';
         startBtn.classList.toggle('hidden', isGuest);
+      } else if (exploded) {
+        statusEl.textContent = '💥 BÙM!! ' + playerLabel(holder, mode, isHost, numPlayers) + ' mất 1 tim!';
+        statusEl.className = 'status-banner';
+        statusEl.style.borderColor = '#f43f5e'; statusEl.style.background = 'rgba(244,63,94,0.22)';
       } else if (running) {
         statusEl.textContent = '💣 Bom đang ở tay: ' + playerLabel(holder, mode, isHost, numPlayers);
         statusEl.className = 'status-banner';
@@ -1521,10 +1590,11 @@
       } else {
         statusEl.textContent = 'Sẵn sàng kích hoạt bom hẹn giờ!';
         statusEl.className = 'status-banner p1';
+        statusEl.style.borderColor = ''; statusEl.style.background = '';
       }
 
       bombEl.className = 'hb-bomb' + (running ? (isHot ? ' hot' : ' ticking') : '');
-      bombEl.textContent = running ? '💣' : (winner >= 0 ? '🏆' : '💣');
+      bombEl.textContent = exploded ? '💥' : (running ? '💣' : (winner >= 0 ? '🏆' : '💣'));
       holderEl.textContent = winner >= 0
         ? (playerLabel(winner, mode, isHost, numPlayers) + ' VÔ ĐỊCH!')
         : (running ? ('Đang giữ bom: ' + playerLabel(holder, mode, isHost, numPlayers)) : (isGuest ? 'Đang chờ chủ phòng bấm Bắt đầu...' : 'Nhấn Bắt đầu để kích hoạt bom!'));
@@ -1558,7 +1628,7 @@
 
     function restart(broadcast) {
       if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
-      hearts = [3, 3, 3, 3]; holder = 0; winner = -1; running = false; curTask = null;
+      hearts = [3, 3, 3, 3]; holder = 0; winner = -1; running = false; exploded = false; curTask = null;
       startBtn.textContent = 'Bắt đầu ▶';
       startBtn.classList.toggle('hidden', isGuest);
       render(false);
@@ -1579,13 +1649,20 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'hb_ans') handlePick(msg.val, true);
-        else if (isGuest && msg.type === 'hb_st') {
+        if (isHost && msg.type === 'hb_sync_req') sendNet();
+        else if (isHost && msg.type === 'hb_ans') handlePick(msg.val, true);
+        else if (isGuest && msg.type === 'hb_wrong') {
+          DuoArena.SFX.die();
+          DuoArena.toast('Sai rồi! Dây cháy nhanh hơn (-1.2s)!', true);
+        } else if (isGuest && msg.type === 'hb_st') {
+          var wasExploded = exploded;
           hearts = msg.hearts || hearts;
           holder = msg.holder || 0;
           if (msg.winner >= 0 && winner < 0) DuoArena.SFX.win();
           winner = msg.winner;
           running = !!msg.running;
+          exploded = !!msg.exploded;
+          if (exploded && !wasExploded) DuoArena.SFX.explode();
           curTask = msg.task;
           render(!!msg.hot);
         }
@@ -1624,10 +1701,10 @@
 
         if (fuseLeft <= 0) {
           running = false;
+          exploded = true;
           hearts[holder] = Math.max(0, hearts[holder] - 1);
           DuoArena.SFX.explode();
           DuoArena.toast('💥 BÙM!! ' + playerLabel(holder, mode, isHost, numPlayers) + ' mất 1 tim!', true);
-          bombEl.textContent = '💥';
           render(false);
           if (isHost) sendNet();
           pauseTimer = setTimeout(function () {
@@ -1639,6 +1716,7 @@
     }
 
     restart(false);
+    if (isGuest) DuoArena.Net.send({ type: 'hb_sync_req' });
     rafId = requestAnimationFrame(loop);
     return {
       restart: function () { if (!isGuest) restart(true); },

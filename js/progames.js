@@ -193,6 +193,7 @@
         if (actObj.k === 'H') hWalls[actObj.r * 8 + actObj.c] = 1;
         else vWalls[actObj.r * 8 + actObj.c] = 1;
         me.walls--;
+        tool = 'move';
         DuoArena.SFX.flip();
       } else return;
 
@@ -351,7 +352,7 @@
     render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -637,7 +638,7 @@
     initBoard(); render();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); turnIntro.destroy(); }
     };
   };
@@ -655,9 +656,9 @@
     var terrain = new Float32Array(W);
     var p1 = { x: 150, hp: 100, ang: 48, pow: 68, cluster: 1 };
     var p2 = { x: W - 150, hp: 100, ang: 48, pow: 68, cluster: 1 };
-    var turn = 1, wind = 0, winner = 0, firing = false, useCluster = false;
+    var turn = 1, wind = 0, currentSeed = 101, winner = 0, firing = false, useCluster = false;
     var shells = [], particles = [], trail = [];
-    var destroyed = false, rafId = 0, lastT = 0, aiTimer = null;
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, aiTimer = null;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -1016,10 +1017,10 @@
       p2 = { x: W - 150, hp: 100, ang: 48, pow: 68, cluster: 1 };
       turn = 1; winner = 0; firing = false; useCluster = false;
       shells = []; trail = []; particles = [];
-      var sd = genTerrain(syncedSeed);
+      currentSeed = genTerrain(syncedSeed);
       wind = typeof syncedWind === 'number' ? syncedWind : (Math.floor(Math.random() * 11) - 5) * 14;
       updateHUD();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ar_init', seed: sd, wind: wind });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ar_init', seed: currentSeed, wind: wind });
     }
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
@@ -1028,7 +1029,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'ar_sync_req') restart(true);
+        if (isHost && msg.type === 'ar_sync_req') DuoArena.Net.send({ type: 'ar_init', seed: currentSeed, wind: wind });
         else if (msg.type === 'ar_init') restart(false, msg.seed, msg.wind);
         else if (msg.type === 'ar_fire') fireShot(msg.ang, msg.pow, !!msg.cl, msg.nw, true);
       });
@@ -1037,9 +1038,10 @@
     function loop(now) {
       if (destroyed) return;
       if (!lastT) lastT = now;
-      var dt = Math.min(0.04, (now - lastT) / 1000);
+      var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
-      stepPhysics(dt);
+      accum += dt;
+      while (accum >= 1 / 60) { stepPhysics(1 / 60); accum -= 1 / 60; }
       render();
       rafId = requestAnimationFrame(loop);
     }
@@ -1320,8 +1322,14 @@
           }
           render(); return;
         } else if (mode === 'online') {
-          statusEl.textContent = 'Bạn đã dùng hết 10 lượt — Chờ kết quả đối thủ!';
-          phase = 'wait_online';
+          if (oppGuesses.length >= 10) {
+            winner = 3; phase = 'over';
+            statusEl.textContent = '🤝 Hòa! Cả 2 cùng hết 10 lượt mà chưa giải được mã.';
+            statusEl.className = 'status-banner';
+          } else {
+            statusEl.textContent = 'Bạn đã dùng hết 10 lượt — Chờ kết quả đối thủ!';
+            phase = 'wait_online';
+          }
           render(); return;
         }
       }
@@ -1374,9 +1382,11 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'mm2_secret' && Array.isArray(msg.secret)) {
+        if (msg.type === 'mm2_sync_req') {
+          if (mySecret.length === 4) DuoArena.Net.send({ type: 'mm2_secret', secret: mySecret });
+        } else if (msg.type === 'mm2_secret' && Array.isArray(msg.secret)) {
           oppSecret = msg.secret;
-          if (phase === 'wait_online') phase = 'play';
+          if (phase === 'wait_online' && myGuesses.length === 0) phase = 'play';
           render();
         } else if (msg.type === 'mm2_guess') {
           oppGuesses.push({ code: null, exact: msg.exact, misplaced: msg.misplaced });
@@ -1384,6 +1394,10 @@
             winner = 2; phase = 'over'; DuoArena.SFX.win();
             statusEl.textContent = 'Đối thủ đã giải được mã của bạn sau ' + oppGuesses.length + ' lượt!';
             statusEl.className = 'status-banner win';
+          } else if (oppGuesses.length >= 10 && myGuesses.length >= 10 && phase !== 'over') {
+            winner = 3; phase = 'over';
+            statusEl.textContent = '🤝 Hòa! Cả 2 cùng hết 10 lượt mà chưa giải được mã.';
+            statusEl.className = 'status-banner';
           }
           render();
         } else if (msg.type === 'mm2_restart') {
@@ -1393,6 +1407,7 @@
     }
 
     restart(false);
+    if (mode === 'online') DuoArena.Net.send({ type: 'mm2_sync_req' });
     return {
       restart: function () { restart(true); },
       destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
@@ -1622,7 +1637,7 @@
       timeLeft = DURATION; running = true; winner = 0; aiAcc = 0;
       timeEl.textContent = DURATION + 's';
       statusEl.className = 'status-banner';
-      statusEl.textContent = mode === 'local' ? 'P1: WASD (Vuốt trái) · P2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên';
+      statusEl.textContent = mode === 'local' ? 'Người chơi 1: WASD (Vuốt trái) · Người chơi 2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên';
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'r2_restart' });
     }

@@ -1106,7 +1106,7 @@
 
   // Continuous high-frequency arcade frames coalesced safely to <= 25Hz (discrete moves send in 0ms!)
   var COALESCE_TYPES = {
-    hk_in: 1, hk_st: 1, tk_in: 1, tk_st: 1, tr_in: 1, tr_st: 1,
+    hk_in: 1, hk_st: 1, tk_in: 1, tk_st: 1, tr_in: 1,
     vl_in: 1, vl_st: 1, fw_input: 1, fw_state: 1, pg_in: 1, pg_st: 1,
     sm_in: 1, sm_st: 1, sn_st: 1, fl_st: 1, tt_sync: 1
   };
@@ -1573,7 +1573,7 @@
 
   /* --- Hybrid Voice Adapter: WebRTC HD first -> Seamless Auto-Failover to Cloud WSS Relay --- */
   function createVoiceAdapter(sendSignal, canSendPcm) {
-    var handlers = { stream: [], relay: [], close: [], error: [] };
+    var handlers = { stream: [], live: [], relay: [], close: [], error: [] };
     var pc = null;
     var closed = false;
     var remoteOfferSdp = null;
@@ -1635,13 +1635,17 @@
         if (closed || (relayBridge && relayBridge.isActive())) return;
         var stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
         emit('stream', stream);
+        if (rtcConnected) emit('live');
       };
       pc.oniceconnectionstatechange = function () {
         if (!pc || closed) return;
         var st = pc.iceConnectionState;
         if (st === 'connected' || st === 'completed') {
-          rtcConnected = true;
-          clearFallbackTimer();
+          if (!rtcConnected) {
+            rtcConnected = true;
+            clearFallbackTimer();
+            emit('live');
+          }
         } else if (st === 'failed' || (st === 'disconnected' && !rtcConnected)) {
           switchToRelay(true);
         }
@@ -2068,7 +2072,8 @@
     send: function (payload) {
       if (!this.connected || !this._client || !this._client.isReady() || !this._roomTopic) return false;
       var t = payload && payload.type;
-      if (t && COALESCE_TYPES[t]) {
+      var isCritical = payload && (payload.win || payload.dead || payload.force || payload.hit === 2);
+      if (t && COALESCE_TYPES[t] && !isCritical) {
         if (this._client.bufferedAmount && this._client.bufferedAmount() > 24576) return true;
         var now = Date.now();
         var last = this._coalLastAt[t] || 0;
