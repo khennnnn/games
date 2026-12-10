@@ -28,7 +28,6 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="cr-status">Lượt X</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat rand-pill hidden" id="cr-first-pill"></span>' +
             '<button type="button" class="btn-sm active" id="cr-rule">Luật chặn 2 đầu: BẬT</button>' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'X') + ' · ' + DuoArena.Players.name(mode, 2, 'O') + '</span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="cr-rematch">Đấu ván mới ▶</button>' +
@@ -41,7 +40,6 @@
     var boardEl = container.querySelector('#cr-board');
     var ruleBtn = container.querySelector('#cr-rule');
     var rematchBtn = container.querySelector('#cr-rematch');
-    var firstPill = container.querySelector('#cr-first-pill');
 
     // Stable 225 buttons built ONCE
     var cells = [];
@@ -184,7 +182,6 @@
       prefix: 'cr',
       p1Label: DuoArena.Players.name(mode, 1, 'X'),
       p2Label: DuoArena.Players.name(mode, 2, 'O'),
-      pillEl: firstPill,
       extraPayload: function () { return { blockRule: blockRule }; },
       onDone: function (w, msg) {
         if (msg && typeof msg.blockRule === 'boolean') applyBlockRule(msg.blockRule);
@@ -258,7 +255,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'Đen') + ': <strong id="ot-b">2</strong></span>' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 2, 'Trắng') + ': <strong id="ot-w">2</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="ot-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ot-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -278,7 +274,6 @@
     var barB = container.querySelector('#ot-bar-b');
     var barW = container.querySelector('#ot-bar-w');
     var rematchBtn = container.querySelector('#ot-rematch');
-    var firstPill = container.querySelector('#ot-first-pill');
 
     var cells = [];
     var frag = document.createDocumentFragment();
@@ -444,7 +439,6 @@
       prefix: 'ot',
       p1Label: DuoArena.Players.name(mode, 1, 'Đen'),
       p2Label: DuoArena.Players.name(mode, 2, 'Trắng'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
@@ -494,7 +488,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'Đỏ') + ': <strong id="ck-p1">12</strong></span>' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 2, 'Trắng') + ': <strong id="ck-p2">12</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="ck-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ck-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -506,7 +499,6 @@
     var p1El = container.querySelector('#ck-p1');
     var p2El = container.querySelector('#ck-p2');
     var rematchBtn = container.querySelector('#ck-rematch');
-    var firstPill = container.querySelector('#ck-first-pill');
 
     var cells = [];
     var frag = document.createDocumentFragment();
@@ -768,7 +760,6 @@
       prefix: 'ck',
       p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
       p2Label: DuoArena.Players.name(mode, 2, 'Trắng'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
@@ -840,7 +831,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Dưới') + ': <strong id="oq-s1">0</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Trên') + ': <strong id="oq-s2">0</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="oq-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="oq-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -856,7 +846,6 @@
     var s1El = container.querySelector('#oq-s1');
     var s2El = container.querySelector('#oq-s2');
     var rematchBtn = container.querySelector('#oq-rematch');
-    var firstPill = container.querySelector('#oq-first-pill');
 
     // Pure simulator for AI evaluation
     function simulateMove(srcPits, startPit, dir) {
@@ -1118,7 +1107,6 @@
       prefix: 'oq',
       p1Label: DuoArena.Players.name(mode, 1, 'Dưới'),
       p2Label: DuoArena.Players.name(mode, 2, 'Trên'),
-      pillEl: firstPill,
       onDone: function (w) {
         var savedQueue = pendingNetMoves.slice();
         firstTurn = w;

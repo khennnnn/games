@@ -33,7 +33,6 @@
           '<div class="subbar-group"><span class="status-banner p1" id="ch8-status">Cờ Vua 8×8</span></div>' +
           '<div class="subbar-group">' +
             '<span class="pill-stat">' + P.name(mode, 1, 'Trắng') + ' · ' + P.name(mode, 2, 'Đen') + '</span>' +
-            '<span class="pill-stat rand-pill hidden" id="ch8-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ch8-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -41,7 +40,6 @@
       '</div>';
 
     var statusEl = container.querySelector('#ch8-status');
-    var firstPill = container.querySelector('#ch8-first-pill');
     var rematchBtn = container.querySelector('#ch8-rematch');
     var boardEl = container.querySelector('#ch8-board');
 
@@ -398,7 +396,6 @@
       mode: mode, isHost: isHost, prefix: 'ch8',
       p1Label: P.name(mode, 1, 'Trắng'),
       p2Label: P.name(mode, 2, 'Đen'),
-      pillEl: firstPill,
       onDone: function (w) { firstTurn = w; rollingTurn = false; restart(false, w, false); }
     });
 
@@ -870,7 +867,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + P.name(mode, 1, 'Cam') + ': <strong id="cm-s1">0</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + P.name(mode, 2, 'Xanh') + ': <strong id="cm-s2">0</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="cm-first-pill"></span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner p1" id="cm-status">Kéo ngược bi Cái trắng để ngắm &amp; bắn!</span>' +
@@ -885,7 +881,6 @@
     var s1El = container.querySelector('#cm-s1');
     var s2El = container.querySelector('#cm-s2');
     var statusEl = container.querySelector('#cm-status');
-    var firstPill = container.querySelector('#cm-first-pill');
     var rematchBtn = container.querySelector('#cm-rematch');
 
     function resize() {
@@ -1159,7 +1154,6 @@
       mode: mode, isHost: isHost, prefix: 'cm',
       p1Label: P.name(mode, 1, 'Cam'),
       p2Label: P.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       onDone: function (w) { firstTurn = w; rollingTurn = false; restart(false, w, false); }
     });
 

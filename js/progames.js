@@ -28,7 +28,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam ↑') + ' · Tường: <strong id="qr-w1">10</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh ↓') + ' · Tường: <strong id="qr-w2">10</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="qr-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="qr-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -43,7 +42,6 @@
     var statusEl = container.querySelector('#qr-status');
     var w1El = container.querySelector('#qr-w1');
     var w2El = container.querySelector('#qr-w2');
-    var firstPill = container.querySelector('#qr-first-pill');
     var rematchBtn = container.querySelector('#qr-rematch');
     var boardEl = container.querySelector('#qr-board');
 
@@ -336,7 +334,6 @@
       mode: mode, isHost: isHost, prefix: 'qr',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       onDone: function (w) { firstTurn = w; rollingTurn = false; restart(false, w); }
     });
 
@@ -399,7 +396,6 @@
           '<div class="subbar-group"><span class="status-banner p1" id="jg-status">Cờ Thú (Đấu Thú 7×9)</span></div>' +
           '<div class="subbar-group">' +
             '<span class="pill-stat">🐭(1) ăn 🐘(8) · 🐯🦁 nhảy sông</span>' +
-            '<span class="pill-stat rand-pill hidden" id="jg-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="jg-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -407,7 +403,6 @@
       '</div>';
 
     var statusEl = container.querySelector('#jg-status');
-    var firstPill = container.querySelector('#jg-first-pill');
     var rematchBtn = container.querySelector('#jg-rematch');
     var boardEl = container.querySelector('#jg-board');
 
@@ -625,7 +620,6 @@
       mode: mode, isHost: isHost, prefix: 'jg',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       onDone: function (w) { firstTurn = w; rollingTurn = false; restart(false, w); }
     });
 

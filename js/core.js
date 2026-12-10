@@ -764,44 +764,113 @@
     }, 2600);
   };
 
-  /* WEB AUDIO SYNTH */
+  /* WEB AUDIO SYNTH & CONTINUOUS CALL RINGTONE (iOS/Mobile Auto-Unlocked) */
   var audioCtx = null;
   var muted = false;
+  var ringtoneTimer = null;
+  var ringtoneStopTimer = null;
+  var ringbackTimer = null;
+  var ringbackStopTimer = null;
 
-  function ensureAudio() {
-    if (muted) return null;
+  function getAudioContext(ignoreMute) {
+    if (!ignoreMute && muted) return null;
     if (!audioCtx) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      audioCtx = new Ctx();
+      try { audioCtx = new Ctx(); } catch (e) { return null; }
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
     return audioCtx;
   }
 
-  function tone(freq, dur, type, vol, slideTo) {
-    var ctx = ensureAudio();
+  function unlockAudio() {
+    var ctx = getAudioContext(true);
+    if (!ctx) return null;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      // Silent 1-sample buffer unlock for strict iOS Safari audio pipeline
+      var buf = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (e) {}
+    return ctx;
+  }
+
+  // Unlock WebAudio automatically on first user gesture so incoming ringtones always sound!
+  (function () {
+    function onFirstGesture() {
+      unlockAudio();
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchstart', onFirstGesture, true);
+      window.removeEventListener('keydown', onFirstGesture, true);
+    }
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+  })();
+
+  DuoArena.getAudioContext = function () { return getAudioContext(true); };
+  DuoArena.unlockAudio = unlockAudio;
+
+  function tone(freq, dur, type, vol, slideTo, delaySec) {
+    var ctx = getAudioContext(false);
     if (!ctx) return;
     try {
-      var now = ctx.currentTime;
+      var startAt = ctx.currentTime + (delaySec || 0);
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
       osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
-      gain.gain.setValueAtTime(vol || 0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.frequency.setValueAtTime(freq, startAt);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), startAt + dur);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(vol || 0.08, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
+      osc.start(startAt);
+      osc.stop(startAt + dur + 0.025);
     } catch (e) {}
+  }
+
+  function playRingBurst() {
+    // Crisp, melodic double-chime ringtone + Android vibration
+    tone(880, 0.14, 'sine', 0.14, 0, 0.00);
+    tone(1108.7, 0.16, 'triangle', 0.11, 0, 0.00);
+    tone(1318.5, 0.22, 'sine', 0.14, 0, 0.16);
+    tone(880, 0.14, 'sine', 0.13, 0, 0.44);
+    tone(1108.7, 0.16, 'triangle', 0.11, 0, 0.44);
+    tone(1318.5, 0.28, 'sine', 0.14, 0, 0.60);
+    if (navigator.vibrate) {
+      try { navigator.vibrate([220, 110, 220]); } catch (e) {}
+    }
+  }
+
+  function playRingbackBurst() {
+    // Soft classic outgoing ringback tone
+    tone(440, 0.42, 'sine', 0.045, 0, 0.00);
+    tone(480, 0.42, 'sine', 0.035, 0, 0.00);
+  }
+
+  function stopRingtone() {
+    if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+    if (ringtoneStopTimer) { clearTimeout(ringtoneStopTimer); ringtoneStopTimer = null; }
+    if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+  }
+
+  function stopRingback() {
+    if (ringbackTimer) { clearInterval(ringbackTimer); ringbackTimer = null; }
+    if (ringbackStopTimer) { clearTimeout(ringbackStopTimer); ringbackStopTimer = null; }
   }
 
   DuoArena.SFX = {
     isMuted: function () { return muted; },
     toggleMute: function () {
       muted = !muted;
+      if (muted) { stopRingtone(); stopRingback(); }
       var on = document.getElementById('icon-sound-on');
       var off = document.getElementById('icon-sound-off');
       var btn = document.getElementById('btn-sound');
@@ -812,8 +881,8 @@
     click: function () { tone(560, 0.05, 'triangle', 0.06, 700); },
     jump: function () { tone(260, 0.12, 'triangle', 0.08, 520); },
     gem: function () {
-      tone(660, 0.09, 'sine', 0.08, 880);
-      setTimeout(function () { tone(990, 0.12, 'sine', 0.07, 1320); }, 55);
+      tone(660, 0.09, 'sine', 0.08, 880, 0);
+      tone(990, 0.12, 'sine', 0.07, 1320, 0.055);
     },
     lever: function () { tone(340, 0.08, 'square', 0.05, 480); },
     portal: function () { tone(420, 0.16, 'sine', 0.07, 940); },
@@ -827,29 +896,42 @@
     miss: function () { tone(280, 0.08, 'sine', 0.05, 190); },
     puck: function () { tone(520, 0.055, 'triangle', 0.08, 340); },
     goal: function () {
-      tone(523, 0.11, 'triangle', 0.1);
-      setTimeout(function () { tone(659, 0.11, 'triangle', 0.1); }, 90);
-      setTimeout(function () { tone(784, 0.22, 'triangle', 0.11); }, 180);
+      tone(523, 0.11, 'triangle', 0.1, 0, 0);
+      tone(659, 0.11, 'triangle', 0.1, 0, 0.09);
+      tone(784, 0.22, 'triangle', 0.11, 0, 0.18);
     },
     win: function () {
       [523, 659, 784, 1046].forEach(function (f, i) {
-        setTimeout(function () { tone(f, 0.16, 'triangle', 0.09); }, i * 85);
+        tone(f, 0.16, 'triangle', 0.09, 0, i * 0.085);
       });
     },
     chat: function () { tone(740, 0.07, 'sine', 0.05, 920); },
-    ring: function () {
-      tone(660, 0.14, 'sine', 0.07, 880);
-      setTimeout(function () { tone(880, 0.18, 'sine', 0.07, 1046); }, 150);
+    ring: function () { playRingBurst(); },
+    startRingtone: function () {
+      stopRingback();
+      if (ringtoneTimer) return;
+      playRingBurst();
+      ringtoneTimer = setInterval(playRingBurst, 2000);
+      ringtoneStopTimer = setTimeout(stopRingtone, 40000);
     },
+    stopRingtone: stopRingtone,
+    startRingback: function () {
+      stopRingtone();
+      if (ringbackTimer) return;
+      playRingbackBurst();
+      ringbackTimer = setInterval(playRingbackBurst, 2600);
+      ringbackStopTimer = setTimeout(stopRingback, 40000);
+    },
+    stopRingback: stopRingback,
     spinTick: function (progress) {
       var p = Math.max(0, Math.min(1, progress || 0));
       var base = 520 + p * 260;
       tone(base, 0.055 + p * 0.03, 'triangle', 0.065 + p * 0.025, base * 0.82);
     },
     reveal: function () {
-      tone(587, 0.11, 'triangle', 0.09);
-      setTimeout(function () { tone(880, 0.14, 'triangle', 0.095); }, 85);
-      setTimeout(function () { tone(1175, 0.24, 'sine', 0.1); }, 175);
+      tone(587, 0.11, 'triangle', 0.09, 0, 0);
+      tone(880, 0.14, 'triangle', 0.095, 0, 0.085);
+      tone(1175, 0.24, 'sine', 0.1, 0, 0.175);
     }
   };
 
@@ -985,7 +1067,7 @@
   };
 
   /* =========================================================================
-     CLOUD WEBSOCKET RELAY MANAGER (v18.0.0 — Zero-Dependency MQTT 3.1.1 / WSS)
+     CLOUD WEBSOCKET RELAY & HYBRID VOICE MANAGER (MQTT 3.1.1 / WSS)
      - 100% Cross-Network Reliability: works across 4G/5G CGNAT, Wi-Fi, Viettel/VNPT/FPT
        over standard outbound TLS WebSockets (zero WebRTC NAT/TURN blocking!)
      - Zero External CDN Dependencies: native binary MQTT 3.1.1 client built-in
@@ -1008,12 +1090,17 @@
     { url: 'wss://test.mosquitto.org:8081/mqtt', prefix: '6789',        label: 'Máy chủ Dự phòng' }
   ];
 
-  // Voice-only ICE servers (gameplay & chat ALWAYS run over guaranteed WSS Relay!)
+  // Voice ICE servers (STUN + TURN; auto-falls back to Cloud WSS G.711 Voice Relay if NAT blocks WebRTC!)
   var VOICE_ICE = {
+    iceCandidatePoolSize: 0,
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'turn:openrelay.metered.ca:80',                username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:80?transport=tcp',  username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443',               username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
     ]
   };
 
@@ -1326,19 +1413,213 @@
     };
   }
 
-  /* --- Native WebRTC Voice Call Adapter (Signaled over WSS Room) --- */
-  function createVoiceAdapter(sendSignal) {
-    var handlers = { stream: [], close: [], error: [] };
+  /* --- ITU-T G.711 mu-law Codec + Guaranteed Cloud WSS Voice Relay --- */
+  var MULAW_BIAS = 0x84;
+  var MULAW_CLIP = 32635;
+  var MULAW_DEC = new Float32Array(256);
+  (function () {
+    for (var u = 0; u < 256; u++) {
+      var v = (~u) & 0xff;
+      var sign = v & 0x80;
+      var exp = (v >> 4) & 0x07;
+      var mant = v & 0x0f;
+      var t = ((mant << 3) + MULAW_BIAS) << exp;
+      t -= MULAW_BIAS;
+      MULAW_DEC[u] = (sign ? -t : t) / 32768.0;
+    }
+  })();
+
+  function linearToMulaw(sample) {
+    var s = sample < -1 ? -1 : (sample > 1 ? 1 : sample);
+    var pcm = (s * 32767) | 0;
+    var sign = 0;
+    if (pcm < 0) { sign = 0x80; pcm = -pcm; }
+    if (pcm > MULAW_CLIP) pcm = MULAW_CLIP;
+    pcm += MULAW_BIAS;
+    var exp = 7;
+    for (var mask = 0x4000; exp > 0 && (pcm & mask) === 0; exp--, mask >>= 1) {}
+    var mant = (pcm >> (exp + 3)) & 0x0f;
+    return (~(sign | (exp << 4) | mant)) & 0xff;
+  }
+
+  function bytesToB64(bytes, len) {
+    var bin = '';
+    for (var i = 0; i < len; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var n = bin.length;
+    var out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function createWssVoiceBridge(sendPcm, canSend) {
+    var RATE = 8000;
+    var FRAME_SAMPLES = 1280; // 160ms @ 8kHz = 6.25 packets/sec (~8 KB/s)
+    var active = false;
+    var ctx = null;
+    var micSrc = null;
+    var procNode = null;
+    var silentGain = null;
+    var outBuf = new Uint8Array(FRAME_SAMPLES);
+    var outPos = 0;
+    var fracAcc = 0;
+    var sumAcc = 0;
+    var sumCnt = 0;
+    var energyAcc = 0;
+    var hangFrames = 0;
+    var nextPlayAt = 0;
+
+    function start(localStream) {
+      if (active) return true;
+      ctx = getAudioContext(true);
+      if (!ctx) return false;
+      active = true;
+      outPos = 0; fracAcc = 0; sumAcc = 0; sumCnt = 0; energyAcc = 0; hangFrames = 0;
+      nextPlayAt = 0;
+
+      if (localStream && typeof ctx.createScriptProcessor === 'function') {
+        try {
+          var step = ctx.sampleRate / RATE;
+          micSrc = ctx.createMediaStreamSource(localStream);
+          procNode = ctx.createScriptProcessor(2048, 1, 1);
+          silentGain = ctx.createGain();
+          silentGain.gain.value = 0;
+
+          procNode.onaudioprocess = function (ev) {
+            if (!active) return;
+            var tracks = localStream.getAudioTracks();
+            if (!tracks || !tracks.length || !tracks[0].enabled) return;
+            var input = ev.inputBuffer.getChannelData(0);
+            for (var i = 0; i < input.length; i++) {
+              var smp = input[i];
+              sumAcc += smp;
+              sumCnt++;
+              fracAcc += 1;
+              if (fracAcc >= step) {
+                fracAcc -= step;
+                var avg = sumCnt > 0 ? (sumAcc / sumCnt) : smp;
+                sumAcc = 0; sumCnt = 0;
+                energyAcc += avg * avg;
+                outBuf[outPos++] = linearToMulaw(avg);
+                if (outPos >= FRAME_SAMPLES) {
+                  var rms = Math.sqrt(energyAcc / FRAME_SAMPLES);
+                  outPos = 0;
+                  energyAcc = 0;
+                  if (rms > 0.004) hangFrames = 3;
+                  if (hangFrames > 0) {
+                    hangFrames--;
+                    if (!canSend || canSend()) {
+                      sendPcm(bytesToB64(outBuf, FRAME_SAMPLES));
+                    }
+                  }
+                }
+              }
+            }
+          };
+
+          micSrc.connect(procNode);
+          procNode.connect(silentGain);
+          silentGain.connect(ctx.destination);
+        } catch (e) {}
+      }
+      return true;
+    }
+
+    function playChunk(b64) {
+      if (!active || !b64) return;
+      if (!ctx) ctx = getAudioContext(true);
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      try {
+        var bytes = b64ToBytes(b64);
+        var n = bytes.length;
+        if (!n) return;
+        var audioBuf = ctx.createBuffer(1, n, RATE);
+        var ch = audioBuf.getChannelData(0);
+        for (var i = 0; i < n; i++) ch[i] = MULAW_DEC[bytes[i]];
+
+        var src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(ctx.destination);
+
+        var now = ctx.currentTime;
+        if (nextPlayAt < now + 0.015 || nextPlayAt > now + 0.36) {
+          nextPlayAt = now + 0.065;
+        }
+        src.start(nextPlayAt);
+        nextPlayAt += audioBuf.duration;
+      } catch (e) {}
+    }
+
+    function stop() {
+      active = false;
+      if (procNode) { try { procNode.onaudioprocess = null; procNode.disconnect(); } catch (e) {} procNode = null; }
+      if (micSrc) { try { micSrc.disconnect(); } catch (e) {} micSrc = null; }
+      if (silentGain) { try { silentGain.disconnect(); } catch (e) {} silentGain = null; }
+      nextPlayAt = 0;
+    }
+
+    return {
+      start: start,
+      playChunk: playChunk,
+      stop: stop,
+      isActive: function () { return active; }
+    };
+  }
+
+  /* --- Hybrid Voice Adapter: WebRTC HD first -> Seamless Auto-Failover to Cloud WSS Relay --- */
+  function createVoiceAdapter(sendSignal, canSendPcm) {
+    var handlers = { stream: [], relay: [], close: [], error: [] };
     var pc = null;
     var closed = false;
     var remoteOfferSdp = null;
+    var localStreamRef = null;
     var pendingIce = [];
+    var rtcConnected = false;
+    var fallbackTimer = null;
+    var relayBridge = null;
 
     function emit(ev, arg) {
       var list = handlers[ev] || [];
       for (var i = 0; i < list.length; i++) {
         try { list[i](arg); } catch (e) {}
       }
+    }
+
+    function clearFallbackTimer() {
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    }
+
+    function teardownPC() {
+      if (pc) {
+        try { pc.onicecandidate = pc.ontrack = pc.oniceconnectionstatechange = null; pc.close(); } catch (e) {}
+        pc = null;
+      }
+    }
+
+    function switchToRelay(notifyPeer) {
+      if (closed || (relayBridge && relayBridge.isActive())) return;
+      clearFallbackTimer();
+      teardownPC();
+      relayBridge = createWssVoiceBridge(function (b64) {
+        sendSignal({ type: '__sys_voice_pcm', b: b64 });
+      }, canSendPcm);
+      if (localStreamRef) relayBridge.start(localStreamRef);
+      if (notifyPeer) sendSignal({ type: '__sys_voice_relay' });
+      emit('relay');
+    }
+
+    function armFailoverWatchdog() {
+      clearFallbackTimer();
+      fallbackTimer = setTimeout(function () {
+        if (!closed && !rtcConnected) {
+          switchToRelay(true);
+        }
+      }, 3600);
     }
 
     function ensurePC() {
@@ -1351,14 +1632,18 @@
         }
       };
       pc.ontrack = function (ev) {
-        if (closed) return;
+        if (closed || (relayBridge && relayBridge.isActive())) return;
         var stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
         emit('stream', stream);
       };
       pc.oniceconnectionstatechange = function () {
         if (!pc || closed) return;
-        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
-          api.close(true);
+        var st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          rtcConnected = true;
+          clearFallbackTimer();
+        } else if (st === 'failed' || (st === 'disconnected' && !rtcConnected)) {
+          switchToRelay(true);
         }
       };
       return pc;
@@ -1378,23 +1663,34 @@
         if (handlers[ev] && typeof fn === 'function') handlers[ev].push(fn);
       },
       startOffer: function (stream) {
+        if (closed) return;
+        localStreamRef = stream;
         var conn = ensurePC();
-        if (!conn) { emit('error', new Error('No WebRTC')); return; }
+        if (!conn) { switchToRelay(true); return; }
         stream.getTracks().forEach(function (t) { conn.addTrack(t, stream); });
         conn.createOffer().then(function (offer) {
           return conn.setLocalDescription(offer).then(function () {
             sendSignal({ type: '__sys_rtc_offer', sdp: offer.sdp });
           });
-        }).catch(function () { emit('error', new Error('Offer failed')); });
+        }).catch(function () { switchToRelay(true); });
       },
       setIncomingOffer: function (sdp) {
         remoteOfferSdp = sdp;
       },
       answer: function (stream) {
-        if (closed || !remoteOfferSdp) return;
+        if (closed) return;
+        localStreamRef = stream;
+        if (relayBridge && relayBridge.isActive()) {
+          relayBridge.stop();
+          relayBridge.start(stream);
+          emit('relay');
+          return;
+        }
+        if (!remoteOfferSdp) { switchToRelay(true); return; }
         var conn = ensurePC();
-        if (!conn) { emit('error', new Error('No WebRTC')); return; }
+        if (!conn) { switchToRelay(true); return; }
         stream.getTracks().forEach(function (t) { conn.addTrack(t, stream); });
+        armFailoverWatchdog();
         conn.setRemoteDescription({ type: 'offer', sdp: remoteOfferSdp }).then(function () {
           flushPendingIce();
           return conn.createAnswer();
@@ -1402,29 +1698,42 @@
           return conn.setLocalDescription(ans).then(function () {
             sendSignal({ type: '__sys_rtc_answer', sdp: ans.sdp });
           });
-        }).catch(function () { emit('error', new Error('Answer failed')); });
+        }).catch(function () { switchToRelay(true); });
       },
       handleAnswer: function (sdp) {
         if (!pc || closed) return;
-        pc.setRemoteDescription({ type: 'answer', sdp: sdp }).then(flushPendingIce).catch(function () {});
+        armFailoverWatchdog();
+        pc.setRemoteDescription({ type: 'answer', sdp: sdp }).then(flushPendingIce).catch(function () { switchToRelay(true); });
       },
       handleIce: function (cand) {
-        if (closed || !cand) return;
+        if (closed || !cand || (relayBridge && relayBridge.isActive())) return;
         if (pc && pc.remoteDescription) {
           try { pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
         } else {
           pendingIce.push(cand);
         }
       },
-      close: function (fromIceFail) {
+      activateRelay: function () {
+        if (closed) return;
+        switchToRelay(false);
+      },
+      handlePcm: function (b64) {
+        if (closed || !b64) return;
+        if (!relayBridge || !relayBridge.isActive()) {
+          if (localStreamRef) switchToRelay(false);
+          else return;
+        }
+        relayBridge.playChunk(b64);
+      },
+      close: function (fromErr) {
         if (closed) return;
         closed = true;
+        clearFallbackTimer();
         pendingIce = [];
-        if (pc) {
-          try { pc.onicecandidate = pc.ontrack = pc.oniceconnectionstatechange = null; pc.close(); } catch (e) {}
-          pc = null;
-        }
-        emit(fromIceFail ? 'error' : 'close');
+        teardownPC();
+        if (relayBridge) { relayBridge.stop(); relayBridge = null; }
+        localStreamRef = null;
+        emit(fromErr ? 'error' : 'close');
       }
     };
     return api;
@@ -1710,11 +2019,14 @@
         return;
       }
 
-      // Native WebRTC Voice Signaling over WSS
+      // Hybrid Voice Signaling & Cloud WSS Audio Relay
       if (data.type === '__sys_rtc_offer' && data.sdp) {
         if (this._voiceCall) { try { this._voiceCall.close(); } catch (e) {} }
         var self = this;
-        var incoming = createVoiceAdapter(function (sig) { self.send(sig); });
+        var incoming = createVoiceAdapter(
+          function (sig) { self.send(sig); },
+          function () { return !self._client || !self._client.bufferedAmount || self._client.bufferedAmount() < 32768; }
+        );
         incoming.setIncomingOffer(data.sdp);
         this._voiceCall = incoming;
         if (typeof this._callHandler === 'function') this._callHandler(incoming);
@@ -1726,6 +2038,23 @@
       }
       if (data.type === '__sys_rtc_ice' && data.cand) {
         if (this._voiceCall) this._voiceCall.handleIce(data.cand);
+        return;
+      }
+      if (data.type === '__sys_voice_relay') {
+        if (!this._voiceCall) {
+          var self2 = this;
+          var relayIn = createVoiceAdapter(
+            function (sig) { self2.send(sig); },
+            function () { return !self2._client || !self2._client.bufferedAmount || self2._client.bufferedAmount() < 32768; }
+          );
+          this._voiceCall = relayIn;
+          if (typeof this._callHandler === 'function') this._callHandler(relayIn);
+        }
+        this._voiceCall.activateRelay();
+        return;
+      }
+      if (data.type === '__sys_voice_pcm' && data.b) {
+        if (this._voiceCall) this._voiceCall.handlePcm(data.b);
         return;
       }
 
@@ -1769,13 +2098,15 @@
       return this._publishRaw(this._roomTopic, payload);
     },
 
-    callPeer: function (localStream) {
-      if (!this.connected || typeof RTCPeerConnection === 'undefined') return null;
+    prepareVoiceCall: function () {
+      if (!this.connected) return null;
       if (this._voiceCall) { try { this._voiceCall.close(); } catch (e) {} }
       var self = this;
-      var call = createVoiceAdapter(function (sig) { self.send(sig); });
+      var call = createVoiceAdapter(
+        function (sig) { self.send(sig); },
+        function () { return !self._client || !self._client.bufferedAmount || self._client.bufferedAmount() < 32768; }
+      );
       this._voiceCall = call;
-      call.startOffer(localStream);
       return call;
     },
 
@@ -2405,10 +2736,9 @@
   };
 
   /* =========================================================================
-     UNIFIED TURN INTRO & FAIR ALTERNATION + ON-DEMAND RE-ROLL (All Turn Games)
-     - Match 1: Suspenseful 50/50 Randomizer
+     UNIFIED TURN INTRO & FAIR ALTERNATION (All Turn Games — Zero In-Game Reroll Clutter)
+     - Match 1: Suspenseful 50/50 Randomizer modal
      - Rematch: Fair alternation (1 <-> 2) so neither side gets stuck going 2nd
-     - Clickable badge: Click anytime to re-roll 50/50 Random (synced Online!)
      ========================================================================= */
   DuoArena.createTurnIntro = function (opts) {
     var mode = opts.mode || 'ai';
@@ -2416,8 +2746,6 @@
     var prefix = opts.prefix;
     var p1Label = opts.p1Label;
     var p2Label = opts.p2Label;
-    var pillEl = opts.pillEl || null;
-    var pillPrefix = opts.pillPrefix || '🎲 Đi trước: ';
     var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
     var currentStarter = initialFirstTurn;
     var hasRolled = false;
@@ -2427,17 +2755,6 @@
     function clearList(arr) {
       arr.forEach(clearTimeout);
       arr.length = 0;
-    }
-
-    function updatePill(w) {
-      currentStarter = (w === 1 || w === 2) ? w : 1;
-      if (!pillEl) return;
-      pillEl.textContent = pillPrefix + (currentStarter === 1 ? p1Label : p2Label) + ' ↻';
-      pillEl.classList.remove('hidden');
-      pillEl.classList.add('rand-pill-btn');
-      pillEl.title = (mode === 'online' && !isHost)
-        ? 'Chủ phòng có thể bấm để quay lại ngẫu nhiên lượt đi đầu'
-        : 'Ván sau tự động luân phiên đổi lượt · Bấm vào đây để quay Random lại 50/50';
     }
 
     function buildPayload(typeName, forcedW) {
@@ -2453,8 +2770,8 @@
       return payload;
     }
 
-    function triggerRoll(picked, msg, isReroll) {
-      if (!isReroll && hasRolled) return;
+    function triggerRoll(picked, msg) {
+      if (hasRolled) return;
       hasRolled = true;
       clearList(guestTimers);
       var wNorm = (picked === 1 || picked === 2) ? picked : initialFirstTurn;
@@ -2463,39 +2780,22 @@
         p2Label: p2Label,
         forcedWinner: wNorm,
         onDone: function (w) {
-          updatePill(w);
-          if (typeof opts.onDone === 'function') opts.onDone(w, msg || null, !!isReroll);
+          currentStarter = (w === 1 || w === 2) ? w : 1;
+          if (typeof opts.onDone === 'function') opts.onDone(currentStarter, msg || null, false);
         }
       });
-    }
-
-    function onPillClick() {
-      if (!hasRolled) return;
-      if (mode === 'online' && !isHost) {
-        DuoArena.toast('Chủ phòng là người quay lại lượt đi đầu.');
-        return;
-      }
-      var picked = Math.random() < 0.5 ? 1 : 2;
-      if (mode === 'online' && isHost) {
-        DuoArena.Net.send(buildPayload(prefix + '_reroll', picked));
-      }
-      triggerRoll(picked, null, true);
-    }
-
-    if (pillEl) {
-      pillEl.addEventListener('click', onPillClick);
     }
 
     return {
       start: function () {
         if (mode !== 'online') {
-          triggerRoll(initialFirstTurn, null, false);
+          triggerRoll(initialFirstTurn, null);
         } else if (isHost) {
           var p = buildPayload(prefix + '_init_turn', initialFirstTurn);
           DuoArena.Net.send(p);
           hostTimers.push(setTimeout(function () { DuoArena.Net.send(p); }, 260));
           hostTimers.push(setTimeout(function () { DuoArena.Net.send(p); }, 680));
-          triggerRoll(initialFirstTurn, null, false);
+          triggerRoll(initialFirstTurn, null);
         } else {
           var attempts = 0;
           function askSync() {
@@ -2508,7 +2808,7 @@
         }
       },
       setStarter: function (w, notify) {
-        updatePill(w);
+        currentStarter = (w === 1 || w === 2) ? w : 1;
         if (notify) {
           DuoArena.toast('🔄 Ván mới luân phiên: ' + (currentStarter === 1 ? p1Label : p2Label) + ' đi trước!');
         }
@@ -2526,11 +2826,7 @@
         }
         if (msg.type === prefix + '_init_turn') {
           if (typeof opts.validateInit === 'function' && !opts.validateInit(msg)) return true;
-          triggerRoll(msg.firstTurn, msg, false);
-          return true;
-        }
-        if (msg.type === prefix + '_reroll') {
-          triggerRoll(msg.firstTurn, msg, true);
+          triggerRoll(msg.firstTurn, msg);
           return true;
         }
         return false;
@@ -2538,7 +2834,6 @@
       destroy: function () {
         clearList(hostTimers);
         clearList(guestTimers);
-        if (pillEl) pillEl.removeEventListener('click', onPillClick);
       }
     };
   };

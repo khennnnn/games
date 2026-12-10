@@ -1367,9 +1367,48 @@
       }, 1000);
     }
 
+    var isCallConnected = false;
+
+    function unlockVoicePlayback() {
+      if (DuoArena.unlockAudio) DuoArena.unlockAudio();
+      if (remoteAudio) {
+        try {
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1;
+          // Touch audio element synchronously inside click gesture for iOS Safari autoplay policy
+          var p = remoteAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (e) {}
+      }
+    }
+
+    function markCallLive(viaRelay) {
+      if (isCallConnected) return;
+      isCallConnected = true;
+      DuoArena.SFX.stopRingtone();
+      DuoArena.SFX.stopRingback();
+      if (btnCall) { btnCall.classList.add('active'); btnCall.disabled = false; }
+      if (btnCallLabel) btnCallLabel.textContent = 'Đang gọi';
+      if (btnMute) btnMute.classList.remove('hidden');
+      if (callLiveDot) callLiveDot.classList.remove('hidden');
+      if (callStrip) {
+        callStrip.classList.remove('hidden');
+        callStrip.classList.remove('ringing');
+      }
+      if (btnAccept) btnAccept.classList.add('hidden');
+      if (callStripText) callStripText.textContent = 'Đang gọi thoại · 00:00';
+      startCallTimer();
+      appendMessage('sys', viaRelay
+        ? '📞 Đã kết nối cuộc gọi thoại (đường truyền xuyên mạng).'
+        : '📞 Đã kết nối cuộc gọi thoại.');
+    }
+
     function cleanupVoice(notifyPeer) {
       voiceSessionId++;
+      isCallConnected = false;
       stopCallTimer();
+      DuoArena.SFX.stopRingtone();
+      DuoArena.SFX.stopRingback();
       if (notifyPeer && DuoArena.Net.connected) {
         DuoArena.Net.send({ type: '__sys_call_end' });
       }
@@ -1379,12 +1418,18 @@
         localStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
         localStream = null;
       }
-      if (remoteAudio) { remoteAudio.srcObject = null; }
+      if (remoteAudio) {
+        try { remoteAudio.pause(); } catch (e) {}
+        remoteAudio.srcObject = null;
+      }
       micMuted = false;
       if (btnCall) { btnCall.classList.remove('active'); btnCall.disabled = false; }
       if (btnCallLabel) btnCallLabel.textContent = 'Gọi thoại';
       if (btnMute) { btnMute.classList.add('hidden'); btnMute.classList.remove('muted'); btnMute.textContent = '🎙️'; }
-      if (callStrip) callStrip.classList.add('hidden');
+      if (callStrip) {
+        callStrip.classList.add('hidden');
+        callStrip.classList.remove('ringing');
+      }
       if (btnAccept) btnAccept.classList.add('hidden');
       if (callLiveDot) callLiveDot.classList.add('hidden');
     }
@@ -1411,20 +1456,22 @@
     function bindMediaStream(mediaConn) {
       activeMediaCall = mediaConn;
       mediaConn.on('stream', function (remoteStream) {
+        if (activeMediaCall !== mediaConn) return;
         if (remoteAudio) {
+          remoteAudio.muted = false;
           remoteAudio.volume = 1;
           remoteAudio.srcObject = remoteStream;
           remoteAudio.play().catch(function () {});
         }
-        if (btnCall) btnCall.classList.add('active');
-        if (btnCallLabel) btnCallLabel.textContent = 'Đang gọi';
-        if (btnMute) btnMute.classList.remove('hidden');
-        if (callLiveDot) callLiveDot.classList.remove('hidden');
-        if (callStrip) callStrip.classList.remove('hidden');
-        if (btnAccept) btnAccept.classList.add('hidden');
-        if (callStripText) callStripText.textContent = 'Đang gọi thoại · 00:00';
-        startCallTimer();
-        appendMessage('sys', '📞 Đã kết nối cuộc gọi thoại.');
+        markCallLive(false);
+      });
+      mediaConn.on('relay', function () {
+        if (activeMediaCall !== mediaConn) return;
+        if (remoteAudio) {
+          try { remoteAudio.pause(); } catch (e) {}
+          remoteAudio.srcObject = null;
+        }
+        markCallLive(true);
       });
       mediaConn.on('close', function () {
         if (activeMediaCall === mediaConn) {
@@ -1441,6 +1488,7 @@
     }
 
     function startOutgoingCall() {
+      unlockVoicePlayback();
       if (activeMediaCall || incomingMediaCall) {
         cleanupVoice(true);
         appendMessage('sys', 'Đã tắt cuộc gọi thoại.');
@@ -1451,7 +1499,10 @@
         return;
       }
       if (btnCall) btnCall.disabled = true;
-      if (callStrip) callStrip.classList.remove('hidden');
+      if (callStrip) {
+        callStrip.classList.remove('hidden');
+        callStrip.classList.remove('ringing');
+      }
       if (btnAccept) btnAccept.classList.add('hidden');
       if (callStripText) callStripText.textContent = 'Đang mở micro & gọi đối thủ...';
 
@@ -1463,15 +1514,18 @@
         }
         localStream = stream;
         if (btnCall) btnCall.disabled = false;
-        DuoArena.Net.send({ type: '__sys_call_ring' });
-        var call = DuoArena.Net.callPeer(stream);
+        var call = DuoArena.Net.prepareVoiceCall();
         if (!call) {
           cleanupVoice(false);
           DuoArena.toast('Không thể khởi tạo cuộc gọi thoại.', true);
           return;
         }
-        if (callStripText) callStripText.textContent = 'Đang đổ chuông...';
+        // Bind handlers BEFORE sending offer so zero events are ever missed!
         bindMediaStream(call);
+        DuoArena.Net.send({ type: '__sys_call_ring' });
+        call.startOffer(stream);
+        DuoArena.SFX.startRingback();
+        if (callStripText) callStripText.textContent = '🔔 Đang đổ chuông...';
       }).catch(function (err) {
         if (myVoiceToken !== voiceSessionId) return;
         cleanupVoice(false);
@@ -1480,11 +1534,14 @@
     }
 
     function answerIncomingCall() {
+      unlockVoicePlayback();
       if (!incomingMediaCall) return;
+      DuoArena.SFX.stopRingtone();
       var callToAnswer = incomingMediaCall;
       incomingMediaCall = null;
       if (btnAccept) btnAccept.classList.add('hidden');
-      if (callStripText) callStripText.textContent = 'Đang mở micro...';
+      if (callStrip) callStrip.classList.remove('ringing');
+      if (callStripText) callStripText.textContent = 'Đang mở micro & kết nối thoại...';
 
       var myVoiceToken = voiceSessionId;
       requestMicStream().then(function (stream) {
@@ -1494,8 +1551,9 @@
           return;
         }
         localStream = stream;
-        callToAnswer.answer(stream);
+        // Bind handlers BEFORE calling answer() so stream/relay events never fire into void!
         bindMediaStream(callToAnswer);
+        callToAnswer.answer(stream);
       }).catch(function (err) {
         if (myVoiceToken !== voiceSessionId) return;
         try { callToAnswer.close(); } catch (e) {}
@@ -1555,10 +1613,14 @@
           DuoArena.toast('💬 ' + oppName + ': ' + String(data.text).slice(0, 48));
         }
       } else if (data.type === '__sys_call_ring') {
-        DuoArena.SFX.ring();
+        if (activeMediaCall) return;
+        DuoArena.SFX.startRingtone();
         setMinimized(false);
-        if (callStrip) callStrip.classList.remove('hidden');
-        if (callStripText) callStripText.textContent = '📞 Đối thủ đang gọi thoại...';
+        if (callStrip) {
+          callStrip.classList.remove('hidden');
+          callStrip.classList.add('ringing');
+        }
+        if (callStripText) callStripText.textContent = '🔔 Đối thủ đang gọi thoại...';
         if (btnAccept && incomingMediaCall) btnAccept.classList.remove('hidden');
       } else if (data.type === '__sys_call_end') {
         cleanupVoice(false);
@@ -1572,15 +1634,23 @@
       mediaConn.on('close', function () {
         if (incomingMediaCall === mediaConn) {
           incomingMediaCall = null;
-          if (callStrip) callStrip.classList.add('hidden');
+          DuoArena.SFX.stopRingtone();
+          if (callStrip) {
+            callStrip.classList.add('hidden');
+            callStrip.classList.remove('ringing');
+          }
           if (btnAccept) btnAccept.classList.add('hidden');
         }
       });
-      DuoArena.SFX.ring();
+      DuoArena.SFX.startRingtone();
       setMinimized(false);
-      if (callStrip) callStrip.classList.remove('hidden');
-      if (callStripText) callStripText.textContent = '📞 Cuộc gọi thoại đến...';
+      if (callStrip) {
+        callStrip.classList.remove('hidden');
+        callStrip.classList.add('ringing');
+      }
+      if (callStripText) callStripText.textContent = '🔔 Cuộc gọi thoại đến — Bấm Nghe!';
       if (btnAccept) btnAccept.classList.remove('hidden');
+      DuoArena.toast('📞 Đối thủ đang gọi thoại cho bạn!');
     });
 
     DuoArena.Comms = {

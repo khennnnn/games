@@ -1127,7 +1127,6 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="nm-status">Chọn hàng đá & số viên muốn bốc!</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat rand-pill hidden" id="nm-first-pill"></span>' +
             '<button type="button" class="btn-sm" id="nm-rule">Luật: Ăn viên cuối THẮNG</button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="nm-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -1138,7 +1137,6 @@
     var statusEl = container.querySelector('#nm-status');
     var boardEl = container.querySelector('#nm-board');
     var ruleBtn = container.querySelector('#nm-rule');
-    var firstPill = container.querySelector('#nm-first-pill');
     var rematchBtn = container.querySelector('#nm-rematch');
 
     function syncRuleUI() {
@@ -1267,7 +1265,6 @@
       mode: mode, isHost: isHost, prefix: 'nm',
       p1Label: DuoArena.Players.name(mode, 1),
       p2Label: DuoArena.Players.name(mode, 2),
-      pillEl: firstPill,
       extraPayload: function () { return { misere: misere }; },
       onDone: function (w, msg) {
         if (msg && typeof msg.misere === 'boolean') misere = msg.misere;
@@ -1331,7 +1328,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Dưới') + ': <strong id="mc-s1">0</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Trên') + ': <strong id="mc-s2">0</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="mc-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="mc-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1342,7 +1338,6 @@
     var boardEl = container.querySelector('#mc-board');
     var s1El = container.querySelector('#mc-s1');
     var s2El = container.querySelector('#mc-s2');
-    var firstPill = container.querySelector('#mc-first-pill');
     var rematchBtn = container.querySelector('#mc-rematch');
 
     function isOwnPit(side, idx) {
@@ -1534,7 +1529,6 @@
       mode: mode, isHost: isHost, prefix: 'mc',
       p1Label: DuoArena.Players.name(mode, 1, 'Dưới'),
       p2Label: DuoArena.Players.name(mode, 2, 'Trên'),
-      pillEl: firstPill,
       onDone: function (w) {
         var saved = pendingNetPits.slice();
         firstTurn = w; rollingTurn = false;

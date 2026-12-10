@@ -193,7 +193,6 @@
             '<button type="button" class="btn-sm" id="bs-rotate">' + DuoArena.ICONS.rotate + '<span id="bs-rot-txt">Xoay: Ngang</span></button>' +
             '<button type="button" class="btn-sm" id="bs-clear">' + DuoArena.ICONS.trash + '<span>Xếp lại</span></button>' +
             '<button type="button" class="btn-sm" id="bs-random">' + DuoArena.ICONS.dice + '<span>Xếp ngẫu nhiên</span></button>' +
-            '<span class="pill-stat rand-pill hidden" id="bs-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-confirm">Sẵn sàng chiến đấu ▶</button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -218,7 +217,6 @@
     var rotTxt = container.querySelector('#bs-rot-txt');
     var clearBtn = container.querySelector('#bs-clear');
     var randomBtn = container.querySelector('#bs-random');
-    var firstPill = container.querySelector('#bs-first-pill');
     var confirmBtn = container.querySelector('#bs-confirm');
     var rematchBtn = container.querySelector('#bs-rematch');
 
@@ -635,8 +633,6 @@
       prefix: 'bs',
       p1Label: DuoArena.Players.name(mode, 1),
       p2Label: DuoArena.Players.name(mode, 2),
-      pillEl: firstPill,
-      pillPrefix: '🎲 Bắn trước: ',
       onDone: function (w) {
         firstTurn = w;
         turn = w;

@@ -38,7 +38,6 @@
             '<button type="button" class="btn-sm" data-dtsize="6">6×6</button>' +
             '<button type="button" class="btn-sm active" data-dtsize="7">7×7</button>' +
             '<button type="button" class="btn-sm" data-dtsize="8">8×8</button>' +
-            '<span class="pill-stat rand-pill hidden" id="dt-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="dt-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -49,7 +48,6 @@
     var boardEl = container.querySelector('#dt-board');
     var s1El = container.querySelector('#dt-s1');
     var s2El = container.querySelector('#dt-s2');
-    var firstPill = container.querySelector('#dt-first-pill');
     var rematchBtn = container.querySelector('#dt-rematch');
 
     function syncSizeButtons() {
@@ -258,7 +256,6 @@
       prefix: 'dt',
       p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       extraPayload: function () { return { size: B }; },
       onDone: function (w, msg) {
         var sz = (msg && msg.size) ? msg.size : B;
@@ -354,7 +351,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="mm-s1">0</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="mm-s2">0</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="mm-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="mm-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -365,7 +361,6 @@
     var gridEl = container.querySelector('#mm-grid');
     var s1El = container.querySelector('#mm-s1');
     var s2El = container.querySelector('#mm-s2');
-    var firstPill = container.querySelector('#mm-first-pill');
     var rematchBtn = container.querySelector('#mm-rematch');
 
     var cards = [];
@@ -529,7 +524,6 @@
       prefix: 'mm',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       extraPayload: function () { return { deck: initialDeck }; },
       validateInit: function (msg) { return Array.isArray(msg.deck); },
       onDone: function (w, msg) {

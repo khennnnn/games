@@ -24,7 +24,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(239,68,68,0.5)">' + DuoArena.Players.name(mode, 1, 'Đỏ') + '</span>' +
             '<span class="pill-stat" style="border-color:rgba(234,179,8,0.5)">' + DuoArena.Players.name(mode, 2, 'Vàng') + '</span>' +
-            '<span class="pill-stat rand-pill hidden" id="c4-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="c4-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -33,7 +32,6 @@
 
     var statusEl = container.querySelector('#c4-status');
     var boardEl = container.querySelector('#c4-board');
-    var firstPill = container.querySelector('#c4-first-pill');
     var rematchBtn = container.querySelector('#c4-rematch');
 
     var cells = [];
@@ -205,7 +203,6 @@
       prefix: 'c4',
       p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
       p2Label: DuoArena.Players.name(mode, 2, 'Vàng'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
@@ -281,7 +278,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="cg-c1">8</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="cg-c2">8</strong></span>' +
-            '<span class="pill-stat rand-pill hidden" id="cg-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="cg-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -292,7 +288,6 @@
     var boardEl = container.querySelector('#cg-board');
     var c1El = container.querySelector('#cg-c1');
     var c2El = container.querySelector('#cg-c2');
-    var firstPill = container.querySelector('#cg-first-pill');
     var rematchBtn = container.querySelector('#cg-rematch');
 
     function initBoard() {
@@ -519,7 +514,6 @@
       prefix: 'cg',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
@@ -1241,7 +1235,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="mn-s1">0</strong>/' + WIN_TARGET + '</span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="mn-s2">0</strong>/' + WIN_TARGET + '</span>' +
-            '<span class="pill-stat rand-pill hidden" id="mn-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="mn-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1252,7 +1245,6 @@
     var boardEl = container.querySelector('#mn-board');
     var s1El = container.querySelector('#mn-s1');
     var s2El = container.querySelector('#mn-s2');
-    var firstPill = container.querySelector('#mn-first-pill');
     var rematchBtn = container.querySelector('#mn-rematch');
 
     var cells = [];
@@ -1423,7 +1415,6 @@
       prefix: 'mn',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       extraPayload: function () { return { mines: initialMines }; },
       validateInit: function (msg) { return Array.isArray(msg.mines); },
       onDone: function (w, msg) {
@@ -1939,7 +1930,6 @@
           '<div class="subbar-group"><span class="status-banner p1" id="ut-status">Caro Siêu Cấp</span></div>' +
           '<div class="subbar-group">' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'X') + ' · ' + DuoArena.Players.name(mode, 2, 'O') + '</span>' +
-            '<span class="pill-stat rand-pill hidden" id="ut-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ut-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1948,7 +1938,6 @@
 
     var statusEl = container.querySelector('#ut-status');
     var boardEl = container.querySelector('#ut-board');
-    var firstPill = container.querySelector('#ut-first-pill');
     var rematchBtn = container.querySelector('#ut-rematch');
 
     var subEls = [];
@@ -2114,7 +2103,6 @@
       prefix: 'ut',
       p1Label: DuoArena.Players.name(mode, 1, 'X'),
       p2Label: DuoArena.Players.name(mode, 2, 'O'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
@@ -2171,7 +2159,6 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam ↔') + '</span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh ↕') + '</span>' +
-            '<span class="pill-stat rand-pill hidden" id="hx-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="hx-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -2180,7 +2167,6 @@
 
     var statusEl = container.querySelector('#hx-status');
     var boardEl = container.querySelector('#hx-board');
-    var firstPill = container.querySelector('#hx-first-pill');
     var rematchBtn = container.querySelector('#hx-rematch');
 
     function hexNeighbors(idx) {
@@ -2390,7 +2376,6 @@
       prefix: 'hx',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
         rollingTurn = false;
