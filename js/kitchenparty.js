@@ -15,7 +15,7 @@
     var COLS = 11, ROWS = 7, TILE = 68;
     var W = COLS * TILE, H = ROWS * TILE + 92;
     var TOP_Y = 92;
-    var SHIFT_TIME = 120;
+    var SHIFT_TIME = 180;
 
     // 3 authentic Overcooked kitchen maps!
     var MAPS = [
@@ -60,10 +60,10 @@
     var LAYOUT = MAPS[0].grid;
 
     var RECIPES = [
-      { id: 'salad', name: 'Salad Tươi', need: ['lettuce_c', 'tomato_c'], pay: 65, time: 40 },
-      { id: 'burger', name: 'Burger Bò', need: ['bun', 'meat_k'], pay: 80, time: 44 },
-      { id: 'burger_l', name: 'Burger Rau', need: ['bun', 'meat_k', 'lettuce_c'], pay: 100, time: 48 },
-      { id: 'burger_c', name: 'Burger Phô Mai', need: ['bun', 'meat_k', 'lettuce_c', 'cheese'], pay: 130, time: 54 }
+      { id: 'salad', name: 'Salad Tươi', need: ['lettuce_c', 'tomato_c'], pay: 65, time: 58 },
+      { id: 'burger', name: 'Burger Bò', need: ['bun', 'meat_k'], pay: 80, time: 62 },
+      { id: 'burger_l', name: 'Burger Rau', need: ['bun', 'meat_k', 'lettuce_c'], pay: 100, time: 68 },
+      { id: 'burger_c', name: 'Burger Phô Mai', need: ['bun', 'meat_k', 'lettuce_c', 'cheese'], pay: 130, time: 76 }
     ];
 
     var ICONS = {
@@ -90,7 +90,7 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(245,158,11,0.6)">💰 <strong id="oc-score">$0</strong></span>' +
             '<span class="pill-stat">🍽️ <strong id="oc-served">0</strong> món · 🔥 x<strong id="oc-combo">1</strong></span>' +
-            '<span class="pill-stat">⏱ <strong id="oc-time">120s</strong></span>' +
+            '<span class="pill-stat">⏱ <strong id="oc-time">180s</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm" id="oc-map-btn">🍳 Bếp 1/3</button>' +
@@ -320,7 +320,7 @@
       dx /= mag; dy /= mag;
       ch.fx = dx; ch.fy = dy;
       ch.walkT += dt * 13;
-      var spd = ch.dashT > 0 ? 480 : 235, rad = 18;
+      var spd = ch.dashT > 0 ? 440 : 215, rad = 18;
       var nx = ch.x + dx * spd * dt;
       var ny = ch.y + dy * spd * dt;
       function blocked(tx, ty) {
@@ -507,7 +507,7 @@
               addFloat(sx, TOP_Y + cr[1] * TILE, '🥩 Chín vàng!', '#fde047');
             }
           } else if (sl.item && sl.item.type === 'meat_k') {
-            sl.burn += dt / 5.5;
+            sl.burn += dt / 8.5;
             if (sl.burn > 0.2 && Math.random() < 0.35) {
               spawnParticle(sx + (Math.random() - 0.5) * 18, sy, sl.burn > 0.65 ? '#ef4444' : 'rgba(71,85,105,0.7)', (Math.random() - 0.5) * 20, -48, 5.5, 0.6);
             }
@@ -889,7 +889,7 @@
     var COLS = 10, ROWS = 6, TILE = 72;
     var W = COLS * TILE, H = ROWS * TILE + 88;
     var TOP_Y = 88;
-    var SHIFT_TIME = 110;
+    var SHIFT_TIME = 160;
 
     var BASES = [
       { id: 'tea', name: 'Trà Đen', icon: '🧋', col: '#b45309', c: 1, r: 5 },
@@ -908,7 +908,7 @@
     var machines = {};
     var spills = [];
     var floats = [];
-    var score = 0, served = 0, combo = 1, stress = 0, maxStress = 3, timeLeft = SHIFT_TIME, custTimer = 1.5, finished = false;
+    var score = 0, served = 0, combo = 1, stress = 0, maxStress = 5, timeLeft = SHIFT_TIME, custTimer = 1.5, finished = false;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
     var keys = {}, guestKeys = { u: 0, d: 0, l: 0, r: 0 };
 
@@ -924,7 +924,7 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(236,72,153,0.6)">💰 <strong id="fc-score">$0</strong></span>' +
             '<span class="pill-stat">🧋 <strong id="fc-served">0</strong> ly · 🔥 x<strong id="fc-combo">1</strong></span>' +
-            '<span class="pill-stat">😤 Áp lực: <strong id="fc-stress">0/3</strong> · ⏱ <strong id="fc-time">110s</strong></span>' +
+            '<span class="pill-stat">😤 Áp lực: <strong id="fc-stress">0/5</strong> · ⏱ <strong id="fc-time">160s</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner">Lấy Ly 🥤 → Rót Nước (🧋🍵☕🍓) → Thêm Topping (⚫🧊☁️) → Giao Khách!</span>' +
@@ -974,7 +974,7 @@
         var idx = Math.floor(Math.random() * pool.length);
         tops.push(pool.splice(idx, 1)[0]);
       }
-      var patience = 34 + nTop * 6;
+      var patience = 48 + nTop * 8;
       customers[slot] = { base: base, tops: tops.sort(), t: patience, maxT: patience, pay: 45 + nTop * 20 };
     }
 
@@ -1003,7 +1003,7 @@
       for (var s = 0; s < spills.length; s++) {
         if (Math.hypot(st.x - spills[s].x, st.y - spills[s].y) < 34) { slowed = true; break; }
       }
-      var spd = slowed ? 115 : 245;
+      var spd = slowed ? 115 : 220;
       st.x = Math.max(TILE + 18, Math.min(W - TILE - 18, st.x + dx * spd * dt));
       st.y = Math.max(TOP_Y + TILE + 18, Math.min(H - TILE - 18, st.y + dy * spd * dt));
     }
@@ -1209,7 +1209,7 @@
           m.prog += dt / 2.2;
           if (m.prog >= 1) { m.prog = 1; m.cup.ready = true; DuoArena.SFX.gem(); }
         } else {
-          m.spill += dt / 6.0;
+          m.spill += dt / 9.5;
           if (m.spill >= 1) {
             m.spill = 0;
             var bm = BASES.find(function (x) { return x.id === bid; });

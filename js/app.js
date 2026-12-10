@@ -382,7 +382,7 @@
       card.tabIndex = 0;
 
       var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
-      var miniIcon = DuoArena.ICONS[g.id] || '';
+      var miniIcon = DuoArena.ICONS[g.id] || '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4.5" width="13" height="9" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7.5v3M5 9h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.8" cy="8.3" r="0.9" fill="currentColor"/><circle cx="13.2" cy="9.8" r="0.9" fill="currentColor"/></svg>';
       var worldMeta = DuoArena.WORLDS[g.world] || { icon: '🕹️', label: 'Arcade' };
       var isFav = favs.indexOf(g.id) !== -1;
 

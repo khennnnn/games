@@ -964,7 +964,7 @@
     function resetRally(dir) {
       ball.x = W / 2; ball.y = H / 2;
       var ang = (Math.random() - 0.5) * 0.7;
-      var spd = 470;
+      var spd = 410;
       ball.vx = Math.cos(ang) * spd * (dir || (Math.random() < 0.5 ? 1 : -1));
       ball.vy = Math.sin(ang) * spd;
       ball.spin = 0;
@@ -1050,7 +1050,7 @@
         if (ball.vx < 0 && ball.x - BR <= p1x + PAD_W && ball.x + BR >= p1x && Math.abs(ball.y - p1.y) <= PAD_H / 2 + BR) {
           ball.x = p1x + PAD_W + BR;
           var rel1 = (ball.y - p1.y) / (PAD_H / 2);
-          var spd1 = Math.min(1060, Math.hypot(ball.vx, ball.vy) * 1.06 + 18);
+          var spd1 = Math.min(840, Math.hypot(ball.vx, ball.vy) * 1.04 + 12);
           var ang1 = rel1 * 1.02;
           ball.vx = Math.abs(Math.cos(ang1) * spd1);
           ball.vy = Math.sin(ang1) * spd1 + p1.vy * 0.22;
@@ -1064,7 +1064,7 @@
         if (ball.vx > 0 && ball.x + BR >= p2x && ball.x - BR <= p2x + PAD_W && Math.abs(ball.y - p2.y) <= PAD_H / 2 + BR) {
           ball.x = p2x - BR;
           var rel2 = (ball.y - p2.y) / (PAD_H / 2);
-          var spd2 = Math.min(1060, Math.hypot(ball.vx, ball.vy) * 1.06 + 18);
+          var spd2 = Math.min(840, Math.hypot(ball.vx, ball.vy) * 1.04 + 12);
           var ang2 = rel2 * 1.02;
           ball.vx = -Math.abs(Math.cos(ang2) * spd2);
           ball.vy = Math.sin(ang2) * spd2 + p2.vy * 0.22;
@@ -2426,7 +2426,7 @@
     var isHost = mode === 'online' && netRole === 'host';
     var isGuest = mode === 'online' && netRole === 'guest';
 
-    var DURATION = 35;
+    var DURATION = 60;
     var isTwin = mode === 'local'; // Local 1-machine uses two side-by-side 3x3 boards!
     var CELLS = isTwin ? 9 : 16;
 

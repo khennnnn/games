@@ -73,7 +73,15 @@
     carrom: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.4"/></svg>',
     blackjack: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="2.5" width="9" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12 5h1.5A1.5 1.5 0 0 1 15 6.5v7.5a1.5 1.5 0 0 1-1.5 1.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M7.5 6.5l1.8 2.3-1.8 2.3-1.8-2.3 1.8-2.3Z" fill="currentColor"/></svg>',
     snakes: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15V3M8.5 15V3M4.5 6.5h4M4.5 11.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.5 14c2.5-1 2.5-3.2 0-4.2s-2.5-3.2 0-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    darts: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/></svg>'
+    darts: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/></svg>',
+    neonkart: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 11.5h12l-1.5-4.5H4.5L3 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5.2" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 7L8 4.2h2L11.5 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    goldminer: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5v5.5M5.5 11.5L9 8l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11.5c0 2 1.6 3.5 3.5 3.5s3.5-1.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/></svg>',
+    overcooked: '<svg viewBox="0 0 18 18" fill="none"><path d="M5 10.5V14h8v-3.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.8 10.5a2.6 2.6 0 0 1-.4-5.1 3.3 3.3 0 0 1 6.2-1 2.7 2.7 0 0 1 3.6 1.5 2.5 2.5 0 0 1-1.2 4.6H4.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    bomberman: '<svg viewBox="0 0 18 18" fill="none"><circle cx="8.5" cy="10.5" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="M11.8 6.8l2-2M14.2 3.2v1.6M15.8 4.8h-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="9.5" r="1.1" fill="currentColor"/></svg>',
+    granny: '<svg viewBox="0 0 18 18" fill="none"><rect x="4" y="2.5" width="10" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 6.5l10 1.8M4 11.5l10-1.8" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/></svg>',
+    feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
+    bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
+    xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -82,7 +90,7 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 53 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
+  /* 54 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
@@ -127,7 +135,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đấu trường đặt bom 2–4 người chuẩn cổ điển: phá gạch nhặt thêm bom, tầm nổ, tốc độ, khiên bảo vệ, chuỗi nổ dây chuyền và bo tường tử thần.'
+      desc: 'Bomberman 2.5D đại tu với 3 đấu trường (Công Viên, Băng, Nham Thạch), 6 vật phẩm gồm Đá Bom trượt, Bom Xuyên Gạch, Rương Vàng báu vật, thi đấu Bo3 & bo tường tử thần!'
     },
     {
       id: 'granny',

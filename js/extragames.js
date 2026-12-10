@@ -14,7 +14,7 @@
 
     var COLS = 32, ROWS = 20, CELL = 32;
     var W = COLS * CELL, H = ROWS * CELL;
-    var WIN_SCORE = 15, MATCH_SEC = 60;
+    var WIN_SCORE = 15, MATCH_SEC = 90;
     var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // 0:R, 1:D, 2:L, 3:U
 
     var s1 = 0, s2 = 0, timeLeft = MATCH_SEC, lastSecShown = MATCH_SEC, winner = 0;
@@ -821,7 +821,7 @@
     var isGuest = mode === 'online' && netRole === 'guest';
 
     var W = 980, H = 540, WIN_SCORE = 3, BR = 17, PIPE_W = 68, GAP_H = 152;
-    var s1 = 0, s2 = 0, winner = 0, roundWait = 0.75, speed = 250;
+    var s1 = 0, s2 = 0, winner = 0, roundWait = 0.75, speed = 210;
     var b1 = null, b2 = null, aiFlapCd = 0, aiWobble = 0;
     var pipes = [], particles = [], spawnDist = 0;
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAcc = 0;
@@ -867,7 +867,7 @@
       b2 = { x: 255, y: H * 0.56, vy: 0, alive: true };
       pipes = [];
       spawnDist = 110;
-      speed = 250;
+      speed = 210;
       roundWait = 0.75;
     }
 
@@ -934,7 +934,7 @@
       if (isGuest || winner) return;
       if (roundWait > 0) { roundWait -= dt; return; }
 
-      speed = Math.min(410, speed + 7 * dt);
+      speed = Math.min(330, speed + 4.5 * dt);
       spawnDist -= speed * dt;
       if (spawnDist <= 0) {
         spawnDist = 315;

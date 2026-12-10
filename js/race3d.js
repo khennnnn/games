@@ -15,7 +15,7 @@
 
     var W = 1040, H = 600;
     var SEG_LEN = 120;
-    var TRACK_SEGS = 220;
+    var TRACK_SEGS = 260;
     var TRACK_LEN = TRACK_SEGS * SEG_LEN;
     var TOTAL_LAPS = 3;
     var DRAW_DIST = 68;
@@ -31,13 +31,13 @@
     var segments = [];
     for (var i = 0; i < TRACK_SEGS; i++) {
       var curve = 0;
-      if (i > 22 && i < 62) curve = 2.6;
-      else if (i > 76 && i < 118) curve = -3.1;
-      else if (i > 135 && i < 168) curve = 3.4;
-      else if (i > 180 && i < 208) curve = -2.2;
-      var y = Math.sin(i * 0.09) * 520 + Math.cos(i * 0.045) * 320;
-      var boost = (i % 29 === 14) ? ((i % 2 === 0) ? -0.45 : 0.45) : null;
-      var hazard = (i > 15 && i % 37 === 19) ? ((i % 3 === 0) ? 0 : ((i % 2 === 0) ? 0.52 : -0.52)) : null;
+      if (i > 24 && i < 68) curve = 2.3;
+      else if (i > 84 && i < 130) curve = -2.7;
+      else if (i > 148 && i < 190) curve = 3.0;
+      else if (i > 205 && i < 244) curve = -2.1;
+      var y = Math.sin(i * 0.08) * 480 + Math.cos(i * 0.04) * 280;
+      var boost = (i % 32 === 16) ? ((i % 2 === 0) ? -0.42 : 0.42) : null;
+      var hazard = (i > 18 && i % 43 === 21) ? ((i % 3 === 0) ? 0 : ((i % 2 === 0) ? 0.5 : -0.5)) : null;
       segments.push({ idx: i, curve: curve, y: y, boost: boost, hazard: hazard });
     }
 
@@ -45,7 +45,7 @@
       return {
         id: id, col: col, accent: accent,
         x: laneX, z: 0, tx: laneX, tz: 0,
-        spd: 0, maxSpd: 6800, steer: 0,
+        spd: 0, maxSpd: 5200, steer: 0,
         lap: 1, totalZ: 0,
         nitro: 100, boostT: 0, spinT: 0,
         finished: false, finishT: 0
@@ -127,23 +127,23 @@
       if (car.finished) { car.spd *= Math.pow(0.2, dt); return; }
       if (car.spinT > 0) {
         car.spinT = Math.max(0, car.spinT - dt);
-        car.spd = Math.max(1200, car.spd * (1 - 2.6 * dt));
+        car.spd = Math.max(1100, car.spd * (1 - 2.4 * dt));
       } else {
         var boosting = false;
-        if (nitroBtn && car.nitro > 8 && car.spd > 1500) {
+        if (nitroBtn && car.nitro > 8 && car.spd > 1200) {
           boosting = true;
-          car.nitro = Math.max(0, car.nitro - 42 * dt);
+          car.nitro = Math.max(0, car.nitro - 36 * dt);
           car.boostT = Math.max(car.boostT, 0.14);
         } else {
-          car.nitro = Math.min(100, car.nitro + 12 * dt);
+          car.nitro = Math.min(100, car.nitro + 14 * dt);
         }
-        var topSpd = car.boostT > 0 ? car.maxSpd * 1.38 : car.maxSpd;
-        if (accel) car.spd += (boosting ? 5600 : 3400) * dt;
-        else if (brake) car.spd -= 5200 * dt;
-        else car.spd -= 1400 * dt;
+        var topSpd = car.boostT > 0 ? car.maxSpd * 1.34 : car.maxSpd;
+        if (accel) car.spd += (boosting ? 4400 : 2700) * dt;
+        else if (brake) car.spd -= 4200 * dt;
+        else car.spd -= 1150 * dt;
 
         if (Math.abs(car.x) > 1.05) {
-          car.spd = Math.min(car.spd, car.maxSpd * 0.56);
+          car.spd = Math.min(car.spd, car.maxSpd * 0.62);
         }
         car.spd = Math.max(0, Math.min(topSpd, car.spd));
       }
@@ -154,20 +154,18 @@
       var spdPct = car.spd / car.maxSpd;
       var steerDir = (right ? 1 : 0) - (left ? 1 : 0);
       car.steer += (steerDir - car.steer) * Math.min(1, dt * 12);
-      car.x += steerDir * 2.15 * spdPct * dt;
-      // Centrifugal force pushes car outward on curves!
-      car.x -= seg.curve * 0.36 * spdPct * spdPct * dt;
-      car.x = Math.max(-1.65, Math.min(1.65, car.x));
+      car.x += steerDir * 1.95 * spdPct * dt;
+      car.x -= seg.curve * 0.27 * spdPct * spdPct * dt;
+      car.x = Math.max(-1.6, Math.min(1.6, car.x));
 
-      // Check Boost Pad & Banana Hazard
-      if (seg.boost !== null && Math.abs(car.x - seg.boost) < 0.32 && car.boostT < 0.4) {
-        car.boostT = 1.15;
-        car.nitro = Math.min(100, car.nitro + 22);
-        car.spd = Math.max(car.spd, car.maxSpd * 1.25);
+      if (seg.boost !== null && Math.abs(car.x - seg.boost) < 0.34 && car.boostT < 0.4) {
+        car.boostT = 1.2;
+        car.nitro = Math.min(100, car.nitro + 24);
+        car.spd = Math.max(car.spd, car.maxSpd * 1.24);
         DuoArena.SFX.gem();
       }
-      if (seg.hazard !== null && Math.abs(car.x - seg.hazard) < 0.25 && car.spinT <= 0 && car.boostT <= 0) {
-        car.spinT = 0.75;
+      if (seg.hazard !== null && Math.abs(car.x - seg.hazard) < 0.24 && car.spinT <= 0 && car.boostT <= 0) {
+        car.spinT = 0.65;
         DuoArena.SFX.hit();
       }
 
@@ -196,12 +194,12 @@
       var targetX = 0;
       if (nextSeg.boost !== null) targetX = nextSeg.boost;
       else if (nextSeg.hazard !== null) targetX = nextSeg.hazard > 0 ? -0.55 : 0.55;
-      else targetX = -nextSeg.curve * 0.14;
+      else targetX = -nextSeg.curve * 0.12;
       var l = car.x > targetX + 0.08;
       var r = car.x < targetX - 0.08;
-      var pace = aiLevel === 'hard' ? 1.01 : (aiLevel === 'medium' ? 0.92 : 0.81);
-      car.maxSpd = 6800 * pace;
-      var useN = car.nitro > 65 && Math.abs(nextSeg.curve) < 1.2;
+      var pace = aiLevel === 'hard' ? 1.0 : (aiLevel === 'medium' ? 0.90 : 0.78);
+      car.maxSpd = 5200 * pace;
+      var useN = car.nitro > 68 && Math.abs(nextSeg.curve) < 1.2;
       stepCar(car, true, false, l, r, useN, dt);
     }
 
@@ -260,7 +258,7 @@
       }
 
       var myCar = isGuest ? p2 : p1;
-      var kmh = Math.round(myCar.spd * 0.042);
+      var kmh = Math.round(myCar.spd * 0.052);
       if (kmh !== lastSpdDisp) { lastSpdDisp = kmh; spdEl.textContent = kmh + ' km/h'; }
       if (p1.lap !== lastL1) { lastL1 = p1.lap; l1El.textContent = 'Vòng ' + p1.lap + '/' + TOTAL_LAPS; }
       if (p2.lap !== lastL2) { lastL2 = p2.lap; l2El.textContent = 'Vòng ' + p2.lap + '/' + TOTAL_LAPS; }

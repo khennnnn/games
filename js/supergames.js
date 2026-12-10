@@ -15,7 +15,7 @@
 
     var W = 1040, H = 620;
     var SURFACE_Y = 128;
-    var ROUND_TIME = 55;
+    var ROUND_TIME = 75;
     var TOTAL_ROUNDS = 3;
     var ROUND_GOALS = [0, 950, 2300, 3900];
 
@@ -140,7 +140,7 @@
     function makeMiner(id, x, col, accent) {
       return {
         id: id, x: x, y: SURFACE_Y - 10, col: col, accent: accent,
-        angle: Math.PI / 2, angDir: id === 1 ? 1 : -1, angSpd: 1.52,
+        angle: Math.PI / 2, angDir: id === 1 ? 1 : -1, angSpd: 1.15,
         state: 'swing', // swing | extend | retract
         len: 48, maxLen: 565,
         grabbed: null,
@@ -160,7 +160,7 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat" style="border-color:rgba(249,115,22,0.65)">' + P.name(mode, 1, 'Cam') + ': <strong id="gm-s1">$0</strong> · 🧨<strong id="gm-d1">2</strong></span>' +
             '<span class="pill-stat" style="border-color:rgba(56,189,248,0.65)">' + P.name(mode, 2, 'Xanh') + ': <strong id="gm-s2">$0</strong> · 🧨<strong id="gm-d2">2</strong></span>' +
-            '<span class="pill-stat" id="gm-goal-pill">Mỏ <strong id="gm-rnd">1/3</strong> · 🎯 <strong id="gm-goal">$950</strong> · ⏱ <strong id="gm-time">55s</strong></span>' +
+            '<span class="pill-stat" id="gm-goal-pill">Mỏ <strong id="gm-rnd">1/3</strong> · 🎯 <strong id="gm-goal">$950</strong> · ⏱ <strong id="gm-time">75s</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
             (mode === 'ai'
@@ -244,7 +244,7 @@
       for (i = 0; i < 5 + rnd; i++) place('rock', 22 + Math.random() * 8, 25, 7.4, 0);
       for (i = 0; i < 3; i++) place('bag', 18, 0, 2.4, 0);
       for (i = 0; i < 1 + rnd; i++) place('tnt', 20, 5, 2.0, 0);
-      for (i = 0; i < rnd; i++) place('mole', 16, 720, 1.45, (i % 2 === 0 ? 1 : -1) * (66 + rnd * 14));
+      for (i = 0; i < rnd; i++) place('mole', 16, 720, 1.45, (i % 2 === 0 ? 1 : -1) * (48 + rnd * 10));
       for (i = 0; i < 2; i++) place('bone', 15, 45, 2.0, 0);
     }
 
@@ -1117,7 +1117,7 @@
   };
 
   /* =========================================================================
-     2. ĐẶT BOM KINH ĐIỂN 2.5D / BOMBERMAN ARENA (2–4P · CHUỖI NỔ · AI · ONLINE)
+     2. ĐẶT BOM KINH ĐIỂN 2.5D DELUXE / BOMBERMAN (3 BẢN ĐỒ · ĐÁ BOM · XUYÊN GẠCH · BO3)
      ========================================================================= */
   DuoArena.createBombermanGame = function (container, options) {
     var mode = options.mode || 'ai';
@@ -1129,32 +1129,48 @@
     var COLS = 13, ROWS = 11, TILE = 52;
     var W = COLS * TILE, H = ROWS * TILE;
     var numPlayers = mode === 'online' ? 2 : (mode === 'ai' ? 4 : 2);
+    var WINS_NEEDED = 2; // Best-of-3 series!
+
+    var ARENAS = [
+      { name: 'Công Viên Xanh', flA: '#2e5939', flB: '#274d31', wallTop: '#cbd5e1', wallBot: '#475569', wallSide: '#334155', brickTop: '#d97706', brickBot: '#92400e', brickSide: '#5c2408' },
+      { name: 'Đấu Trường Băng', flA: '#1e3a5f', flB: '#172e4d', wallTop: '#bae6fd', wallBot: '#0284c7', wallSide: '#0c4a6e', brickTop: '#60a5fa', brickBot: '#2563eb', brickSide: '#1e3a8a' },
+      { name: 'Pháo Đài Nham Thạch', flA: '#2c1f26', flB: '#23181e', wallTop: '#94a3b8', wallBot: '#334155', wallSide: '#1e293b', brickTop: '#ea580c', brickBot: '#9a3412', brickSide: '#431407' }
+    ];
+    var arenaIdx = 0;
+
     var grid = [];
-    var players = [], bombs = [], flames = [], powerups = [], particles = [];
-    var winner = -1, elapsed = 0, sdStep = 0, sdTimer = 0, shakeMag = 0;
+    var players = [], bombs = [], flames = [], powerups = [], particles = [], rings = [];
+    var wins = [0, 0, 0, 0];
+    var roundWinner = -1, matchWinner = -1, roundPause = 0;
+    var elapsed = 0, sdStep = 0, sdTimer = 0, shakeMag = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
-    var keys = {}, guestKeys = { u: 0, d: 0, l: 0, r: 0, b: 0 };
+    var keys = {}, guestKeys = { u: 0, d: 0, l: 0, r: 0 };
     var COLORS = ['#f97316', '#38bdf8', '#a855f7', '#22c55e'];
     var SPAWNS = [[1, 1], [COLS - 2, ROWS - 2], [COLS - 2, 1], [1, ROWS - 2]];
 
-    // Offscreen grass/stone checkerboard floor cache
     var floorCache = document.createElement('canvas');
     floorCache.width = W; floorCache.height = H;
     var fCtx = floorCache.getContext('2d');
-    for (var fr = 0; fr < ROWS; fr++) {
-      for (var fc = 0; fc < COLS; fc++) {
-        fCtx.fillStyle = (fr + fc) % 2 === 0 ? '#273549' : '#212e40';
-        fCtx.fillRect(fc * TILE, fr * TILE, TILE, TILE);
-        fCtx.strokeStyle = 'rgba(255,255,255,0.03)';
-        fCtx.strokeRect(fc * TILE + 0.5, fr * TILE + 0.5, TILE - 1, TILE - 1);
+
+    function bakeFloor() {
+      var a = ARENAS[arenaIdx];
+      for (var fr = 0; fr < ROWS; fr++) {
+        for (var fc = 0; fc < COLS; fc++) {
+          fCtx.fillStyle = (fr + fc) % 2 === 0 ? a.flA : a.flB;
+          fCtx.fillRect(fc * TILE, fr * TILE, TILE, TILE);
+          fCtx.strokeStyle = 'rgba(255,255,255,0.04)';
+          fCtx.strokeRect(fc * TILE + 0.5, fr * TILE + 0.5, TILE - 1, TILE - 1);
+        }
       }
     }
+    bakeFloor();
 
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group" id="bm-stats"></div>' +
           '<div class="subbar-group">' +
+            '<button type="button" class="btn-sm" id="bm-arena-btn">🗺️ ' + ARENAS[0].name + '</button>' +
             (mode !== 'online'
               ? '<button type="button" class="btn-sm' + (numPlayers === 2 ? ' active' : '') + '" data-bmp="2">2P</button>' +
                 '<button type="button" class="btn-sm' + (numPlayers === 4 ? ' active' : '') + '" data-bmp="4">4P</button>'
@@ -1172,7 +1188,7 @@
           '<button type="button" class="btn-sm" data-bmk="d">▼</button>' +
           '<button type="button" class="btn-sm" data-bmk="r">▶</button>' +
           '<button type="button" class="btn-sm btn-go" id="bm-btn-bomb">💣 Đặt Bom (Space)</button>' +
-          '<span class="pill-stat" style="font-size:12px">P1: WASD + Space' + (mode === 'local' ? ' · P2: Mũi tên + Enter' : '') + '</span>' +
+          '<span class="pill-stat" style="font-size:12px">👟 Nhặt Giày để Đá Bom · 🟣 Bom Xuyên Gạch · Chạm 2 hiệp thắng!</span>' +
         '</div>' +
       '</div>';
 
@@ -1181,10 +1197,11 @@
     var overlay = container.querySelector('#bm-overlay');
     var statsEl = container.querySelector('#bm-stats');
     var clockEl = container.querySelector('#bm-clock');
+    var arenaBtn = container.querySelector('#bm-arena-btn');
     var lastClockSec = -1;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#bm-wrap'), W, H, { hasControls: true, maxScale: 1.32 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#bm-wrap'), W, H, { hasControls: true, maxScale: 1.34 });
     }
 
     function cellAt(c, r) {
@@ -1201,17 +1218,28 @@
       return false;
     }
 
+    // 0: empty, 1: solid pillar, 2: destructible crate, 3: GOLDEN loot crate (guaranteed powerup!)
     function buildMap() {
       grid = new Array(COLS * ROWS).fill(0);
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
-          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) {
+          var isBorder = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+          var isCenterBox = Math.abs(c - 6) <= 1 && Math.abs(r - 5) <= 1;
+          var isPillar = r % 2 === 0 && c % 2 === 0;
+          if (arenaIdx === 1 && isCenterBox) isPillar = false; // Open center showdown on Ice Arena!
+          if (isBorder || isPillar) {
             setCell(c, r, 1);
-          } else if (!isSpawnSafe(c, r) && Math.random() < 0.68) {
-            setCell(c, r, 2);
+          } else if (!isSpawnSafe(c, r)) {
+            if (isCenterBox && arenaIdx === 2) {
+              setCell(c, r, (c === 6 && r === 5) ? 3 : 2);
+            } else if (Math.random() < (arenaIdx === 1 ? 0.58 : 0.68)) {
+              setCell(c, r, Math.random() < 0.16 ? 3 : 2);
+            }
           }
         }
       }
+      // Guarantee 2 golden crates near center so players fight over awesome loot!
+      if (cellAt(6, 5) !== 1) setCell(6, 5, 3);
     }
 
     function makePlayers() {
@@ -1222,7 +1250,7 @@
         players.push({
           id: i, x: (sp[0] + 0.5) * TILE, y: (sp[1] + 0.5) * TILE,
           col: COLORS[i], alive: true, isBot: isBot,
-          maxBombs: 1, range: 2, speed: 158, shield: false,
+          maxBombs: 1, range: 2, speed: 148, shield: false, canKick: false, pierce: false,
           invuln: 0, dirX: 0, dirY: 1, aiCd: 0, walkT: 0
         });
       }
@@ -1232,67 +1260,89 @@
       var html = '';
       for (var i = 0; i < players.length; i++) {
         var pl = players[i];
+        var perks = '💣' + pl.maxBombs + ' 🔥' + pl.range + (pl.canKick ? ' 👟' : '') + (pl.pierce ? ' 🟣' : '') + (pl.shield ? ' 🛡️' : '');
         html += '<span class="pill-stat" style="border-color:' + pl.col + ';opacity:' + (pl.alive ? '1' : '0.42') + '">' +
           (pl.alive ? '● ' : '☠ ') + P.name(mode, i + 1, null, numPlayers) +
-          ' (💣' + pl.maxBombs + ' 🔥' + pl.range + (pl.shield ? ' 🛡️' : '') + ')</span>';
+          ' <strong>🏆' + (wins[i] || 0) + '</strong> (' + perks + ')</span>';
       }
       statsEl.innerHTML = html;
     }
 
-    function restart(broadcast) {
-      winner = -1; elapsed = 0; sdStep = 0; sdTimer = 0; shakeMag = 0;
-      bombs = []; flames = []; powerups = []; particles = [];
+    function startRound() {
+      roundWinner = -1; roundPause = 0; elapsed = 0; sdStep = 0; sdTimer = 0; shakeMag = 0;
+      bombs = []; flames = []; powerups = []; particles = []; rings = [];
+      bakeFloor();
       buildMap();
       makePlayers();
       overlay.classList.add('hidden');
       renderStats();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bm_restart' });
+    }
+
+    function restart(broadcast) {
+      wins = [0, 0, 0, 0];
+      matchWinner = -1;
+      if (arenaBtn) arenaBtn.textContent = '🗺️ ' + ARENAS[arenaIdx].name;
+      startRound();
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bm_restart', a: arenaIdx });
     }
 
     function placeBomb(pl) {
-      if (!pl || !pl.alive || winner >= 0) return;
+      if (!pl || !pl.alive || roundWinner >= 0 || matchWinner >= 0) return;
       var active = 0;
       for (var i = 0; i < bombs.length; i++) if (bombs[i].owner === pl.id) active++;
       if (active >= pl.maxBombs) return;
       var c = Math.floor(pl.x / TILE), r = Math.floor(pl.y / TILE);
-      for (var j = 0; j < bombs.length; j++) if (bombs[j].c === c && bombs[j].r === r) return;
+      for (var j = 0; j < bombs.length; j++) if (Math.round(bombs[j].c) === c && Math.round(bombs[j].r) === r) return;
       var pass = {};
       for (var k = 0; k < players.length; k++) {
         var o = players[k];
         if (o.alive && Math.floor(o.x / TILE) === c && Math.floor(o.y / TILE) === r) pass[o.id] = true;
       }
-      bombs.push({ c: c, r: r, owner: pl.id, range: pl.range, fuse: 2.35, pass: pass });
+      bombs.push({ c: c, r: r, x: (c + 0.5) * TILE, y: (r + 0.5) * TILE, vx: 0, vy: 0, owner: pl.id, range: pl.range, pierce: pl.pierce, fuse: 2.5, pass: pass });
       DuoArena.SFX.click();
+    }
+
+    function spawnPowerup(c, r, guaranteed) {
+      if (!guaranteed && Math.random() >= 0.46) return;
+      var roll = Math.random();
+      var pType = roll < 0.24 ? 'bomb'
+        : (roll < 0.48 ? 'range'
+        : (roll < 0.66 ? 'speed'
+        : (roll < 0.80 ? 'kick'
+        : (roll < 0.91 ? 'shield' : 'pierce'))));
+      powerups.push({ c: c, r: r, type: pType });
     }
 
     function detonateBomb(b) {
       var idx = bombs.indexOf(b);
       if (idx !== -1) bombs.splice(idx, 1);
-      shakeMag = Math.max(shakeMag, 7);
+      var bc = Math.floor(b.x / TILE), br = Math.floor(b.y / TILE);
+      shakeMag = Math.max(shakeMag, 8);
+      rings.push({ x: (bc + 0.5) * TILE, y: (br + 0.5) * TILE, r: 8, maxR: TILE * 1.6, col: b.pierce ? '#c084fc' : '#fb923c', life: 0.3, max: 0.3 });
       DuoArena.SFX.explode();
       var dirs = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
-      flames.push({ c: b.c, r: b.r, life: 0.45, max: 0.45 });
+      flames.push({ c: bc, r: br, life: 0.46, max: 0.46, pierce: !!b.pierce });
       for (var d = 1; d < dirs.length; d++) {
-        for (var step = 1; step <= b.range; step++) {
-          var nc = b.c + dirs[d][0] * step;
-          var nr = b.r + dirs[d][1] * step;
+        for (var stp = 1; stp <= b.range; stp++) {
+          var nc = bc + dirs[d][0] * stp;
+          var nr = br + dirs[d][1] * stp;
           var cell = cellAt(nc, nr);
           if (cell === 1) break;
-          flames.push({ c: nc, r: nr, life: 0.45, max: 0.45 });
+          flames.push({ c: nc, r: nr, life: 0.46, max: 0.46, pierce: !!b.pierce });
           for (var j = bombs.length - 1; j >= 0; j--) {
-            if (bombs[j].c === nc && bombs[j].r === nr) detonateBomb(bombs[j]);
+            if (Math.floor(bombs[j].x / TILE) === nc && Math.floor(bombs[j].y / TILE) === nr) detonateBomb(bombs[j]);
           }
-          if (cell === 2) {
+          if (cell === 2 || cell === 3) {
             setCell(nc, nr, 0);
-            if (Math.random() < 0.36) {
-              var roll = Math.random();
-              var pType = roll < 0.34 ? 'bomb' : (roll < 0.68 ? 'range' : (roll < 0.88 ? 'speed' : 'shield'));
-              powerups.push({ c: nc, r: nr, type: pType });
-            }
+            spawnPowerup(nc, nr, cell === 3);
             for (var p = 0; p < 10; p++) {
-              particles.push({ x: (nc + 0.5) * TILE, y: (nr + 0.5) * TILE, vx: (Math.random() - 0.5) * 210, vy: (Math.random() - 0.5) * 210, life: 0.42, max: 0.42, col: p % 2 ? '#c2410c' : '#fb923c', sz: 4 + Math.random() * 4 });
+              particles.push({
+                x: (nc + 0.5) * TILE, y: (nr + 0.5) * TILE,
+                vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.5) * 220,
+                life: 0.44, max: 0.44, col: cell === 3 ? '#fde047' : (p % 2 ? '#d97706' : '#fb923c'), sz: 4 + Math.random() * 4
+              });
             }
-            break;
+            if (!b.pierce) break;
           }
         }
       }
@@ -1303,11 +1353,12 @@
       for (var i = 0; i < flames.length; i++) d[flames[i].r * COLS + flames[i].c] = 2;
       for (var j = 0; j < bombs.length; j++) {
         var b = bombs[j];
-        d[b.r * COLS + b.c] = 1;
+        var bc = Math.floor(b.x / TILE), br = Math.floor(b.y / TILE);
+        if (bc >= 0 && bc < COLS && br >= 0 && br < ROWS) d[br * COLS + bc] = 1;
         var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
         for (var k = 0; k < 4; k++) {
           for (var s = 1; s <= b.range; s++) {
-            var nc = b.c + dirs[k][0] * s, nr = b.r + dirs[k][1] * s;
+            var nc = bc + dirs[k][0] * s, nr = br + dirs[k][1] * s;
             if (cellAt(nc, nr) !== 0) break;
             d[nr * COLS + nc] = 1;
           }
@@ -1316,11 +1367,17 @@
       return d;
     }
 
+    function bombAtCell(c, r) {
+      for (var i = 0; i < bombs.length; i++) {
+        if (Math.floor(bombs[i].x / TILE) === c && Math.floor(bombs[i].y / TILE) === r) return bombs[i];
+      }
+      return null;
+    }
+
     function canStand(c, r, plId) {
       if (cellAt(c, r) !== 0) return false;
-      for (var i = 0; i < bombs.length; i++) {
-        if (bombs[i].c === c && bombs[i].r === r && !bombs[i].pass[plId]) return false;
-      }
+      var bm = bombAtCell(c, r);
+      if (bm && !bm.pass[plId]) return false;
       return true;
     }
 
@@ -1334,6 +1391,21 @@
       var nx = pl.x + dx * pl.speed * dt;
       var ny = pl.y + dy * pl.speed * dt;
 
+      // Kick Bomb mechanic when player has 👟 Kick shoes!
+      if (pl.canKick && !isGuest) {
+        var kc = Math.floor((pl.x + dx * (rad + 8)) / TILE);
+        var kr = Math.floor((pl.y + dy * (rad + 8)) / TILE);
+        var kb = bombAtCell(kc, kr);
+        if (kb && !kb.pass[pl.id] && kb.vx === 0 && kb.vy === 0) {
+          var sdx = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+          var sdy = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+          if (cellAt(kc + sdx, kr + sdy) === 0 && !bombAtCell(kc + sdx, kr + sdy)) {
+            kb.vx = sdx * 340; kb.vy = sdy * 340;
+            DuoArena.SFX.bounce();
+          }
+        }
+      }
+
       function blocked(tx, ty) {
         var pts = [[tx - rad, ty - rad], [tx + rad, ty - rad], [tx - rad, ty + rad], [tx + rad, ty + rad]];
         for (var i = 0; i < 4; i++) {
@@ -1345,17 +1417,17 @@
       if (!blocked(nx, pl.y)) pl.x = nx;
       else if (Math.abs(dx) > 0.5) {
         var cy = (Math.floor(pl.y / TILE) + 0.5) * TILE;
-        if (Math.abs(pl.y - cy) < 16) pl.y += Math.sign(cy - pl.y) * Math.min(Math.abs(cy - pl.y), pl.speed * dt * 0.9);
+        if (Math.abs(pl.y - cy) < 18) pl.y += Math.sign(cy - pl.y) * Math.min(Math.abs(cy - pl.y), pl.speed * dt * 0.95);
       }
       if (!blocked(pl.x, ny)) pl.y = ny;
       else if (Math.abs(dy) > 0.5) {
         var cx = (Math.floor(pl.x / TILE) + 0.5) * TILE;
-        if (Math.abs(pl.x - cx) < 16) pl.x += Math.sign(cx - pl.x) * Math.min(Math.abs(cx - pl.x), pl.speed * dt * 0.9);
+        if (Math.abs(pl.x - cx) < 18) pl.x += Math.sign(cx - pl.x) * Math.min(Math.abs(cx - pl.x), pl.speed * dt * 0.95);
       }
 
       var pc = Math.floor(pl.x / TILE), pr = Math.floor(pl.y / TILE);
       for (var b = 0; b < bombs.length; b++) {
-        if (bombs[b].pass[pl.id] && (bombs[b].c !== pc || bombs[b].r !== pr)) {
+        if (bombs[b].pass[pl.id] && (Math.floor(bombs[b].x / TILE) !== pc || Math.floor(bombs[b].y / TILE) !== pr)) {
           delete bombs[b].pass[pl.id];
         }
       }
@@ -1397,33 +1469,56 @@
         pl.aiCd -= dt;
         var nearTarget = false;
         for (var d = 0; d < 4; d++) {
-          if (cellAt(pc + dirs[d][0], pr + dirs[d][1]) === 2) nearTarget = true;
+          var cv = cellAt(pc + dirs[d][0], pr + dirs[d][1]);
+          if (cv === 2 || cv === 3) nearTarget = true;
         }
         for (var e = 0; e < players.length; e++) {
           var op = players[e];
-          if (op !== pl && op.alive && Math.hypot(op.x - pl.x, op.y - pl.y) < TILE * 2.5) nearTarget = true;
+          if (op !== pl && op.alive && Math.hypot(op.x - pl.x, op.y - pl.y) < TILE * 2.8) nearTarget = true;
         }
-        if (nearTarget && pl.aiCd <= 0) {
+        // Only place bomb if at least 2 escape tiles exist!
+        var exits = 0;
+        for (var ex = 0; ex < 4; ex++) if (canStand(pc + dirs[ex][0], pr + dirs[ex][1], pl.id)) exits++;
+        if (nearTarget && exits >= 1 && pl.aiCd <= 0) {
           placeBomb(pl);
-          pl.aiCd = 1.6;
+          pl.aiCd = 1.7;
         } else {
           movePlayer(pl, (W / 2 - pl.x) * 0.01, (H / 2 - pl.y) * 0.01, dt);
         }
       }
     }
 
+    function showMatchWinner(w) {
+      matchWinner = w;
+      DuoArena.SFX.win();
+      var title = w === 99 ? '💥 HÒA TRẬN!' : ('🏆 ' + P.name(mode, w + 1, null, numPlayers) + ' VÔ ĐỊCH!');
+      overlay.innerHTML =
+        '<div class="overlay-panel"><h3>' + title + '</h3>' +
+        '<p>Giành chiến thắng chung cuộc chạm <strong>' + WINS_NEEDED + ' hiệp</strong>!</p>' +
+        '<div class="overlay-actions"><button type="button" class="btn-primary" id="bm-rematch">💣 Đấu trận mới</button></div></div>';
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#bm-rematch').onclick = function () { restart(true); };
+    }
+
     function checkWin() {
+      if (roundWinner >= 0 || matchWinner >= 0) return;
       var aliveList = players.filter(function (p) { return p.alive; });
       if (aliveList.length <= 1) {
-        winner = aliveList.length === 1 ? aliveList[0].id : 99;
-        DuoArena.SFX.win();
-        var title = winner === 99 ? '💥 CÙNG NỔ — HÒA!' : ('🏆 ' + P.name(mode, winner + 1, null, numPlayers) + ' CHIẾN THẮNG!');
-        overlay.innerHTML =
-          '<div class="overlay-panel"><h3>' + title + '</h3>' +
-          '<p>Trận đấu kéo dài <strong>' + Math.round(elapsed) + ' giây</strong>.</p>' +
-          '<div class="overlay-actions"><button type="button" class="btn-primary" id="bm-rematch">Đặt bom tiếp</button></div></div>';
-        overlay.classList.remove('hidden');
-        overlay.querySelector('#bm-rematch').onclick = function () { restart(true); };
+        roundWinner = aliveList.length === 1 ? aliveList[0].id : 99;
+        if (roundWinner < 4) {
+          wins[roundWinner] = (wins[roundWinner] || 0) + 1;
+          renderStats();
+          if (wins[roundWinner] >= WINS_NEEDED) {
+            showMatchWinner(roundWinner);
+            return;
+          }
+        }
+        roundPause = 2.0;
+        DuoArena.SFX.portal();
+        particles.push({
+          x: W / 2, y: H / 2, vx: 0, vy: -18, life: 1.8, max: 1.8, col: '#fde047',
+          text: roundWinner === 99 ? '💥 HÒA HIỆP — ĐÁNH LẠI!' : ('🏆 ' + P.name(mode, roundWinner + 1, null, numPlayers) + ' THẮNG HIỆP!')
+        });
       }
     }
 
@@ -1433,28 +1528,30 @@
         particles[p].x += particles[p].vx * dt; particles[p].y += particles[p].vy * dt; particles[p].life -= dt;
         if (particles[p].life <= 0) particles.splice(p, 1);
       }
-      if (winner >= 0) return;
+      for (var rg = rings.length - 1; rg >= 0; rg--) {
+        rings[rg].life -= dt;
+        if (rings[rg].life <= 0) rings.splice(rg, 1);
+      }
+      if (matchWinner >= 0) return;
 
       if (isGuest) {
-        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('bm_in', 220);
+        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('bm_in', 200);
         var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
         var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
         var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
         var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
         step.sendIn({ u: gu, d: gd, l: gl, r: gr });
-        // Client-side local prediction for Guest (players[1]) + smooth reconciliation!
         if (players[1] && players[1].alive) {
           movePlayer(players[1], gr - gl, gd - gu, dt);
           if (typeof players[1].tx === 'number') {
             var err = Math.hypot(players[1].tx - players[1].x, players[1].ty - players[1].y);
-            if (err > 60) { players[1].x = players[1].tx; players[1].y = players[1].ty; }
+            if (err > 65) { players[1].x = players[1].tx; players[1].y = players[1].ty; }
             else {
               players[1].x = DuoArena.smooth(players[1].x, players[1].tx, dt, 10);
               players[1].y = DuoArena.smooth(players[1].y, players[1].ty, dt, 10);
             }
           }
         }
-        // Smooth 60fps interpolation for Host & bots
         for (var gi = 0; gi < players.length; gi++) {
           if (gi === 1) continue;
           var gp = players[gi];
@@ -1468,12 +1565,18 @@
         return;
       }
 
+      if (roundPause > 0) {
+        roundPause -= dt;
+        if (roundPause <= 0) startRound();
+        return;
+      }
+
       elapsed += dt;
       var sec = Math.floor(elapsed);
       if (sec !== lastClockSec) { lastClockSec = sec; clockEl.textContent = sec + 's'; }
 
-      // Exact clockwise spiral Sudden Death after 60s
-      if (elapsed > 60) {
+      // Clockwise spiral Sudden Death after 80s!
+      if (elapsed > 80) {
         if (!step.spiral) {
           step.spiral = [];
           var c0 = 1, c1 = COLS - 2, r0 = 1, r1 = ROWS - 2;
@@ -1486,7 +1589,7 @@
           }
         }
         sdTimer += dt;
-        if (sdTimer >= 0.55 && sdStep < step.spiral.length - 9) {
+        if (sdTimer >= 0.6 && sdStep < step.spiral.length - 9) {
           sdTimer = 0;
           var spCell = step.spiral[sdStep++];
           var sc = spCell[0], sr = spCell[1];
@@ -1519,15 +1622,36 @@
         if (players[bi].alive && players[bi].isBot) updateBot(players[bi], danger, dt);
       }
 
+      // Update sliding kicked bombs & fuses!
       for (var b = bombs.length - 1; b >= 0; b--) {
-        bombs[b].fuse -= dt;
-        if (bombs[b].fuse <= 0) detonateBomb(bombs[b]);
+        var bm = bombs[b];
+        if (bm.vx !== 0 || bm.vy !== 0) {
+          var nbx = bm.x + bm.vx * dt, nby = bm.y + bm.vy * dt;
+          var nc = Math.floor((nbx + Math.sign(bm.vx) * 20) / TILE);
+          var nr = Math.floor((nby + Math.sign(bm.vy) * 20) / TILE);
+          var hitPl = false;
+          for (var hp = 0; hp < players.length; hp++) {
+            if (players[hp].alive && Math.hypot(players[hp].x - nbx, players[hp].y - nby) < 28 && !bm.pass[players[hp].id]) { hitPl = true; break; }
+          }
+          var hitBm = bombAtCell(nc, nr);
+          if (cellAt(nc, nr) !== 0 || (hitBm && hitBm !== bm) || hitPl) {
+            bm.c = Math.floor(bm.x / TILE); bm.r = Math.floor(bm.y / TILE);
+            bm.x = (bm.c + 0.5) * TILE; bm.y = (bm.r + 0.5) * TILE;
+            bm.vx = 0; bm.vy = 0;
+          } else {
+            bm.x = nbx; bm.y = nby;
+            bm.c = Math.floor(bm.x / TILE); bm.r = Math.floor(bm.y / TILE);
+          }
+        }
+        bm.fuse -= dt;
+        if (bm.fuse <= 0) detonateBomb(bm);
       }
 
       for (var f = flames.length - 1; f >= 0; f--) {
         flames[f].life -= dt;
         if (flames[f].life <= 0) flames.splice(f, 1);
       }
+
       var changedStats = false;
       for (var i = 0; i < players.length; i++) {
         var pl = players[i];
@@ -1537,12 +1661,14 @@
         for (var u = powerups.length - 1; u >= 0; u--) {
           if (powerups[u].c === pc && powerups[u].r === pr) {
             var tp = powerups[u].type;
-            var txt = tp === 'bomb' ? '+1 💣' : (tp === 'range' ? '+1 🔥' : (tp === 'speed' ? '+⚡ TỐC ĐỘ' : '🛡️ KHIÊN'));
-            if (tp === 'bomb') pl.maxBombs = Math.min(5, pl.maxBombs + 1);
-            else if (tp === 'range') pl.range = Math.min(6, pl.range + 1);
-            else if (tp === 'speed') pl.speed = Math.min(250, pl.speed + 26);
+            var txt = tp === 'bomb' ? '+1 💣' : (tp === 'range' ? '+1 🔥' : (tp === 'speed' ? '+⚡ TỐC ĐỘ' : (tp === 'kick' ? '👟 ĐÁ BOM!' : (tp === 'pierce' ? '🟣 XUYÊN GẠCH!' : '🛡️ KHIÊN'))));
+            if (tp === 'bomb') pl.maxBombs = Math.min(6, pl.maxBombs + 1);
+            else if (tp === 'range') pl.range = Math.min(7, pl.range + 1);
+            else if (tp === 'speed') pl.speed = Math.min(250, pl.speed + 22);
+            else if (tp === 'kick') pl.canKick = true;
+            else if (tp === 'pierce') pl.pierce = true;
             else if (tp === 'shield') pl.shield = true;
-            particles.push({ x: pl.x, y: pl.y - 16, vx: 0, vy: -36, life: 0.9, max: 0.9, col: '#fde047', text: txt });
+            particles.push({ x: pl.x, y: pl.y - 18, vx: 0, vy: -38, life: 1.0, max: 1.0, col: '#fde047', text: txt });
             powerups.splice(u, 1);
             DuoArena.SFX.gem();
             changedStats = true;
@@ -1552,7 +1678,7 @@
           for (var fl = 0; fl < flames.length; fl++) {
             if (flames[fl].c === pc && flames[fl].r === pr) {
               if (pl.shield) {
-                pl.shield = false; pl.invuln = 1.2; DuoArena.SFX.bounce(); changedStats = true;
+                pl.shield = false; pl.invuln = 1.3; DuoArena.SFX.bounce(); changedStats = true;
               } else {
                 pl.alive = false; DuoArena.SFX.die(); changedStats = true;
               }
@@ -1569,10 +1695,10 @@
         if (netAccum >= 0.04) {
           netAccum = 0;
           DuoArena.Net.send({
-            type: 'bm_st', e: Math.round(elapsed), w: winner, g: grid,
-            pl: players.map(function (x) { return [Math.round(x.x), Math.round(x.y), x.alive ? 1 : 0, x.maxBombs, x.range, x.shield ? 1 : 0]; }),
-            bm: bombs.map(function (x) { return [x.c, x.r, Math.round(x.fuse * 10)]; }),
-            fl: flames.map(function (x) { return [x.c, x.r]; }),
+            type: 'bm_st', e: Math.round(elapsed), w: matchWinner, ws: wins, g: grid,
+            pl: players.map(function (x) { return [Math.round(x.x), Math.round(x.y), x.alive ? 1 : 0, x.maxBombs, x.range, x.shield ? 1 : 0, x.canKick ? 1 : 0, x.pierce ? 1 : 0]; }),
+            bm: bombs.map(function (x) { return [Math.round(x.x), Math.round(x.y), Math.round(x.fuse * 10), x.pierce ? 1 : 0]; }),
+            fl: flames.map(function (x) { return [x.c, x.r, x.pierce ? 1 : 0]; }),
             pu: powerups.map(function (x) { return [x.c, x.r, x.type]; })
           });
         }
@@ -1581,12 +1707,13 @@
 
     function draw() {
       var now = performance.now();
+      var a = ARENAS[arenaIdx];
       ctx.save();
       if (shakeMag > 0.2) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
 
       ctx.drawImage(floorCache, 0, 0);
 
-      // 2.5D Extruded Tiles with Cast Shadows
+      // 2.5D Extruded Tiles with Arena Palettes & Golden Loot Crates
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
           var x = c * TILE, y = r * TILE;
@@ -1594,38 +1721,45 @@
           if (cell === 1) {
             ctx.fillStyle = 'rgba(0,0,0,0.38)';
             ctx.fillRect(x + 4, y + 7, TILE - 2, TILE - 2);
-            ctx.fillStyle = '#334155';
-            ctx.beginPath(); ctx.roundRect(x + 1, y + 1, TILE - 2, TILE - 2, 5); ctx.fill();
+            ctx.fillStyle = a.wallSide;
+            ctx.beginPath(); ctx.roundRect(x + 1, y + 1, TILE - 2, TILE - 2, 6); ctx.fill();
             var sg = ctx.createLinearGradient(x, y, x, y + TILE - 8);
-            sg.addColorStop(0, '#cbd5e1'); sg.addColorStop(0.5, '#64748b'); sg.addColorStop(1, '#475569');
+            sg.addColorStop(0, a.wallTop); sg.addColorStop(1, a.wallBot);
             ctx.fillStyle = sg;
-            ctx.beginPath(); ctx.roundRect(x + 2, y + 1, TILE - 4, TILE - 9, 4); ctx.fill();
-            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.roundRect(x + 2, y + 1, TILE - 4, TILE - 9, 5); ctx.fill();
+            ctx.fillStyle = 'rgba(15,23,42,0.55)';
             ctx.fillRect(x + 6, y + 5, 3, 3); ctx.fillRect(x + TILE - 9, y + 5, 3, 3);
             ctx.fillRect(x + 6, y + TILE - 13, 3, 3); ctx.fillRect(x + TILE - 9, y + TILE - 13, 3, 3);
-          } else if (cell === 2) {
+          } else if (cell === 2 || cell === 3) {
+            var isGold = cell === 3;
             ctx.fillStyle = 'rgba(0,0,0,0.34)';
             ctx.fillRect(x + 5, y + 7, TILE - 4, TILE - 4);
-            ctx.fillStyle = '#7c2d12';
-            ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 4); ctx.fill();
+            ctx.fillStyle = isGold ? '#713f12' : a.brickSide;
+            ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 5); ctx.fill();
             var brG = ctx.createLinearGradient(x, y, x, y + TILE - 8);
-            brG.addColorStop(0, '#ea580c'); brG.addColorStop(1, '#9a3412');
+            brG.addColorStop(0, isGold ? '#fde047' : a.brickTop);
+            brG.addColorStop(1, isGold ? '#ca8a04' : a.brickBot);
             ctx.fillStyle = brG;
             ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 10, 4); ctx.fill();
-            ctx.strokeStyle = '#431407'; ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(x + 2, y + TILE * 0.44); ctx.lineTo(x + TILE - 2, y + TILE * 0.44);
-            ctx.moveTo(x + TILE / 2, y + 2); ctx.lineTo(x + TILE / 2, y + TILE * 0.44);
-            ctx.moveTo(x + TILE / 4, y + TILE * 0.44); ctx.lineTo(x + TILE / 4, y + TILE - 8);
-            ctx.moveTo(x + TILE * 0.75, y + TILE * 0.44); ctx.lineTo(x + TILE * 0.75, y + TILE - 8);
-            ctx.stroke();
+            // Wooden crate cross-planks / gold star
+            ctx.strokeStyle = isGold ? '#854d0e' : 'rgba(30,10,5,0.45)'; ctx.lineWidth = 2;
+            ctx.strokeRect(x + 5, y + 5, TILE - 10, TILE - 16);
+            if (isGold) {
+              ctx.fillStyle = '#fffbeb'; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('★', x + TILE / 2, y + TILE / 2 - 3);
+            } else {
+              ctx.beginPath();
+              ctx.moveTo(x + 6, y + 6); ctx.lineTo(x + TILE - 6, y + TILE - 12);
+              ctx.moveTo(x + TILE - 6, y + 6); ctx.lineTo(x + 6, y + TILE - 12);
+              ctx.stroke();
+            }
           }
         }
       }
 
-      // Floating glowing powerups
-      var puIcon = { bomb: '💣', range: '🔥', speed: '⚡', shield: '🛡️' };
-      var puCol = { bomb: '#f97316', range: '#ef4444', speed: '#eab308', shield: '#38bdf8' };
+      // Floating glowing powerups (6 types!)
+      var puIcon = { bomb: '💣', range: '🔥', speed: '⚡', shield: '🛡️', kick: '👟', pierce: '🟣' };
+      var puCol = { bomb: '#f97316', range: '#ef4444', speed: '#eab308', shield: '#38bdf8', kick: '#22c55e', pierce: '#a855f7' };
       var bobPu = Math.sin(now * 0.007) * 3;
       for (var u = 0; u < powerups.length; u++) {
         var pu = powerups[u];
@@ -1633,7 +1767,7 @@
         ctx.save();
         ctx.shadowColor = puCol[pu.type] || '#fff'; ctx.shadowBlur = 16;
         ctx.fillStyle = puCol[pu.type] || '#fff';
-        ctx.beginPath(); ctx.roundRect(px - 16, py - 16, 32, 32, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px - 16, py - 16, 32, 32, 9); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1641,20 +1775,21 @@
         ctx.restore();
       }
 
-      // Glossy 3D Bombs with sputtering fuse
+      // Glossy 3D Bombs (supports sliding x/y and Pierce purple tint!)
       for (var b = 0; b < bombs.length; b++) {
         var bm = bombs[b];
-        var bx = (bm.c + 0.5) * TILE, by = (bm.r + 0.5) * TILE;
         var spdP = bm.fuse < 0.7 ? 0.032 : 0.014;
         var pulse = 1 + Math.sin(now * spdP) * 0.12;
-        ctx.save(); ctx.translate(bx, by);
+        ctx.save(); ctx.translate(bm.x, bm.y);
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.beginPath(); ctx.ellipse(0, 14, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.scale(pulse, pulse);
         var bg = ctx.createRadialGradient(-5, -5, 2, 0, 2, 17);
-        bg.addColorStop(0, '#64748b'); bg.addColorStop(0.55, '#0f172a'); bg.addColorStop(1, '#020617');
+        bg.addColorStop(0, bm.pierce ? '#c084fc' : '#64748b');
+        bg.addColorStop(0.55, bm.pierce ? '#581c87' : '#0f172a');
+        bg.addColorStop(1, '#020617');
         ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 2, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = bm.fuse < 0.7 ? '#ef4444' : '#94a3b8'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = bm.fuse < 0.7 ? '#ef4444' : (bm.pierce ? '#e9d5ff' : '#94a3b8'); ctx.lineWidth = 2.5; ctx.stroke();
         ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(2, -13); ctx.quadraticCurveTo(9, -20, 12, -14); ctx.stroke();
         ctx.fillStyle = Math.sin(now * 0.04) > 0 ? '#fef08a' : '#f97316';
@@ -1662,32 +1797,49 @@
         ctx.restore();
       }
 
-      // Multi-layered glowing plasma blast flames
+      // Shockwave rings
+      for (var rI = 0; rI < rings.length; rI++) {
+        var rg = rings[rI];
+        var frac = 1 - rg.life / rg.max;
+        ctx.save(); ctx.globalAlpha = (1 - frac) * 0.75;
+        ctx.strokeStyle = rg.col; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * frac, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Multi-layered plasma blast flames
       for (var f = 0; f < flames.length; f++) {
         var fl = flames[f];
         var fx = fl.c * TILE, fy = fl.r * TILE;
-        var alpha = Math.min(1, (fl.life / (fl.max || 0.45)) * 1.4);
+        var alpha = Math.min(1, (fl.life / (fl.max || 0.46)) * 1.4);
         ctx.save(); ctx.globalAlpha = alpha;
-        ctx.shadowColor = '#f97316'; ctx.shadowBlur = 14;
-        ctx.fillStyle = '#ea580c';
+        ctx.shadowColor = fl.pierce ? '#a855f7' : '#f97316'; ctx.shadowBlur = 14;
+        ctx.fillStyle = fl.pierce ? '#9333ea' : '#ea580c';
         ctx.beginPath(); ctx.roundRect(fx + 1, fy + 1, TILE - 2, TILE - 2, 12); ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = fl.pierce ? '#e9d5ff' : '#facc15';
         ctx.beginPath(); ctx.roundRect(fx + 7, fy + 7, TILE - 14, TILE - 14, 9); ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.roundRect(fx + 15, fy + 15, TILE - 30, TILE - 30, 6); ctx.fill();
         ctx.restore();
       }
 
-      // 2.5D Bomberman Characters with directional eyes!
+      // 2.5D Bomberman Characters with directional eyes & boots!
       for (var i = 0; i < players.length; i++) {
         var pl = players[i];
         if (!pl.alive) continue;
+        if (pl.invuln > 0 && Math.floor(now / 80) % 2 === 0) continue;
         var stepBob = Math.sin(pl.walkT || 0) * 2.5;
         ctx.save();
         ctx.translate(pl.x, pl.y);
         ctx.fillStyle = 'rgba(0,0,0,0.44)';
         ctx.beginPath(); ctx.ellipse(0, 15, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+        // Cute animated boots
+        ctx.fillStyle = pl.canKick ? '#22c55e' : '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(-6, 13 + stepBob * 0.6, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(6, 13 - stepBob * 0.6, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.translate(0, -Math.abs(stepBob));
         if (pl.shield) {
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
@@ -1701,7 +1853,6 @@
         ctx.fillStyle = hg;
         ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
-        // Visor face shifted slightly toward facing direction
         var ex = (pl.dirX || 0) * 2.5, ey = (pl.dirY || 0) * 1.8;
         ctx.fillStyle = '#0f172a';
         ctx.beginPath(); ctx.roundRect(-10 + ex * 0.6, -6 + ey * 0.6, 20, 11, 5); ctx.fill();
@@ -1713,12 +1864,19 @@
         ctx.restore();
       }
 
+      if (elapsed > 77 && elapsed < 84) {
+        ctx.fillStyle = 'rgba(220,38,38,0.88)';
+        ctx.beginPath(); ctx.roundRect(W / 2 - 140, 14, 280, 34, 10); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 14px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⚠️ BO TƯỜNG TỬ THẦN ĐANG ĐÓNG!', W / 2, 36);
+      }
+
       for (var pt = 0; pt < particles.length; pt++) {
         var prt = particles[pt];
-        ctx.globalAlpha = Math.max(0, prt.life / (prt.max || 0.42));
+        ctx.globalAlpha = Math.max(0, prt.life / (prt.max || 0.44));
         if (prt.text) {
-          ctx.font = '800 14px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#0f172a'; ctx.fillText(prt.text, prt.x + 1, prt.y + 1);
+          ctx.font = '800 16px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a'; ctx.fillText(prt.text, prt.x + 1.5, prt.y + 1.5);
           ctx.fillStyle = prt.col; ctx.fillText(prt.text, prt.x, prt.y);
         } else {
           ctx.fillStyle = prt.col;
@@ -1743,7 +1901,7 @@
       if (destroyed) return;
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code) !== -1) e.preventDefault();
       keys[e.code] = true;
-      if (e.repeat || winner >= 0) return;
+      if (e.repeat || matchWinner >= 0 || roundPause > 0) return;
       if (isGuest) {
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') DuoArena.Net.send({ type: 'bm_bomb' });
         return;
@@ -1763,6 +1921,16 @@
     var bombBtn = container.querySelector('#bm-btn-bomb');
     if (bombBtn) bombBtn.onclick = function () { bombBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'bm_bomb' }); else placeBomb(players[0]); };
 
+    if (arenaBtn) {
+      arenaBtn.onclick = function () {
+        arenaBtn.blur();
+        if (isGuest) { DuoArena.toast('Chủ phòng là người đổi đấu trường.'); return; }
+        arenaIdx = (arenaIdx + 1) % ARENAS.length;
+        DuoArena.SFX.click();
+        restart(true);
+      };
+    }
+
     container.querySelectorAll('[data-bmp]').forEach(function (b) {
       b.onclick = function () {
         b.blur(); numPlayers = Number(b.dataset.bmp);
@@ -1776,27 +1944,28 @@
         if (!msg) return;
         if (isHost && msg.type === 'bm_in') { guestKeys = msg; }
         else if (isHost && msg.type === 'bm_bomb') { placeBomb(players[1]); }
-        else if (msg.type === 'bm_restart') { restart(false); }
+        else if (msg.type === 'bm_restart') { if (typeof msg.a === 'number') arenaIdx = msg.a % ARENAS.length; restart(false); }
         else if (isGuest && msg.type === 'bm_st') {
           var nextEl = msg.e || 0;
           if (nextEl !== elapsed) { elapsed = nextEl; clockEl.textContent = elapsed + 's'; }
           if (msg.g) grid = msg.g;
           var statsChanged = false;
+          if (msg.ws && JSON.stringify(msg.ws) !== JSON.stringify(wins)) { wins = msg.ws; statsChanged = true; }
           if (msg.pl) {
             for (var i = 0; i < msg.pl.length && i < players.length; i++) {
               var pl = players[i], d = msg.pl[i];
               pl.tx = d[0]; pl.ty = d[1];
               if (typeof pl.x !== 'number') { pl.x = d[0]; pl.y = d[1]; }
-              var na = !!d[2], ns = !!d[5];
-              if (pl.alive !== na || pl.maxBombs !== d[3] || pl.range !== d[4] || pl.shield !== ns) statsChanged = true;
-              pl.alive = na; pl.maxBombs = d[3]; pl.range = d[4]; pl.shield = ns;
+              var na = !!d[2], ns = !!d[5], nk = !!d[6], np = !!d[7];
+              if (pl.alive !== na || pl.maxBombs !== d[3] || pl.range !== d[4] || pl.shield !== ns || pl.canKick !== nk || pl.pierce !== np) statsChanged = true;
+              pl.alive = na; pl.maxBombs = d[3]; pl.range = d[4]; pl.shield = ns; pl.canKick = nk; pl.pierce = np;
             }
           }
-          bombs = (msg.bm || []).map(function (a) { return { c: a[0], r: a[1], fuse: a[2] / 10, pass: {} }; });
-          flames = (msg.fl || []).map(function (a) { return { c: a[0], r: a[1], life: 0.3, max: 0.45 }; });
+          bombs = (msg.bm || []).map(function (a) { return { x: a[0], y: a[1], c: Math.floor(a[0] / TILE), r: Math.floor(a[1] / TILE), fuse: a[2] / 10, pierce: !!a[3], pass: {} }; });
+          flames = (msg.fl || []).map(function (a) { return { c: a[0], r: a[1], pierce: !!a[2], life: 0.3, max: 0.46 }; });
           powerups = (msg.pu || []).map(function (a) { return { c: a[0], r: a[1], type: a[2] }; });
           if (statsChanged) renderStats();
-          if (msg.w >= 0 && winner < 0) { winner = msg.w; checkWin(); }
+          if (msg.w >= 0 && matchWinner < 0) showMatchWinner(msg.w);
         }
       });
     }
@@ -2270,10 +2439,10 @@
         // Client-side local 60fps movement & crouch prediction for Guest (p2)!
         p2.crouch += ((gs ? 1 : 0) - (p2.crouch || 0)) * Math.min(1, dt * 10);
         if (!p2.hiding && p2.trapped <= 0) {
-          var gSpdLoc = gs ? 84 : 158;
+          var gSpdLoc = gs ? 92 : 158;
           if (view3D) {
-            if (gl) p2.ang -= 2.4 * dt;
-            if (gr) p2.ang += 2.4 * dt;
+            if (gl) p2.ang -= 2.05 * dt;
+            if (gr) p2.ang += 2.05 * dt;
             var gFwd = gu - gd;
             var gStr = (keys['KeyC'] ? 1 : 0) - (keys['KeyQ'] ? 1 : 0);
             if (gFwd !== 0 || gStr !== 0) {
@@ -2311,11 +2480,11 @@
         pl.crouch += ((sneak ? 1 : 0) - (pl.crouch || 0)) * Math.min(1, dt * 10);
         if (pl.trapped > 0) { pl.trapped = Math.max(0, pl.trapped - dt); return; }
         if (pl.hiding) return;
-        var spd = sneak ? 84 : 158;
+        var spd = sneak ? 92 : 158;
         var moved = false;
         if (is3DCtrl) {
-          if (l) pl.ang -= 2.4 * dt;
-          if (r) pl.ang += 2.4 * dt;
+          if (l) pl.ang -= 2.05 * dt;
+          if (r) pl.ang += 2.05 * dt;
           var fwd = (u ? 1 : 0) - (d ? 1 : 0);
           var str = (strafeR ? 1 : 0) - (strafeL ? 1 : 0);
           if (fwd !== 0 || str !== 0) {
@@ -2375,7 +2544,7 @@
       } else {
         granny.trapCd -= dt;
         if (granny.trapCd <= 0 && traps.length < 3) {
-          granny.trapCd = 13;
+          granny.trapCd = 18;
           var nearSpawn = Math.hypot(granny.x - 160, granny.y - 460) < 90 || Math.hypot(granny.x - 480, granny.y - 50) < 85;
           if (!nearSpawn) traps.push({ x: granny.x, y: granny.y });
         }
@@ -2383,7 +2552,7 @@
         [p1, p2].forEach(function (pl) {
           if (pl.hiding) return;
           var d = Math.hypot(pl.x - granny.x, pl.y - granny.y);
-          if (d < 215 && hasFineLOS(granny.x, granny.y, pl.x, pl.y) && d < seenDist) {
+          if (d < 195 && hasFineLOS(granny.x, granny.y, pl.x, pl.y) && d < seenDist) {
             seen = pl; seenDist = d;
           }
         });
@@ -2397,7 +2566,7 @@
           if (granny.alertTimer <= 0) granny.state = 'patrol';
         }
 
-        var gSpd = granny.state === 'chase' ? 126 : (granny.state === 'investigate' ? 112 : 86);
+        var gSpd = granny.state === 'chase' ? 110 : (granny.state === 'investigate' ? 96 : 74);
         if (granny.state === 'patrol') {
           var wp = WAYPOINTS[granny.wp];
           if (Math.hypot(wp.x - granny.x, wp.y - granny.y) < 28) {
@@ -3091,7 +3260,7 @@
         ox: ox, oy: 16, grid: g,
         angle: -Math.PI / 2, curCol: 1 + Math.floor(Math.random() * BCOLS.length),
         nextCol: 1 + Math.floor(Math.random() * BCOLS.length),
-        shot: null, score: 0, shotsUntilDrop: 6, dead: false, aiTimer: 0.7
+        shot: null, score: 0, shotsUntilDrop: 8, dead: false, aiTimer: 0.9
       };
     }
 
@@ -3143,7 +3312,7 @@
     function fire(b) {
       if (winner || b.dead || b.shot) return;
       var sx = b.ox + BW / 2, sy = b.oy + BH - 28;
-      b.shot = { x: sx, y: sy, vx: Math.cos(b.angle) * 700, vy: Math.sin(b.angle) * 700, col: b.curCol };
+      b.shot = { x: sx, y: sy, vx: Math.cos(b.angle) * 640, vy: Math.sin(b.angle) * 640, col: b.curCol };
       b.curCol = b.nextCol;
       b.nextCol = 1 + Math.floor(Math.random() * BCOLS.length);
       DuoArena.SFX.shoot();
@@ -3219,7 +3388,7 @@
       }
 
       b.shotsUntilDrop--;
-      if (b.shotsUntilDrop <= 0) { b.shotsUntilDrop = 6; pushRowDown(b); }
+      if (b.shotsUntilDrop <= 0) { b.shotsUntilDrop = 8; pushRowDown(b); }
       for (var lc = 0; lc < COLS; lc++) if (b.grid[ROWS - 1][lc]) b.dead = true;
       s1El.textContent = String(b1.score); s2El.textContent = String(b2.score);
     }
@@ -3300,7 +3469,7 @@
           }
           b2.angle = Math.max(-Math.PI + 0.2, Math.min(-0.2, targetAng));
           fire(b2);
-          b2.aiTimer = 0.85;
+          b2.aiTimer = 1.15;
         }
       }
 
