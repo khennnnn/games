@@ -11,9 +11,7 @@
   ];
 
   function playerLabel(idx, mode, isHost, count) {
-    if (mode === 'online') return idx === 0 ? 'Chủ phòng (Cam)' : 'Khách (Xanh)';
-    if (mode === 'ai') return idx === 0 ? 'Bạn (Cam)' : ('AI ' + idx + ' (' + P_META[idx].name + ')');
-    return 'P' + (idx + 1) + ' (' + P_META[idx].name + ')';
+    return DuoArena.Players.name(mode, idx + 1, P_META[idx].name, count || (mode === 'online' ? 2 : 4));
   }
 
   /* =========================================================================

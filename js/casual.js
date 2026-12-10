@@ -31,10 +31,10 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="dt-status">Lượt Cam (P1)</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="dt-status">Nối Ô Vuông</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="dt-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="dt-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(225,29,72,0.45)">' + DuoArena.Players.name(mode, 1, 'Đỏ') + ': <strong id="dt-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(37,99,235,0.45)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="dt-s2">0</strong></span>' +
             '<button type="button" class="btn-sm" data-dtsize="6">6×6</button>' +
             '<button type="button" class="btn-sm active" data-dtsize="7">7×7</button>' +
             '<button type="button" class="btn-sm" data-dtsize="8">8×8</button>' +
@@ -149,17 +149,11 @@
       rematchBtn.classList.toggle('hidden', !winner);
       syncSizeButtons();
 
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa (' + s1 + ' - ' + s2 + ')!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        var wt = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) thắng!');
-        statusEl.textContent = wt + ' (' + s1 + ' - ' + s2 + ')'; statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Xanh', s1 + ' - ' + s2);
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Nối 1 cạnh!' : 'Đang chờ đối thủ nối cạnh...')
-          : (turn === 1 ? 'Lượt Cam (P1) — Nối 1 cạnh' : (mode === 'ai' ? 'AI (Xanh) đang suy nghĩ...' : 'Lượt Xanh (P2) — Nối 1 cạnh'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Đỏ' : 'Xanh', 'Nối 1 cạnh');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -262,8 +256,8 @@
       mode: mode,
       isHost: isHost,
       prefix: 'dt',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
       pillEl: firstPill,
       extraPayload: function () { return { size: B }; },
       onDone: function (w, msg) {
@@ -286,14 +280,14 @@
       };
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'dt_move') claimEdge(msg.et, msg.idx, true);
-        else if (msg.type === 'dt_restart') restart(false, msg.startTurn, msg.size);
+        else if (msg.type === 'dt_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn, msg.size); }
       });
     }
 
@@ -356,10 +350,10 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="mm-status">Lượt Cam (P1) — Lật 2 thẻ giống nhau!</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="mm-status">Lật Thẻ Song Đấu</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="mm-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="mm-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="mm-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="mm-s2">0</strong></span>' +
             '<span class="pill-stat rand-pill hidden" id="mm-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="mm-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -492,17 +486,11 @@
       s1El.textContent = String(s1); s2El.textContent = String(s2);
       rematchBtn.classList.toggle('hidden', !winner);
 
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa (' + s1 + ' - ' + s2 + ' cặp)!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        var wt = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) thắng!');
-        statusEl.textContent = wt + ' (' + s1 + ' - ' + s2 + ' cặp)'; statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Cam' : 'Xanh', s1 + ' - ' + s2 + ' cặp');
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Lật 2 thẻ giống nhau!' : 'Đang chờ đối thủ lật thẻ...')
-          : (turn === 1 ? 'Lượt Cam (P1) — Lật 2 thẻ' : (mode === 'ai' ? 'AI (Xanh) đang lật thẻ...' : 'Lượt Xanh (P2) — Lật 2 thẻ'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Cam' : 'Xanh', 'Lật 2 thẻ');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -539,8 +527,8 @@
       mode: mode,
       isHost: isHost,
       prefix: 'mm',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
       pillEl: firstPill,
       extraPayload: function () { return { deck: initialDeck }; },
       validateInit: function (msg) { return Array.isArray(msg.deck); },
@@ -566,15 +554,15 @@
       startWithDeck(makeShuffledDeck(), broadcast, firstTurn);
     }
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); if (mode !== 'online' || isHost) firstTurn = turnIntro.alternate(true); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
-        if (msg.type === 'mm_init' && Array.isArray(msg.deck)) startWithDeck(msg.deck, false, msg.startTurn);
+        if (msg.type === 'mm_init' && Array.isArray(msg.deck)) { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } startWithDeck(msg.deck, false, msg.startTurn); }
         else if (msg.type === 'mm_flip') flipCard(msg.idx, true);
-        else if (msg.type === 'mm_req_restart' && isHost) startWithDeck(makeShuffledDeck(), true, firstTurn);
+        else if (msg.type === 'mm_req_restart' && isHost) { firstTurn = turnIntro.alternate(true); startWithDeck(makeShuffledDeck(), true, firstTurn); }
       });
     }
 

@@ -67,7 +67,13 @@
     jungle: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="10" r="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="7.6" cy="9.5" r="0.9" fill="currentColor"/><circle cx="10.4" cy="9.5" r="0.9" fill="currentColor"/></svg>',
     artillery: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 14.5h13M4.5 14.5a3 3 0 0 1 6 0M8.5 11.8l4.5-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.5" cy="5.5" r="1.5" fill="currentColor"/></svg>',
     mastermind: '<svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="9" r="2" fill="currentColor"/><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="9" r="2" fill="currentColor"/><path d="M3.5 14h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    race2048: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.5v13M2.5 9h13" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="5.8" r="1.2" fill="currentColor"/><circle cx="12.2" cy="12.2" r="1.5" fill="currentColor"/></svg>'
+    race2048: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.5v13M2.5 9h13" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="5.8" r="1.2" fill="currentColor"/><circle cx="12.2" cy="12.2" r="1.5" fill="currentColor"/></svg>',
+    chess: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15h9M5.5 12.5h7l-.8-4.2 1.8-2.8-2.5.8L9 3.2 7 6.3 4.5 5.5l1.8 2.8-.8 4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    tetris: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="5" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/></svg>',
+    carrom: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.4"/></svg>',
+    blackjack: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="2.5" width="9" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12 5h1.5A1.5 1.5 0 0 1 15 6.5v7.5a1.5 1.5 0 0 1-1.5 1.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M7.5 6.5l1.8 2.3-1.8 2.3-1.8-2.3 1.8-2.3Z" fill="currentColor"/></svg>',
+    snakes: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15V3M8.5 15V3M4.5 6.5h4M4.5 11.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.5 14c2.5-1 2.5-3.2 0-4.2s-2.5-3.2 0-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    darts: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -76,7 +82,7 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 40 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
+  /* 46 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
@@ -92,18 +98,18 @@
     },
     {
       id: 'hockey',
-      title: 'Khúc Côn Cầu Neon',
+      title: 'Khúc Côn Cầu Băng',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#38bdf8',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đấu trường ánh sáng neon khung lớn siêu mượt với vật lý va chạm chuẩn xác, hỗ trợ Đấu máy, 1 máy và 2 máy.'
+      desc: 'Sân băng trượt mượt mà chuẩn thi đấu với vật lý va chạm chuẩn xác, hỗ trợ Đấu máy, 1 máy và 2 máy.'
     },
     {
       id: 'tank',
-      title: 'Đấu Tăng Neon',
+      title: 'Đấu Tăng Chiến Thuật',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#f59e0b',
@@ -121,11 +127,11 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đua mô tô ánh sáng cắt đầu đối thủ bằng vệt sáng neon tốc độ cao, tích hợp tăng tốc Turbo và AI né tường.'
+      desc: 'Đua vệt sáng cắt đầu đối thủ tốc độ cao, tích hợp tăng tốc Turbo và AI né tường thông minh.'
     },
     {
       id: 'volley',
-      title: 'Bóng Chuyền Neon',
+      title: 'Bóng Chuyền Bãi Biển',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#22d3ee',
@@ -198,7 +204,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bản đồ rộng 7×7 (tùy chọn 6×6 – 8×8): nối cạnh khép kín ô vuông neon, chiếm đất liên hoàn cực đã.'
+      desc: 'Trên trang vở kẻ ô 7×7 (tùy chọn 6×6 – 8×8): nối cạnh bút bi khép kín ô vuông, chiếm đất liên hoàn cực đã.'
     },
     {
       id: 'memory',
@@ -220,7 +226,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Thả đĩa neon 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo để thắng — AI Minimax sâu & đồng bộ 2 máy.'
+      desc: 'Thả đĩa đỏ–vàng trên giá 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo — AI Minimax sâu & đồng bộ 2 máy.'
     },
     {
       id: 'coganh',
@@ -235,18 +241,18 @@
     },
     {
       id: 'sumo',
-      title: 'Đấu Sumo Neon',
+      title: 'Đấu Sumo Võ Đài',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#fb923c',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Lao húc đẩy đối thủ văng khỏi võ đài ánh sáng đang thu hẹp dần, dùng kỹ năng Dash bứt tốc đúng thời điểm.'
+      desc: 'Lao húc đẩy đối thủ văng khỏi võ đài cát Dohyo đang thu hẹp dần, dùng kỹ năng Dash bứt tốc đúng thời điểm.'
     },
     {
       id: 'pong',
-      title: 'Bóng Bàn Neon',
+      title: 'Bóng Bàn Olympic',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#4ade80',
@@ -279,14 +285,14 @@
     },
     {
       id: 'tug',
-      title: 'Kéo Co Neon',
+      title: 'Kéo Co Tranh Tài',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#f97316',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bấm nhịp liên tục kéo dây ánh sáng vượt vạch đích, tích năng lượng tung Siêu Lực — cực đã khi chạm 2 bên trên điện thoại.'
+      desc: 'Bấm nhịp liên tục kéo dây vượt vạch đích, tích năng lượng tung Siêu Lực — cực đã khi chạm 2 bên trên điện thoại.'
     },
     {
       id: 'uttt',
@@ -312,7 +318,7 @@
     },
     {
       id: 'whack',
-      title: 'Đập Mục Tiêu Neon',
+      title: 'Đập Mục Tiêu Nhanh',
       category: 'puzzle',
       categoryLabel: 'Phản xạ',
       accent: '#eab308',
@@ -330,11 +336,11 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: '2 con rắn neon tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 60 giây, né tường & cắt đầu đối thủ cực cuốn.'
+      desc: '2 chú rắn trên bãi cỏ tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 60 giây, né tường & cắt đầu đối thủ cực cuốn.'
     },
     {
       id: 'penalty',
-      title: 'Sút Luân Lưu Neon',
+      title: 'Sút Luân Lưu',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#10b981',
@@ -352,7 +358,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: '2 phi thuyền neon cùng lách qua khe cột laser tăng tốc dần — chạm 2 nửa màn hình trên điện thoại, chạm 3 điểm thắng.'
+      desc: '2 chú chim bay lách qua khe ống xanh giữa bầu trời — chạm 2 nửa màn hình trên điện thoại, chạm 3 điểm thắng.'
     },
     {
       id: 'nim',
@@ -411,7 +417,7 @@
     },
     {
       id: 'ludo',
-      title: 'Cờ Cá Ngựa Neon',
+      title: 'Cờ Cá Ngựa',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f59e0b',
@@ -422,7 +428,7 @@
     },
     {
       id: 'uno',
-      title: 'Bài UNO Neon',
+      title: 'Bài UNO',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f43f5e',
@@ -473,7 +479,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Quoridor 9×9 hack não: chọn bước đi hoặc đặt 10 bức tường neon chặn đường đối thủ sang bờ bên kia.'
+      desc: 'Quoridor 9×9 trên bàn gỗ cổ điển: chọn bước đi hoặc đặt 10 thanh gỗ chặn đường đối thủ sang bờ bên kia.'
     },
     {
       id: 'jungle',
@@ -518,6 +524,72 @@
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
       desc: 'Đua ghép ô 2048 trực tiếp trong 90 giây: vuốt chạm hoặc phím WASD vs Mũi tên, ai đạt điểm cao hơn thắng!'
+    },
+    {
+      id: 'chess',
+      title: 'Cờ Vua 8×8',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#b45309',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bàn cờ gỗ óc chó chuẩn quốc tế: đủ luật chiếu, chiếu bí, nhập thành, phong Hậu và AI chiến thuật.'
+    },
+    {
+      id: 'tetris',
+      title: 'Xếp Gạch Đối Kháng',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#2563eb',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Hai khung xếp gạch song song: ăn combo 2–4 hàng đẩy hàng rác sang sân đối thủ, hỗ trợ AI & 2 máy.'
+    },
+    {
+      id: 'carrom',
+      title: 'Bắn Bi Bàn Gỗ',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#d97706',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Carrom vật lý 2D kéo-thả ngắm lực cực đã tay: đánh rơi bi màu của mình vào 4 lỗ góc, săn Nữ Hoàng đỏ +3 điểm.'
+    },
+    {
+      id: 'blackjack',
+      title: 'Xì Dách 21',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#059669',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Xì Dách chuẩn Việt 2–4 người trên bàn nỉ xanh: rút thêm hay dằn bài săn Xì Bàn, Xì Dách, Ngũ Linh.'
+    },
+    {
+      id: 'snakes',
+      title: 'Rắn Leo Thang',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#16a34a',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bàn cờ 100 ô rực rỡ cho 2–4 người: tung xúc xắc leo thang vọt top, tránh rắn trượt xuống, chạm ô 100 thắng!'
+    },
+    {
+      id: 'darts',
+      title: 'Ném Phi Tiêu 301',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#dc2626',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Căn ngắm 2 nhịp cực hồi hộp cho 2–4 người: săn Triple 20 & tâm Bullseye 50 điểm để về đúng 0 trước đối thủ.'
     }
   ];
 
@@ -527,13 +599,13 @@
      ========================================================================= */
   DuoArena.WORLDS = {
     wood:    { id: 'wood',    label: 'Gỗ Cổ Điển',    icon: '🪵' },
-    felt:    { id: 'felt',    label: 'Sòng Bài & Nỉ',  icon: '🃏' },
-    paper:   { id: 'paper',   label: 'Sổ Tay Kẻ Ô',   icon: '📓' },
-    naval:   { id: 'naval',   label: 'Tác Chiến',     icon: '⚓' },
+    felt:    { id: 'felt',    label: 'Bàn Nỉ & Bài',  icon: '🃏' },
+    paper:   { id: 'paper',   label: 'Vở Ô Ly',       icon: '📓' },
+    naval:   { id: 'naval',   label: 'Chiến Thuật',   icon: '⚓' },
     stadium: { id: 'stadium', label: 'Sân Vận Động',  icon: '🏟️' },
     jungle:  { id: 'jungle',  label: 'Rừng & Đền Cổ', icon: '🌿' },
-    cyber:   { id: 'cyber',   label: 'Thùng Arcade',  icon: '🕹️' },
-    pop:     { id: 'pop',     label: 'Gameshow Pop',  icon: '✨' }
+    cyber:   { id: 'cyber',   label: 'Arcade Cổ Điển', icon: '🕹️' },
+    pop:     { id: 'pop',     label: 'Studio Sáng',   icon: '✨' }
   };
 
   DuoArena.GAME_WORLD_MAP = {
@@ -544,23 +616,25 @@
     hockey: 'stadium', pong: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
     jungle: 'jungle', firewater: 'jungle',
     tank: 'cyber', tron: 'cyber', snake: 'cyber', flappy: 'cyber', tug: 'cyber', reaction: 'cyber', whack: 'cyber', chain: 'cyber',
-    connect4: 'pop', uttt: 'pop', hex: 'pop', mathduel: 'pop', colorrush: 'pop', rps: 'pop', hotbomb: 'pop'
+    connect4: 'pop', uttt: 'pop', hex: 'pop', mathduel: 'pop', colorrush: 'pop', rps: 'pop', hotbomb: 'pop',
+    chess: 'wood', carrom: 'wood', tetris: 'cyber', blackjack: 'felt', snakes: 'paper', darts: 'stadium'
   };
 
   DuoArena.HUB_THEMES = [
-    { id: 'midnight', name: 'Midnight Glass', icon: '🌙' },
-    { id: 'daylight', name: 'Daylight Paper', icon: '☀️' },
-    { id: 'arcade',   name: 'Retro Synth',    icon: '🕹️' },
-    { id: 'matcha',   name: 'Matcha Warm',    icon: '🍵' }
+    { id: 'daylight', name: 'Sáng Tinh Khôi', icon: '☀️' },
+    { id: 'matcha',   name: 'Matcha Ấm Áp',   icon: '🍵' },
+    { id: 'midnight', name: 'Đêm Dịu Mắt',    icon: '🌙' },
+    { id: 'sunset',   name: 'Hoàng Hôn Ấm',   icon: '🌅' }
   ];
 
   DuoArena.Store = {
     getTheme: function () {
       try {
         var t = localStorage.getItem('duoarena_hub_theme');
+        if (t === 'arcade') t = 'sunset';
         if (DuoArena.HUB_THEMES.some(function (x) { return x.id === t; })) return t;
       } catch (e) {}
-      return 'midnight';
+      return 'daylight';
     },
     setTheme: function (id) {
       try { localStorage.setItem('duoarena_hub_theme', id); } catch (e) {}
@@ -600,9 +674,60 @@
     g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
   });
 
-  DuoArena.getGameMeta = function (id) {
-    return DuoArena.GAMES.find(function (g) { return g.id === id; }) || DuoArena.GAMES[0];
+  DuoArena.findGameMeta = function (id) {
+    var norm = String(id || '').trim().toLowerCase();
+    if (!norm) return null;
+    return DuoArena.GAMES.find(function (g) { return g.id === norm; }) || null;
   };
+
+  DuoArena.getGameMeta = function (id) {
+    return DuoArena.findGameMeta(id) || DuoArena.GAMES[0];
+  };
+
+  /* =========================================================================
+     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 46 Games)
+     Standard:
+       - AI mode:     "Bạn" vs "AI" (or "AI 1", "AI 2", "AI 3" in 3-4P)
+       - Local mode:  "Người chơi 1", "Người chơi 2" (..."Người chơi 4")
+       - Online mode: "Chủ phòng" vs "Khách"
+     With optional piece/color tag: "<Name> (<Tag>)"
+     ========================================================================= */
+  DuoArena.Players = {
+    name: function (mode, side, tag, totalPlayers) {
+      var base;
+      if (mode === 'online') {
+        base = side === 1 ? 'Chủ phòng' : 'Khách';
+      } else if (mode === 'ai') {
+        if (side === 1) base = 'Bạn';
+        else base = (totalPlayers && totalPlayers > 2) ? ('AI ' + (side - 1)) : 'AI';
+      } else {
+        base = 'Người chơi ' + side;
+      }
+      return tag ? (base + ' (' + tag + ')') : base;
+    },
+    turn: function (mode, turnSide, mySide, tag, hint) {
+      var tail = hint ? (' — ' + hint) : '';
+      if (mode === 'online') {
+        if (turnSide === mySide) {
+          return 'Lượt của bạn' + (tag ? ' (' + tag + ')' : '') + tail;
+        }
+        return 'Đang chờ đối thủ...';
+      }
+      if (mode === 'ai' && turnSide !== 1) {
+        return 'AI' + (tag ? ' (' + tag + ')' : '') + ' đang suy nghĩ...';
+      }
+      return 'Lượt ' + this.name(mode, turnSide, tag) + tail;
+    },
+    win: function (mode, winnerSide, mySide, tag, scoreStr) {
+      var sc = scoreStr ? (' (' + scoreStr + ')') : '';
+      if (winnerSide === 3) return 'Hòa nhau' + sc + '!';
+      if (mode === 'online') {
+        return (winnerSide === mySide ? '🏆 Bạn chiến thắng' : '🏆 Đối thủ chiến thắng') + sc + '!';
+      }
+      return '🏆 ' + this.name(mode, winnerSide, tag) + ' chiến thắng' + sc + '!';
+    }
+  };
+
 
   /* TOAST */
   DuoArena.toast = function (msg, isError) {
@@ -1090,630 +1215,8 @@
     }
   };
 
-  /* UPGRADED BESPOKE VECTOR SVG COVER ARTWORKS */
-  DuoArena.SVG_ART = {
-    firewater: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs>' +
-            '<linearGradient id="fwBg3" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#22182d"/><stop offset="0.5" stop-color="#111829"/><stop offset="1" stop-color="#0a1f30"/></linearGradient>' +
-            '<radialGradient id="fwG1" cx="0.28" cy="0.62" r="0.42"><stop stop-color="#f97316" stop-opacity="0.48"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>' +
-            '<radialGradient id="fwG2" cx="0.72" cy="0.62" r="0.42"><stop stop-color="#38bdf8" stop-opacity="0.48"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>' +
-          '</defs>' +
-          '<rect width="480" height="270" fill="url(#fwBg3)"/>' +
-          '<rect width="480" height="270" fill="url(#fwG1)"/>' +
-          '<rect width="480" height="270" fill="url(#fwG2)"/>' +
-          '<path d="M0 218H480V270H0V218Z" fill="#1e293b"/>' +
-          '<rect x="0" y="214" width="480" height="5" fill="#475569"/>' +
-          '<rect x="54" y="138" width="136" height="16" rx="4" fill="#334155" stroke="#64748b"/>' +
-          '<rect x="290" y="138" width="136" height="16" rx="4" fill="#334155" stroke="#64748b"/>' +
-          '<rect x="166" y="212" width="66" height="10" rx="5" fill="#f97316"/><rect x="174" y="213" width="50" height="3" rx="1.5" fill="#fde047"/>' +
-          '<rect x="248" y="212" width="66" height="10" rx="5" fill="#0ea5e9"/><rect x="256" y="213" width="50" height="3" rx="1.5" fill="#bae6fd"/>' +
-          '<rect x="92" y="72" width="46" height="66" rx="12" fill="#2c1512" stroke="#f97316" stroke-width="2.5"/><circle cx="115" cy="100" r="8" fill="#fb923c"/>' +
-          '<rect x="342" y="72" width="46" height="66" rx="12" fill="#0d2638" stroke="#38bdf8" stroke-width="2.5"/><circle cx="365" cy="100" r="8" fill="#38bdf8"/>' +
-          '<path d="M126 198C126 172 140 158 146 144C158 160 166 174 166 198C166 210 158 215 146 215C134 215 126 210 126 198Z" fill="#fb923c"/>' +
-          '<circle cx="141" cy="192" r="3.2" fill="#fff"/><circle cx="151" cy="192" r="3.2" fill="#fff"/><circle cx="142" cy="192" r="1.4" fill="#0f172a"/><circle cx="152" cy="192" r="1.4" fill="#0f172a"/>' +
-          '<path d="M314 198C314 176 324 158 334 144C344 158 354 176 354 198C354 210 346 215 334 215C322 215 314 210 314 198Z" fill="#38bdf8"/>' +
-          '<circle cx="329" cy="192" r="3.2" fill="#fff"/><circle cx="339" cy="192" r="3.2" fill="#fff"/><circle cx="328" cy="192" r="1.4" fill="#0f172a"/><circle cx="338" cy="192" r="1.4" fill="#0f172a"/>' +
-          '<polygon points="240,62 254,78 240,94 226,78" fill="#facc15"/><polygon points="200,104 209,115 200,126 191,115" fill="#fb7185"/><polygon points="280,104 289,115 280,126 271,115" fill="#38bdf8"/>' +
-        '</svg>'
-      );
-    },
-    hockey: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><radialGradient id="hkG1" cx="0.25" cy="0.5" r="0.45"><stop stop-color="#f43f5e" stop-opacity="0.3"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></radialGradient>' +
-          '<radialGradient id="hkG2" cx="0.75" cy="0.5" r="0.45"><stop stop-color="#06b6d4" stop-opacity="0.3"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient></defs>' +
-          '<rect width="480" height="270" fill="#060c1a"/><rect width="480" height="270" fill="url(#hkG1)"/><rect width="480" height="270" fill="url(#hkG2)"/>' +
-          '<rect x="26" y="22" width="428" height="226" rx="22" fill="#091326" stroke="#38bdf8" stroke-width="3"/>' +
-          '<line x1="240" y1="22" x2="240" y2="248" stroke="#334155" stroke-width="2" stroke-dasharray="7 6"/>' +
-          '<circle cx="240" cy="135" r="46" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="2.5"/>' +
-          '<rect x="23" y="86" width="8" height="98" rx="4" fill="#f43f5e"/><rect x="449" y="86" width="8" height="98" rx="4" fill="#06b6d4"/>' +
-          '<circle cx="128" cy="144" r="30" fill="#18182e" stroke="#fb7185" stroke-width="5"/><circle cx="128" cy="144" r="12" fill="#fb7185"/>' +
-          '<circle cx="352" cy="122" r="30" fill="#0b2236" stroke="#38bdf8" stroke-width="5"/><circle cx="352" cy="122" r="12" fill="#38bdf8"/>' +
-          '<path d="M168 138L244 108" stroke="#facc15" stroke-opacity="0.5" stroke-width="10" stroke-linecap="round"/>' +
-          '<circle cx="248" cy="107" r="16" fill="#fde047" stroke="#fff" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
-    tank: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#09101d"/>' +
-          '<g stroke="#1e293b" stroke-width="1"><path d="M60 0V270M120 0V270M180 0V270M240 0V270M300 0V270M360 0V270M420 0V270M0 68H480M0 135H480M0 202H480"/></g>' +
-          '<rect x="214" y="64" width="52" height="142" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>' +
-          '<g transform="translate(115,152) rotate(-16)">' +
-            '<rect x="-27" y="-23" width="54" height="10" rx="4" fill="#334155"/><rect x="-27" y="13" width="54" height="10" rx="4" fill="#334155"/>' +
-            '<rect x="-22" y="-16" width="44" height="32" rx="7" fill="#ea580c" stroke="#fdba74" stroke-width="2.2"/>' +
-            '<rect x="4" y="-4" width="34" height="8" rx="3" fill="#fed7aa"/><circle cx="0" cy="0" r="11" fill="#fb923c" stroke="#fff" stroke-width="2"/>' +
-          '</g>' +
-          '<g transform="translate(366,118) rotate(164)">' +
-            '<rect x="-27" y="-23" width="54" height="10" rx="4" fill="#334155"/><rect x="-27" y="13" width="54" height="10" rx="4" fill="#334155"/>' +
-            '<rect x="-22" y="-16" width="44" height="32" rx="7" fill="#0284c7" stroke="#7dd3fc" stroke-width="2.2"/>' +
-            '<rect x="4" y="-4" width="34" height="8" rx="3" fill="#bae6fd"/><circle cx="0" cy="0" r="11" fill="#38bdf8" stroke="#fff" stroke-width="2"/>' +
-          '</g>' +
-          '<path d="M168 124L240 30L314 96" stroke="#facc15" stroke-width="3.2" stroke-dasharray="7 6" stroke-linecap="round"/>' +
-          '<circle cx="240" cy="30" r="8" fill="#fde047"/><circle cx="314" cy="96" r="10" fill="#f97316" fill-opacity="0.45"/>' +
-        '</svg>'
-      );
-    },
-    battleship: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><linearGradient id="bsBg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#051727"/><stop offset="1" stop-color="#082740"/></linearGradient></defs>' +
-          '<rect width="480" height="270" fill="url(#bsBg)"/>' +
-          '<g stroke="#0e4561" stroke-width="1"><path d="M60 0V270M120 0V270M180 0V270M240 0V270M300 0V270M360 0V270M420 0V270M0 54H480M0 108H480M0 162H480M0 216H480"/></g>' +
-          '<circle cx="240" cy="135" r="100" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>' +
-          '<circle cx="240" cy="135" r="58" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.8"/>' +
-          '<path d="M240 135L326 64A106 106 0 0 1 346 135Z" fill="#38bdf8" fill-opacity="0.16"/>' +
-          '<path d="M70 135C95 108 136 102 184 102H346C378 102 404 120 416 135C404 150 378 168 346 168H184C136 168 95 162 70 135Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.8"/>' +
-          '<path d="M104 135C120 120 150 116 188 116H338C362 116 382 124 392 135C382 146 362 154 338 154H188C150 154 120 150 104 135Z" fill="#273447"/>' +
-          '<rect x="206" y="120" width="66" height="30" rx="7" fill="#64748b" stroke="#cbd5e1" stroke-width="1.8"/>' +
-          '<circle cx="239" cy="135" r="6" fill="#38bdf8"/>' +
-          '<circle cx="152" cy="135" r="12" fill="#64748b" stroke="#e2e8f0" stroke-width="1.8"/><line x1="118" y1="130" x2="148" y2="130" stroke="#e2e8f0" stroke-width="3.2"/><line x1="118" y1="140" x2="148" y2="140" stroke="#e2e8f0" stroke-width="3.2"/>' +
-          '<circle cx="326" cy="135" r="12" fill="#64748b" stroke="#e2e8f0" stroke-width="1.8"/><line x1="330" y1="130" x2="362" y2="130" stroke="#e2e8f0" stroke-width="3.2"/><line x1="330" y1="140" x2="362" y2="140" stroke="#e2e8f0" stroke-width="3.2"/>' +
-          '<circle cx="294" cy="84" r="17" fill="#f43f5e" fill-opacity="0.34" stroke="#fb7185" stroke-width="2.5"/>' +
-          '<path d="M287 77L301 91M301 77L287 91" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
-        '</svg>'
-      );
-    },
-    caro: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#120d21"/>' +
-          '<rect x="92" y="22" width="296" height="226" rx="18" fill="#0f172a" stroke="#475569" stroke-width="2.2"/>' +
-          '<g stroke="#1e293b" stroke-width="2"><path d="M142 22V248M192 22V248M242 22V248M292 22V248M342 22V248M92 68H388M92 112H388M92 156H388M92 200H388"/></g>' +
-          '<line x1="156" y1="190" x2="328" y2="36" stroke="#fb7185" stroke-opacity="0.28" stroke-width="12" stroke-linecap="round"/>' +
-          '<g stroke="#fb7185" stroke-width="5.2" stroke-linecap="round">' +
-            '<path d="M156 168L178 190M178 168L156 190"/><path d="M206 124L228 146M228 124L206 146"/>' +
-            '<path d="M256 80L278 102M278 80L256 102"/><path d="M306 36L328 58M328 36L306 58"/>' +
-          '</g>' +
-          '<g stroke="#38bdf8" stroke-width="5"><circle cx="167" cy="135" r="12"/><circle cx="217" cy="179" r="12"/><circle cx="267" cy="135" r="12"/><circle cx="317" cy="135" r="12"/></g>' +
-        '</svg>'
-      );
-    },
-    othello: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#041915"/>' +
-          '<rect x="112" y="16" width="256" height="238" rx="22" fill="#065f46" stroke="#34d399" stroke-width="3"/>' +
-          '<g stroke="#10b981" stroke-opacity="0.34" stroke-width="2"><path d="M176 16V254M240 16V254M304 16V254M112 75H368M112 135H368M112 195H368"/></g>' +
-          '<circle cx="208" cy="105" r="23" fill="#f8fafc"/><circle cx="272" cy="165" r="23" fill="#f8fafc"/>' +
-          '<circle cx="272" cy="105" r="23" fill="#0f172a" stroke="#64748b" stroke-width="2"/><circle cx="208" cy="165" r="23" fill="#0f172a" stroke="#64748b" stroke-width="2"/>' +
-          '<circle cx="144" cy="105" r="23" fill="#0f172a" stroke="#64748b" stroke-width="2"/>' +
-          '<circle cx="336" cy="165" r="10" fill="#fde047" fill-opacity="0.35" stroke="#fde047" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
-    tron: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#090717"/>' +
-          '<g stroke="#1e1b4b" stroke-width="1"><path d="M40 0V270M80 0V270M120 0V270M160 0V270M200 0V270M240 0V270M280 0V270M320 0V270M360 0V270M400 0V270M440 0V270M0 45H480M0 90H480M0 135H480M0 180H480M0 225H480"/></g>' +
-          '<path d="M50 200H170V115H255V165" stroke="#fb923c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>' +
-          '<path d="M50 200H170V115H255V165" stroke="#f97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="255" cy="165" r="8" fill="#fde047"/>' +
-          '<path d="M430 70H310V185H200V145" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>' +
-          '<path d="M430 70H310V185H200V145" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="200" cy="145" r="8" fill="#e0f2fe"/>' +
-        '</svg>'
-      );
-    },
-    volley: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><linearGradient id="vlBg" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#0b1530"/><stop offset="1" stop-color="#082438"/></linearGradient></defs>' +
-          '<rect width="480" height="270" fill="url(#vlBg)"/>' +
-          '<rect x="0" y="216" width="480" height="54" fill="#0f172a"/><rect x="0" y="214" width="480" height="4" fill="#38bdf8"/>' +
-          '<rect x="236" y="138" width="8" height="78" rx="4" fill="#94a3b8"/>' +
-          '<path d="M98 214 A42 42 0 0 1 182 214 Z" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/>' +
-          '<circle cx="154" cy="194" r="6" fill="#fff"/><circle cx="156" cy="193" r="2.8" fill="#0f172a"/>' +
-          '<path d="M298 214 A42 42 0 0 1 382 214 Z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>' +
-          '<circle cx="326" cy="194" r="6" fill="#fff"/><circle cx="324" cy="193" r="2.8" fill="#0f172a"/>' +
-          '<path d="M168 134 Q240 48 318 96" stroke="#fde047" stroke-width="3" stroke-dasharray="7 6" stroke-opacity="0.65"/>' +
-          '<circle cx="268" cy="78" r="22" fill="#fde047" stroke="#fff" stroke-width="3"/>' +
-          '<path d="M250 74 Q268 86 286 74" stroke="#d97706" stroke-width="2.5" fill="none"/>' +
-        '</svg>'
-      );
-    },
-    checkers: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#130b18"/>' +
-          '<rect x="96" y="20" width="288" height="230" rx="18" fill="#0c1829" stroke="#475569" stroke-width="2.5"/>' +
-          '<g fill="#1e293b">' +
-            '<rect x="96" y="20" width="72" height="57"/><rect x="240" y="20" width="72" height="57"/>' +
-            '<rect x="168" y="77" width="72" height="58"/><rect x="312" y="77" width="72" height="58"/>' +
-            '<rect x="96" y="135" width="72" height="58"/><rect x="240" y="135" width="72" height="58"/>' +
-            '<rect x="168" y="193" width="72" height="57"/><rect x="312" y="193" width="72" height="57"/>' +
-          '</g>' +
-          '<circle cx="204" cy="48" r="20" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>' +
-          '<circle cx="276" cy="106" r="20" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>' +
-          '<circle cx="204" cy="164" r="22" fill="#e11d48" stroke="#fecdd3" stroke-width="3"/>' +
-          '<path d="M193 171L197 156L204 163L211 156L215 171H193Z" fill="#fde047"/>' +
-          '<circle cx="132" cy="221" r="20" fill="#e11d48" stroke="#fecdd3" stroke-width="3"/>' +
-          '<path d="M218 148L334 56" stroke="#fde047" stroke-width="3.2" stroke-dasharray="6 6" stroke-linecap="round"/>' +
-        '</svg>'
-      );
-    },
-    oanquan: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#1a110b"/>' +
-          '<rect x="38" y="54" width="404" height="162" rx="81" fill="#2c1a0f" stroke="#fbbf24" stroke-width="3"/>' +
-          '<line x1="118" y1="54" x2="118" y2="216" stroke="#92400e" stroke-width="2.5"/>' +
-          '<line x1="362" y1="54" x2="362" y2="216" stroke="#92400e" stroke-width="2.5"/>' +
-          '<line x1="118" y1="135" x2="362" y2="135" stroke="#92400e" stroke-width="2.5"/>' +
-          '<line x1="167" y1="54" x2="167" y2="216" stroke="#78350f" stroke-width="2"/>' +
-          '<line x1="216" y1="54" x2="216" y2="216" stroke="#78350f" stroke-width="2"/>' +
-          '<line x1="264" y1="54" x2="264" y2="216" stroke="#78350f" stroke-width="2"/>' +
-          '<line x1="313" y1="54" x2="313" y2="216" stroke="#78350f" stroke-width="2"/>' +
-          '<circle cx="80" cy="135" r="20" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>' +
-          '<circle cx="400" cy="135" r="20" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>' +
-          '<g fill="#fcd34d"><circle cx="142" cy="95" r="6"/><circle cx="154" cy="100" r="6"/><circle cx="190" cy="95" r="6"/><circle cx="240" cy="94" r="6"/><circle cx="288" cy="175" r="6"/><circle cx="240" cy="175" r="6"/><circle cx="192" cy="174" r="6"/><circle cx="336" cy="175" r="6"/></g>' +
-        '</svg>'
-      );
-    },
-    dots: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0b1024"/>' +
-          '<rect x="112" y="42" width="84" height="84" rx="8" fill="#f97316" fill-opacity="0.28"/>' +
-          '<rect x="196" y="126" width="84" height="84" rx="8" fill="#38bdf8" fill-opacity="0.28"/>' +
-          '<path d="M112 42H196V126H112V42Z" stroke="#fb923c" stroke-width="5" stroke-linejoin="round"/>' +
-          '<path d="M196 126H280V210H196V126Z" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>' +
-          '<line x1="280" y1="42" x2="364" y2="42" stroke="#818cf8" stroke-width="4" stroke-dasharray="8 6"/>' +
-          '<line x1="280" y1="42" x2="280" y2="126" stroke="#fb923c" stroke-width="5"/>' +
-          '<g fill="#f8fafc">' +
-            '<circle cx="112" cy="42" r="7"/><circle cx="196" cy="42" r="7"/><circle cx="280" cy="42" r="7"/><circle cx="364" cy="42" r="7"/>' +
-            '<circle cx="112" cy="126" r="7"/><circle cx="196" cy="126" r="7"/><circle cx="280" cy="126" r="7"/><circle cx="364" cy="126" r="7"/>' +
-            '<circle cx="112" cy="210" r="7"/><circle cx="196" cy="210" r="7"/><circle cx="280" cy="210" r="7"/><circle cx="364" cy="210" r="7"/>' +
-          '</g>' +
-        '</svg>'
-      );
-    },
-    memory: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#160c22"/>' +
-          '<rect x="78" y="42" width="90" height="114" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>' +
-          '<rect x="195" y="34" width="90" height="114" rx="14" fill="#1c1532" stroke="#f472b6" stroke-width="3"/>' +
-          '<polygon points="240,62 252,86 278,90 259,108 263,134 240,121 217,134 221,108 202,90 228,86" fill="#f472b6"/>' +
-          '<rect x="312" y="42" width="90" height="114" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>' +
-          '<rect x="136" y="132" width="90" height="114" rx="14" fill="#10253a" stroke="#38bdf8" stroke-width="3"/>' +
-          '<circle cx="181" cy="189" r="24" stroke="#38bdf8" stroke-width="6"/>' +
-          '<rect x="254" y="132" width="90" height="114" rx="14" fill="#1c1532" stroke="#f472b6" stroke-width="3"/>' +
-          '<polygon points="299,160 311,184 337,188 318,206 322,232 299,219 276,232 280,206 261,188 287,184" fill="#f472b6"/>' +
-        '</svg>'
-      );
-    },
-    connect4: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#091124"/>' +
-          '<rect x="92" y="24" width="296" height="222" rx="22" fill="#172c58" stroke="#60a5fa" stroke-width="3"/>' +
-          '<g fill="#080e1d">' +
-            '<circle cx="144" cy="72" r="18"/><circle cx="192" cy="72" r="18"/><circle cx="240" cy="72" r="18"/><circle cx="288" cy="72" r="18"/><circle cx="336" cy="72" r="18"/>' +
-            '<circle cx="144" cy="120" r="18"/><circle cx="192" cy="120" r="18"/><circle cx="240" cy="120" r="18"/><circle cx="288" cy="120" r="18"/><circle cx="336" cy="120" r="18"/>' +
-            '<circle cx="144" cy="168" r="18"/><circle cx="192" cy="168" r="18"/><circle cx="240" cy="168" r="18"/><circle cx="288" cy="168" r="18"/><circle cx="336" cy="168" r="18"/>' +
-            '<circle cx="144" cy="216" r="18"/><circle cx="192" cy="216" r="18"/><circle cx="240" cy="216" r="18"/><circle cx="288" cy="216" r="18"/><circle cx="336" cy="216" r="18"/>' +
-          '</g>' +
-          '<line x1="144" y1="216" x2="288" y2="72" stroke="#fde047" stroke-opacity="0.35" stroke-width="14" stroke-linecap="round"/>' +
-          '<g fill="#f97316" stroke="#fde047" stroke-width="2.5"><circle cx="144" cy="216" r="17"/><circle cx="192" cy="168" r="17"/><circle cx="240" cy="120" r="17"/><circle cx="288" cy="72" r="17"/></g>' +
-          '<g fill="#0ea5e9" stroke="#bae6fd" stroke-width="2"><circle cx="192" cy="216" r="17"/><circle cx="240" cy="216" r="17"/><circle cx="240" cy="168" r="17"/><circle cx="288" cy="168" r="17"/><circle cx="288" cy="120" r="17"/><circle cx="288" cy="216" r="17"/></g>' +
-        '</svg>'
-      );
-    },
-    coganh: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#130e20"/>' +
-          '<rect x="128" y="23" width="224" height="224" rx="14" fill="#1a132c" stroke="#a855f7" stroke-width="2.5"/>' +
-          '<g stroke="#6b21a8" stroke-width="2">' +
-            '<path d="M184 23V247M240 23V247M296 23V247M128 79H352M128 135H352M128 191H352"/>' +
-            '<path d="M128 23L352 247M352 23L128 247M240 23L128 135L240 247L352 135Z"/>' +
-          '</g>' +
-          '<circle cx="184" cy="135" r="15" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>' +
-          '<circle cx="296" cy="135" r="15" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>' +
-          '<circle cx="240" cy="135" r="17" fill="#f97316" stroke="#fde047" stroke-width="3"/>' +
-          '<circle cx="240" cy="79" r="15" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/>' +
-          '<circle cx="240" cy="191" r="15" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
-    sumo: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0a0e1b"/>' +
-          '<circle cx="240" cy="135" r="110" fill="#131c33" stroke="#f97316" stroke-width="4" stroke-dasharray="14 8"/>' +
-          '<circle cx="240" cy="135" r="96" fill="#0d1628" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>' +
-          '<circle cx="195" cy="135" r="34" fill="#ea580c" stroke="#fde047" stroke-width="4"/>' +
-          '<circle cx="208" cy="125" r="5" fill="#fff"/><circle cx="208" cy="145" r="5" fill="#fff"/>' +
-          '<circle cx="285" cy="135" r="34" fill="#0284c7" stroke="#bae6fd" stroke-width="4"/>' +
-          '<circle cx="272" cy="125" r="5" fill="#fff"/><circle cx="272" cy="145" r="5" fill="#fff"/>' +
-          '<path d="M236 96L244 135L236 174" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
-          '<circle cx="240" cy="135" r="14" fill="#fde047" fill-opacity="0.35"/>' +
-        '</svg>'
-      );
-    },
-    pong: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#061210"/>' +
-          '<rect x="24" y="20" width="432" height="230" rx="18" fill="#091a16" stroke="#4ade80" stroke-width="2.5"/>' +
-          '<line x1="240" y1="20" x2="240" y2="250" stroke="#1e3a32" stroke-width="3" stroke-dasharray="8 8"/>' +
-          '<rect x="52" y="76" width="14" height="92" rx="7" fill="#fb923c" stroke="#fed7aa" stroke-width="2"/>' +
-          '<rect x="414" y="106" width="14" height="92" rx="7" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>' +
-          '<path d="M135 154L295 104" stroke="#4ade80" stroke-width="8" stroke-opacity="0.3" stroke-linecap="round"/>' +
-          '<circle cx="298" cy="103" r="14" fill="#4ade80" stroke="#fff" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
-    mines: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0d0f1e"/>' +
-          '<g fill="#182442" stroke="#334155" stroke-width="2">' +
-            '<rect x="116" y="34" width="56" height="56" rx="9"/><rect x="180" y="34" width="56" height="56" rx="9"/><rect x="244" y="34" width="56" height="56" rx="9"/><rect x="308" y="34" width="56" height="56" rx="9"/>' +
-            '<rect x="116" y="98" width="56" height="56" rx="9"/><rect x="180" y="98" width="56" height="56" rx="9" fill="#0c1324"/><rect x="244" y="98" width="56" height="56" rx="9" fill="#3a1222" stroke="#fb7185"/><rect x="308" y="98" width="56" height="56" rx="9"/>' +
-            '<rect x="116" y="162" width="56" height="56" rx="9" fill="#0c1324"/><rect x="180" y="162" width="56" height="56" rx="9" fill="#0c263b" stroke="#38bdf8"/><rect x="244" y="162" width="56" height="56" rx="9" fill="#0c1324"/><rect x="308" y="162" width="56" height="56" rx="9"/>' +
-          '</g>' +
-          '<text x="208" y="136" text-anchor="middle" fill="#38bdf8" font-size="28" font-weight="800" font-family="monospace">2</text>' +
-          '<text x="144" y="200" text-anchor="middle" fill="#34d399" font-size="28" font-weight="800" font-family="monospace">1</text>' +
-          '<text x="272" y="200" text-anchor="middle" fill="#fbbf24" font-size="28" font-weight="800" font-family="monospace">3</text>' +
-          '<circle cx="272" cy="126" r="14" fill="#f43f5e"/><circle cx="208" cy="190" r="14" fill="#38bdf8"/>' +
-        '</svg>'
-      );
-    },
-    reaction: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0d0e1a"/>' +
-          '<rect x="36" y="34" width="166" height="202" rx="20" fill="#1e1522" stroke="#fb923c" stroke-width="2.5"/>' +
-          '<rect x="278" y="34" width="166" height="202" rx="20" fill="#0d2233" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<circle cx="240" cy="135" r="46" fill="#059669" stroke="#a7f3d0" stroke-width="4"/>' +
-          '<path d="M245 106L222 140H240L234 166L258 130H240L245 106Z" fill="#fde047"/>' +
-          '<text x="119" y="144" text-anchor="middle" fill="#fdba74" font-size="24" font-weight="800" font-family="monospace">178ms</text>' +
-          '<text x="361" y="144" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="800" font-family="monospace">204ms</text>' +
-        '</svg>'
-      );
-    },
-    tug: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0b1020"/>' +
-          '<rect x="30" y="96" width="420" height="78" rx="39" fill="#111a30" stroke="#334155" stroke-width="2.5"/>' +
-          '<rect x="30" y="96" width="66" height="78" rx="39" fill="#f97316" fill-opacity="0.28"/>' +
-          '<rect x="384" y="96" width="66" height="78" rx="39" fill="#0ea5e9" fill-opacity="0.28"/>' +
-          '<line x1="240" y1="84" x2="240" y2="186" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 6"/>' +
-          '<line x1="68" y1="135" x2="412" y2="135" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>' +
-          '<circle cx="212" cy="135" r="24" fill="#f59e0b" stroke="#fff" stroke-width="4"/>' +
-          '<path d="M126 135H90M90 135L104 121M90 135L104 149" stroke="#fb923c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<path d="M354 135H390M390 135L376 121M390 135L376 149" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '</svg>'
-      );
-    },
-    uttt: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#091022"/>' +
-          '<rect x="122" y="18" width="236" height="234" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<g stroke="#334155" stroke-width="2.5"><path d="M200 18V252M280 18V252M122 96H358M122 174H358"/></g>' +
-          '<rect x="206" y="102" width="68" height="66" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<path d="M142 38L180 76M180 38L142 76" stroke="#fb7185" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="319" cy="57" r="20" stroke="#38bdf8" stroke-width="5.5"/>' +
-          '<path d="M222 194L260 232M260 194L222 232" stroke="#fb7185" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="161" cy="213" r="20" stroke="#38bdf8" stroke-width="5.5"/>' +
-          '<g stroke="#fde047" stroke-width="3.5" stroke-linecap="round"><path d="M226 120L240 134M240 120L226 134"/><circle cx="255" cy="149" r="7"/></g>' +
-        '</svg>'
-      );
-    },
-    hex: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#08131d"/>' +
-          '<path d="M108 58L320 58" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>' +
-          '<path d="M160 212L372 212" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>' +
-          '<path d="M98 70L148 202" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>' +
-          '<path d="M332 70L382 202" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>' +
-          '<g stroke="#334155" stroke-width="2">' +
-            '<polygon points="150,76 172,88 172,114 150,126 128,114 128,88" fill="#132238"/>' +
-            '<polygon points="198,76 220,88 220,114 198,126 176,114 176,88" fill="#0284c7" stroke="#bae6fd"/>' +
-            '<polygon points="246,76 268,88 268,114 246,126 224,114 224,88" fill="#132238"/>' +
-            '<polygon points="294,76 316,88 316,114 294,126 272,114 272,88" fill="#132238"/>' +
-            '<polygon points="174,114 196,126 196,152 174,164 152,152 152,126" fill="#ea580c" stroke="#fed7aa"/>' +
-            '<polygon points="222,114 244,126 244,152 222,164 200,152 200,126" fill="#ea580c" stroke="#fde047" stroke-width="3"/>' +
-            '<polygon points="270,114 292,126 292,152 270,164 248,152 248,126" fill="#ea580c" stroke="#fed7aa"/>' +
-            '<polygon points="318,114 340,126 340,152 318,164 296,152 296,126" fill="#132238"/>' +
-            '<polygon points="198,152 220,164 220,190 198,202 176,190 176,164" fill="#132238"/>' +
-            '<polygon points="246,152 268,164 268,190 246,202 224,190 224,164" fill="#0284c7" stroke="#bae6fd"/>' +
-            '<polygon points="294,152 316,164 316,190 294,202 272,190 272,164" fill="#132238"/>' +
-          '</g>' +
-        '</svg>'
-      );
-    },
-    whack: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#110e1d"/>' +
-          '<g fill="#162038" stroke="#334155" stroke-width="2">' +
-            '<rect x="96" y="34" width="66" height="62" rx="14"/><rect x="174" y="34" width="66" height="62" rx="14" fill="#2c2410" stroke="#fde047" stroke-width="3"/>' +
-            '<rect x="252" y="34" width="66" height="62" rx="14"/><rect x="330" y="34" width="66" height="62" rx="14"/>' +
-            '<rect x="96" y="106" width="66" height="62" rx="14"/><rect x="174" y="106" width="66" height="62" rx="14"/>' +
-            '<rect x="252" y="106" width="66" height="62" rx="14" fill="#122742" stroke="#38bdf8" stroke-width="3"/><rect x="330" y="106" width="66" height="62" rx="14"/>' +
-            '<rect x="96" y="178" width="66" height="62" rx="14" fill="#32111d" stroke="#fb7185" stroke-width="2.5"/><rect x="174" y="178" width="66" height="62" rx="14"/>' +
-            '<rect x="252" y="178" width="66" height="62" rx="14"/><rect x="330" y="178" width="66" height="62" rx="14" fill="#2c2410" stroke="#fde047" stroke-width="3"/>' +
-          '</g>' +
-          '<path d="M210 47L195 67H207L202 83L219 63H207L210 47Z" fill="#fde047"/>' +
-          '<polygon points="285,119 301,137 285,155 269,137" fill="#38bdf8"/>' +
-          '<circle cx="129" cy="209" r="13" fill="#f43f5e"/>' +
-          '<path d="M366 191L351 211H363L358 227L375 207H363L366 191Z" fill="#fde047"/>' +
-        '</svg>'
-      );
-    },
-    snake: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#07101d"/>' +
-          '<g stroke="#132238" stroke-width="1"><path d="M40 0V270M80 0V270M120 0V270M160 0V270M200 0V270M240 0V270M280 0V270M320 0V270M360 0V270M400 0V270M440 0V270M0 45H480M0 90H480M0 135H480M0 180H480M0 225H480"/></g>' +
-          '<path d="M72 200H152V120H216" stroke="#ea580c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="216" cy="120" r="13" fill="#fdba74"/><circle cx="220" cy="116" r="2.5" fill="#0f172a"/><circle cx="220" cy="124" r="2.5" fill="#0f172a"/>' +
-          '<path d="M408 72H328V160H268" stroke="#0284c7" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="268" cy="160" r="13" fill="#7dd3fc"/><circle cx="264" cy="156" r="2.5" fill="#0f172a"/><circle cx="264" cy="164" r="2.5" fill="#0f172a"/>' +
-          '<polygon points="240,68 256,84 240,100 224,84" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>' +
-          '<circle cx="152" cy="68" r="12" fill="#fb7185"/><circle cx="348" cy="206" r="12" fill="#fb7185"/>' +
-        '</svg>'
-      );
-    },
-    penalty: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#071324"/>' +
-          '<rect x="0" y="182" width="480" height="88" fill="#093625"/>' +
-          '<path d="M108 182V46H372V182" stroke="#f8fafc" stroke-width="6" stroke-linejoin="round"/>' +
-          '<g stroke="#94a3b8" stroke-opacity="0.25" stroke-width="1.5"><path d="M148 46V182M188 46V182M228 46V182M268 46V182M308 46V182M348 46V182M108 80H372M108 114H372M108 148H372"/></g>' +
-          '<g transform="translate(278,132) rotate(26)"><rect x="-14" y="-22" width="28" height="44" rx="8" fill="#0ea5e9"/><circle cx="0" cy="-30" r="10" fill="#fde68a"/><circle cx="-22" cy="-12" r="7" fill="#fff"/><circle cx="22" cy="-12" r="7" fill="#fff"/></g>' +
-          '<path d="M240 232Q188 158 148 82" stroke="#fde047" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>' +
-          '<circle cx="148" cy="82" r="15" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><circle cx="148" cy="82" r="5" fill="#0f172a"/>' +
-        '</svg>'
-      );
-    },
-    flappy: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#081124"/>' +
-          '<g fill="#142442" stroke="#34d399" stroke-width="3">' +
-            '<rect x="214" y="-4" width="48" height="88"/><rect x="214" y="178" width="48" height="96"/>' +
-            '<rect x="356" y="-4" width="48" height="128"/><rect x="356" y="218" width="48" height="56"/>' +
-          '</g>' +
-          '<circle cx="136" cy="116" r="20" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/><circle cx="143" cy="111" r="5" fill="#fff"/><circle cx="145" cy="111" r="2.3" fill="#0f172a"/><polygon points="154,114 166,118 154,122" fill="#fde047"/>' +
-          '<circle cx="176" cy="154" r="20" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><circle cx="183" cy="149" r="5" fill="#fff"/><circle cx="185" cy="149" r="2.3" fill="#0f172a"/><polygon points="194,152 206,156 194,160" fill="#fde047"/>' +
-        '</svg>'
-      );
-    },
-    nim: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#130f1e"/>' +
-          '<g fill="#f59e0b" stroke="#fef08a" stroke-width="2.5">' +
-            '<circle cx="240" cy="52" r="16"/>' +
-            '<circle cx="196" cy="106" r="16"/><circle cx="240" cy="106" r="16"/><circle cx="284" cy="106" r="16"/>' +
-            '<circle cx="152" cy="160" r="16"/><circle cx="196" cy="160" r="16"/><circle cx="240" cy="160" r="16"/><circle cx="284" cy="160" r="16" fill="#38bdf8" stroke="#e0f2fe"/><circle cx="328" cy="160" r="16" fill="#38bdf8" stroke="#e0f2fe"/>' +
-            '<circle cx="108" cy="214" r="16"/><circle cx="152" cy="214" r="16"/><circle cx="196" cy="214" r="16"/><circle cx="240" cy="214" r="16"/><circle cx="284" cy="214" r="16"/><circle cx="328" cy="214" r="16"/><circle cx="372" cy="214" r="16"/>' +
-          '</g>' +
-        '</svg>'
-      );
-    },
-    mancala: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#140d16"/>' +
-          '<rect x="30" y="56" width="420" height="158" rx="34" fill="#23172b" stroke="#fb923c" stroke-width="3"/>' +
-          '<rect x="46" y="74" width="48" height="122" rx="24" fill="#120b18" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<rect x="386" y="74" width="48" height="122" rx="24" fill="#120b18" stroke="#fb923c" stroke-width="2.5"/>' +
-          '<g fill="#120b18" stroke="#64748b" stroke-width="2">' +
-            '<circle cx="128" cy="104" r="20"/><circle cx="174" cy="104" r="20"/><circle cx="220" cy="104" r="20"/><circle cx="266" cy="104" r="20"/><circle cx="312" cy="104" r="20"/><circle cx="358" cy="104" r="20"/>' +
-            '<circle cx="128" cy="166" r="20"/><circle cx="174" cy="166" r="20"/><circle cx="220" cy="166" r="20"/><circle cx="266" cy="166" r="20"/><circle cx="312" cy="166" r="20"/><circle cx="358" cy="166" r="20"/>' +
-          '</g>' +
-          '<g fill="#38bdf8"><circle cx="124" cy="100" r="5"/><circle cx="133" cy="107" r="5"/><circle cx="218" cy="102" r="5"/><circle cx="310" cy="105" r="5"/><circle cx="70" cy="135" r="6"/></g>' +
-          '<g fill="#fb923c"><circle cx="174" cy="164" r="5"/><circle cx="264" cy="162" r="5"/><circle cx="272" cy="170" r="5"/><circle cx="356" cy="166" r="5"/><circle cx="410" cy="135" r="6"/></g>' +
-        '</svg>'
-      );
-    },
-    mathduel: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0c1026"/>' +
-          '<rect x="76" y="34" width="328" height="104" rx="20" fill="#131c3d" stroke="#818cf8" stroke-width="3"/>' +
-          '<text x="240" y="100" text-anchor="middle" fill="#f8fafc" font-size="44" font-weight="800" font-family="monospace">12 × 7 = ?</text>' +
-          '<rect x="76" y="160" width="154" height="68" rx="16" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>' +
-          '<text x="153" y="204" text-anchor="middle" fill="#fdba74" font-size="30" font-weight="800" font-family="monospace">84</text>' +
-          '<rect x="250" y="160" width="154" height="68" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<text x="327" y="204" text-anchor="middle" fill="#7dd3fc" font-size="30" font-weight="800" font-family="monospace">78</text>' +
-        '</svg>'
-      );
-    },
-    colorrush: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#120c20"/>' +
-          '<rect x="64" y="36" width="352" height="114" rx="22" fill="#17142e" stroke="#ec4899" stroke-width="2.8"/>' +
-          '<text x="240" y="114" text-anchor="middle" fill="#38bdf8" font-size="56" font-weight="900" font-family="sans-serif">ĐỎ</text>' +
-          '<circle cx="126" cy="204" r="24" fill="#f43f5e" stroke="#fff" stroke-width="2.5"/>' +
-          '<circle cx="202" cy="204" r="24" fill="#38bdf8" stroke="#fde047" stroke-width="4"/>' +
-          '<circle cx="278" cy="204" r="24" fill="#34d399" stroke="#fff" stroke-width="2.5"/>' +
-          '<circle cx="354" cy="204" r="24" fill="#facc15" stroke="#fff" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
-    rps: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#110b22"/>' +
-          '<circle cx="240" cy="135" r="84" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="8 6" stroke-opacity="0.6"/>' +
-          '<circle cx="240" cy="54" r="28" fill="#1e1538" stroke="#fb923c" stroke-width="3"/><text x="240" y="64" text-anchor="middle" font-size="26">✊</text>' +
-          '<circle cx="318" cy="112" r="28" fill="#1e1538" stroke="#38bdf8" stroke-width="3"/><text x="318" y="122" text-anchor="middle" font-size="26">✋</text>' +
-          '<circle cx="288" cy="200" r="28" fill="#1e1538" stroke="#f43f5e" stroke-width="3"/><text x="288" y="210" text-anchor="middle" font-size="26">✌️</text>' +
-          '<circle cx="192" cy="200" r="28" fill="#1e1538" stroke="#34d399" stroke-width="3"/><text x="192" y="210" text-anchor="middle" font-size="26">🦎</text>' +
-          '<circle cx="162" cy="112" r="28" fill="#1e1538" stroke="#fde047" stroke-width="3"/><text x="162" y="122" text-anchor="middle" font-size="26">⚡</text>' +
-        '</svg>'
-      );
-    },
-    ludo: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0b1020"/>' +
-          '<rect x="128" y="23" width="224" height="224" rx="20" fill="#10182b" stroke="#475569" stroke-width="2.5"/>' +
-          '<rect x="138" y="33" width="76" height="76" rx="12" fill="#ea580c" fill-opacity="0.24" stroke="#fb923c" stroke-width="2.5"/>' +
-          '<rect x="266" y="33" width="76" height="76" rx="12" fill="#0284c7" fill-opacity="0.24" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<rect x="138" y="161" width="76" height="76" rx="12" fill="#16a34a" fill-opacity="0.24" stroke="#34d399" stroke-width="2.5"/>' +
-          '<rect x="266" y="161" width="76" height="76" rx="12" fill="#a855f7" fill-opacity="0.24" stroke="#c084fc" stroke-width="2.5"/>' +
-          '<polygon points="214,109 266,109 240,135" fill="#38bdf8" fill-opacity="0.5"/>' +
-          '<polygon points="214,161 266,161 240,135" fill="#c084fc" fill-opacity="0.5"/>' +
-          '<polygon points="214,109 214,161 240,135" fill="#fb923c" fill-opacity="0.5"/>' +
-          '<polygon points="266,109 266,161 240,135" fill="#34d399" fill-opacity="0.5"/>' +
-          '<circle cx="164" cy="59" r="10" fill="#fb923c"/><circle cx="190" cy="85" r="10" fill="#fb923c"/>' +
-          '<circle cx="292" cy="59" r="10" fill="#38bdf8"/><circle cx="318" cy="85" r="10" fill="#38bdf8"/>' +
-          '<circle cx="164" cy="187" r="10" fill="#34d399"/><circle cx="318" cy="213" r="10" fill="#c084fc"/>' +
-          '<rect x="220" y="115" width="40" height="40" rx="9" fill="#f8fafc" stroke="#facc15" stroke-width="2.5"/>' +
-          '<circle cx="232" cy="127" r="3" fill="#0f172a"/><circle cx="248" cy="127" r="3" fill="#0f172a"/><circle cx="240" cy="135" r="3" fill="#0f172a"/><circle cx="232" cy="143" r="3" fill="#0f172a"/><circle cx="248" cy="143" r="3" fill="#0f172a"/>' +
-        '</svg>'
-      );
-    },
-    uno: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#130a18"/>' +
-          '<g transform="translate(154,142) rotate(-18)"><rect x="-42" y="-64" width="84" height="128" rx="14" fill="#dc2626" stroke="#fecaca" stroke-width="3"/><ellipse cx="0" cy="0" rx="28" ry="44" transform="rotate(24)" fill="#7f1d1d"/><text x="0" y="14" text-anchor="middle" fill="#fff" font-size="40" font-weight="900" font-family="sans-serif">+2</text></g>' +
-          '<g transform="translate(240,132)"><rect x="-44" y="-68" width="88" height="136" rx="14" fill="#0f172a" stroke="#fde047" stroke-width="3.5"/><path d="M-24 0A24 24 0 0 1 0-24L0 0Z" fill="#f43f5e"/><path d="M0-24A24 24 0 0 1 24 0L0 0Z" fill="#38bdf8"/><path d="M24 0A24 24 0 0 1 0 24L0 0Z" fill="#34d399"/><path d="M0 24A24 24 0 0 1 -24 0L0 0Z" fill="#facc15"/><text x="0" y="54" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900" font-family="sans-serif">+4</text></g>' +
-          '<g transform="translate(326,142) rotate(18)"><rect x="-42" y="-64" width="84" height="128" rx="14" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><ellipse cx="0" cy="0" rx="28" ry="44" transform="rotate(24)" fill="#0c4a6e"/><text x="0" y="14" text-anchor="middle" fill="#fff" font-size="40" font-weight="900" font-family="sans-serif">7</text></g>' +
-        '</svg>'
-      );
-    },
-    chain: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0d081c"/>' +
-          '<g stroke="#2a1f47" stroke-width="2"><rect x="110" y="35" width="260" height="200" rx="14" fill="#120c26"/><path d="M175 35V235M240 35V235M305 35V235M110 102H370M110 168H370"/></g>' +
-          '<circle cx="207" cy="135" r="24" fill="#ec4899" fill-opacity="0.22" stroke="#f472b6" stroke-width="2" stroke-dasharray="5 4"/>' +
-          '<circle cx="200" cy="130" r="10" fill="#fb7185"/><circle cx="215" cy="132" r="10" fill="#ec4899"/><circle cx="207" cy="144" r="10" fill="#f43f5e"/>' +
-          '<circle cx="272" cy="135" r="11" fill="#38bdf8"/><circle cx="285" cy="135" r="11" fill="#0ea5e9"/>' +
-          '<circle cx="142" cy="68" r="11" fill="#34d399"/><circle cx="337" cy="202" r="11" fill="#a855f7"/>' +
-          '<circle cx="272" cy="68" r="10" fill="#fb923c"/><circle cx="284" cy="72" r="10" fill="#f97316"/>' +
-        '</svg>'
-      );
-    },
-    greedy: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#130f08"/>' +
-          '<g transform="translate(182,138) rotate(-14)"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#1e293b" stroke="#facc15" stroke-width="3.5"/><circle cx="-22" cy="-22" r="8" fill="#fde047"/><circle cx="22" cy="-22" r="8" fill="#fde047"/><circle cx="0" cy="0" r="8" fill="#fde047"/><circle cx="-22" cy="22" r="8" fill="#fde047"/><circle cx="22" cy="22" r="8" fill="#fde047"/></g>' +
-          '<g transform="translate(298,132) rotate(16)"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3.5"/><circle cx="-22" cy="-22" r="8" fill="#7dd3fc"/><circle cx="22" cy="-22" r="8" fill="#7dd3fc"/><circle cx="-22" cy="0" r="8" fill="#7dd3fc"/><circle cx="22" cy="0" r="8" fill="#7dd3fc"/><circle cx="-22" cy="22" r="8" fill="#7dd3fc"/><circle cx="22" cy="22" r="8" fill="#7dd3fc"/></g>' +
-          '<text x="240" y="238" text-anchor="middle" fill="#fde047" font-size="22" font-weight="800" font-family="monospace">x2 BONUS · 100 PTS</text>' +
-        '</svg>'
-      );
-    },
-    hotbomb: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#180b10"/>' +
-          '<circle cx="240" cy="148" r="76" fill="#f43f5e" fill-opacity="0.16"/>' +
-          '<circle cx="240" cy="152" r="56" fill="#1e293b" stroke="#fb923c" stroke-width="4"/>' +
-          '<path d="M266 106Q294 74 326 84" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>' +
-          '<circle cx="330" cy="84" r="14" fill="#fde047"/><circle cx="330" cy="84" r="24" fill="#f97316" fill-opacity="0.35"/>' +
-          '<text x="240" y="166" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900" font-family="monospace">03.4</text>' +
-        '</svg>'
-      );
-    },
-    quoridor: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#081122"/>' +
-          '<rect x="132" y="24" width="216" height="222" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>' +
-          '<g fill="#172542">' +
-            '<rect x="144" y="36" width="38" height="38" rx="6"/><rect x="194" y="36" width="38" height="38" rx="6"/><rect x="244" y="36" width="38" height="38" rx="6"/><rect x="294" y="36" width="38" height="38" rx="6"/>' +
-            '<rect x="144" y="86" width="38" height="38" rx="6"/><rect x="194" y="86" width="38" height="38" rx="6"/><rect x="244" y="86" width="38" height="38" rx="6"/><rect x="294" y="86" width="38" height="38" rx="6"/>' +
-            '<rect x="144" y="136" width="38" height="38" rx="6"/><rect x="194" y="136" width="38" height="38" rx="6"/><rect x="244" y="136" width="38" height="38" rx="6"/><rect x="294" y="136" width="38" height="38" rx="6"/>' +
-            '<rect x="144" y="186" width="38" height="38" rx="6"/><rect x="194" y="186" width="38" height="38" rx="6"/><rect x="244" y="186" width="38" height="38" rx="6"/><rect x="294" y="186" width="38" height="38" rx="6"/>' +
-          '</g>' +
-          '<rect x="192" y="126" width="90" height="9" rx="4.5" fill="#fde047"/>' +
-          '<rect x="234" y="36" width="9" height="88" rx="4.5" fill="#fb923c"/>' +
-          '<circle cx="213" cy="155" r="14" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/>' +
-          '<circle cx="263" cy="105" r="14" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>' +
-        '</svg>'
-      );
-    },
-    jungle: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#071a14"/>' +
-          '<rect x="92" y="24" width="296" height="222" rx="18" fill="#0c291f" stroke="#34d399" stroke-width="2.5"/>' +
-          '<rect x="142" y="92" width="76" height="86" rx="10" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>' +
-          '<rect x="262" y="92" width="76" height="86" rx="10" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>' +
-          '<circle cx="180" cy="60" r="24" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/><text x="180" y="69" text-anchor="middle" font-size="24">🐯</text>' +
-          '<circle cx="300" cy="210" r="24" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><text x="300" y="219" text-anchor="middle" font-size="24">🐘</text>' +
-          '<circle cx="180" cy="135" r="18" fill="#ea580c" stroke="#fde047" stroke-width="2.5"/><text x="180" y="142" text-anchor="middle" font-size="18">🐭</text>' +
-        '</svg>'
-      );
-    },
-    artillery: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0a0e1d"/>' +
-          '<path d="M0 198Q95 160 165 186Q240 124 318 186Q400 158 480 192V270H0Z" fill="#172542" stroke="#38bdf8" stroke-width="3"/>' +
-          '<path d="M98 164Q240 18 386 164" stroke="#fde047" stroke-width="3.5" stroke-dasharray="8 6"/>' +
-          '<circle cx="248" cy="70" r="9" fill="#fde047"/>' +
-          '<rect x="74" y="164" width="38" height="18" rx="6" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/><line x1="94" y1="168" x2="118" y2="148" stroke="#fed7aa" stroke-width="5" stroke-linecap="round"/>' +
-          '<rect x="368" y="164" width="38" height="18" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/><line x1="386" y1="168" x2="362" y2="148" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/>' +
-        '</svg>'
-      );
-    },
-    mastermind: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#100b1e"/>' +
-          '<rect x="86" y="34" width="308" height="202" rx="20" fill="#17122c" stroke="#a855f7" stroke-width="2.5"/>' +
-          '<g><circle cx="144" cy="86" r="18" fill="#f43f5e"/><circle cx="200" cy="86" r="18" fill="#38bdf8"/><circle cx="256" cy="86" r="18" fill="#facc15"/><circle cx="312" cy="86" r="18" fill="#34d399"/></g>' +
-          '<g><circle cx="356" cy="78" r="6" fill="#34d399"/><circle cx="372" cy="78" r="6" fill="#34d399"/><circle cx="356" cy="94" r="6" fill="#facc15"/><circle cx="372" cy="94" r="6" fill="#475569"/></g>' +
-          '<g><circle cx="144" cy="148" r="18" fill="#a855f7"/><circle cx="200" cy="148" r="18" fill="#38bdf8"/><circle cx="256" cy="148" r="18" fill="#f97316"/><circle cx="312" cy="148" r="18" fill="#34d399"/></g>' +
-          '<rect x="122" y="190" width="236" height="28" rx="10" fill="#0b0918" stroke="#64748b" stroke-width="1.5"/>' +
-          '<text x="240" y="210" text-anchor="middle" fill="#c084fc" font-size="16" font-weight="800" font-family="monospace">?   ?   ?   ?</text>' +
-        '</svg>'
-      );
-    },
-    race2048: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="480" height="270" fill="#0a0f22"/>' +
-          '<rect x="132" y="24" width="216" height="222" rx="18" fill="#111a33" stroke="#6366f1" stroke-width="2.5"/>' +
-          '<rect x="146" y="38" width="88" height="88" rx="12" fill="#312e81"/><text x="190" y="94" text-anchor="middle" fill="#c7d2fe" font-size="30" font-weight="800" font-family="monospace">512</text>' +
-          '<rect x="246" y="38" width="88" height="88" rx="12" fill="#0369a1"/><text x="290" y="94" text-anchor="middle" fill="#e0f2fe" font-size="26" font-weight="800" font-family="monospace">1024</text>' +
-          '<rect x="146" y="138" width="88" height="88" rx="12" fill="#ea580c"/><text x="190" y="194" text-anchor="middle" fill="#fff" font-size="30" font-weight="800" font-family="monospace">256</text>' +
-          '<rect x="246" y="138" width="88" height="88" rx="12" fill="#eab308" stroke="#fef08a" stroke-width="3"/><text x="290" y="194" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="900" font-family="monospace">2048</text>' +
-        '</svg>'
-      );
-    }
-  };
+  /* Cover artworks are modularized cleanly in js/art.js */
+  DuoArena.SVG_ART = DuoArena.SVG_ART || {};
 
   /* =========================================================================
      AUTO-UPDATE & CACHE-BUSTING MANAGER (Solves stale browser/CDN cache)
@@ -1733,7 +1236,7 @@
           url.searchParams.delete('_');
           url.searchParams.delete('v');
           var clean = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + url.hash;
-          window.history.replaceState(null, '', clean);
+          window.history.replaceState(window.history.state, '', clean);
         }
       } catch (e) {}
     },
@@ -1931,7 +1434,10 @@
   };
 
   /* =========================================================================
-     UNIFIED SINGLE-ROLL TURN INTRO & ONLINE SYNC HELPER (12 Turn-Based Games)
+     UNIFIED TURN INTRO & FAIR ALTERNATION + ON-DEMAND RE-ROLL (All Turn Games)
+     - Match 1: Suspenseful 50/50 Randomizer
+     - Rematch: Fair alternation (1 <-> 2) so neither side gets stuck going 2nd
+     - Clickable badge: Click anytime to re-roll 50/50 Random (synced Online!)
      ========================================================================= */
   DuoArena.createTurnIntro = function (opts) {
     var mode = opts.mode || 'ai';
@@ -1942,6 +1448,7 @@
     var pillEl = opts.pillEl || null;
     var pillPrefix = opts.pillPrefix || '🎲 Đi trước: ';
     var initialFirstTurn = Math.random() < 0.5 ? 1 : 2;
+    var currentStarter = initialFirstTurn;
     var hasRolled = false;
     var hostTimers = [];
     var guestTimers = [];
@@ -1951,8 +1458,19 @@
       arr.length = 0;
     }
 
-    function buildPayload() {
-      var payload = { type: prefix + '_init_turn', firstTurn: initialFirstTurn };
+    function updatePill(w) {
+      currentStarter = (w === 1 || w === 2) ? w : 1;
+      if (!pillEl) return;
+      pillEl.textContent = pillPrefix + (currentStarter === 1 ? p1Label : p2Label) + ' ↻';
+      pillEl.classList.remove('hidden');
+      pillEl.classList.add('rand-pill-btn');
+      pillEl.title = (mode === 'online' && !isHost)
+        ? 'Chủ phòng có thể bấm để quay lại ngẫu nhiên lượt đi đầu'
+        : 'Ván sau tự động luân phiên đổi lượt · Bấm vào đây để quay Random lại 50/50';
+    }
+
+    function buildPayload(typeName, forcedW) {
+      var payload = { type: typeName, firstTurn: forcedW };
       if (typeof opts.extraPayload === 'function') {
         var extra = opts.extraPayload();
         if (extra) {
@@ -1964,8 +1482,8 @@
       return payload;
     }
 
-    function triggerRoll(picked, msg) {
-      if (hasRolled) return;
+    function triggerRoll(picked, msg, isReroll) {
+      if (!isReroll && hasRolled) return;
       hasRolled = true;
       clearList(guestTimers);
       var wNorm = (picked === 1 || picked === 2) ? picked : initialFirstTurn;
@@ -1974,24 +1492,39 @@
         p2Label: p2Label,
         forcedWinner: wNorm,
         onDone: function (w) {
-          if (pillEl) {
-            pillEl.textContent = pillPrefix + (w === 1 ? p1Label : p2Label);
-            pillEl.classList.remove('hidden');
-          }
-          if (typeof opts.onDone === 'function') opts.onDone(w, msg || null);
+          updatePill(w);
+          if (typeof opts.onDone === 'function') opts.onDone(w, msg || null, !!isReroll);
         }
       });
+    }
+
+    function onPillClick() {
+      if (!hasRolled) return;
+      if (mode === 'online' && !isHost) {
+        DuoArena.toast('Chủ phòng là người quay lại lượt đi đầu.');
+        return;
+      }
+      var picked = Math.random() < 0.5 ? 1 : 2;
+      if (mode === 'online' && isHost) {
+        DuoArena.Net.send(buildPayload(prefix + '_reroll', picked));
+      }
+      triggerRoll(picked, null, true);
+    }
+
+    if (pillEl) {
+      pillEl.addEventListener('click', onPillClick);
     }
 
     return {
       start: function () {
         if (mode !== 'online') {
-          triggerRoll(initialFirstTurn, null);
+          triggerRoll(initialFirstTurn, null, false);
         } else if (isHost) {
-          DuoArena.Net.send(buildPayload());
-          hostTimers.push(setTimeout(function () { DuoArena.Net.send(buildPayload()); }, 260));
-          hostTimers.push(setTimeout(function () { DuoArena.Net.send(buildPayload()); }, 680));
-          triggerRoll(initialFirstTurn, null);
+          var p = buildPayload(prefix + '_init_turn', initialFirstTurn);
+          DuoArena.Net.send(p);
+          hostTimers.push(setTimeout(function () { DuoArena.Net.send(p); }, 260));
+          hostTimers.push(setTimeout(function () { DuoArena.Net.send(p); }, 680));
+          triggerRoll(initialFirstTurn, null, false);
         } else {
           var attempts = 0;
           function askSync() {
@@ -2003,15 +1536,30 @@
           askSync();
         }
       },
+      setStarter: function (w, notify) {
+        updatePill(w);
+        if (notify) {
+          DuoArena.toast('🔄 Ván mới luân phiên: ' + (currentStarter === 1 ? p1Label : p2Label) + ' đi trước!');
+        }
+        return currentStarter;
+      },
+      alternate: function (notify) {
+        return this.setStarter(currentStarter === 1 ? 2 : 1, notify);
+      },
+      getStarter: function () { return currentStarter; },
       handleMessage: function (msg) {
         if (!msg) return false;
         if (msg.type === prefix + '_sync_req' && isHost) {
-          DuoArena.Net.send(buildPayload());
+          DuoArena.Net.send(buildPayload(prefix + '_init_turn', initialFirstTurn));
           return true;
         }
         if (msg.type === prefix + '_init_turn') {
           if (typeof opts.validateInit === 'function' && !opts.validateInit(msg)) return true;
-          triggerRoll(msg.firstTurn, msg);
+          triggerRoll(msg.firstTurn, msg, false);
+          return true;
+        }
+        if (msg.type === prefix + '_reroll') {
+          triggerRoll(msg.firstTurn, msg, true);
           return true;
         }
         return false;
@@ -2019,6 +1567,7 @@
       destroy: function () {
         clearList(hostTimers);
         clearList(guestTimers);
+        if (pillEl) pillEl.removeEventListener('click', onPillClick);
       }
     };
   };
@@ -2066,7 +1615,13 @@
     jungle: 'js/progames.js',
     artillery: 'js/progames.js',
     mastermind: 'js/progames.js',
-    race2048: 'js/progames.js'
+    race2048: 'js/progames.js',
+    chess: 'js/mastergames.js',
+    tetris: 'js/mastergames.js',
+    carrom: 'js/mastergames.js',
+    blackjack: 'js/mastergames.js',
+    snakes: 'js/mastergames.js',
+    darts: 'js/mastergames.js'
   };
 
   (function () {

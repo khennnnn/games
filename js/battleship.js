@@ -373,13 +373,13 @@
 
       if (phase === 'place1') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ((mode === 'local' ? 'P1 · ' : '') + 'Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
+          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
           : 'Đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p1';
       } else if (phase === 'place2') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ('P2 · Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
-          : 'P2 đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
+          ? ('Người chơi 2 · Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
+          : 'Người chơi 2 đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p2';
       } else if (phase === 'wait_online') {
         statusEl.textContent = 'Đã sẵn sàng! Đang chờ đối thủ xếp tàu...';
@@ -617,9 +617,10 @@
       else { turn = 1; renderState(); }
     }
 
-    function restart(broadcast) {
+    function restart(broadcast, alternateTurn) {
       if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
       if (passTimer) { clearTimeout(passTimer); passTimer = null; }
+      if (alternateTurn && typeof turnIntro !== 'undefined') firstTurn = turnIntro.alternate(true);
       p1 = makeBoard(); p2 = makeBoard();
       phase = 'place1'; turn = firstTurn; placingIdx = 0; horiz = true; hoverCell = -1;
       onlineLocalReady = false; onlineRemoteReady = false; localLock = false; aiHits = []; aiQueue = [];
@@ -632,8 +633,8 @@
       mode: mode,
       isHost: isHost,
       prefix: 'bs',
-      p1Label: mode === 'online' ? 'Chủ phòng' : 'Người chơi 1',
-      p2Label: mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Người chơi 2'),
+      p1Label: DuoArena.Players.name(mode, 1),
+      p2Label: DuoArena.Players.name(mode, 2),
       pillEl: firstPill,
       pillPrefix: '🎲 Bắn trước: ',
       onDone: function (w) {
@@ -708,7 +709,7 @@
     };
     confirmBtn.onclick = function () { confirmBtn.blur(); finishPlacement(); };
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true, true); };
 
     // Online sync
     if (mode === 'online') {
@@ -730,8 +731,8 @@
         } else if (turnIntro.handleMessage(msg)) {
           return;
         } else if (msg.type === 'bs_restart') {
-          if (msg.firstTurn) firstTurn = msg.firstTurn;
-          restart(false);
+          if (msg.firstTurn) { firstTurn = msg.firstTurn; turnIntro.setStarter(firstTurn, false); }
+          restart(false, false);
         }
       });
     }
@@ -739,7 +740,7 @@
     renderState();
     turnIntro.start();
     return {
-      restart: function () { restart(true); },
+      restart: function () { restart(true, phase === 'over'); },
       destroy: function () {
         if (aiTimer) clearTimeout(aiTimer);
         if (passTimer) clearTimeout(passTimer);

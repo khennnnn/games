@@ -30,7 +30,7 @@
           '<div class="subbar-group">' +
             '<span class="pill-stat rand-pill hidden" id="cr-first-pill"></span>' +
             '<button type="button" class="btn-sm active" id="cr-rule">Luật chặn 2 đầu: BẬT</button>' +
-            '<span class="pill-stat">X: ' + (mode === 'online' ? 'Chủ phòng' : 'P1') + ' · O: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'X') + ' · ' + DuoArena.Players.name(mode, 2, 'O') + '</span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="cr-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -142,15 +142,11 @@
 
     function render() {
       rematchBtn.classList.toggle('hidden', !winner);
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        var t = winner === 1 ? (mode === 'ai' ? 'Bạn (X) đã chiến thắng!' : 'X chiến thắng!') : (mode === 'ai' ? 'AI (O) đã chiến thắng!' : 'O chiến thắng!');
-        statusEl.textContent = t; statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, myMark, winner === 1 ? 'X' : 'O');
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === myMark ? 'Lượt của bạn (' + (myMark === 1 ? 'X' : 'O') + ')' : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt X (P1)' : (mode === 'ai' ? 'AI (O) đang đi...' : 'Lượt O (P2)'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, myMark, turn === 1 ? 'X' : 'O');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
       var winSet = {};
@@ -186,8 +182,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'cr',
-      p1Label: mode === 'online' ? 'Chủ phòng (X)' : 'P1 (X)',
-      p2Label: mode === 'ai' ? 'AI (O)' : (mode === 'online' ? 'Khách (O)' : 'P2 (O)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'X'),
+      p2Label: DuoArena.Players.name(mode, 2, 'O'),
       pillEl: firstPill,
       extraPayload: function () { return { blockRule: blockRule }; },
       onDone: function (w, msg) {
@@ -204,7 +200,7 @@
       DuoArena.SFX.click();
       if (mode === 'online') DuoArena.Net.send({ type: 'cr_rule', blockRule: blockRule });
     };
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -216,6 +212,7 @@
         } else if (msg.type === 'cr_move') playCell(msg.idx, true);
         else if (msg.type === 'cr_restart') {
           if (typeof msg.blockRule === 'boolean') applyBlockRule(msg.blockRule);
+          if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); }
           restart(false, msg.startTurn);
         }
       });
@@ -259,8 +256,8 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="ot-status">Lượt Quân Đen</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat">Đen (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="ot-b">2</strong></span>' +
-            '<span class="pill-stat">Trắng (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="ot-w">2</strong></span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'Đen') + ': <strong id="ot-b">2</strong></span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 2, 'Trắng') + ': <strong id="ot-w">2</strong></span>' +
             '<span class="pill-stat rand-pill hidden" id="ot-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ot-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -398,15 +395,11 @@
       barW.style.width = ((cnt.w / tot) * 100).toFixed(1) + '%';
       rematchBtn.classList.toggle('hidden', !winner);
 
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ (' + cnt.b + ' - ' + cnt.w + ')!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        var wt = winner === 1 ? (mode === 'ai' ? 'Bạn (Đen) thắng!' : 'Quân Đen thắng!') : (mode === 'ai' ? 'AI (Trắng) thắng!' : 'Quân Trắng thắng!');
-        statusEl.textContent = wt + ' (' + cnt.b + ' - ' + cnt.w + ')'; statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, myNum, winner === 1 ? 'Đen' : 'Trắng', cnt.b + ' - ' + cnt.w);
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === myNum ? 'Lượt của bạn (' + (myNum === 1 ? 'Đen' : 'Trắng') + ')' : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt Quân Đen (P1)' : (mode === 'ai' ? 'AI (Trắng) đang đi...' : 'Lượt Quân Trắng (P2)'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, myNum, turn === 1 ? 'Đen' : 'Trắng');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -449,8 +442,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'ot',
-      p1Label: mode === 'online' ? 'Chủ phòng (Đen)' : 'P1 (Đen)',
-      p2Label: mode === 'ai' ? 'AI (Trắng)' : (mode === 'online' ? 'Khách (Trắng)' : 'P2 (Trắng)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Đen'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Trắng'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -459,14 +452,14 @@
       }
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'ot_move') playMove(msg.idx, true);
-        else if (msg.type === 'ot_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'ot_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -499,8 +492,8 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="ck-status">Lượt Quân Đỏ</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat">Đỏ (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="ck-p1">12</strong></span>' +
-            '<span class="pill-stat">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="ck-p2">12</strong></span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'Đỏ') + ': <strong id="ck-p1">12</strong></span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 2, 'Trắng') + ': <strong id="ck-p2">12</strong></span>' +
             '<span class="pill-stat rand-pill hidden" id="ck-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ck-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -724,15 +717,10 @@
       var mustJump = moves.length > 0 && moves[0].cap >= 0;
 
       if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Đỏ) chiến thắng!' : 'Quân Đỏ thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Quân Xanh thắng!');
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Trắng');
         statusEl.className = 'status-banner win';
       } else {
-        var base = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn (' + (mySide === 1 ? 'Đỏ' : 'Xanh') + ')' : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt Quân Đỏ (P1)' : (mode === 'ai' ? 'AI (Xanh) đang suy nghĩ...' : 'Lượt Quân Xanh (P2)'));
-        statusEl.textContent = base + (mustJump && canInteract() ? ' · Bắt buộc ăn quân!' : '');
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Đỏ' : 'Trắng', mustJump && canInteract() ? 'Bắt buộc ăn quân!' : '');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -778,8 +766,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'ck',
-      p1Label: mode === 'online' ? 'Chủ phòng (Đỏ)' : 'P1 (Đỏ)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Trắng'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -788,14 +776,14 @@
       }
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'ck_move') executeMove(msg.mv, true);
-        else if (msg.type === 'ck_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'ck_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -850,8 +838,8 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="oq-status">Lượt Người chơi 1 (Hàng dưới)</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + (mode === 'online' ? 'Chủ (Dưới)' : 'P1 (Dưới)') + ': <strong id="oq-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI (Trên)' : (mode === 'online' ? 'Khách (Trên)' : 'P2 (Trên)')) + ': <strong id="oq-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Dưới') + ': <strong id="oq-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Trên') + ': <strong id="oq-s2">0</strong></span>' +
             '<span class="pill-stat rand-pill hidden" id="oq-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="oq-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -933,7 +921,7 @@
       if (total > 0) return;
       if (side === 1) score1 -= 5; else score2 -= 5;
       r.forEach(function (idx) { pits[idx].dan = 1; });
-      DuoArena.toast((side === 1 ? 'P1' : (mode === 'ai' ? 'AI' : 'P2')) + ' hết quân — tự động rải 5 quân từ kho!');
+      DuoArena.toast(DuoArena.Players.name(mode, side) + ' hết quân — tự động rải 5 quân từ kho!');
     }
 
     function finishGame() {
@@ -1046,19 +1034,13 @@
       s1El.textContent = String(score1); s2El.textContent = String(score2);
       rematchBtn.classList.toggle('hidden', !winner);
 
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa điểm (' + score1 + ' - ' + score2 + ')!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        var wt = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Hàng dưới) thắng!' : 'Người chơi 1 thắng!')
-          : (mode === 'ai' ? 'AI (Hàng trên) thắng!' : 'Người chơi 2 thắng!');
-        statusEl.textContent = wt + ' (' + score1 + ' - ' + score2 + ')'; statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Dưới' : 'Trên', score1 + ' - ' + score2);
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else if (animating) {
         statusEl.textContent = 'Đang rải quân...'; statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Chọn 1 ô dân và hướng rải' : 'Đang chờ đối thủ rải quân...')
-          : (turn === 1 ? 'Lượt P1 (Hàng dưới) — Chọn ô để rải' : (mode === 'ai' ? 'AI đang tính nước rải...' : 'Lượt P2 (Hàng trên) — Chọn ô để rải'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Dưới' : 'Trên', 'Chọn ô để rải');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -1136,8 +1118,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'oq',
-      p1Label: mode === 'online' ? 'Chủ phòng (Dưới)' : 'P1 (Dưới)',
-      p2Label: mode === 'ai' ? 'AI (Trên)' : (mode === 'online' ? 'Khách (Trên)' : 'P2 (Trên)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Dưới'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Trên'),
       pillEl: firstPill,
       onDone: function (w) {
         var savedQueue = pendingNetMoves.slice();
@@ -1152,14 +1134,14 @@
       }
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'oq_move') animateMove(msg.pit, msg.dir, true);
-        else if (msg.type === 'oq_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'oq_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 

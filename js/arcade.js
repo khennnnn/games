@@ -33,8 +33,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(251,113,133,0.5)">Đỏ (P1): <strong id="hk-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="hk-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(251,113,133,0.5)">' + DuoArena.Players.name(mode, 1, 'Đỏ') + ': <strong id="hk-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="hk-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
@@ -108,9 +108,7 @@
     function showWin(who) {
       winner = who;
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'online' ? (isHost ? 'Bạn đã chiến thắng!' : 'Chủ phòng (Đỏ) thắng!') : (mode === 'ai' ? 'Bạn đã thắng AI!' : 'Người chơi 1 (Đỏ) thắng!'))
-        : (mode === 'online' ? (isGuest ? 'Bạn đã chiến thắng!' : 'Khách (Xanh) thắng!') : (mode === 'ai' ? 'AI đã chiến thắng!' : 'Người chơi 2 (Xanh) thắng!'));
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Đỏ' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="hk-rematch">Đấu lại ngay</button></div></div>';
@@ -471,14 +469,14 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Tăng Cam (P1): <strong id="tk-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'Tăng AI' : 'Tăng Xanh (P2)') + ': <strong id="tk-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="tk-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="tk-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
               (mode === 'local'
-                ? 'P1: WASD + Space · P2: Mũi tên + Enter'
+                ? 'Người chơi 1: WASD + Space · Người chơi 2: Mũi tên + Enter'
                 : 'Di chuyển: WASD / Mũi tên · Bắn: Space / Enter') +
             '</span>' +
             '<button type="button" class="btn-sm" id="tk-map-btn">Bản đồ: 1/3</button>' +
@@ -586,9 +584,7 @@
     function showWin(who) {
       winner = who;
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'ai' ? 'Bạn (Tăng Cam) chiến thắng!' : 'Tăng Cam (P1) chiến thắng!')
-        : (mode === 'ai' ? 'Tăng AI chiến thắng!' : 'Tăng Xanh (P2) chiến thắng!');
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Cam' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="tk-rematch">Đấu lại ngay</button></div></div>';
@@ -791,17 +787,22 @@
     }
 
     function render(now) {
-      ctx.fillStyle = '#080e1c'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)'; ctx.lineWidth = 1;
+      // Warm Desert Toy-Tank Battlefield
+      var sandBg = ctx.createLinearGradient(0, 0, W, H);
+      sandBg.addColorStop(0, '#f3e5cb'); sandBg.addColorStop(1, '#dfc297');
+      ctx.fillStyle = sandBg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(139, 90, 43, 0.11)'; ctx.lineWidth = 1;
       for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
       for (var gy = 40; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
 
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, W - 12, H - 12);
+      ctx.strokeStyle = '#784421'; ctx.lineWidth = 12; ctx.strokeRect(6, 6, W - 12, H - 12);
 
       MAPS[mapIdx].walls.forEach(function (w) {
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+        ctx.fillStyle = 'rgba(92, 55, 24, 0.18)';
+        ctx.beginPath(); ctx.roundRect(w[0] + 4, w[1] + 5, w[2], w[3], 8); ctx.fill();
+        ctx.fillStyle = '#9a6842'; ctx.strokeStyle = '#694122'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(w[0], w[1], w[2], w[3], 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.12)'; ctx.fillRect(w[0] + 5, w[1] + 5, w[2] - 10, 5);
+        ctx.fillStyle = 'rgba(255, 248, 220, 0.28)'; ctx.fillRect(w[0] + 5, w[1] + 4, w[2] - 10, 5);
       });
 
       rings.forEach(function (rg) {
@@ -823,9 +824,9 @@
       });
 
       bullets.forEach(function (b) {
-        var col = b.owner === 1 ? '#fb923c' : '#38bdf8';
-        ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
+        var col = b.owner === 1 ? '#ea580c' : '#1d4ed8';
+        ctx.save(); ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
       });
 
@@ -926,14 +927,14 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="tr-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="tr-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="tr-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="tr-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
               (mode === 'local'
-                ? 'P1: WASD + Space (Turbo) · P2: Mũi tên + Enter'
+                ? 'Người chơi 1: WASD + Space (Turbo) · Người chơi 2: Mũi tên + Enter'
                 : 'Lái: WASD / Mũi tên · Tăng tốc: Space / Enter') +
             '</span>' +
           '</div>' +
@@ -1008,9 +1009,7 @@
     function showWin(who) {
       winner = who; roundState = 'over';
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'ai' ? 'Bạn (Cam) đã chiến thắng!' : 'Người chơi 1 (Cam) thắng!')
-        : (mode === 'ai' ? 'AI (Xanh) đã chiến thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Cam' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="tr-rematch">Đấu lại ngay</button></div></div>';
@@ -1162,12 +1161,12 @@
     }
 
     function render() {
-      ctx.fillStyle = '#070614'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)'; ctx.lineWidth = 1;
+      ctx.fillStyle = '#172030'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)'; ctx.lineWidth = 1;
       for (var gx = 30; gx < W; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
       for (var gy = 30; gy < H; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
 
-      ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
 
       drawTrail(p1.trail, '#f97316', '#fb923c', p1.alive);
       drawTrail(p2.trail, '#38bdf8', '#7dd3fc', p2.alive);
@@ -1294,13 +1293,13 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="vl-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="vl-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="vl-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="vl-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
-              (mode === 'local' ? 'P1: A D + W nhảy · P2: ← → + ↑ nhảy' : 'Di chuyển: A D / ← → · Nhảy đập bóng: W / ↑ / Space') +
+              (mode === 'local' ? 'Người chơi 1: A D + W nhảy · Người chơi 2: ← → + ↑ nhảy' : 'Di chuyển: A D / ← → · Nhảy đập bóng: W / ↑ / Space') +
             '</span>' +
           '</div>' +
         '</div>' +
@@ -1376,9 +1375,7 @@
     function showWin(who) {
       winner = who;
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'ai' ? 'Bạn (Cam) đã thắng AI!' : 'Người chơi 1 (Cam) thắng!')
-        : (mode === 'ai' ? 'AI (Xanh) đã thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Cam' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="vl-rematch">Đấu lại ngay</button></div></div>';

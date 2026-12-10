@@ -20,10 +20,10 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="c4-status">Lượt Cam (P1)</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="c4-status">Cờ Bốn Hàng</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam: ' + (mode === 'online' ? 'Chủ' : 'P1') + '</span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(239,68,68,0.5)">' + DuoArena.Players.name(mode, 1, 'Đỏ') + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(234,179,8,0.5)">' + DuoArena.Players.name(mode, 2, 'Vàng') + '</span>' +
             '<span class="pill-stat rand-pill hidden" id="c4-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="c4-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -162,17 +162,11 @@
 
     function render() {
       rematchBtn.classList.toggle('hidden', !winner);
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) chiến thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) chiến thắng!');
-        statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Vàng');
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Chọn cột thả đĩa!' : 'Đang chờ đối thủ thả đĩa...')
-          : (turn === 1 ? 'Lượt Cam (P1) — Chọn cột' : (mode === 'ai' ? 'AI (Xanh) đang tính...' : 'Lượt Xanh (P2) — Chọn cột'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Đỏ' : 'Vàng', 'Chọn cột thả đĩa');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -209,8 +203,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'c4',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Đỏ'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Vàng'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -234,14 +228,14 @@
       playCol(Number(b.dataset.col), false);
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'c4_move') playCol(msg.col, true);
-        else if (msg.type === 'c4_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'c4_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -283,10 +277,10 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="cg-status">Lượt Cam (P1)</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="cg-status">Cờ Gánh Việt Nam</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="cg-c1">8</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="cg-c2">8</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="cg-c1">8</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="cg-c2">8</strong></span>' +
             '<span class="pill-stat rand-pill hidden" id="cg-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="cg-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -434,14 +428,10 @@
       rematchBtn.classList.toggle('hidden', !winner);
 
       if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) chiến thắng!' : 'Cam (P1) chiến thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Xanh (P2) chiến thắng!');
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Cam' : 'Xanh');
         statusEl.className = 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Chọn quân để đi' : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt Cam (P1) — Chọn quân để đi' : (mode === 'ai' ? 'AI (Xanh) đang suy nghĩ...' : 'Lượt Xanh (P2) — Chọn quân để đi'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Cam' : 'Xanh', 'Chọn quân để đi');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -527,8 +517,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'cg',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -537,14 +527,14 @@
       }
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'cg_move') executeMove(msg.from, msg.to, true);
-        else if (msg.type === 'cg_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'cg_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -576,13 +566,13 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="sm-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="sm-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="sm-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="sm-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
-              (mode === 'local' ? 'P1: WASD + Space (Húc) · P2: Mũi tên + Enter' : 'Di chuyển: WASD / Mũi tên · Húc Dash: Space / Enter') +
+              (mode === 'local' ? 'Người chơi 1: WASD + Space (Húc) · Người chơi 2: Mũi tên + Enter' : 'Di chuyển: WASD / Mũi tên · Húc Dash: Space / Enter') +
             '</span>' +
           '</div>' +
         '</div>' +
@@ -646,9 +636,7 @@
     function showWin(who) {
       winner = who;
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'ai' ? 'Bạn (Cam) vô địch võ đài!' : 'Sumo Cam (P1) chiến thắng!')
-        : (mode === 'ai' ? 'AI (Xanh) vô địch võ đài!' : 'Sumo Xanh (P2) chiến thắng!');
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Cam' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="sm-rematch">Đấu lại ngay</button></div></div>';
@@ -927,8 +915,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (P1): <strong id="pg-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ': <strong id="pg-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(239,68,68,0.5)">' + DuoArena.Players.name(mode, 1, 'Đỏ') + ': <strong id="pg-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(20,184,166,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="pg-s2">0</strong></span>' +
             '<span class="pill-stat">Chạm <strong>' + WIN_SCORE + '</strong> thắng</span>' +
           '</div>' +
           '<div class="subbar-group">' +
@@ -998,9 +986,7 @@
     function showWin(who) {
       winner = who;
       DuoArena.SFX.win();
-      var title = who === 1
-        ? (mode === 'ai' ? 'Bạn (Cam) thắng AI!' : 'Người chơi 1 (Cam) thắng!')
-        : (mode === 'ai' ? 'AI (Xanh) chiến thắng!' : 'Người chơi 2 (Xanh) thắng!');
+      var title = DuoArena.Players.win(mode, who, isGuest ? 2 : 1, who === 1 ? 'Đỏ' : 'Xanh');
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + title + '</h3><p>Tỷ số chung cuộc: <strong>' + s1 + ' — ' + s2 + '</strong></p>' +
         '<div class="overlay-actions"><button type="button" class="btn-primary" id="pg-rematch">Đấu lại ngay</button></div></div>';
@@ -1250,10 +1236,10 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="mn-status">Lượt Cam (P1) — Tìm mìn để ghi điểm!</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="mn-status">Dò Mìn Song Đấu</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="mn-s1">0</strong>/' + WIN_TARGET + '</span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">Xanh (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '): <strong id="mn-s2">0</strong>/' + WIN_TARGET + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam') + ': <strong id="mn-s1">0</strong>/' + WIN_TARGET + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh') + ': <strong id="mn-s2">0</strong>/' + WIN_TARGET + '</span>' +
             '<span class="pill-stat rand-pill hidden" id="mn-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="mn-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -1395,14 +1381,10 @@
       rematchBtn.classList.toggle('hidden', !winner);
 
       if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) thắng săn mìn!' : 'Cam (P1) chiến thắng!')
-          : (mode === 'ai' ? 'AI (Xanh) thắng săn mìn!' : 'Xanh (P2) chiến thắng!');
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Cam' : 'Xanh');
         statusEl.className = 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn — Mở ô tìm mìn (trúng mìn đi tiếp)!' : 'Đang chờ đối thủ mở ô...')
-          : (turn === 1 ? 'Lượt Cam (P1) — Trúng mìn +1 & đi tiếp!' : (mode === 'ai' ? 'AI (Xanh) đang suy luận...' : 'Lượt Xanh (P2) — Trúng mìn +1 & đi tiếp!'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Cam' : 'Xanh', 'Trúng mìn +1 & đi tiếp');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -1438,8 +1420,8 @@
       mode: mode,
       isHost: isHost,
       prefix: 'mn',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
       pillEl: firstPill,
       extraPayload: function () { return { mines: initialMines }; },
       validateInit: function (msg) { return Array.isArray(msg.mines); },
@@ -1460,15 +1442,15 @@
       setupField(makeMineIndices(), firstTurn, broadcast);
     }
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); if (mode !== 'online' || isHost) firstTurn = turnIntro.alternate(true); restart(true); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
-        if (msg.type === 'mn_init' && Array.isArray(msg.mines)) setupField(msg.mines, msg.startTurn, false);
+        if (msg.type === 'mn_init' && Array.isArray(msg.mines)) { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } setupField(msg.mines, msg.startTurn, false); }
         else if (msg.type === 'mn_open') revealCell(msg.idx, true);
-        else if (msg.type === 'mn_req_restart' && isHost) setupField(makeMineIndices(), firstTurn, true);
+        else if (msg.type === 'mn_req_restart' && isHost) { firstTurn = turnIntro.alternate(true); setupField(makeMineIndices(), firstTurn, true); }
       });
     }
 
@@ -1505,8 +1487,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="rx-s1">0</strong>/' + WIN_SCORE + '</span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Xanh (P2)')) + ': <strong id="rx-s2">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1) + ': <strong id="rx-s1">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2) + ': <strong id="rx-s2">0</strong>/' + WIN_SCORE + '</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner" id="rx-status">Đợi đèn XANH rồi bấm nhanh nhất!</span>' +
@@ -1598,11 +1580,11 @@
       if (s1 >= WIN_SCORE || s2 >= WIN_SCORE) {
         winner = s1 >= WIN_SCORE ? 1 : 2;
         DuoArena.SFX.win();
-        setVisualState('over', (winner === 1 ? 'Cam (P1)' : (mode === 'ai' ? 'AI' : 'Xanh (P2)')) + ' vô địch!');
+        setVisualState('over', DuoArena.Players.name(mode, winner) + ' chiến thắng!');
         statusEl.textContent = 'Kết thúc: ' + s1 + ' — ' + s2;
         statusEl.className = 'status-banner win';
       } else {
-        setVisualState('result', (roundWinner === 1 ? 'Cam' : (mode === 'ai' ? 'AI' : 'Xanh')) + ' thắng hiệp này!');
+        setVisualState('result', DuoArena.Players.name(mode, roundWinner) + ' thắng hiệp này!');
         statusEl.textContent = foulSide ? ('Người chơi ' + foulSide + ' bấm sớm bị xử thua hiệp!') : 'Quá nhanh! Chuẩn bị hiệp sau.';
         statusEl.className = 'status-banner ' + (roundWinner === 1 ? 'p1' : 'p2');
       }
@@ -1732,8 +1714,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="tg-s1">0</strong>/' + WIN_SCORE + '</span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Xanh (P2)')) + ': <strong id="tg-s2">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1) + ': <strong id="tg-s1">0</strong>/' + WIN_SCORE + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2) + ': <strong id="tg-s2">0</strong>/' + WIN_SCORE + '</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             (mode === 'ai'
@@ -1756,12 +1738,12 @@
           '</div>' +
           '<div class="tug-pads">' +
             '<button type="button" class="tug-pad p1" id="tg-pad1">' +
-              '<strong>🔥 KÉO TRÁI (' + (mode === 'online' ? (isHost ? 'BẠN' : 'CHỦ') : 'P1') + ')</strong>' +
+              '<strong>🔥 KÉO TRÁI (' + DuoArena.Players.name(mode, 1) + ')</strong>' +
               '<span>Chạm liên tục hoặc phím A / Space</span>' +
               '<div class="tug-charge"><div class="tug-charge-fill" id="tg-ch1"></div></div>' +
             '</button>' +
             '<button type="button" class="tug-pad p2" id="tg-pad2">' +
-              '<strong>❄️ KÉO PHẢI (' + (mode === 'ai' ? 'AI' : (mode === 'online' ? (isGuest ? 'BẠN' : 'KHÁCH') : 'P2')) + ')</strong>' +
+              '<strong>❄️ KÉO PHẢI (' + DuoArena.Players.name(mode, 2) + ')</strong>' +
               '<span>' + (mode === 'ai' ? 'Đối thủ AI tự động kéo' : 'Chạm liên tục hoặc phím L / Enter') + '</span>' +
               '<div class="tug-charge"><div class="tug-charge-fill" id="tg-ch2"></div></div>' +
             '</button>' +
@@ -1845,12 +1827,12 @@
       if (rope <= -100) {
         scoredNow = true;
         s1++; s1El.textContent = String(s1); DuoArena.SFX.goal();
-        if (s1 >= WIN_SCORE) { winner = 1; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('🔥 Cam (P1) vô địch Kéo Co!'); }
+        if (s1 >= WIN_SCORE) { winner = 1; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast(DuoArena.Players.win(mode, 1, isGuest ? 2 : 1)); }
         else { DuoArena.toast('🔥 Cam thắng hiệp này!'); resetRound(); }
       } else if (rope >= 100) {
         scoredNow = true;
         s2++; s2El.textContent = String(s2); DuoArena.SFX.goal();
-        if (s2 >= WIN_SCORE) { winner = 2; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh (P2)') + ' vô địch Kéo Co!'); }
+        if (s2 >= WIN_SCORE) { winner = 2; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast(DuoArena.Players.win(mode, 2, isGuest ? 2 : 1)); }
         else { DuoArena.toast('❄️ ' + (mode === 'ai' ? 'AI' : 'Xanh') + ' thắng hiệp này!'); resetRound(); }
       }
 
@@ -1953,9 +1935,9 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="ut-status">Lượt X (P1) — Chọn ô bất kỳ</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="ut-status">Caro Siêu Cấp</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat">X: ' + (mode === 'online' ? 'Chủ' : 'P1') + ' · O: ' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'P2')) + '</span>' +
+            '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'X') + ' · ' + DuoArena.Players.name(mode, 2, 'O') + '</span>' +
             '<span class="pill-stat rand-pill hidden" id="ut-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="ut-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -2076,18 +2058,12 @@
 
     function render() {
       rematchBtn.classList.toggle('hidden', !winner);
-      if (winner === 3) {
-        statusEl.textContent = 'Hòa cờ!'; statusEl.className = 'status-banner';
-      } else if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (X) đã vô địch Caro Siêu Cấp!' : 'X (P1) chiến thắng!')
-          : (mode === 'ai' ? 'AI (O) chiến thắng!' : 'O (P2) chiến thắng!');
-        statusEl.className = 'status-banner win';
+      if (winner) {
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'X' : 'O');
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
         var hint = activeSub === -1 ? 'Chọn ô ở bàn bất kỳ' : 'Đánh vào bàn sáng viền';
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn (' + (mySide === 1 ? 'X' : 'O') + ') · ' + hint : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt X (P1) · ' + hint : (mode === 'ai' ? 'AI (O) đang suy nghĩ...' : 'Lượt O (P2) · ' + hint));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'X' : 'O', hint);
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -2135,8 +2111,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'ut',
-      p1Label: mode === 'online' ? 'Chủ phòng (X)' : 'P1 (X)',
-      p2Label: mode === 'ai' ? 'AI (O)' : (mode === 'online' ? 'Khách (O)' : 'P2 (O)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'X'),
+      p2Label: DuoArena.Players.name(mode, 2, 'O'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -2152,14 +2128,14 @@
       playMove(Number(b.dataset.s), Number(b.dataset.c), false);
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'ut_move') playMove(msg.s, msg.c, true);
-        else if (msg.type === 'ut_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'ut_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -2192,8 +2168,8 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="hx-status">Lượt Cam (Trái ↔ Phải)</span></div>' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam: Trái ↔ Phải</span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : 'Xanh') + ': Trên ↕ Dưới</span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1, 'Cam ↔') + '</span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2, 'Xanh ↕') + '</span>' +
             '<span class="pill-stat rand-pill hidden" id="hx-first-pill"></span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="hx-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -2342,14 +2318,10 @@
     function render() {
       rematchBtn.classList.toggle('hidden', !winner);
       if (winner) {
-        statusEl.textContent = winner === 1
-          ? (mode === 'ai' ? 'Bạn (Cam) nối thông Trái–Phải & chiến thắng!' : 'Cam (P1) nối thông Trái–Phải!')
-          : (mode === 'ai' ? 'AI (Xanh) nối thông Trên–Dưới!' : 'Xanh (P2) nối thông Trên–Dưới!');
+        statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Cam ↔' : 'Xanh ↕');
         statusEl.className = 'status-banner win';
       } else {
-        statusEl.textContent = mode === 'online'
-          ? (turn === mySide ? 'Lượt của bạn (' + (mySide === 1 ? 'Cam: Trái↔Phải' : 'Xanh: Trên↕Dưới') + ')' : 'Đang chờ đối thủ...')
-          : (turn === 1 ? 'Lượt Cam (P1) · Nối bờ Trái ↔ Phải' : (mode === 'ai' ? 'AI (Xanh) đang suy nghĩ...' : 'Lượt Xanh (P2) · Nối bờ Trên ↕ Dưới'));
+        statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Cam ↔' : 'Xanh ↕', turn === 1 ? 'Nối bờ Trái ↔ Phải' : 'Nối bờ Trên ↕ Dưới');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
 
@@ -2415,8 +2387,8 @@
       mode: mode,
       isHost: netRole === 'host',
       prefix: 'hx',
-      p1Label: mode === 'online' ? 'Chủ phòng (Cam)' : 'P1 (Cam)',
-      p2Label: mode === 'ai' ? 'AI (Xanh)' : (mode === 'online' ? 'Khách (Xanh)' : 'P2 (Xanh)'),
+      p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
+      p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
       pillEl: firstPill,
       onDone: function (w) {
         firstTurn = w;
@@ -2425,14 +2397,14 @@
       }
     });
 
-    rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'hx_move') playTile(msg.idx, true);
-        else if (msg.type === 'hx_restart') restart(false, msg.startTurn);
+        else if (msg.type === 'hx_restart') { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } restart(false, msg.startTurn); }
       });
     }
 
@@ -2480,8 +2452,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">Cam (' + (mode === 'online' ? 'Chủ' : 'P1') + '): <strong id="wh-s1">0</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + (mode === 'ai' ? 'AI' : (mode === 'online' ? 'Khách' : 'Xanh (P2)')) + ': <strong id="wh-s2">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.5)">' + DuoArena.Players.name(mode, 1) + ': <strong id="wh-s1">0</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.5)">' + DuoArena.Players.name(mode, 2) + ': <strong id="wh-s2">0</strong></span>' +
             '<span class="pill-stat">⏱ <strong id="wh-time">' + DURATION + 's</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
@@ -2566,11 +2538,8 @@
       startBtn.textContent = 'Đấu lại 35s ▶';
       if (mode === 'online' && isGuest) startBtn.classList.add('hidden');
       DuoArena.SFX.win();
-      var msg = s1 > s2
-        ? (mode === 'ai' ? '⚡ Bạn thắng AI (' + s1 + ' - ' + s2 + ')!' : '🔥 Cam (P1) chiến thắng (' + s1 + ' - ' + s2 + ')!')
-        : (s2 > s1
-            ? (mode === 'ai' ? '🤖 AI thắng (' + s2 + ' - ' + s1 + ')!' : '❄️ Xanh (P2) chiến thắng (' + s2 + ' - ' + s1 + ')!')
-            : '🤝 Hòa điểm (' + s1 + ' - ' + s2 + ')!');
+      var wWh = s1 > s2 ? 1 : (s2 > s1 ? 2 : 3);
+      var msg = DuoArena.Players.win(mode, wWh, isGuest ? 2 : 1, null, s1 + ' - ' + s2);
       DuoArena.toast(msg);
     }
 
