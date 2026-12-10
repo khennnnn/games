@@ -57,7 +57,17 @@
     mancala: '<svg viewBox="0 0 18 18" fill="none"><rect x="1.8" y="4.5" width="14.4" height="9" rx="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="9" cy="7.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="10.5" r="1.1" fill="currentColor"/></svg>',
     mathduel: '<svg viewBox="0 0 18 18" fill="none"><path d="M4 6h4M6 4v4M10.5 6h3.5M4.5 13.5l3-3m0 3l-3-3M10.5 11.2h3.5M10.5 13.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     colorrush: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6.2" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="6.2" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/></svg>',
-    rps: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 4-2.1 6.5H5.6L3.5 6.5 9 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.8" fill="currentColor"/></svg>'
+    rps: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 4-2.1 6.5H5.6L3.5 6.5 9 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.8" fill="currentColor"/></svg>',
+    ludo: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg>',
+    uno: '<svg viewBox="0 0 18 18" fill="none"><rect x="3.5" y="2.2" width="11" height="13.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/><ellipse cx="9" cy="9" rx="3.4" ry="4.8" transform="rotate(24 9 9)" stroke="currentColor" stroke-width="1.4"/></svg>',
+    greedy: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="6.2" cy="6.2" r="1.2" fill="currentColor"/><circle cx="11.8" cy="6.2" r="1.2" fill="currentColor"/><circle cx="6.2" cy="11.8" r="1.2" fill="currentColor"/><circle cx="11.8" cy="11.8" r="1.2" fill="currentColor"/></svg>',
+    chain: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><path d="M9 2.5v2.2M9 13.3v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    hotbomb: '<svg viewBox="0 0 18 18" fill="none"><circle cx="8.5" cy="10.5" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11.6 6.5l1.8-1.8M13.5 3.2l1.3-.4M14.8 5.2l1 .8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    quoridor: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 2.5v6M11.5 9.5v6M2.5 9.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    jungle: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="10" r="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="7.6" cy="9.5" r="0.9" fill="currentColor"/><circle cx="10.4" cy="9.5" r="0.9" fill="currentColor"/></svg>',
+    artillery: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 14.5h13M4.5 14.5a3 3 0 0 1 6 0M8.5 11.8l4.5-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.5" cy="5.5" r="1.5" fill="currentColor"/></svg>',
+    mastermind: '<svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="9" r="2" fill="currentColor"/><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="9" r="2" fill="currentColor"/><path d="M3.5 14h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    race2048: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.5v13M2.5 9h13" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="5.8" r="1.2" fill="currentColor"/><circle cx="12.2" cy="12.2" r="1.5" fill="currentColor"/></svg>'
   };
 
   DuoArena.MODES = {
@@ -66,7 +76,7 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 30 diverse games across Action, Strategy, Puzzle & Reflex.
+  /* 40 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
@@ -398,8 +408,197 @@
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
       desc: 'Búa – Bao – Kéo – Thằn Lằn – Sấm Sét (hoặc chuyển nhanh về 3 món cổ điển): chọn kín đồng thời trên 2 máy cực công bằng.'
+    },
+    {
+      id: 'ludo',
+      title: 'Cờ Cá Ngựa Neon',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#f59e0b',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Hỗ trợ 2–4 người chơi (hoặc đấu 1–3 AI): tung xúc xắc ra chuồng, đá ngựa đối thủ và đua về đích cực vui.'
+    },
+    {
+      id: 'uno',
+      title: 'Bài UNO Neon',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#f43f5e',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đánh bài đổi màu 2–4 người đủ lá +2, +4, Cấm lượt, Đổi chiều, có màn che kín bài khi chơi chung 1 máy.'
+    },
+    {
+      id: 'chain',
+      title: 'Phản Ứng Dây Chuyền',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#ec4899',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Tích năng lượng đến ngưỡng để kích nổ dây chuyền quét sạch ô địch — hỗ trợ 2, 3 hoặc 4 người cực cuốn!'
+    },
+    {
+      id: 'greedy',
+      title: 'Xí Ngầu Tham Lam',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#eab308',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Tâm lý chiến 2–4 người chạm 100 điểm: tung tiếp ăn đôi x2 hay chốt điểm an toàn trước khi dính số 1 mất trắng?'
+    },
+    {
+      id: 'hotbomb',
+      title: 'Chuyền Bom Hẹn Giờ',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#fb923c',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Quả bom đếm ngược chuyền tay 2–4 người! Giải nhanh thử thách mini để đẩy bom đi trước khi phát nổ.'
+    },
+    {
+      id: 'quoridor',
+      title: 'Cờ Chặn Tường',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#38bdf8',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Quoridor 9×9 hack não: chọn bước đi hoặc đặt 10 bức tường neon chặn đường đối thủ sang bờ bên kia.'
+    },
+    {
+      id: 'jungle',
+      title: 'Cờ Thú (Đấu Thú)',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#34d399',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đấu Thú 7×9 chuẩn luật tuổi thơ: Chuột ăn ngược Voi, Chuột bơi sông, Hổ & Sư tử nhảy sông, bẫy quanh hang.'
+    },
+    {
+      id: 'artillery',
+      title: 'Bắn Pháo Tọa Độ',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#f97316',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Căn góc bắn, kéo lực, tính hướng gió đổi mỗi lượt trên địa hình núi phá hủy được kèm đạn chùm x3!'
+    },
+    {
+      id: 'mastermind',
+      title: 'Đoán Mã Bí Mật',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
+      accent: '#a855f7',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Suy luận logic Mastermind: giải mã chuỗi 4 màu ẩn qua gợi ý đúng vị trí / sai vị trí — so tài cùng AI hoặc bạn bè.'
+    },
+    {
+      id: 'race2048',
+      title: 'Đấu Trường 2048',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
+      accent: '#6366f1',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đua ghép ô 2048 trực tiếp trong 90 giây: vuốt chạm hoặc phím WASD vs Mũi tên, ai đạt điểm cao hơn thắng!'
     }
   ];
+
+
+  /* =========================================================================
+     8 BESPOKE GAME WORLDS & 4 HUB THEMES (v13 Visual Overhaul)
+     ========================================================================= */
+  DuoArena.WORLDS = {
+    wood:    { id: 'wood',    label: 'Gỗ Cổ Điển',    icon: '🪵' },
+    felt:    { id: 'felt',    label: 'Sòng Bài & Nỉ',  icon: '🃏' },
+    paper:   { id: 'paper',   label: 'Sổ Tay Kẻ Ô',   icon: '📓' },
+    naval:   { id: 'naval',   label: 'Tác Chiến',     icon: '⚓' },
+    stadium: { id: 'stadium', label: 'Sân Vận Động',  icon: '🏟️' },
+    jungle:  { id: 'jungle',  label: 'Rừng & Đền Cổ', icon: '🌿' },
+    cyber:   { id: 'cyber',   label: 'Thùng Arcade',  icon: '🕹️' },
+    pop:     { id: 'pop',     label: 'Gameshow Pop',  icon: '✨' }
+  };
+
+  DuoArena.GAME_WORLD_MAP = {
+    caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
+    othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
+    dots: 'paper', mastermind: 'paper', race2048: 'paper',
+    battleship: 'naval', mines: 'naval', artillery: 'naval',
+    hockey: 'stadium', pong: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
+    jungle: 'jungle', firewater: 'jungle',
+    tank: 'cyber', tron: 'cyber', snake: 'cyber', flappy: 'cyber', tug: 'cyber', reaction: 'cyber', whack: 'cyber', chain: 'cyber',
+    connect4: 'pop', uttt: 'pop', hex: 'pop', mathduel: 'pop', colorrush: 'pop', rps: 'pop', hotbomb: 'pop'
+  };
+
+  DuoArena.HUB_THEMES = [
+    { id: 'midnight', name: 'Midnight Glass', icon: '🌙' },
+    { id: 'daylight', name: 'Daylight Paper', icon: '☀️' },
+    { id: 'arcade',   name: 'Retro Synth',    icon: '🕹️' },
+    { id: 'matcha',   name: 'Matcha Warm',    icon: '🍵' }
+  ];
+
+  DuoArena.Store = {
+    getTheme: function () {
+      try {
+        var t = localStorage.getItem('duoarena_hub_theme');
+        if (DuoArena.HUB_THEMES.some(function (x) { return x.id === t; })) return t;
+      } catch (e) {}
+      return 'midnight';
+    },
+    setTheme: function (id) {
+      try { localStorage.setItem('duoarena_hub_theme', id); } catch (e) {}
+    },
+    getFavs: function () {
+      try {
+        var arr = JSON.parse(localStorage.getItem('duoarena_favs') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    },
+    toggleFav: function (gameId) {
+      var list = this.getFavs();
+      var idx = list.indexOf(gameId);
+      var added = false;
+      if (idx === -1) { list.push(gameId); added = true; }
+      else { list.splice(idx, 1); }
+      try { localStorage.setItem('duoarena_favs', JSON.stringify(list)); } catch (e) {}
+      return added;
+    },
+    getRecent: function () {
+      try {
+        var arr = JSON.parse(localStorage.getItem('duoarena_recent') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    },
+    pushRecent: function (gameId) {
+      var list = this.getRecent().filter(function (id) { return id !== gameId; });
+      list.unshift(gameId);
+      if (list.length > 6) list = list.slice(0, 6);
+      try { localStorage.setItem('duoarena_recent', JSON.stringify(list)); } catch (e) {}
+      return list;
+    }
+  };
+
+  DuoArena.GAMES.forEach(function (g) {
+    g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
+    g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
+  });
 
   DuoArena.getGameMeta = function (id) {
     return DuoArena.GAMES.find(function (g) { return g.id === id; }) || DuoArena.GAMES[0];
@@ -510,9 +709,141 @@
     }
   };
 
+  /* =========================================================================
+     UNIKEY / VIETNAMESE IME COMPATIBILITY LAYER (WASD & ROOM CODES)
+     ========================================================================= */
+  var TELEX_CHAR_TO_CODE = {
+    'ư': 'KeyW', 'Ư': 'KeyW', 'ă': 'KeyW', 'Ă': 'KeyW', 'ơ': 'KeyW', 'Ơ': 'KeyW',
+    'â': 'KeyA', 'Â': 'KeyA',
+    'đ': 'KeyD', 'Đ': 'KeyD',
+    'ê': 'KeyE', 'Ê': 'KeyE',
+    'ô': 'KeyO', 'Ô': 'KeyO',
+    'á': 'KeyS', 'Á': 'KeyS', 'é': 'KeyS', 'É': 'KeyS', 'í': 'KeyS', 'Í': 'KeyS',
+    'ó': 'KeyS', 'Ó': 'KeyS', 'ú': 'KeyS', 'Ú': 'KeyS', 'ý': 'KeyS', 'Ý': 'KeyS',
+    'ắ': 'KeyS', 'Ắ': 'KeyS', 'ấ': 'KeyS', 'Ấ': 'KeyS', 'ế': 'KeyS', 'Ế': 'KeyS',
+    'ố': 'KeyS', 'Ố': 'KeyS', 'ớ': 'KeyS', 'Ớ': 'KeyS', 'ứ': 'KeyS', 'Ứ': 'KeyS',
+    'à': 'KeyF', 'À': 'KeyF', 'è': 'KeyF', 'È': 'KeyF', 'ì': 'KeyF', 'Ì': 'KeyF',
+    'ò': 'KeyF', 'Ò': 'KeyF', 'ù': 'KeyF', 'Ù': 'KeyF', 'ỳ': 'KeyF', 'Ỳ': 'KeyF',
+    'ằ': 'KeyF', 'Ằ': 'KeyF', 'ầ': 'KeyF', 'Ầ': 'KeyF', 'ề': 'KeyF', 'Ề': 'KeyF',
+    'ồ': 'KeyF', 'Ồ': 'KeyF', 'ờ': 'KeyF', 'Ờ': 'KeyF', 'ừ': 'KeyF', 'Ừ': 'KeyF',
+    'ả': 'KeyR', 'Ả': 'KeyR', 'ẻ': 'KeyR', 'Ẻ': 'KeyR', 'ỉ': 'KeyR', 'Ỉ': 'KeyR',
+    'ỏ': 'KeyR', 'Ỏ': 'KeyR', 'ủ': 'KeyR', 'Ủ': 'KeyR', 'ỷ': 'KeyR', 'Ỷ': 'KeyR',
+    'ẳ': 'KeyR', 'Ẳ': 'KeyR', 'ẩ': 'KeyR', 'Ẩ': 'KeyR', 'ể': 'KeyR', 'Ể': 'KeyR',
+    'ổ': 'KeyR', 'Ổ': 'KeyR', 'ở': 'KeyR', 'Ở': 'KeyR', 'ử': 'KeyR', 'Ử': 'KeyR',
+    'ã': 'KeyX', 'Ã': 'KeyX', 'ẽ': 'KeyX', 'Ẽ': 'KeyX', 'ĩ': 'KeyX', 'Ĩ': 'KeyX',
+    'õ': 'KeyX', 'Õ': 'KeyX', 'ũ': 'KeyX', 'Ũ': 'KeyX', 'ỹ': 'KeyX', 'Ỹ': 'KeyX',
+    'ẵ': 'KeyX', 'Ẵ': 'KeyX', 'ẫ': 'KeyX', 'Ẫ': 'KeyX', 'ễ': 'KeyX', 'Ễ': 'KeyX',
+    'ỗ': 'KeyX', 'Ỗ': 'KeyX', 'ỡ': 'KeyX', 'Ỡ': 'KeyX', 'ữ': 'KeyX', 'Ữ': 'KeyX',
+    'ạ': 'KeyJ', 'Ạ': 'KeyJ', 'ẹ': 'KeyJ', 'Ẹ': 'KeyJ', 'ị': 'KeyJ', 'Ị': 'KeyJ',
+    'ọ': 'KeyJ', 'Ọ': 'KeyJ', 'ụ': 'KeyJ', 'Ụ': 'KeyJ', 'ỵ': 'KeyJ', 'Ỵ': 'KeyJ',
+    'ặ': 'KeyJ', 'Ặ': 'KeyJ', 'ậ': 'KeyJ', 'Ậ': 'KeyJ', 'ệ': 'KeyJ', 'Ệ': 'KeyJ',
+    'ộ': 'KeyJ', 'Ộ': 'KeyJ', 'ợ': 'KeyJ', 'Ợ': 'KeyJ', 'ự': 'KeyJ', 'Ự': 'KeyJ'
+  };
+
+  var TELEX_EXPAND = {
+    'Đ': 'DD', 'Â': 'AA', 'Ă': 'AW', 'Ê': 'EE', 'Ô': 'OO', 'Ơ': 'OW', 'Ư': 'W',
+    'Á': 'AS', 'À': 'AF', 'Ả': 'AR', 'Ã': 'AX', 'Ạ': 'AJ',
+    'É': 'ES', 'È': 'EF', 'Ẻ': 'ER', 'Ẽ': 'EX', 'Ẹ': 'EJ',
+    'Í': 'IS', 'Ì': 'IF', 'Ỉ': 'IR', 'Ĩ': 'IX', 'Ị': 'IJ',
+    'Ó': 'OS', 'Ò': 'OF', 'Ỏ': 'OR', 'Õ': 'OX', 'Ọ': 'OJ',
+    'Ú': 'US', 'Ù': 'UF', 'Ủ': 'UR', 'Ũ': 'UX', 'Ụ': 'UJ',
+    'Ý': 'YS', 'Ỳ': 'YF', 'Ỷ': 'YR', 'Ỹ': 'YX', 'Ỵ': 'YJ',
+    'Ắ': 'AWS', 'Ằ': 'AWF', 'Ẳ': 'AWR', 'Ẵ': 'AWX', 'Ặ': 'AWJ',
+    'Ấ': 'AAS', 'Ầ': 'AAF', 'Ẩ': 'AAR', 'Ẫ': 'AAX', 'Ậ': 'AAJ',
+    'Ế': 'EES', 'Ề': 'EEF', 'Ể': 'EER', 'Ễ': 'EEX', 'Ệ': 'EEJ',
+    'Ố': 'OOS', 'Ồ': 'OOF', 'Ổ': 'OOR', 'Ỗ': 'OOX', 'Ộ': 'OOJ',
+    'Ớ': 'OWS', 'Ờ': 'OWF', 'Ở': 'OWR', 'Ỡ': 'OWX', 'Ợ': 'OWJ',
+    'Ứ': 'UWS', 'Ừ': 'UWF', 'Ử': 'UWR', 'Ữ': 'UWX', 'Ự': 'UWJ'
+  };
+
+  var _imeHintShown = false;
+  DuoArena._warnImeOnce = function () {
+    if (_imeHintShown) return;
+    _imeHintShown = true;
+    DuoArena.toast('Đang bật Unikey Tiếng Việt — game đã tự hỗ trợ WASD (tắt Unikey để giữ phím mượt nhất).');
+  };
+
+  DuoArena.resolveKey = function (e) {
+    if (!e) return { code: '', synthesized: false };
+    var c = e.code || '';
+    if (c && c !== 'Unidentified' && c !== 'Process') {
+      return { code: c, synthesized: false };
+    }
+    var k = e.key || '';
+    if (k === ' ' || k === 'Spacebar') return { code: 'Space', synthesized: !c };
+    if (k === 'Enter' || k === 'Escape' || k.indexOf('Arrow') === 0) return { code: k, synthesized: false };
+    if (k === '[') return { code: 'BracketLeft', synthesized: false };
+    if (k === ']') return { code: 'BracketRight', synthesized: false };
+    if (k.length === 1 && ((k >= 'a' && k <= 'z') || (k >= 'A' && k <= 'Z'))) {
+      return { code: 'Key' + k.toUpperCase(), synthesized: !c };
+    }
+    if (k.length === 1 && k >= '0' && k <= '9') {
+      return { code: 'Digit' + k, synthesized: !c };
+    }
+    if (TELEX_CHAR_TO_CODE[k]) {
+      return { code: TELEX_CHAR_TO_CODE[k], synthesized: true };
+    }
+    return { code: '', synthesized: false };
+  };
+
+  /* Continuous-hold keyboard tracker with automatic Unikey IME pulse release */
+  DuoArena.createKeyInput = function (keysObj, opts) {
+    var cfg = opts || {};
+    var preventList = cfg.prevent || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+    var pulseTimers = {};
+
+    function clearPulse(code) {
+      if (pulseTimers[code]) { clearTimeout(pulseTimers[code]); delete pulseTimers[code]; }
+    }
+    function clearAll() {
+      for (var k in keysObj) keysObj[k] = false;
+      for (var p in pulseTimers) { clearTimeout(pulseTimers[p]); delete pulseTimers[p]; }
+    }
+
+    function onKeyDown(e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      var res = DuoArena.resolveKey(e);
+      if (!res.code) return;
+      if (preventList.indexOf(res.code) !== -1) e.preventDefault();
+      keysObj[res.code] = true;
+      if (res.synthesized) {
+        DuoArena._warnImeOnce();
+        clearPulse(res.code);
+        pulseTimers[res.code] = setTimeout(function () {
+          keysObj[res.code] = false;
+          delete pulseTimers[res.code];
+        }, 210);
+      }
+      if (typeof cfg.onDown === 'function') cfg.onDown(res.code, e);
+    }
+
+    function onKeyUp(e) {
+      var res = DuoArena.resolveKey(e);
+      if (!res.code) return;
+      clearPulse(res.code);
+      keysObj[res.code] = false;
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearAll);
+
+    return {
+      clear: clearAll,
+      destroy: function () {
+        clearAll();
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearAll);
+      }
+    };
+  };
+
   /* ROBUST PEERJS ONLINE MANAGER */
   var PEER_PREFIX = 'duoarena26-';
-  var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  // Unikey-safe 26-char alphabet: excludes vowels, W, D, 0, 1 so generated room codes NEVER trigger Telex or VNI!
+  var CODE_CHARS = 'BCFGHJKLMNPQRSTVXZ23456789';
   var PEER_CONFIG = {
     debug: 0,
     config: {
@@ -531,8 +862,23 @@
     return s;
   }
 
-  function cleanCode(raw) {
-    return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  function cleanCode(raw, prevCleaned) {
+    var str = String(raw || '').trim().toUpperCase();
+    var out = '';
+    var prev = String(prevCleaned || '').toUpperCase();
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) {
+        out += ch;
+      } else if (ch === 'Ư') {
+        // If Unikey replaced a trailing 'U' with 'Ư' (same length), expand to 'UW'; otherwise lone 'W'
+        if (prev && str.length === prev.length && prev[i] === 'U') out += 'UW';
+        else out += 'W';
+      } else if (TELEX_EXPAND[ch]) {
+        out += TELEX_EXPAND[ch];
+      }
+    }
+    return out.replace(/[^A-Z0-9]/g, '').slice(0, 6);
   }
 
   DuoArena.cleanCode = cleanCode;
@@ -1230,6 +1576,140 @@
           '<circle cx="288" cy="200" r="28" fill="#1e1538" stroke="#f43f5e" stroke-width="3"/><text x="288" y="210" text-anchor="middle" font-size="26">✌️</text>' +
           '<circle cx="192" cy="200" r="28" fill="#1e1538" stroke="#34d399" stroke-width="3"/><text x="192" y="210" text-anchor="middle" font-size="26">🦎</text>' +
           '<circle cx="162" cy="112" r="28" fill="#1e1538" stroke="#fde047" stroke-width="3"/><text x="162" y="122" text-anchor="middle" font-size="26">⚡</text>' +
+        '</svg>'
+      );
+    },
+    ludo: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0b1020"/>' +
+          '<rect x="128" y="23" width="224" height="224" rx="20" fill="#10182b" stroke="#475569" stroke-width="2.5"/>' +
+          '<rect x="138" y="33" width="76" height="76" rx="12" fill="#ea580c" fill-opacity="0.24" stroke="#fb923c" stroke-width="2.5"/>' +
+          '<rect x="266" y="33" width="76" height="76" rx="12" fill="#0284c7" fill-opacity="0.24" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<rect x="138" y="161" width="76" height="76" rx="12" fill="#16a34a" fill-opacity="0.24" stroke="#34d399" stroke-width="2.5"/>' +
+          '<rect x="266" y="161" width="76" height="76" rx="12" fill="#a855f7" fill-opacity="0.24" stroke="#c084fc" stroke-width="2.5"/>' +
+          '<polygon points="214,109 266,109 240,135" fill="#38bdf8" fill-opacity="0.5"/>' +
+          '<polygon points="214,161 266,161 240,135" fill="#c084fc" fill-opacity="0.5"/>' +
+          '<polygon points="214,109 214,161 240,135" fill="#fb923c" fill-opacity="0.5"/>' +
+          '<polygon points="266,109 266,161 240,135" fill="#34d399" fill-opacity="0.5"/>' +
+          '<circle cx="164" cy="59" r="10" fill="#fb923c"/><circle cx="190" cy="85" r="10" fill="#fb923c"/>' +
+          '<circle cx="292" cy="59" r="10" fill="#38bdf8"/><circle cx="318" cy="85" r="10" fill="#38bdf8"/>' +
+          '<circle cx="164" cy="187" r="10" fill="#34d399"/><circle cx="318" cy="213" r="10" fill="#c084fc"/>' +
+          '<rect x="220" y="115" width="40" height="40" rx="9" fill="#f8fafc" stroke="#facc15" stroke-width="2.5"/>' +
+          '<circle cx="232" cy="127" r="3" fill="#0f172a"/><circle cx="248" cy="127" r="3" fill="#0f172a"/><circle cx="240" cy="135" r="3" fill="#0f172a"/><circle cx="232" cy="143" r="3" fill="#0f172a"/><circle cx="248" cy="143" r="3" fill="#0f172a"/>' +
+        '</svg>'
+      );
+    },
+    uno: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#130a18"/>' +
+          '<g transform="translate(154,142) rotate(-18)"><rect x="-42" y="-64" width="84" height="128" rx="14" fill="#dc2626" stroke="#fecaca" stroke-width="3"/><ellipse cx="0" cy="0" rx="28" ry="44" transform="rotate(24)" fill="#7f1d1d"/><text x="0" y="14" text-anchor="middle" fill="#fff" font-size="40" font-weight="900" font-family="sans-serif">+2</text></g>' +
+          '<g transform="translate(240,132)"><rect x="-44" y="-68" width="88" height="136" rx="14" fill="#0f172a" stroke="#fde047" stroke-width="3.5"/><path d="M-24 0A24 24 0 0 1 0-24L0 0Z" fill="#f43f5e"/><path d="M0-24A24 24 0 0 1 24 0L0 0Z" fill="#38bdf8"/><path d="M24 0A24 24 0 0 1 0 24L0 0Z" fill="#34d399"/><path d="M0 24A24 24 0 0 1 -24 0L0 0Z" fill="#facc15"/><text x="0" y="54" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900" font-family="sans-serif">+4</text></g>' +
+          '<g transform="translate(326,142) rotate(18)"><rect x="-42" y="-64" width="84" height="128" rx="14" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><ellipse cx="0" cy="0" rx="28" ry="44" transform="rotate(24)" fill="#0c4a6e"/><text x="0" y="14" text-anchor="middle" fill="#fff" font-size="40" font-weight="900" font-family="sans-serif">7</text></g>' +
+        '</svg>'
+      );
+    },
+    chain: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0d081c"/>' +
+          '<g stroke="#2a1f47" stroke-width="2"><rect x="110" y="35" width="260" height="200" rx="14" fill="#120c26"/><path d="M175 35V235M240 35V235M305 35V235M110 102H370M110 168H370"/></g>' +
+          '<circle cx="207" cy="135" r="24" fill="#ec4899" fill-opacity="0.22" stroke="#f472b6" stroke-width="2" stroke-dasharray="5 4"/>' +
+          '<circle cx="200" cy="130" r="10" fill="#fb7185"/><circle cx="215" cy="132" r="10" fill="#ec4899"/><circle cx="207" cy="144" r="10" fill="#f43f5e"/>' +
+          '<circle cx="272" cy="135" r="11" fill="#38bdf8"/><circle cx="285" cy="135" r="11" fill="#0ea5e9"/>' +
+          '<circle cx="142" cy="68" r="11" fill="#34d399"/><circle cx="337" cy="202" r="11" fill="#a855f7"/>' +
+          '<circle cx="272" cy="68" r="10" fill="#fb923c"/><circle cx="284" cy="72" r="10" fill="#f97316"/>' +
+        '</svg>'
+      );
+    },
+    greedy: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#130f08"/>' +
+          '<g transform="translate(182,138) rotate(-14)"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#1e293b" stroke="#facc15" stroke-width="3.5"/><circle cx="-22" cy="-22" r="8" fill="#fde047"/><circle cx="22" cy="-22" r="8" fill="#fde047"/><circle cx="0" cy="0" r="8" fill="#fde047"/><circle cx="-22" cy="22" r="8" fill="#fde047"/><circle cx="22" cy="22" r="8" fill="#fde047"/></g>' +
+          '<g transform="translate(298,132) rotate(16)"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3.5"/><circle cx="-22" cy="-22" r="8" fill="#7dd3fc"/><circle cx="22" cy="-22" r="8" fill="#7dd3fc"/><circle cx="-22" cy="0" r="8" fill="#7dd3fc"/><circle cx="22" cy="0" r="8" fill="#7dd3fc"/><circle cx="-22" cy="22" r="8" fill="#7dd3fc"/><circle cx="22" cy="22" r="8" fill="#7dd3fc"/></g>' +
+          '<text x="240" y="238" text-anchor="middle" fill="#fde047" font-size="22" font-weight="800" font-family="monospace">x2 BONUS · 100 PTS</text>' +
+        '</svg>'
+      );
+    },
+    hotbomb: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#180b10"/>' +
+          '<circle cx="240" cy="148" r="76" fill="#f43f5e" fill-opacity="0.16"/>' +
+          '<circle cx="240" cy="152" r="56" fill="#1e293b" stroke="#fb923c" stroke-width="4"/>' +
+          '<path d="M266 106Q294 74 326 84" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="330" cy="84" r="14" fill="#fde047"/><circle cx="330" cy="84" r="24" fill="#f97316" fill-opacity="0.35"/>' +
+          '<text x="240" y="166" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900" font-family="monospace">03.4</text>' +
+        '</svg>'
+      );
+    },
+    quoridor: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#081122"/>' +
+          '<rect x="132" y="24" width="216" height="222" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<g fill="#172542">' +
+            '<rect x="144" y="36" width="38" height="38" rx="6"/><rect x="194" y="36" width="38" height="38" rx="6"/><rect x="244" y="36" width="38" height="38" rx="6"/><rect x="294" y="36" width="38" height="38" rx="6"/>' +
+            '<rect x="144" y="86" width="38" height="38" rx="6"/><rect x="194" y="86" width="38" height="38" rx="6"/><rect x="244" y="86" width="38" height="38" rx="6"/><rect x="294" y="86" width="38" height="38" rx="6"/>' +
+            '<rect x="144" y="136" width="38" height="38" rx="6"/><rect x="194" y="136" width="38" height="38" rx="6"/><rect x="244" y="136" width="38" height="38" rx="6"/><rect x="294" y="136" width="38" height="38" rx="6"/>' +
+            '<rect x="144" y="186" width="38" height="38" rx="6"/><rect x="194" y="186" width="38" height="38" rx="6"/><rect x="244" y="186" width="38" height="38" rx="6"/><rect x="294" y="186" width="38" height="38" rx="6"/>' +
+          '</g>' +
+          '<rect x="192" y="126" width="90" height="9" rx="4.5" fill="#fde047"/>' +
+          '<rect x="234" y="36" width="9" height="88" rx="4.5" fill="#fb923c"/>' +
+          '<circle cx="213" cy="155" r="14" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/>' +
+          '<circle cx="263" cy="105" r="14" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>' +
+        '</svg>'
+      );
+    },
+    jungle: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#071a14"/>' +
+          '<rect x="92" y="24" width="296" height="222" rx="18" fill="#0c291f" stroke="#34d399" stroke-width="2.5"/>' +
+          '<rect x="142" y="92" width="76" height="86" rx="10" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>' +
+          '<rect x="262" y="92" width="76" height="86" rx="10" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>' +
+          '<circle cx="180" cy="60" r="24" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/><text x="180" y="69" text-anchor="middle" font-size="24">🐯</text>' +
+          '<circle cx="300" cy="210" r="24" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><text x="300" y="219" text-anchor="middle" font-size="24">🐘</text>' +
+          '<circle cx="180" cy="135" r="18" fill="#ea580c" stroke="#fde047" stroke-width="2.5"/><text x="180" y="142" text-anchor="middle" font-size="18">🐭</text>' +
+        '</svg>'
+      );
+    },
+    artillery: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0a0e1d"/>' +
+          '<path d="M0 198Q95 160 165 186Q240 124 318 186Q400 158 480 192V270H0Z" fill="#172542" stroke="#38bdf8" stroke-width="3"/>' +
+          '<path d="M98 164Q240 18 386 164" stroke="#fde047" stroke-width="3.5" stroke-dasharray="8 6"/>' +
+          '<circle cx="248" cy="70" r="9" fill="#fde047"/>' +
+          '<rect x="74" y="164" width="38" height="18" rx="6" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/><line x1="94" y1="168" x2="118" y2="148" stroke="#fed7aa" stroke-width="5" stroke-linecap="round"/>' +
+          '<rect x="368" y="164" width="38" height="18" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/><line x1="386" y1="168" x2="362" y2="148" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/>' +
+        '</svg>'
+      );
+    },
+    mastermind: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#100b1e"/>' +
+          '<rect x="86" y="34" width="308" height="202" rx="20" fill="#17122c" stroke="#a855f7" stroke-width="2.5"/>' +
+          '<g><circle cx="144" cy="86" r="18" fill="#f43f5e"/><circle cx="200" cy="86" r="18" fill="#38bdf8"/><circle cx="256" cy="86" r="18" fill="#facc15"/><circle cx="312" cy="86" r="18" fill="#34d399"/></g>' +
+          '<g><circle cx="356" cy="78" r="6" fill="#34d399"/><circle cx="372" cy="78" r="6" fill="#34d399"/><circle cx="356" cy="94" r="6" fill="#facc15"/><circle cx="372" cy="94" r="6" fill="#475569"/></g>' +
+          '<g><circle cx="144" cy="148" r="18" fill="#a855f7"/><circle cx="200" cy="148" r="18" fill="#38bdf8"/><circle cx="256" cy="148" r="18" fill="#f97316"/><circle cx="312" cy="148" r="18" fill="#34d399"/></g>' +
+          '<rect x="122" y="190" width="236" height="28" rx="10" fill="#0b0918" stroke="#64748b" stroke-width="1.5"/>' +
+          '<text x="240" y="210" text-anchor="middle" fill="#c084fc" font-size="16" font-weight="800" font-family="monospace">?   ?   ?   ?</text>' +
+        '</svg>'
+      );
+    },
+    race2048: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0a0f22"/>' +
+          '<rect x="132" y="24" width="216" height="222" rx="18" fill="#111a33" stroke="#6366f1" stroke-width="2.5"/>' +
+          '<rect x="146" y="38" width="88" height="88" rx="12" fill="#312e81"/><text x="190" y="94" text-anchor="middle" fill="#c7d2fe" font-size="30" font-weight="800" font-family="monospace">512</text>' +
+          '<rect x="246" y="38" width="88" height="88" rx="12" fill="#0369a1"/><text x="290" y="94" text-anchor="middle" fill="#e0f2fe" font-size="26" font-weight="800" font-family="monospace">1024</text>' +
+          '<rect x="146" y="138" width="88" height="88" rx="12" fill="#ea580c"/><text x="190" y="194" text-anchor="middle" fill="#fff" font-size="30" font-weight="800" font-family="monospace">256</text>' +
+          '<rect x="246" y="138" width="88" height="88" rx="12" fill="#eab308" stroke="#fef08a" stroke-width="3"/><text x="290" y="194" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="900" font-family="monospace">2048</text>' +
         '</svg>'
       );
     }

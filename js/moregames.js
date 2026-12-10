@@ -809,22 +809,36 @@
     }
 
     function render() {
-      ctx.fillStyle = '#070b15'; ctx.fillRect(0, 0, W, H);
-      // Danger void grid
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.08)'; ctx.lineWidth = 1;
-      for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (var gy = 40; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      // Warm dark cedar hall floor around Dohyo
+      var fl = ctx.createRadialGradient(CX, CY, 120, CX, CY, 520);
+      fl.addColorStop(0, '#462d1c'); fl.addColorStop(1, '#1c120b');
+      ctx.fillStyle = fl; ctx.fillRect(0, 0, W, H);
 
-      // Neon Ring
+      // Subtle tatami plank seams
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.08)'; ctx.lineWidth = 1.5;
+      for (var gy = 60; gy < H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      // Golden clay Dohyo sand ring
       ctx.save();
-      ctx.fillStyle = '#111a2e';
+      var clay = ctx.createRadialGradient(CX - 30, CY - 30, 20, CX, CY, ringR);
+      clay.addColorStop(0, '#ecd3a3'); clay.addColorStop(0.75, '#d7b274'); clay.addColorStop(1, '#b6894b');
+      ctx.fillStyle = clay;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 30;
       ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = ringR < 165 ? '#f43f5e' : '#38bdf8';
-      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 22; ctx.lineWidth = 6;
-      ctx.stroke();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-      ctx.beginPath(); ctx.arc(CX, CY, ringR * 0.55, 0, Math.PI * 2); ctx.stroke();
+
+      // Shikiri starting lines
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fillRect(CX - 48, CY - 36, 6, 72);
+      ctx.fillRect(CX + 42, CY - 36, 6, 72);
+
+      // Braided straw Tawara border (flashes crimson when shrinking tight!)
+      ctx.strokeStyle = ringR < 165 ? '#e11d48' : '#92400e';
+      ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = ringR < 165 ? '#fda4af' : '#f59e0b';
+      ctx.lineWidth = 4; ctx.setLineDash([12, 10]);
+      ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
@@ -844,14 +858,7 @@
       ctx.globalAlpha = 1;
     }
 
-    function onKeyDown(e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
-      keys[e.code] = true;
-    }
-    function onKeyUp(e) { keys[e.code] = false; }
-    function clearKeys() { keys = {}; }
+    var keyCtrl = DuoArena.createKeyInput(keys);
 
     container.querySelectorAll('[data-smbtn]').forEach(function (btn) {
       var kc = btn.dataset.smbtn;
@@ -861,9 +868,6 @@
       btn.addEventListener('pointercancel', function () { keys[kc] = false; });
     });
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', clearKeys);
     window.addEventListener('resize', resize);
 
     if (mode === 'online') {
@@ -895,9 +899,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('blur', clearKeys);
+        keyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
     };
@@ -1113,32 +1115,43 @@
     }
 
     function render() {
-      ctx.fillStyle = '#06110f'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, W - 16, H - 16);
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)'; ctx.lineWidth = 3; ctx.setLineDash([12, 12]);
-      ctx.beginPath(); ctx.moveTo(W / 2, 10); ctx.lineTo(W / 2, H - 10); ctx.stroke();
-      ctx.setLineDash([]);
+      // Olympic tournament royal blue table surface
+      var tb = ctx.createLinearGradient(0, 0, W, H);
+      tb.addColorStop(0, '#0c4a8a'); tb.addColorStop(0.5, '#0f5ca8'); tb.addColorStop(1, '#0a3d73');
+      ctx.fillStyle = tb; ctx.fillRect(0, 0, W, H);
+
+      // Crisp white table boundary & doubles center service line
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, W - 20, H - 20);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(10, H / 2); ctx.lineTo(W - 10, H / 2); ctx.stroke();
+
+      // Center mesh net + shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.fillRect(W / 2 + 2, 10, 10, H - 20);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(W / 2 - 3, 4, 6, H - 8);
 
       ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)'; ctx.fillText(String(s1), W * 0.25, H / 2);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fillText(String(s2), W * 0.75, H / 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillText(String(s1), W * 0.25, H / 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillText(String(s2), W * 0.75, H / 2);
 
-      // Paddles
+      // Tournament paddles (Crimson rubber vs Gold-Teal rubber)
       ctx.save();
-      ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 18; ctx.fillStyle = '#fb923c';
-      ctx.beginPath(); ctx.roundRect(42, p1.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill();
-      ctx.shadowColor = '#38bdf8'; ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.roundRect(W - 42 - PAD_W, p2.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill();
+      ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fef2f2'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(42, p1.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#14b8a6'; ctx.strokeStyle = '#ccfbf1';
+      ctx.beginPath(); ctx.roundRect(W - 42 - PAD_W, p2.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill(); ctx.stroke();
       ctx.restore();
 
       for (var i = 0; i < trail.length; i++) {
         var frac = (i + 1) / trail.length;
-        ctx.fillStyle = 'rgba(74, 222, 128, ' + (frac * 0.34) + ')';
+        ctx.fillStyle = 'rgba(251, 146, 60, ' + (frac * 0.35) + ')';
         ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.save(); ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 22; ctx.fillStyle = '#86efac';
+      // 3-star bright orange competition ping-pong ball
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#fb923c';
       ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
 
       particles.forEach(function (pt) {
         ctx.globalAlpha = Math.max(0, pt.life / pt.max); ctx.fillStyle = pt.col;
@@ -1166,22 +1179,12 @@
       else assignPtr(e, false);
     }
     function onPtrUp(e) { pointers.delete(e.pointerId); }
-    function onKeyDown(e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (['ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) !== -1) e.preventDefault();
-      keys[e.code] = true;
-    }
-    function onKeyUp(e) { keys[e.code] = false; }
-    function clearKeys() { keys = {}; }
+    var keyCtrl = DuoArena.createKeyInput(keys, { prevent: ['ArrowUp', 'ArrowDown', 'Space'] });
 
     canvas.addEventListener('pointerdown', onPtrDown);
     canvas.addEventListener('pointermove', onPtrMove);
     canvas.addEventListener('pointerup', onPtrUp);
     canvas.addEventListener('pointercancel', onPtrUp);
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', clearKeys);
     window.addEventListener('resize', resize);
 
     container.querySelectorAll('[data-pgai]').forEach(function (btn) {
@@ -1220,9 +1223,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('blur', clearKeys);
+        keyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
     };
@@ -1654,17 +1655,19 @@
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.code === 'Space') e.preventDefault();
+      var code = DuoArena.resolveKey(e).code;
+      if (!code) return;
+      if (code === 'Space') e.preventDefault();
       if (phase === 'wait' || phase === 'go') {
         if (mode === 'local') {
-          if (e.code === 'KeyA' || e.code === 'Space') triggerPress(1, null, false);
-          if (e.code === 'KeyL' || e.code === 'Enter') triggerPress(2, null, false);
+          if (code === 'KeyA' || code === 'Space') triggerPress(1, null, false);
+          if (code === 'KeyL' || code === 'Enter') triggerPress(2, null, false);
         } else {
-          if (e.code === 'KeyA' || e.code === 'KeyL' || e.code === 'Space' || e.code === 'Enter') {
+          if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
             triggerPress(isGuest ? 2 : 1, null, false);
           }
         }
-      } else if (e.code === 'Space' && (!isGuest || mode !== 'online')) {
+      } else if (code === 'Space' && (!isGuest || mode !== 'online')) {
         startRound(null, false);
       }
     }
@@ -1877,12 +1880,14 @@
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
-      if (e.code === 'Space') e.preventDefault();
+      var code = DuoArena.resolveKey(e).code;
+      if (!code) return;
+      if (code === 'Space') e.preventDefault();
       if (mode === 'local') {
-        if (e.code === 'KeyA' || e.code === 'Space') applyPull(1, false);
-        if (e.code === 'KeyL' || e.code === 'Enter') applyPull(2, false);
+        if (code === 'KeyA' || code === 'Space') applyPull(1, false);
+        if (code === 'KeyL' || code === 'Enter') applyPull(2, false);
       } else {
-        if (e.code === 'KeyA' || e.code === 'KeyL' || e.code === 'Space' || e.code === 'Enter') {
+        if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
           applyPull(isGuest ? 2 : 1, false);
         }
       }

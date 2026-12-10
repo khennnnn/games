@@ -170,25 +170,34 @@
       var canClick = !winner && !rollingTurn && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
       var parts = ['<svg class="dots-svg" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" xmlns="http://www.w3.org/2000/svg">'];
 
-      // Captured box fills
+      // Subtle ruled sketchbook grid behind dots
+      parts.push('<g stroke="rgba(59, 130, 246, 0.13)" stroke-width="1">');
+      for (var gl = 0; gl <= B; gl++) {
+        var gp = PAD + gl * STEP;
+        parts.push('<line x1="8" y1="' + gp + '" x2="' + (SIZE - 8) + '" y2="' + gp + '"/>');
+        parts.push('<line x1="' + gp + '" y1="8" x2="' + gp + '" y2="' + (SIZE - 8) + '"/>');
+      }
+      parts.push('</g>');
+
+      // Captured box fills (pastel highlighter ink on cream paper)
       for (var r = 0; r < B; r++) {
         for (var c = 0; c < B; c++) {
           var owner = boxes[r * B + c];
           if (!owner) continue;
           var bx = PAD + c * STEP + 8, by = PAD + r * STEP + 8, bw = STEP - 16;
-          var fill = owner === 1 ? 'rgba(249, 115, 22, 0.28)' : 'rgba(56, 189, 248, 0.28)';
-          var txtCol = owner === 1 ? '#fdba74' : '#7dd3fc';
+          var fill = owner === 1 ? 'rgba(225, 29, 72, 0.16)' : 'rgba(37, 99, 235, 0.16)';
+          var txtCol = owner === 1 ? '#be123c' : '#1d4ed8';
           parts.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bw + '" rx="10" fill="' + fill + '"/>');
           parts.push('<text x="' + (bx + bw / 2) + '" y="' + (by + bw / 2 + 7) + '" text-anchor="middle" font-size="' + boxFont + '" font-weight="800" font-family="Plus Jakarta Sans, sans-serif" fill="' + txtCol + '">' + (owner === 1 ? 'P1' : (mode === 'ai' ? 'AI' : 'P2')) + '</text>');
         }
       }
 
-      // Horizontal edges
+      // Horizontal edges (red pen vs blue pen)
       for (var hr = 0; hr <= B; hr++) {
         for (var hc = 0; hc < B; hc++) {
           var hi = hr * B + hc, hv = hEdges[hi];
           var x1 = PAD + hc * STEP, y1 = PAD + hr * STEP, x2 = x1 + STEP;
-          var hCol = hv === 1 ? '#fb923c' : (hv === 2 ? '#38bdf8' : 'rgba(148,163,184,0.22)');
+          var hCol = hv === 1 ? '#e11d48' : (hv === 2 ? '#2563eb' : 'rgba(100,116,139,0.22)');
           var isLast = lastEdgeKey === ('h:' + hi);
           parts.push(
             '<line class="dot-edge ' + (hv ? 'taken' : (canClick ? 'free' : '')) + '" data-et="h" data-idx="' + hi + '" ' +
@@ -206,7 +215,7 @@
         for (var vc = 0; vc <= B; vc++) {
           var vi = vr * (B + 1) + vc, vv = vEdges[vi];
           var vx = PAD + vc * STEP, vy1 = PAD + vr * STEP, vy2 = vy1 + STEP;
-          var vCol = vv === 1 ? '#fb923c' : (vv === 2 ? '#38bdf8' : 'rgba(148,163,184,0.22)');
+          var vCol = vv === 1 ? '#e11d48' : (vv === 2 ? '#2563eb' : 'rgba(100,116,139,0.22)');
           var isVLast = lastEdgeKey === ('v:' + vi);
           parts.push(
             '<line class="dot-edge ' + (vv ? 'taken' : (canClick ? 'free' : '')) + '" data-et="v" data-idx="' + vi + '" ' +
@@ -222,7 +231,7 @@
       // Dots on top
       for (var dr = 0; dr <= B; dr++) {
         for (var dc = 0; dc <= B; dc++) {
-          parts.push('<circle cx="' + (PAD + dc * STEP) + '" cy="' + (PAD + dr * STEP) + '" r="' + dotR + '" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>');
+          parts.push('<circle cx="' + (PAD + dc * STEP) + '" cy="' + (PAD + dr * STEP) + '" r="' + dotR + '" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>');
         }
       }
       parts.push('</svg>');

@@ -1114,23 +1114,13 @@
       });
     }
 
-    // Events
-    function onKeyDown(e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) {
-        e.preventDefault();
+    // Events (Unikey / Vietnamese IME safe)
+    var keyCtrl = DuoArena.createKeyInput(keys, {
+      onDown: function (code) {
+        if (code === 'BracketLeft' && !isGuest) loadLevel(lvIdx - 1, true);
+        if (code === 'BracketRight' && !isGuest) loadLevel(lvIdx + 1, true);
       }
-      keys[e.code] = true;
-      if (e.code === 'BracketLeft' && !isGuest) loadLevel(lvIdx - 1, true);
-      if (e.code === 'BracketRight' && !isGuest) loadLevel(lvIdx + 1, true);
-    }
-    function onKeyUp(e) { keys[e.code] = false; }
-    function clearKeys() { keys = {}; }
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('blur', clearKeys);
-    window.addEventListener('keyup', onKeyUp);
+    });
     window.addEventListener('resize', resizeCanvas);
 
     container.querySelector('#fw-btn-levels').onclick = function (e) { e.currentTarget.blur(); showLevelPicker(); };
@@ -1175,9 +1165,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('blur', clearKeys);
+        keyCtrl.destroy();
         window.removeEventListener('resize', resizeCanvas);
       }
     };

@@ -382,17 +382,21 @@
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) !== -1) e.preventDefault();
+      var res = DuoArena.resolveKey(e);
+      var code = res.code;
+      if (!code) return;
+      if (res.synthesized) DuoArena._warnImeOnce();
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(code) !== -1) e.preventDefault();
       var p1Map = { KeyD: 0, KeyS: 1, KeyA: 2, KeyW: 3 };
       var p2Map = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 };
       if (isGuest) {
-        var gd = p1Map[e.code] !== undefined ? p1Map[e.code] : p2Map[e.code];
+        var gd = p1Map[code] !== undefined ? p1Map[code] : p2Map[code];
         if (gd !== undefined) applyTurn(2, gd);
       } else if (mode === 'local') {
-        if (p1Map[e.code] !== undefined) applyTurn(1, p1Map[e.code]);
-        if (p2Map[e.code] !== undefined) applyTurn(2, p2Map[e.code]);
+        if (p1Map[code] !== undefined) applyTurn(1, p1Map[code]);
+        if (p2Map[code] !== undefined) applyTurn(2, p2Map[code]);
       } else {
-        var d = p1Map[e.code] !== undefined ? p1Map[e.code] : p2Map[e.code];
+        var d = p1Map[code] !== undefined ? p1Map[code] : p2Map[code];
         if (d !== undefined) applyTurn(1, d);
       }
     }
@@ -1056,12 +1060,16 @@
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
-      if (['Space', 'ArrowUp'].indexOf(e.code) !== -1) e.preventDefault();
+      var res = DuoArena.resolveKey(e);
+      var code = res.code;
+      if (!code) return;
+      if (res.synthesized) DuoArena._warnImeOnce();
+      if (['Space', 'ArrowUp'].indexOf(code) !== -1) e.preventDefault();
       if (mode === 'local') {
-        if (e.code === 'KeyW' || e.code === 'Space') flap(1, false);
-        if (e.code === 'ArrowUp' || e.code === 'Enter') flap(2, false);
+        if (code === 'KeyW' || code === 'Space') flap(1, false);
+        if (code === 'ArrowUp' || code === 'Enter') flap(2, false);
       } else {
-        if (e.code === 'KeyW' || e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') flap(isGuest ? 2 : 1, false);
+        if (code === 'KeyW' || code === 'Space' || code === 'ArrowUp' || code === 'Enter') flap(isGuest ? 2 : 1, false);
       }
     }
 
