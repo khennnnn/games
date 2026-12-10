@@ -1,4 +1,4 @@
 {
-  "version": "19.2.1",
-  "note": "CHƠI ĐÊ v19.2.1 — Cả 2 người chơi Online phải bấm Bắt đầu mới vào trận; tắt tự bật ô chat khi vào phòng (chỉ hiện thông báo khi có tin nhắn tới)."
+  "version": "19.3.1",
+  "note": "CHƠI ĐÊ v19.3.1 — Vá nốt 3 khe hở vi mô cuối cùng: khóa pha wait_ai chống bấm lượt 11 & sửa dòng trạng thái hết 10 lượt ở Đoán Mã Bí Mật, bổ sung tự đồng bộ cm_sync_req chống kẹt chờ ở Carrom Online khi rớt mạng nhẹ, và tự đổi màu quân Trắng/Đen công bằng khi đấu lại Cờ Vua Online!"
 }
