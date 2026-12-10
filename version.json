@@ -1,4 +1,4 @@
 {
-  "version": "19.0.0",
-  "note": "CHƠI ĐÊ v19.0.0 — Gỡ sạch nút quay random thừa trong 18 game đánh theo lượt, nâng cấp chuông gọi đến liên tục (kèm rung & nháy xanh + tiếng chờ gọi), và nâng cấp Gọi Thoại 2 lớp (WebRTC HD + Tự động chuyển sang Cloud WSS G.711 μ-law xuyên 100% mạng 4G/5G CGNAT) kèm mở khóa âm thanh chuẩn iOS Safari!"
+  "version": "19.2.0",
+  "note": "CHƠI ĐÊ v19.2.0 — Tách tr_st khỏi bộ gộp gói để nén delta Rắn Ánh Sáng mượt tuyệt đối, bổ sung hàng đợi mạng cho Cờ Cá Ngựa & Xí Ngầu Tham Lam, giữ nguyên trạng thái Bắn Pháo khi Khách đồng bộ, đặt lại bi cái chuẩn xác sau cm_settle ở Carrom và chặn triệt để chuông gọi đến trễ sau khi từ chối!"
 }

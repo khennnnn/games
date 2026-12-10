@@ -1619,9 +1619,6 @@ kbd {
 }
 
 /* =========================================================================
-   RANDOM FIRST-TURN BADGE (READ-ONLY SINGLE ROLL INDICATOR)
-   ========================================================================= */
-/* =========================================================================
    CỜ LỤC GIÁC / HEX 9x9
    ========================================================================= */
 .hex-wrap { width: 100%; max-width: min(900px, 88vh); margin: 0 auto; }
@@ -2869,7 +2866,7 @@ body.in-game[data-world="paper"] .status-banner.p1 { background: #fff1f2; border
 body.in-game[data-world="paper"] .status-banner.p2 { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 body.in-game[data-world="paper"] .status-banner.win { background: #ecfdf5; border-color: #34d399; color: #065f46; }
 body.in-game[data-world="paper"] .world-badge { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-body.in-game[data-world="paper"] /* --- WORLD 4: NAVAL (PHÒNG TÁC CHIẾN RADAR & THÉP) --- */
+/* --- WORLD 4: NAVAL (PHÒNG TÁC CHIẾN RADAR & THÉP) --- */
 body.in-game[data-world="naval"] {
   background: radial-gradient(ellipse at 50% 0%, #092638, #04131e 65%, #020a10);
 }
@@ -2972,7 +2969,7 @@ body.in-game[data-world="pop"] .status-banner.p1 { background: #ffedd5; border-c
 body.in-game[data-world="pop"] .status-banner.p2 { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
 body.in-game[data-world="pop"] .status-banner.win { background: #d1fae5; border-color: #34d399; color: #065f46; }
 body.in-game[data-world="pop"] .world-badge { background: #e0e7ff; border-color: #818cf8; color: #3730a3; }
-body.in-game[data-world="pop"] body.in-game[data-world="pop"] .stage-loading { background: #f8f6ef; border-color: rgba(15, 23, 42, 0.14); }
+body.in-game[data-world="pop"] .stage-loading { background: #f8f6ef; border-color: rgba(15, 23, 42, 0.14); }
 
 /* Soft warm studio cards + crisp high-contrast text for all Pop-world games */
 body.in-game[data-world="pop"] .quiz-prompt-card,
@@ -3484,6 +3481,9 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
 
 @media (max-width: 900px), (pointer: coarse) {
   .touch-controls { display: flex; align-items: center; width: 100%; }
+}
+@media (pointer: coarse) {
+  .chat-input, .room-code-input, .quick-join-input, .hub-search-input { font-size: 16px; }
 }
 
 @media (max-width: 860px) {

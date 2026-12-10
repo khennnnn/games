@@ -1,10 +1,11 @@
-# CHƠI ĐÊ — Chơi game đê (v19.0.0)
+# CHƠI ĐÊ — Chơi game đê (v19.2.0)
 
 Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
 
-## Điểm mới nổi bật ở bản v19.0.0
-- **Gọi thoại 2 lớp — Nói là nghe rõ ở bất kỳ khoảng cách nào:**
-  - Tự động mở khóa `AudioContext` và `<audio>` ngay trong thao tác chạm nút (khắc phục triệt để lỗi iPhone Safari chặn phát tiếng) và gắn listener chuẩn trước khi phát tín hiệu.
-  - Ưu tiên WebRTC HD (đủ STUN + TURN); nếu mạng 4G/5G CGNAT chặn WebRTC sau 3,6 giây, hai máy tự động chuyển sang luồng thoại nén **ITU-T G.711 μ-law 8kHz** đi thẳng qua kênh **Cloud WebSocket Relay** đang chạy game.
-- **Chuông gọi đến liên tục & rung báo rõ ràng:** Tự động đổ chuông giai điệu 2 nhịp lặp mỗi 2 giây kèm rung trên điện thoại và nháy sáng thanh cuộc gọi đến khi bấm **Nghe** hoặc **Từ chối**, kèm tiếng đổ chuông chờ nhẹ cho bên gọi.
-- **Gọn sạch giao diện trong trận:** Gỡ bỏ hoàn toàn nút quay random đi trước thừa sau khi đã quay lượt đầu ở đủ 18 game đánh theo lượt (vẫn giữ nguyên vòng quay 50/50 ở ván 1 và luân phiên công bằng ở các ván sau).
+## Điểm mới nổi bật ở bản v19.2.0
+- **Hoàn thiện đồng bộ Online không khe hở:**
+  - Gỡ `tr_st` khỏi `COALESCE_TYPES`, đồng bộ nhịp gửi 42ms và chỉ tăng chỉ số `sentLen` khi gửi thành công — đảm bảo gói delta **Rắn Ánh Sáng** không bị gộp mất hay gây lặp `tr_full_req`.
+  - Bổ sung hàng đợi `pendingNet` cho **Cờ Cá Ngựa** (`ld_roll`, `ld_move`) và **Xí Ngầu Tham Lam** (`gr_roll`, `gr_hold` kèm cờ `waitingNextTurn`) để không rơi gói khi đối thủ thao tác nhanh trong lúc xúc xắc đang quay.
+  - Sửa nhánh `ar_sync_req` ở **Bắn Pháo Tọa Độ** chỉ gửi lại `currentSeed` và `wind` hiện tại thay vì khởi động lại ván của Chủ phòng.
+  - Gọi lại `placeStrikerForTurn()` và reset bộ đếm vật lý khi máy Khách nhận `cm_settle` ở **Bắn Bi Carrom** để bi cái luôn vào đúng vạch xuất phát lượt mới.
+- **Chặn chuông gọi đến trễ:** Bọc thêm điều kiện `lastRejectedAt` (1,8 giây) cho cả nhánh `__sys_call_ring`, ngăn chuông và thanh cuộc gọi nháy bật lại thoáng qua sau khi người dùng vừa bấm Từ chối/Tắt.
