@@ -1,14 +1,14 @@
 :root {
-  --bg: #070b14;
-  --bg-elev: #0e1628;
-  --bg-card: rgba(15, 23, 42, 0.78);
-  --bg-card-hover: rgba(22, 33, 58, 0.94);
-  --border: rgba(148, 163, 184, 0.14);
+  --bg: #0e1420;
+  --bg-elev: #161f30;
+  --bg-card: #161f30;
+  --bg-card-hover: #1d2a40;
+  --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.28);
-  --text: #f8fafc;
-  --text-soft: #94a3b8;
-  --text-muted: #64748b;
-  --accent: #38bdf8;
+  --text: #f1f5f9;
+  --text-soft: #9fb0c7;
+  --text-muted: #6f829c;
+  --accent: #60a5fa;
   --emerald: #34d399;
   --danger: #f43f5e;
   --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.6);
@@ -2242,7 +2242,7 @@ kbd {
 }
 
 /* =========================================================================
-   CHƠI ĐÊ v16.3.0 — KHÔNG NHÁY TUYỆT ĐỐI · MÀU ĐẶC SẮC NÉT · SIÊU MƯỢT
+   CHƠI ĐÊ v16.4.0 — GỌN NHẸ · 2 GIAO DIỆN DỊU MẮT · KHÔNG NHÁY TRẮNG
    4 HUB THEMES · HERO 2.0 · CARD 2.0 · 8 GAME WORLDS · TACTILE BOARD SKINS
    ========================================================================= */
 
@@ -2333,7 +2333,7 @@ kbd {
 
 .hero-theme-seg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -2359,7 +2359,7 @@ kbd {
   background: var(--surface-hover, rgba(255, 255, 255, 0.07));
 }
 .hero-theme-opt.active {
-  background: var(--seg-active-bg, #2d7a4d);
+  background: var(--seg-active-bg, #2563eb);
   color: var(--seg-active-text, #ffffff);
   box-shadow: var(--seg-active-shadow, 0 4px 12px rgba(0, 0, 0, 0.18));
 }
@@ -2461,10 +2461,9 @@ kbd {
 }
 
 /* =========================================================================
-   3 REFINED HUB THEMES (100% SOLID OPAQUE HEX · ZERO FLASH · ZERO BLUR)
-   1. Matcha Ấm Áp (matcha — default)
-   2. Đêm Dịu Mắt  (midnight)
-   3. Hoàng Hôn Ấm (sunset)
+   2 REFINED DARK HUB THEMES (100% SOLID OPAQUE HEX · ZERO WHITE FLASH)
+   1. Đêm Dịu Mắt  (midnight — default)
+   2. Hoàng Hôn Ấm (sunset)
    ========================================================================= */
 
 /* Atomic zero-flash theme & world switch guard */
@@ -2483,7 +2482,7 @@ html.theme-switching *::after {
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent, #2d7a4d);
+  background: var(--accent, #60a5fa);
 }
 
 /* Shared Token Application across ALL Hub surfaces (Single Source of Truth) */
@@ -2644,75 +2643,7 @@ body:not(.in-game) .update-banner {
 }
 body:not(.in-game) .update-banner-body strong { color: var(--text); }
 
-/* --- THEME 1: MATCHA ẤM ÁP (DEFAULT — Warm Linen Sage, ZERO Pure White!) --- */
-html[data-theme="matcha"] {
-  --bg: #e9e5d6;
-  background-color: #e9e5d6;
-  --bg-pattern: radial-gradient(rgba(45, 106, 68, 0.12) 1px, transparent 1px);
-  --bg-pattern-size: 26px 26px;
-  --bg-elev: #f4f1e6;
-  --bg-card: #f4f1e6;
-  --bg-card-hover: #e7edd9;
-  --surface-sub: #e4dfd0;
-  --surface-input: #f4f1e6;
-  --surface-pill: #f4f1e6;
-  --surface-pill-hover: #dce6d2;
-  --surface-hover: #dce6d2;
-  --badge-subtle: rgba(30, 45, 34, 0.09);
-  --border: rgba(54, 79, 58, 0.16);
-  --border-strong: rgba(54, 79, 58, 0.28);
-  --text: #1e2d22;
-  --text-soft: #485e4d;
-  --text-muted: #6c8070;
-  --accent: #2d7a4d;
-  --accent-text: #1f623b;
-  --accent-soft: #dce8d6;
-  --accent-border: #559670;
-  --accent-ring: rgba(45, 122, 77, 0.18);
-  --accent-grad: linear-gradient(135deg, #2d7a4d, #1f6b5c);
-  --accent-btn-shadow: 0 5px 16px rgba(45, 122, 77, 0.24);
-  --topbar-bg: #f3efe2;
-  --topbar-border: rgba(54, 79, 58, 0.16);
-  --topbar-shadow: 0 4px 16px rgba(30, 45, 34, 0.07);
-  --control-shadow: 0 2px 6px rgba(30, 45, 34, 0.05);
-  --hero-bg: linear-gradient(135deg, #f4f1e6 0%, #e4edd9 58%, #efe4cf 100%);
-  --hero-border: rgba(45, 122, 77, 0.24);
-  --hero-shadow: 0 14px 34px rgba(30, 45, 34, 0.08);
-  --hero-title-grad: linear-gradient(120deg, #1f623b, #2d7a4d 52%, #b85d28);
-  --surprise-bg: linear-gradient(135deg, #c86428, #d97706);
-  --surprise-shadow: 0 8px 20px rgba(200, 100, 40, 0.24);
-  --seg-bg: #dfd9c7;
-  --seg-active-bg: #2d7a4d;
-  --seg-active-text: #ffffff;
-  --seg-active-shadow: 0 3px 10px rgba(45, 122, 77, 0.28);
-  --card-shadow: 0 6px 18px rgba(30, 45, 34, 0.07);
-  --card-shadow-hover: 0 14px 30px rgba(30, 45, 34, 0.13);
-  --world-pill-bg: #f4f1e6;
-  --world-pill-border: rgba(54, 79, 58, 0.24);
-  --world-pill-text: #1e2d22;
-  --party-bg: #f9e6b3;
-  --party-border: #d97706;
-  --party-text: #9a3412;
-  --mode-local-hover: #2d7a4d;
-  --mode-ai-hover: #6d4c9c;
-  --mode-online-hover: #0f766e;
-  --modal-bg: #f4f1e6;
-  --modal-box-bg: #e7e2d3;
-  --kbd-bg: #dbd5c3;
-  --code-color: #b45309;
-  --toast-bg: #f4f1e6;
-  --toast-shadow: 0 12px 28px rgba(30, 45, 34, 0.16);
-  --err-text: #be123c;
-  --scroll-thumb: rgba(45, 122, 77, 0.35);
-}
-html[data-theme="matcha"] body:not(.in-game) .host-box .online-box-head h3 { color: #b45309; }
-html[data-theme="matcha"] body:not(.in-game) .guest-box .online-box-head h3 { color: #0f766e; }
-html[data-theme="matcha"] body:not(.in-game) .online-badge.host { background-color: #f9e6b3; color: #9a3412; border-color: #d97706; }
-html[data-theme="matcha"] body:not(.in-game) .online-badge.guest { background-color: #ccebe4; color: #0f766e; border-color: #14b8a6; }
-html[data-theme="matcha"] body:not(.in-game) .online-status-line { background-color: #dce8d6; color: #1f623b; }
-html[data-theme="matcha"] body:not(.in-game) .online-error { background-color: #fae1e5; border-color: #f43f5e; color: #9f1239; }
-
-/* --- THEME 2: ĐÊM DỊU MẮT (MIDNIGHT SLATE — 100% Solid Matte Dark, Zero Flash!) --- */
+/* --- THEME 1: ĐÊM DỊU MẮT (DEFAULT) — (MIDNIGHT SLATE — 100% Solid Matte Dark, Zero Flash!) --- */
 html[data-theme="midnight"] {
   --bg: #0e1420;
   background-color: #0e1420;
@@ -2774,7 +2705,7 @@ html[data-theme="midnight"] {
   --scroll-thumb: rgba(148, 163, 184, 0.32);
 }
 
-/* --- THEME 3: HOÀNG HÔN ẤM (SUNSET DUSK — 100% Solid Espresso Plum & Amber!) --- */
+/* --- THEME 2: HOÀNG HÔN ẤM (SUNSET DUSK — 100% Solid Espresso Plum & Amber!) --- */
 html[data-theme="sunset"] {
   --bg: #1a1320;
   background-color: #1a1320;
