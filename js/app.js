@@ -833,7 +833,7 @@
         mmErrorEl.textContent = msg;
         mmErrorEl.classList.remove('hidden');
         mmPromptShown = true;
-        mmPromptTitle.textContent = 'Chưa thể kết nối ghép trận P2P';
+        mmPromptTitle.textContent = 'Chưa thể kết nối máy chủ ghép trận';
         mmAiPrompt.classList.remove('hidden');
       }
     });
@@ -899,7 +899,7 @@
     hostRoomCodeEl.textContent = preferredCode || '...';
     hostStatusEl.className = 'online-status-line';
     hostStatusEl.innerHTML = '<span class="spinner"></span><span>' +
-      (preferredCode ? ('Đang khôi phục phòng <strong>' + preferredCode + '</strong>...') : 'Đang tạo mã phòng trên máy chủ P2P...') +
+      (preferredCode ? ('Đang khôi phục phòng <strong>' + preferredCode + '</strong>...') : 'Đang tạo mã phòng trên máy chủ đám mây...') +
       '</span>';
 
     DuoArena.Net.createRoom(pendingOnlineGameId, {
@@ -1254,7 +1254,7 @@
   DuoArena.Updater.startAutoCheck(showUpdateAvailable);
 
   /* =========================================================================
-     IN-GAME LIVE CHAT & WEBRTC VOICE CALL (PeerJS P2P)
+     IN-GAME LIVE CHAT & WEBRTC VOICE CALL (WSS Signaling)
      ========================================================================= */
   (function () {
     var btnToggle = document.getElementById('btn-chat-toggle');
@@ -1467,7 +1467,7 @@
         var call = DuoArena.Net.callPeer(stream);
         if (!call) {
           cleanupVoice(false);
-          DuoArena.toast('Không thể khởi tạo cuộc gọi P2P.', true);
+          DuoArena.toast('Không thể khởi tạo cuộc gọi thoại.', true);
           return;
         }
         if (callStripText) callStripText.textContent = 'Đang đổ chuông...';
