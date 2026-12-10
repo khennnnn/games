@@ -25,7 +25,7 @@
 
     var board = new Array(64).fill(null); // { s: 1|2, t: 'P'|'N'|'B'|'R'|'Q'|'K', m: bool }
     var turn = 1, winner = 0, selected = -1, lastMove = null, epTarget = -1;
-    var inCheckSide = 0, drawReason = '';
+    var inCheckSide = 0, drawReason = '', halfMoveClock = 0, destroyed = false;
     var cachedTurnMoves = null;
     var aiTimer = null;
 
@@ -71,7 +71,7 @@
         board[48 + c] = { s: 1, t: 'P', m: false };
         board[56 + c] = { s: 1, t: back[c], m: false };
       }
-      selected = -1; lastMove = null; winner = 0; inCheckSide = 0; epTarget = -1; drawReason = ''; cachedTurnMoves = null;
+      selected = -1; lastMove = null; winner = 0; inCheckSide = 0; epTarget = -1; drawReason = ''; halfMoveClock = 0; cachedTurnMoves = null;
     }
 
     function isSquareAttacked(b, targetIdx, bySide) {
@@ -324,6 +324,7 @@
       if (winner || !mv || !board[mv.from] || board[mv.from].s !== turn) return;
       var movedPc = board[mv.from];
       var captured = !!board[mv.to] || mv.epCap >= 0;
+      halfMoveClock = (captured || movedPc.t === 'P') ? 0 : (halfMoveClock + 1);
       epTarget = (movedPc.t === 'P' && Math.abs(Math.floor(mv.to / 8) - Math.floor(mv.from / 8)) === 2)
         ? ((mv.from + mv.to) >> 1) : -1;
       board = applyMoveSim(board, mv);
@@ -345,6 +346,10 @@
         winner = 3;
         drawReason = 'Hòa cờ (Không đủ lực lượng chiếu bí)!';
         DuoArena.SFX.win();
+      } else if (halfMoveClock >= 100) {
+        winner = 3;
+        drawReason = 'Hòa cờ (Luật 50 nước không ăn quân hoặc đi Tốt)!';
+        DuoArena.SFX.win();
       } else {
         turn = next;
         cachedTurnMoves = nextMoves;
@@ -354,6 +359,7 @@
 
       if (!winner && mode === 'ai' && turn === 2) {
         aiTimer = setTimeout(function () {
+          if (destroyed || winner || turn !== 2) return;
           var pick = minimax(board, 2, -Infinity, Infinity, true, epTarget).move;
           if (pick) executeMove(pick, true);
         }, 280);
@@ -463,7 +469,7 @@
     initBoard(); render();
     return {
       restart: function () { restart(true, !!winner); },
-      destroy: function () { if (aiTimer) clearTimeout(aiTimer); }
+      destroy: function () { destroyed = true; if (aiTimer) clearTimeout(aiTimer); }
     };
   };
 
@@ -1513,7 +1519,7 @@
     }
 
     function doHit(pIdx) {
-      if (phase !== 'play' || pIdx !== turn) return;
+      if (phase !== 'play' || pIdx !== turn || stood[pIdx]) return;
       if (hands[pIdx].length >= 5) { doStand(pIdx); return; }
       hands[pIdx].push(deck.pop());
       DuoArena.SFX.flip();
@@ -1531,7 +1537,7 @@
     }
 
     function doStand(pIdx) {
-      if (phase !== 'play' || pIdx !== turn) return;
+      if (phase !== 'play' || pIdx !== turn || stood[pIdx]) return;
       var ev = evalHand(hands[pIdx]);
       if (ev.pts < 16 && hands[pIdx].length < 5) {
         if (!isAI(pIdx)) DuoArena.toast('Phải đủ từ 16 điểm trở lên mới được Dằn bài!', true);
@@ -1618,7 +1624,15 @@
       else doStand(turn);
     };
     container.querySelector('#bj-pass-go').onclick = function () { passHidden = false; DuoArena.SFX.click(); render(); };
-    nextBtn.onclick = function () { nextBtn.blur(); dealRound(); };
+    nextBtn.onclick = function () {
+      nextBtn.blur();
+      if (mode === 'online' && !isHost) {
+        DuoArena.Net.send({ type: 'bj_req_next' });
+        DuoArena.toast('Đã gửi yêu cầu chia ván tiếp tới chủ phòng.');
+        return;
+      }
+      dealRound();
+    };
 
     function restart(broadcast) {
       scores = [0, 0, 0, 0]; winner = -1;
@@ -1640,6 +1654,7 @@
         else if (isHost && msg.type === 'bj_hit') doHit(1);
         else if (isHost && msg.type === 'bj_stand') doStand(1);
         else if (isHost && msg.type === 'bj_req_restart') restart(true);
+        else if (isHost && msg.type === 'bj_req_next' && phase === 'showdown') dealRound();
         else if (!isHost && msg.type === 'bj_st') {
           hands = msg.hands || []; stood = msg.stood || []; turn = msg.turn || 0;
           phase = msg.phase || 'play'; scores = msg.scores || scores;

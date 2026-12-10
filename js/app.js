@@ -17,6 +17,10 @@
   var activeReadyGate = null;
   var startedOnlineGameId = null;
   var FACTORY_NAMES = {
+    goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
+    bomberman: 'createBombermanGame', granny: 'createGrannyGame',
+    feedcups: 'createFeedCupsGame', bubbleshooter: 'createBubbleShooterGame',
+    xiangqi: 'createXiangqiGame',
     firewater: 'createFireWaterGame', hockey: 'createHockeyGame', tank: 'createTankGame',
     tron: 'createTronGame', volley: 'createVolleyGame', battleship: 'createBattleshipGame',
     caro: 'createCaroGame', othello: 'createOthelloGame', checkers: 'createCheckersGame',
@@ -910,7 +914,7 @@
       mmEyebrow.textContent = 'GHÉP TRẬN NGẪU NHIÊN · MỌI TRÒ CHƠI';
       mmModalTitle.textContent = 'Chơi Ngẫu Nhiên';
       mmRadarIco.textContent = '🎲';
-      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong 46 game!';
+      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong 53 game!';
       btnMmPlayAi.textContent = '🤖 Bốc game & chơi với AI';
       btnMmAiLater.textContent = '🤖 Bốc game & chơi với AI';
       mmPromptDesc.textContent = 'Bạn có muốn bốc ngẫu nhiên 1 game để đấu với AI ngay không, hay tiếp tục chờ ghép người thật?';

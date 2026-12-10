@@ -43,7 +43,7 @@
     var numPlayers = mode === 'online' ? 2 : 4;
     var piecesPerPlayer = 2; // 2 (nhanh) or 4 (đủ bộ)
     var tokens = []; // tokens[p][t] = -1 (base), 0..39 (steps from start), 40..43 (home col), 44 (finished!)
-    var turn = 0, dice = 0, rolled = false, winner = -1, rolling = false;
+    var turn = 0, dice = 0, rolled = false, winner = -1, rolling = false, sixStreak = 0;
     var pendingNet = [];
     var timers = [];
     var autoMoveTimer = null;
@@ -161,7 +161,7 @@
     }
 
     function advanceTurn() {
-      rolled = false; dice = 0;
+      rolled = false; dice = 0; sixStreak = 0;
       turn = (turn + 1) % numPlayers;
       render();
       if (winner < 0 && pendingNet.length > 0) {
@@ -257,6 +257,19 @@
           rolled = true;
           dieEl.textContent = faces[dice - 1];
           dieEl.style.transform = 'scale(1)';
+          if (dice === 6) {
+            sixStreak++;
+            if (sixStreak >= 3) {
+              sixStreak = 0;
+              render();
+              hintEl.textContent = 'Ra 6 ba lần liên tiếp — Mất lượt theo luật chuẩn!';
+              DuoArena.SFX.miss();
+              schedule(advanceTurn, 780);
+              return;
+            }
+          } else {
+            sixStreak = 0;
+          }
           var moves = movableTokens(turn, dice);
           render();
 
@@ -429,7 +442,7 @@
         for (var t = 0; t < piecesPerPlayer; t++) arr.push(-1);
         tokens.push(arr);
       }
-      turn = 0; dice = 0; rolled = false; rolling = false; winner = -1;
+      turn = 0; dice = 0; rolled = false; rolling = false; winner = -1; sixStreak = 0;
       dieEl.textContent = '🎲';
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ld_restart', cnt: piecesPerPlayer });

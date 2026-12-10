@@ -82,9 +82,86 @@
     online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
   };
 
-  /* 46 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
+  /* 53 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
+    {
+      id: 'goldminer',
+      title: 'Đào Vàng Đua',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#f59e0b',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đua đào vàng chuẩn kinh điển 2 người: móc vàng khổng lồ, kim cương, chuột chũi, túi bí ẩn, thùng TNT nổ dây chuyền và mìn phá đá.'
+    },
+    {
+      id: 'overcooked',
+      title: 'Bếp Loạn Đôi (Overcooked)',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#ef4444',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Phối hợp 2 đầu bếp chạy đơn cực cuốn: lấy nguyên liệu, thái rau thịt, nướng chảo canh lửa chống cháy, bày đĩa và giao món ăn combo.'
+    },
+    {
+      id: 'bomberman',
+      title: 'Đặt Bom Kinh Điển',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#f97316',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đấu trường đặt bom 2–4 người chuẩn cổ điển: phá gạch nhặt thêm bom, tầm nổ, tốc độ, khiên bảo vệ, chuỗi nổ dây chuyền và bo tường tử thần.'
+    },
+    {
+      id: 'granny',
+      title: 'Thoát Khỏi Bà Ngoại (Granny 2P)',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
+      accent: '#a855f7',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Sinh tồn lén lút 2 người trong 5 ngày: đi êm tránh sàn kêu, trốn tủ đồ, đánh lạc hướng Bà Ngoại, tìm Búa, Kìm & 2 Chìa mở Cửa Chính.'
+    },
+    {
+      id: 'feedcups',
+      title: 'Quán Trà Sữa (Feed the Cups)',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      accent: '#ec4899',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Pha chế trà sữa tốc độ 2 người: lấy ly, rót Trà Đen / Matcha / Cà Phê / Dâu, thêm Trân châu / Đá / Kem Cheese, lau nước tràn & giữ khách.'
+    },
+    {
+      id: 'bubbleshooter',
+      title: 'Bắn Bóng Cổ Điển',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
+      accent: '#06b6d4',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đấu trường Puzzle Bobble 2 khung lục giác: ngắm nảy tường nổ cụm 3+ bóng, đánh rơi chùm bóng treo để ép trần đối thủ.'
+    },
+    {
+      id: 'xiangqi',
+      title: 'Cờ Tướng 9×10',
+      category: 'strategy',
+      categoryLabel: 'Chiến thuật',
+      accent: '#dc2626',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Bàn cờ gỗ Sở Hà – Hán Giới chuẩn luật: Cản Mã, Mắt Tượng, Pháo ăn qua ngòi, cấm lộ mặt Tướng, AI chiến thuật & đấu Online.'
+    },
     {
       id: 'firewater',
       title: 'Lửa & Nước',
@@ -608,6 +685,7 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
+    goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
     caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
     othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
     dots: 'paper', mastermind: 'paper', race2048: 'paper',
@@ -683,7 +761,7 @@
   };
 
   /* =========================================================================
-     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 46 Games)
+     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 53 Games)
      Standard:
        - AI mode:     "Bạn" vs "AI" (or "AI 1", "AI 2", "AI 3" in 3-4P)
        - Local mode:  "Người chơi 1", "Người chơi 2" (..."Người chơi 4")
@@ -1743,7 +1821,7 @@
     return api;
   }
 
-  /* --- Main Public DuoArena.Net API (100% Drop-In Compatible with all 46 Games & Comms) --- */
+  /* --- Main Public DuoArena.Net API (100% Drop-In Compatible with all 53 Games & Comms) --- */
   DuoArena.Net = {
     role: null, code: null, gameId: null, connected: false, pingMs: 0,
     _session: 0, _sid: genSid(),
@@ -2847,6 +2925,13 @@
      ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
      ========================================================================= */
   DuoArena.GAME_MODULES = {
+    goldminer: 'js/supergames.js',
+    bomberman: 'js/supergames.js',
+    granny: 'js/supergames.js',
+    bubbleshooter: 'js/supergames.js',
+    overcooked: 'js/kitchenparty.js',
+    feedcups: 'js/kitchenparty.js',
+    xiangqi: 'js/kitchenparty.js',
     firewater: 'js/firewater.js',
     battleship: 'js/battleship.js',
     hockey: 'js/arcade.js',

@@ -4,10 +4,125 @@
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
   /* =========================================================================
-     CHƠI ĐÊ — 46 BESPOKE ILLUSTRATED VECTOR COVERS (ZERO NEON!)
+     CHƠI ĐÊ — 53 BESPOKE ILLUSTRATED VECTOR COVERS (ZERO NEON!)
      Crafted in warm editorial / tabletop / studio styles per game world.
      ========================================================================= */
   DuoArena.SVG_ART = {
+    goldminer: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="a_gm_bg" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#334155"/><stop offset="0.32" stop-color="#5c3a21"/><stop offset="1" stop-color="#23140b"/></linearGradient></defs>' +
+          '<rect width="480" height="270" fill="url(#a_gm_bg)"/>' +
+          '<rect x="0" y="76" width="480" height="10" fill="#78350f"/><rect x="0" y="76" width="480" height="3" fill="#b45309"/>' +
+          '<rect x="108" y="42" width="56" height="34" rx="6" fill="#292524" stroke="#f97316" stroke-width="3"/>' +
+          '<rect x="316" y="42" width="56" height="34" rx="6" fill="#292524" stroke="#38bdf8" stroke-width="3"/>' +
+          '<line x1="136" y1="76" x2="188" y2="178" stroke="#cbd5e1" stroke-width="3.5"/>' +
+          '<line x1="344" y1="76" x2="296" y2="162" stroke="#cbd5e1" stroke-width="3.5"/>' +
+          '<polygon points="188,162 214,178 206,210 174,212 162,186" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>' +
+          '<polygon points="296,144 314,162 296,184 278,162" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>' +
+          '<rect x="358" y="182" width="38" height="44" rx="5" fill="#dc2626" stroke="#1f2937" stroke-width="3"/>' +
+          '<rect x="358" y="198" width="38" height="12" fill="#fef08a"/>' +
+          '<circle cx="94" cy="204" r="24" fill="#64748b" stroke="#334155" stroke-width="3"/>' +
+          '<circle cx="242" cy="218" r="18" fill="#b45309" stroke="#fde68a" stroke-width="2.5"/>' +
+        '</svg>'
+      );
+    },
+    overcooked: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#fef3c7"/>' +
+          '<rect x="0" y="0" width="480" height="58" fill="#1e293b"/>' +
+          '<rect x="24" y="10" width="124" height="38" rx="8" fill="#fffbeb"/><rect x="34" y="34" width="96" height="6" rx="3" fill="#22c55e"/>' +
+          '<rect x="164" y="10" width="124" height="38" rx="8" fill="#fffbeb"/><rect x="174" y="34" width="66" height="6" rx="3" fill="#f59e0b"/>' +
+          '<rect x="40" y="88" width="400" height="148" rx="18" fill="#f8fafc" stroke="#92400e" stroke-width="10"/>' +
+          '<circle cx="155" cy="162" r="34" fill="#f97316" stroke="#ffffff" stroke-width="4"/><circle cx="155" cy="146" r="18" fill="#fff7ed"/>' +
+          '<circle cx="325" cy="162" r="34" fill="#38bdf8" stroke="#ffffff" stroke-width="4"/><circle cx="325" cy="146" r="18" fill="#e0f2fe"/>' +
+          '<circle cx="240" cy="168" r="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>' +
+          '<rect x="216" y="150" width="48" height="16" rx="8" fill="#d97706"/>' +
+          '<rect x="214" y="166" width="52" height="9" rx="4" fill="#16a34a"/>' +
+          '<rect x="216" y="174" width="48" height="10" rx="5" fill="#7c2d12"/>' +
+        '</svg>'
+      );
+    },
+    bomberman: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#1e293b"/>' +
+          '<rect x="32" y="24" width="416" height="222" rx="14" fill="#263344" stroke="#475569" stroke-width="6"/>' +
+          '<rect x="84" y="64" width="52" height="52" rx="6" fill="#9a3412" stroke="#431407" stroke-width="3"/>' +
+          '<rect x="344" y="152" width="52" height="52" rx="6" fill="#9a3412" stroke="#431407" stroke-width="3"/>' +
+          '<rect x="190" y="112" width="100" height="46" rx="10" fill="#f97316" opacity="0.85"/>' +
+          '<rect x="217" y="64" width="46" height="142" rx="10" fill="#f97316" opacity="0.85"/>' +
+          '<rect x="228" y="84" width="24" height="102" rx="8" fill="#fef08a"/>' +
+          '<rect x="206" y="123" width="68" height="24" rx="8" fill="#fef08a"/>' +
+          '<circle cx="240" cy="135" r="26" fill="#0f172a" stroke="#ef4444" stroke-width="4"/>' +
+          '<circle cx="254" cy="112" r="7" fill="#fde047"/>' +
+          '<circle cx="110" cy="182" r="24" fill="#f97316" stroke="#fff" stroke-width="3"/>' +
+          '<circle cx="370" cy="92" r="24" fill="#38bdf8" stroke="#fff" stroke-width="3"/>' +
+        '</svg>'
+      );
+    },
+    granny: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#18181b"/>' +
+          '<circle cx="240" cy="135" r="115" fill="#7e22ce" fill-opacity="0.18"/>' +
+          '<rect x="184" y="28" width="112" height="156" rx="12" fill="#451a03" stroke="#d97706" stroke-width="4"/>' +
+          '<line x1="184" y1="78" x2="296" y2="96" stroke="#a16207" stroke-width="10"/>' +
+          '<line x1="184" y1="130" x2="296" y2="112" stroke="#a16207" stroke-width="10"/>' +
+          '<circle cx="240" cy="106" r="18" fill="#facc15" stroke="#713f12" stroke-width="3"/>' +
+          '<circle cx="112" cy="196" r="22" fill="#38bdf8" stroke="#fff" stroke-width="3"/>' +
+          '<circle cx="368" cy="196" r="22" fill="#f97316" stroke="#fff" stroke-width="3"/>' +
+          '<circle cx="240" cy="212" r="26" fill="#e2e8f0" stroke="#ef4444" stroke-width="4"/>' +
+          '<circle cx="231" cy="208" r="4" fill="#dc2626"/><circle cx="249" cy="208" r="4" fill="#dc2626"/>' +
+        '</svg>'
+      );
+    },
+    feedcups: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#fdf2f8"/>' +
+          '<rect x="0" y="0" width="480" height="68" fill="#4c1d95"/>' +
+          '<rect x="108" y="102" width="66" height="106" rx="14" fill="#b45309" stroke="#ffffff" stroke-width="5"/>' +
+          '<rect x="108" y="102" width="66" height="26" rx="10" fill="#fef3c7"/>' +
+          '<circle cx="128" cy="188" r="6" fill="#1c1917"/><circle cx="144" cy="192" r="6" fill="#1c1917"/><circle cx="158" cy="186" r="6" fill="#1c1917"/>' +
+          '<rect x="207" y="90" width="66" height="118" rx="14" fill="#16a34a" stroke="#ffffff" stroke-width="5"/>' +
+          '<rect x="207" y="90" width="66" height="28" rx="10" fill="#f8fafc"/>' +
+          '<rect x="306" y="102" width="66" height="106" rx="14" fill="#db2777" stroke="#ffffff" stroke-width="5"/>' +
+          '<rect x="306" y="102" width="66" height="26" rx="10" fill="#ffe4e6"/>' +
+          '<rect x="234" y="54" width="12" height="44" rx="6" fill="#f43f5e"/>' +
+        '</svg>'
+      );
+    },
+    bubbleshooter: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#0f172a"/>' +
+          '<circle cx="120" cy="64" r="26" fill="#ef4444"/><circle cx="174" cy="64" r="26" fill="#ef4444"/>' +
+          '<circle cx="228" cy="64" r="26" fill="#38bdf8"/><circle cx="282" cy="64" r="26" fill="#22c55e"/>' +
+          '<circle cx="336" cy="64" r="26" fill="#facc15"/><circle cx="147" cy="110" r="26" fill="#ef4444"/>' +
+          '<circle cx="201" cy="110" r="26" fill="#a855f7"/><circle cx="255" cy="110" r="26" fill="#38bdf8"/>' +
+          '<circle cx="309" cy="110" r="26" fill="#22c55e"/>' +
+          '<line x1="240" y1="230" x2="174" y2="128" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="8 8"/>' +
+          '<circle cx="240" cy="230" r="26" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>' +
+        '</svg>'
+      );
+    },
+    xiangqi: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="480" height="270" fill="#d4a363"/>' +
+          '<rect x="34" y="22" width="412" height="226" fill="#e5be84" stroke="#5c3317" stroke-width="5"/>' +
+          '<line x1="34" y1="135" x2="446" y2="135" stroke="#5c3317" stroke-width="3"/>' +
+          '<line x1="184" y1="22" x2="296" y2="135" stroke="#6b3e1b" stroke-width="2"/>' +
+          '<line x1="296" y1="22" x2="184" y2="135" stroke="#6b3e1b" stroke-width="2"/>' +
+          '<circle cx="176" cy="135" r="46" fill="#fef3c7" stroke="#b91c1c" stroke-width="5"/>' +
+          '<text x="176" y="151" text-anchor="middle" fill="#b91c1c" font-family="serif" font-weight="800" font-size="44">帥</text>' +
+          '<circle cx="304" cy="135" r="46" fill="#fef3c7" stroke="#0f172a" stroke-width="5"/>' +
+          '<text x="304" y="151" text-anchor="middle" fill="#0f172a" font-family="serif" font-weight="800" font-size="44">將</text>' +
+        '</svg>'
+      );
+    },
     firewater: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
