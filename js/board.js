@@ -90,7 +90,10 @@
         rr = r - dr; cc = c - dc;
         while (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === p) { cnt++; rr -= dr; cc -= dc; }
         if (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === 0) open++;
-        if (cnt >= 5) total += 100000;
+        if (cnt >= 5) {
+          if (blockRule && cnt === 5 && open === 0) total += 40;
+          else total += 100000;
+        }
         else if (cnt === 4 && open === 2) total += 15000;
         else if (cnt === 4 && open === 1) total += 2600;
         else if (cnt === 3 && open === 2) total += 1400;
@@ -326,7 +329,13 @@
 
     function minimax(b, depth, alpha, beta, maximizing) {
       var p = maximizing ? 2 : 1, moves = getValidMoves(b, p);
-      if (depth === 0 || (moves.length === 0 && getValidMoves(b, p === 1 ? 2 : 1).length === 0)) {
+      var noOppMoves = moves.length === 0 && getValidMoves(b, p === 1 ? 2 : 1).length === 0;
+      if (noOppMoves) {
+        var diff = 0;
+        for (var ti = 0; ti < 64; ti++) { if (b[ti] === 2) diff++; else if (b[ti] === 1) diff--; }
+        return { idx: -1, score: diff * 1000 };
+      }
+      if (depth === 0) {
         return { idx: -1, score: evalOthello(b) };
       }
       if (moves.length === 0) return minimax(b, depth - 1, alpha, beta, !maximizing);
@@ -476,7 +485,7 @@
     var CROWN_SVG = '<svg viewBox="0 0 24 24" fill="#fde047"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg>';
 
     var board = new Array(64).fill(0); // 1:P1 man, 3:P1 king, 2:P2 man, 4:P2 king
-    var firstTurn = 1, turn = 1, winner = 0;
+    var firstTurn = 1, turn = 1, winner = 0, quietMoves = 0;
     var selected = -1, chainPiece = -1;
     var rollingTurn = true;
     var aiTimer = null;
@@ -530,7 +539,7 @@
           }
         }
       }
-      turn = 1; winner = 0; selected = -1; chainPiece = -1;
+      turn = 1; winner = 0; quietMoves = 0; selected = -1; chainPiece = -1;
     }
 
     function dirsFor(v) {
@@ -637,8 +646,11 @@
     }
 
     function executeMove(mv, fromNet) {
+      if (winner || !mv || ownerOf(board[mv.from]) !== turn) return;
+      var wasMan = !isKing(board[mv.from]);
       var sim = applyMoveSim(board, mv);
       board = sim.board;
+      quietMoves = (mv.cap >= 0 || wasMan) ? 0 : (quietMoves + 1);
       if (mv.cap >= 0) DuoArena.SFX.hit(); else DuoArena.SFX.move();
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ck_move', mv: mv });
 
@@ -657,6 +669,9 @@
       var next = turn === 1 ? 2 : 1;
       if (legalMoves(board, next, -1).length === 0) {
         winner = turn;
+        DuoArena.SFX.win();
+      } else if (quietMoves >= 40) {
+        winner = 3;
         DuoArena.SFX.win();
       } else {
         turn = next;
@@ -862,7 +877,7 @@
           hand--;
         }
         var next = (pos + dir + 12) % 12;
-        if (next === 0 || next === 6) break;
+        if ((next === 0 || next === 6) && pitTotal(sim[next]) > 0) break;
         if (sim[next].dan > 0) {
           hand = sim[next].dan;
           sim[next].dan = 0;
@@ -953,7 +968,7 @@
         }
         // Finished current handful
         var next = (pos + dir + 12) % 12;
-        if (next === 0 || next === 6) {
+        if ((next === 0 || next === 6) && pitTotal(pits[next]) > 0) {
           endTurn();
           return;
         }

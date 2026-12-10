@@ -719,6 +719,7 @@
           if (onlineLocalReady) { phase = 'battle'; turn = firstTurn; }
           renderState();
         } else if (msg.type === 'bs_shot') {
+          if (phase !== 'battle') return;
           var own = activeBoards().own;
           var res = applyShot(own, msg.idx);
           if (res.won) { endGame(myPlayerNum() === 1 ? 2 : 1); return; }

@@ -46,9 +46,10 @@
     var turn = 0, dice = 0, rolled = false, winner = -1, rolling = false;
     var pendingNet = [];
     var timers = [];
+    var autoMoveTimer = null;
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
-    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; if (autoMoveTimer) { clearTimeout(autoMoveTimer); autoMoveTimer = null; } }
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -177,6 +178,7 @@
         return;
       }
       if (!rolled || p !== turn) return;
+      if (autoMoveTimer) { clearTimeout(autoMoveTimer); autoMoveTimer = null; }
       var legal = movableTokens(p, dice);
       if (legal.indexOf(tIdx) === -1) return;
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ld_move', t: tIdx });
@@ -271,7 +273,7 @@
           } else if (moves.length === 1 && canLocalControl()) {
             // Auto-move single legal choice for snappy flow!
             hintEl.textContent = 'Ra ' + dice + ' — Tự động đi quân duy nhất!';
-            schedule(function () { executeMove(turn, moves[0], false); }, 360);
+            autoMoveTimer = setTimeout(function () { autoMoveTimer = null; executeMove(turn, moves[0], false); }, 360);
           }
         }
       }
@@ -488,7 +490,7 @@
 
     var numPlayers = mode === 'online' ? 2 : 3;
     var deck = [], discard = [], hands = [];
-    var activeCol = 'r', turn = 0, dir = 1, winner = -1;
+    var activeCol = 'r', turn = 0, dir = 1, winner = -1, lastNote = '';
     var pendingWildIdx = -1, passHidden = false;
     var timers = [];
 
@@ -609,8 +611,9 @@
       DuoArena.Net.send({
         type: 'un_st',
         hands: hands, top: topCard(), deckLen: deck.length,
-        activeCol: activeCol, turn: turn, dir: dir, winner: winner
+        activeCol: activeCol, turn: turn, dir: dir, winner: winner, note: lastNote
       });
+      lastNote = '';
     }
 
     function nextPlayerIdx(step) {
@@ -618,6 +621,7 @@
     }
 
     function finishTurn(step, msgText) {
+      lastNote = msgText || lastNote;
       if (msgText) DuoArena.toast(msgText);
       var prevTurn = turn;
       turn = nextPlayerIdx(step || 1);
@@ -824,7 +828,10 @@
         hands.push(h);
       }
       var first = drawOne();
-      while (first && first.c === 'w') { deck.unshift(first); first = drawOne(); }
+      var guard = 0;
+      while (first && (first.c === 'w' || !/^[0-9]$/.test(first.v)) && guard < 120) {
+        deck.unshift(first); first = drawOne(); guard++;
+      }
       discard = [first];
       activeCol = first.c;
       render();
@@ -852,6 +859,7 @@
           if (msg.winner >= 0 && winner < 0) DuoArena.SFX.win();
           winner = msg.winner;
           pendingWildIdx = -1;
+          if (msg.note) DuoArena.toast(msg.note);
           render();
         }
       });
@@ -1035,7 +1043,7 @@
       // Early win check mid-chain to prevent infinite loop when 1 player owns whole board!
       var distinct = {};
       for (var k = 0; k < owners.length; k++) if (owners[k] >= 0) distinct[owners[k]] = true;
-      if (Object.keys(distinct).length === 1 && movedOnce.filter(Boolean).length >= 2) {
+      if (Object.keys(distinct).length === 1 && movedOnce.every(Boolean)) {
         winner = p;
         exploding = false;
         DuoArena.SFX.win();
@@ -1423,7 +1431,7 @@
     var numPlayers = mode === 'online' ? 2 : 3;
     var hearts = [3, 3, 3, 3];
     var holder = 0, winner = -1, running = false, exploded = false;
-    var fuseLeft = 0, tickAcc = 0, aiAcc = 0, netAcc = 0;
+    var fuseLeft = 0, tickAcc = 0, aiAcc = 0, aiTargetDelay = 1.4, netAcc = 0;
     var curTask = null; // { prompt, opts, ans }
     var destroyed = false, rafId = 0, lastT = 0, pauseTimer = null;
 
@@ -1535,7 +1543,7 @@
       }
       if (hearts[holder] <= 0) holder = al[0];
       fuseLeft = 8.5 + Math.random() * 8.5;
-      tickAcc = 0; aiAcc = 0; running = true; exploded = false;
+      tickAcc = 0; aiAcc = 0; aiTargetDelay = 1.1 + Math.random() * 0.9; running = true; exploded = false;
       curTask = genTask();
       startBtn.classList.add('hidden');
       render(false);
@@ -1545,7 +1553,7 @@
     function passBomb(fromNet) {
       holder = nextAlive(holder);
       curTask = genTask();
-      aiAcc = 0;
+      aiAcc = 0; aiTargetDelay = 1.05 + Math.random() * 0.95;
       DuoArena.SFX.gem();
       render(fuseLeft < 3.5);
       if (!fromNet && isHost) sendNet();
@@ -1687,8 +1695,9 @@
 
         if (isAI(holder)) {
           aiAcc += dt;
-          if (aiAcc >= 1.35 + Math.random() * 0.4) {
+          if (aiAcc >= aiTargetDelay) {
             aiAcc = 0;
+            aiTargetDelay = 0.8 + Math.random() * 0.7;
             if (Math.random() < 0.86) passBomb(false);
             else { DuoArena.SFX.die(); fuseLeft = Math.max(0.2, fuseLeft - 1); }
           }

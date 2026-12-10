@@ -1009,6 +1009,7 @@
       }
 
       if (winner) return;
+      var scoredNow = false;
 
       // Move P1
       var oy1 = p1.y;
@@ -1072,7 +1073,6 @@
           burst(ball.x, ball.y, '#38bdf8', 10);
         }
 
-        var scoredNow = false;
         if (ball.x < -BR) {
           scoredNow = true;
           s2++; s2El.textContent = String(s2); DuoArena.SFX.goal(); burst(24, ball.y, '#38bdf8', 24);
@@ -1786,12 +1786,12 @@
       var power = 20;
       if (side === 1) {
         ch1 = Math.min(100, ch1 + 14);
-        if (ch1 >= 100) { power = 48; ch1 = 0; DuoArena.SFX.gem(); pad1.classList.add('surge'); setTimeout(function () { pad1.classList.remove('surge'); }, 220); }
+        if (ch1 >= 100) { power = 48; ch1 = 0; DuoArena.SFX.gem(); pad1.classList.add('surge'); setTimeout(function () { if (!destroyed) pad1.classList.remove('surge'); }, 220); }
         else DuoArena.SFX.click();
         vel -= power;
       } else {
         ch2 = Math.min(100, ch2 + 14);
-        if (ch2 >= 100) { power = 48; ch2 = 0; DuoArena.SFX.gem(); pad2.classList.add('surge'); setTimeout(function () { pad2.classList.remove('surge'); }, 220); }
+        if (ch2 >= 100) { power = 48; ch2 = 0; DuoArena.SFX.gem(); pad2.classList.add('surge'); setTimeout(function () { if (!destroyed) pad2.classList.remove('surge'); }, 220); }
         else DuoArena.SFX.click();
         vel += power;
       }
@@ -1884,7 +1884,7 @@
           if (prevCh2 >= 80 && ch2 === 0 && !msg.lk) {
             DuoArena.SFX.gem();
             pad2.classList.add('surge');
-            setTimeout(function () { pad2.classList.remove('surge'); }, 220);
+            setTimeout(function () { if (!destroyed) pad2.classList.remove('surge'); }, 220);
           }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast(DuoArena.Players.win(mode, winner, 2)); }
@@ -2013,8 +2013,18 @@
         if (mv.c === 4) sc += 8;
         else if (mv.c === 0 || mv.c === 2 || mv.c === 6 || mv.c === 8) sc += 4;
         if (mv.s === 4) sc += 6;
-        // 4. Avoid sending P1 to an already-decided sub-board (giving them a free choice!)
-        if (meta[mv.c] !== 0) sc -= 24;
+        // 4. Avoid sending P1 to an already-decided sub-board or one where P1 has an immediate win!
+        if (meta[mv.c] !== 0) {
+          sc -= 24;
+        } else {
+          var targetSub = (mv.c === mv.s) ? subCopy : subs[mv.c];
+          for (var tc = 0; tc < 9; tc++) {
+            if (targetSub[tc] === 0) {
+              var tst = targetSub.slice(); tst[tc] = 1;
+              if (checkLineWinner(tst) === 1) { sc -= 32; break; }
+            }
+          }
+        }
         if (sc > bestSc) { bestSc = sc; best = mv; }
       });
       return best;
@@ -2421,7 +2431,7 @@
     var CELLS = isTwin ? 9 : 16;
 
     var aiLevel = 'medium';
-    var timeLeft = DURATION, running = false, finished = false;
+    var timeLeft = DURATION, lastSec = DURATION, running = false, finished = false;
     var s1 = 0, s2 = 0;
     var holes1 = new Array(CELLS).fill(0); // 0:empty, 1:orb(+1), 2:gem(+3), 3:bomb(-2)
     var holes2 = new Array(CELLS).fill(0);
@@ -2490,7 +2500,7 @@
     function flashBtn(btn, ok) {
       if (!btn) return;
       btn.classList.add(ok ? 'hit-ok' : 'hit-bad');
-      setTimeout(function () { btn.classList.remove('hit-ok', 'hit-bad'); }, 150);
+      setTimeout(function () { if (!destroyed) btn.classList.remove('hit-ok', 'hit-bad'); }, 150);
     }
 
     function rollTargetType() {
@@ -2565,7 +2575,8 @@
     function step(dt) {
       if (!running || isGuest) return;
       timeLeft = Math.max(0, timeLeft - dt);
-      timeEl.textContent = Math.ceil(timeLeft) + 's';
+      var wSec = Math.ceil(timeLeft);
+      if (wSec !== lastSec) { lastSec = wSec; timeEl.textContent = wSec + 's'; }
       if (timeLeft <= 0) {
         if (isHost) DuoArena.Net.send({ type: 'wh_end', s1: s1, s2: s2 });
         finishMatch();

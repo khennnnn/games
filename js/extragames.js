@@ -17,7 +17,7 @@
     var WIN_SCORE = 15, MATCH_SEC = 60;
     var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // 0:R, 1:D, 2:L, 3:U
 
-    var s1 = 0, s2 = 0, timeLeft = MATCH_SEC, winner = 0;
+    var s1 = 0, s2 = 0, timeLeft = MATCH_SEC, lastSecShown = MATCH_SEC, winner = 0;
     var sn1 = null, sn2 = null;
     var foods = [];
     var particles = [];
@@ -137,12 +137,14 @@
       if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
       var i;
       if (sn1.respawn <= 0) {
-        for (i = 0; i < sn1.body.length - (selfId === 1 ? 1 : 0); i++) {
+        var lim1 = sn1.body.length - (sn1.grow === 0 ? 1 : 0);
+        for (i = 0; i < lim1; i++) {
           if (sn1.body[i][0] === x && sn1.body[i][1] === y) return true;
         }
       }
       if (sn2.respawn <= 0) {
-        for (i = 0; i < sn2.body.length - (selfId === 2 ? 1 : 0); i++) {
+        var lim2 = sn2.body.length - (sn2.grow === 0 ? 1 : 0);
+        for (i = 0; i < lim2; i++) {
           if (sn2.body[i][0] === x && sn2.body[i][1] === y) return true;
         }
       }
@@ -184,6 +186,16 @@
       if (sn.id === 1) { s1 = Math.max(0, s1 - 1); s1El.textContent = String(s1); }
       else { s2 = Math.max(0, s2 - 1); s2El.textContent = String(s2); }
       var fresh = makeSnake(sn.id);
+      var other = sn.id === 1 ? sn2 : sn1;
+      var rowsTry = [10, 4, 15, 2, 17];
+      for (var ri = 0; ri < rowsTry.length; ri++) {
+        var ry = rowsTry[ri];
+        var cand = fresh.body.map(function (seg) { return [seg[0], ry]; });
+        var clash = other.body.some(function (ob) {
+          return cand.some(function (cb) { return Math.abs(ob[0] - cb[0]) <= 1 && Math.abs(ob[1] - cb[1]) <= 1; });
+        });
+        if (!clash) { fresh.body = cand; break; }
+      }
       sn.body = fresh.body; sn.dir = fresh.dir; sn.nextDir = fresh.nextDir; sn.grow = 0; sn.respawn = 1.1;
     }
 
@@ -265,7 +277,8 @@
       if (winner) return;
 
       timeLeft = Math.max(0, timeLeft - dt);
-      timeEl.textContent = Math.ceil(timeLeft) + 's';
+      var curSec = Math.ceil(timeLeft);
+      if (curSec !== lastSecShown) { lastSecShown = curSec; timeEl.textContent = curSec + 's'; }
       if (timeLeft <= 0) {
         showWin(s1 > s2 ? 1 : (s2 > s1 ? 2 : 3));
         if (isHost) sendState();
@@ -809,7 +822,7 @@
 
     var W = 980, H = 540, WIN_SCORE = 3, BR = 17, PIPE_W = 68, GAP_H = 152;
     var s1 = 0, s2 = 0, winner = 0, roundWait = 0.75, speed = 250;
-    var b1 = null, b2 = null;
+    var b1 = null, b2 = null, aiFlapCd = 0, aiWobble = 0;
     var pipes = [], particles = [], spawnDist = 0;
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAcc = 0;
 
@@ -897,16 +910,18 @@
       return false;
     }
 
-    function stepAI() {
+    function stepAI(dt) {
       if (!b2.alive) return;
+      if (aiFlapCd > 0) { aiFlapCd -= dt; return; }
       var nextP = null;
       for (var i = 0; i < pipes.length; i++) {
         if (pipes[i].x + PIPE_W > b2.x - 10) { nextP = pipes[i]; break; }
       }
-      var targetY = nextP ? (nextP.gapY + 14) : (H * 0.5);
-      // Slight natural reaction imperfection so AI is beatable & fun
-      if (b2.y > targetY + 16 && b2.vy > -40 && Math.random() < 0.72) {
+      var targetY = (nextP ? (nextP.gapY + 14) : (H * 0.5)) + aiWobble;
+      if (b2.y > targetY + 16 && b2.vy > -25) {
         b2.vy = -410;
+        aiFlapCd = 0.2 + Math.random() * 0.08;
+        aiWobble = (Math.random() - 0.5) * 34;
       }
     }
 
@@ -932,7 +947,7 @@
         if (pipes[pi].x + PIPE_W < -20) pipes.splice(pi, 1);
       }
 
-      if (mode === 'ai') stepAI();
+      if (mode === 'ai') stepAI(dt);
 
       [b1, b2].forEach(function (b, idx) {
         if (!b.alive) return;

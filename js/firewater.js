@@ -1090,14 +1090,19 @@
         } else if (isGuest && msg.type === 'fw_state') {
           if (msg.lvIdx !== lvIdx) loadLevel(msg.lvIdx, false);
           timer = msg.timer || 0;
+          var wasFAlive = fire.alive, wasWAlive = water.alive;
           fire.x = msg.f[0]; fire.y = msg.f[1]; fire.facing = msg.f[2]; fire.alive = !!msg.f[3];
           water.x = msg.w[0]; water.y = msg.w[1]; water.facing = msg.w[2]; water.alive = !!msg.w[3];
+          if ((wasFAlive && !fire.alive) || (wasWAlive && !water.alive)) DuoArena.SFX.die();
           (msg.g || []).forEach(function (p, i) { if (lv.gates[i]) { lv.gates[i].x = p[0]; lv.gates[i].y = p[1]; } });
           (msg.m || []).forEach(function (p, i) { if (lv.movers[i]) { lv.movers[i].x = p[0]; lv.movers[i].y = p[1]; } });
           (msg.b || []).forEach(function (p, i) { if (lv.boxes[i]) { lv.boxes[i].x = p[0]; lv.boxes[i].y = p[1]; } });
-          (msg.l || []).forEach(function (v, i) { if (lv.levers[i]) lv.levers[i].on = !!v; });
+          var leverHit = false, gemHit = false;
+          (msg.l || []).forEach(function (v, i) { if (lv.levers[i] && lv.levers[i].on !== !!v) { lv.levers[i].on = !!v; leverHit = true; } });
           (msg.bt || []).forEach(function (v, i) { if (lv.buttons[i]) lv.buttons[i].pressed = !!v; });
-          (msg.gm || []).forEach(function (v, i) { if (lv.gems[i]) lv.gems[i].taken = !!v; });
+          (msg.gm || []).forEach(function (v, i) { if (lv.gems[i] && !lv.gems[i].taken && !!v) { lv.gems[i].taken = true; gemHit = true; } else if (lv.gems[i]) lv.gems[i].taken = !!v; });
+          if (gemHit) DuoArena.SFX.gem();
+          else if (leverHit) DuoArena.SFX.lever();
         }
       });
     }

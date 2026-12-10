@@ -16,6 +16,24 @@
   var mountToken = 0;
   var activeReadyGate = null;
   var startedOnlineGameId = null;
+  var FACTORY_NAMES = {
+    firewater: 'createFireWaterGame', hockey: 'createHockeyGame', tank: 'createTankGame',
+    tron: 'createTronGame', volley: 'createVolleyGame', battleship: 'createBattleshipGame',
+    caro: 'createCaroGame', othello: 'createOthelloGame', checkers: 'createCheckersGame',
+    oanquan: 'createOAnQuanGame', dots: 'createDotsGame', memory: 'createMemoryGame',
+    connect4: 'createConnect4Game', coganh: 'createCoGanhGame', sumo: 'createSumoGame',
+    pong: 'createPongGame', mines: 'createMinesGame', reaction: 'createReactionGame',
+    tug: 'createTugGame', uttt: 'createUltimateTTTGame', hex: 'createHexGame',
+    whack: 'createWhackGame', snake: 'createSnakeGame', penalty: 'createPenaltyGame',
+    flappy: 'createFlappyGame', nim: 'createNimGame', mancala: 'createMancalaGame',
+    mathduel: 'createMathDuelGame', colorrush: 'createColorRushGame', rps: 'createRpsGame',
+    ludo: 'createLudoGame', uno: 'createUnoGame', chain: 'createChainGame',
+    greedy: 'createGreedyGame', hotbomb: 'createHotBombGame', quoridor: 'createQuoridorGame',
+    jungle: 'createJungleGame', artillery: 'createArtilleryGame', mastermind: 'createMastermindGame',
+    race2048: 'createRace2048Game', chess: 'createChessGame', tetris: 'createTetrisGame',
+    carrom: 'createCarromGame', blackjack: 'createBlackjackGame', snakes: 'createSnakesGame',
+    darts: 'createDartsGame'
+  };
 
   // DOM refs
   var hubView = document.getElementById('hub-view');
@@ -584,55 +602,6 @@
     } else {
       if (DuoArena.Comms) DuoArena.Comms.closeSession();
     }
-
-    var FACTORY_NAMES = {
-      firewater: 'createFireWaterGame',
-      hockey: 'createHockeyGame',
-      tank: 'createTankGame',
-      tron: 'createTronGame',
-      volley: 'createVolleyGame',
-      battleship: 'createBattleshipGame',
-      caro: 'createCaroGame',
-      othello: 'createOthelloGame',
-      checkers: 'createCheckersGame',
-      oanquan: 'createOAnQuanGame',
-      dots: 'createDotsGame',
-      memory: 'createMemoryGame',
-      connect4: 'createConnect4Game',
-      coganh: 'createCoGanhGame',
-      sumo: 'createSumoGame',
-      pong: 'createPongGame',
-      mines: 'createMinesGame',
-      reaction: 'createReactionGame',
-      tug: 'createTugGame',
-      uttt: 'createUltimateTTTGame',
-      hex: 'createHexGame',
-      whack: 'createWhackGame',
-      snake: 'createSnakeGame',
-      penalty: 'createPenaltyGame',
-      flappy: 'createFlappyGame',
-      nim: 'createNimGame',
-      mancala: 'createMancalaGame',
-      mathduel: 'createMathDuelGame',
-      colorrush: 'createColorRushGame',
-      rps: 'createRpsGame',
-      ludo: 'createLudoGame',
-      uno: 'createUnoGame',
-      chain: 'createChainGame',
-      greedy: 'createGreedyGame',
-      hotbomb: 'createHotBombGame',
-      quoridor: 'createQuoridorGame',
-      jungle: 'createJungleGame',
-      artillery: 'createArtilleryGame',
-      mastermind: 'createMastermindGame',
-      race2048: 'createRace2048Game',
-      chess: 'createChessGame',
-      tetris: 'createTetrisGame',
-      carrom: 'createCarromGame',
-      blackjack: 'createBlackjackGame',
-      snakes: 'createSnakesGame',
-      darts: 'createDartsGame'
-    };
 
     var fnName = FACTORY_NAMES[meta.id];
     var myToken = mountToken;

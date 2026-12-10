@@ -698,6 +698,15 @@
       var inps = readLocalInputs();
       updateTank(t1, inps.i1, dt);
       updateTank(t2, inps.i2, dt);
+      if (t1.alive && t2.alive) {
+        var tdx = t2.x - t1.x, tdy = t2.y - t1.y, td = Math.hypot(tdx, tdy), minTd = TANK_R * 2;
+        if (td < minTd && td > 0.001) {
+          var ov = (minTd - td) * 0.5;
+          t1.x -= (tdx / td) * ov; t1.y -= (tdy / td) * ov;
+          t2.x += (tdx / td) * ov; t2.y += (tdy / td) * ov;
+          resolveTankWalls(t1); resolveTankWalls(t2);
+        }
+      }
 
       puTimer -= dt;
       if (puTimer <= 0 && powerups.length < 2) { spawnPowerup(); puTimer = 7.5; }
@@ -1122,11 +1131,23 @@
 
       var roundEndedNow = false;
       while ((p1.stepAcc >= 1 || p2.stepAcc >= 1) && roundState === 'play') {
-        if (p1.stepAcc >= 1) { p1.stepAcc -= 1; advanceCycle(p1); }
-        if (p2.stepAcc >= 1 && roundState === 'play') {
-          p2.stepAcc -= 1;
+        var s1Go = p1.stepAcc >= 1, s2Go = p2.stepAcc >= 1;
+        if (s1Go && s2Go) {
+          p1.stepAcc -= 1; p2.stepAcc -= 1;
           if (mode === 'ai') chooseAIDir();
-          advanceCycle(p2);
+          p1.dir = p1.nextDir; p2.dir = p2.nextDir;
+          var nx1 = p1.x + DIRS[p1.dir][0], ny1 = p1.y + DIRS[p1.dir][1];
+          var nx2 = p2.x + DIRS[p2.dir][0], ny2 = p2.y + DIRS[p2.dir][1];
+          var headOn = (nx1 === nx2 && ny1 === ny2);
+          var ok1 = !headOn && isFree(nx1, ny1);
+          var ok2 = !headOn && isFree(nx2, ny2);
+          if (!ok1) { p1.alive = false; burst(p1.x * CELL + 5, p1.y * CELL + 5, '#fb923c'); DuoArena.SFX.explode(); }
+          else { p1.x = nx1; p1.y = ny1; grid[ny1 * COLS + nx1] = 1; p1.trail.push([nx1, ny1]); }
+          if (!ok2) { p2.alive = false; burst(p2.x * CELL + 5, p2.y * CELL + 5, '#38bdf8'); DuoArena.SFX.explode(); }
+          else { p2.x = nx2; p2.y = ny2; grid[ny2 * COLS + nx2] = 2; p2.trail.push([nx2, ny2]); }
+        } else {
+          if (s1Go) { p1.stepAcc -= 1; advanceCycle(p1); }
+          if (s2Go) { p2.stepAcc -= 1; if (mode === 'ai') chooseAIDir(); advanceCycle(p2); }
         }
         if (!p1.alive || !p2.alive) {
           roundEndedNow = true;
@@ -1492,6 +1513,7 @@
       }
 
       if (winner) return;
+      var scoredNow = false;
 
       var i1 = {
         l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft']) || touch.l1) ? 1 : 0,
@@ -1527,6 +1549,7 @@
           ball.x = nx + ux * (BR + 1); ball.y = ny + uy * (BR + 1);
           var dot = ball.vx * ux + ball.vy * uy;
           if (dot < 0) { ball.vx -= 1.85 * dot * ux; ball.vy -= 1.85 * dot * uy; }
+          if (uy < -0.6 && Math.abs(ball.vx) < 35) ball.vx += (ball.x < NET_X ? -55 : 55);
           DuoArena.SFX.puck();
         }
 
@@ -1534,7 +1557,6 @@
         collideStriker(p2, '#38bdf8');
 
         // Floor scoring
-        var scoredNow = false;
         if (ball.y > FLOOR - BR) {
           scoredNow = true;
           DuoArena.SFX.goal();

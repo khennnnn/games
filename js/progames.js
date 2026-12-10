@@ -574,6 +574,7 @@
         if (cell.dataset.sig !== sig) {
           if (pc) {
             var a = ANIMALS[pc.rank];
+            cell.title = a.name + ' (Cấp ' + pc.rank + ')';
             cell.innerHTML = '<span class="jg-piece p' + pc.s + '"><span class="jg-ico">' + a.icon + '</span><span class="jg-rk">' + pc.rank + '</span></span>';
           } else if (isDen(r, c)) {
             cell.innerHTML = '<span class="jg-mark">🏰</span>';
@@ -882,7 +883,7 @@
 
       if (shells.length === 0) {
         firing = false;
-        if (p1.hp <= 0 && p2.hp <= 0) { winner = turn; DuoArena.SFX.win(); }
+        if (p1.hp <= 0 && p2.hp <= 0) { winner = 3; DuoArena.SFX.win(); }
         else if (p2.hp <= 0) { winner = 1; DuoArena.SFX.win(); }
         else if (p1.hp <= 0) { winner = 2; DuoArena.SFX.win(); }
         else {
@@ -1174,7 +1175,7 @@
     function render() {
       rematchBtn.classList.toggle('hidden', phase !== 'over');
       var isSetting = phase === 'setup_p1' || phase === 'setup_online';
-      builderEl.classList.toggle('hidden', phase === 'over' || phase === 'wait_online');
+      builderEl.classList.toggle('hidden', phase === 'over' || phase === 'wait_online' || phase === 'wait_ai');
       submitBtn.textContent = isSetting ? '🔒 Khóa Mã Bí Mật' : '🔍 Thử Đoán';
       submitBtn.disabled = draft.indexOf(-1) !== -1;
 
@@ -1187,7 +1188,12 @@
         statusEl.className = 'status-banner p1';
         leftTitle.textContent = 'Tạo mã bí mật của bạn';
       } else if (phase === 'wait_online') {
-        statusEl.textContent = 'Đã khóa mã! Đang chờ đối thủ tạo mã bí mật...';
+        statusEl.textContent = myGuesses.length >= 10
+          ? 'Bạn đã dùng hết 10 lượt — Đang chờ kết quả đối thủ!'
+          : 'Đã khóa mã! Đang chờ đối thủ tạo mã bí mật...';
+        statusEl.className = 'status-banner';
+      } else if (phase === 'wait_ai') {
+        statusEl.textContent = 'Bạn đã dùng hết 10 lượt — AI đang đoán lượt cuối...';
         statusEl.className = 'status-banner';
       } else if (phase === 'play') {
         statusEl.textContent = mode === 'local'
@@ -1231,7 +1237,7 @@
     }
 
     function runAIStep() {
-      if (phase !== 'play' || mode !== 'ai') return;
+      if ((phase !== 'play' && phase !== 'wait_ai') || mode !== 'ai') return;
       var guess = oppGuesses.length === 0
         ? [0, 0, 1, 2]
         : (aiCandidates.length > 0 ? aiCandidates[Math.floor(Math.random() * aiCandidates.length)] : randomCode());
@@ -1329,6 +1335,25 @@
           } else {
             statusEl.textContent = 'Bạn đã dùng hết 10 lượt — Chờ kết quả đối thủ!';
             phase = 'wait_online';
+          }
+          render(); return;
+        } else if (mode === 'ai') {
+          if (oppGuesses.length < 10) {
+            phase = 'wait_ai';
+            if (aiTimer) clearTimeout(aiTimer);
+            aiTimer = setTimeout(function () {
+              runAIStep();
+              if (phase !== 'over') {
+                winner = 3; phase = 'over'; DuoArena.SFX.move();
+                statusEl.textContent = '🤝 Hết 10 lượt! Cả bạn và AI đều chưa giải được mã.';
+                statusEl.className = 'status-banner';
+                render();
+              }
+            }, 380);
+          } else {
+            winner = 3; phase = 'over';
+            statusEl.textContent = '🤝 Hết 10 lượt! Cả bạn và AI đều chưa giải được mã.';
+            statusEl.className = 'status-banner';
           }
           render(); return;
         }
@@ -1652,14 +1677,20 @@
           opp.grid = msg.g || opp.grid; opp.score = msg.sc || 0; opp.dead = !!msg.dead;
           render();
         } else if (isGuest && msg.type === 'r2_t') {
-          timeLeft = msg.t; timeEl.textContent = Math.ceil(timeLeft) + 's';
-          if (msg.end && running) finishMatch();
+          timeLeft = msg.t;
+          if (lastTimeShown !== Math.ceil(timeLeft)) { lastTimeShown = Math.ceil(timeLeft); timeEl.textContent = lastTimeShown + 's'; }
+          if (msg.end && running) {
+            if (typeof msg.s1 === 'number') b1.score = msg.s1;
+            if (typeof msg.s2 === 'number') b2.score = msg.s2;
+            finishMatch();
+          }
         } else if (msg.type === 'r2_restart') {
           restart(false);
         }
       });
     }
 
+    var lastTimeShown = DURATION;
     function loop(now) {
       if (destroyed) return;
       if (!lastT) lastT = now;
@@ -1668,7 +1699,8 @@
 
       if (running && !isGuest) {
         timeLeft = Math.max(0, timeLeft - dt);
-        timeEl.textContent = Math.ceil(timeLeft) + 's';
+        var secNow = Math.ceil(timeLeft);
+        if (secNow !== lastTimeShown) { lastTimeShown = secNow; timeEl.textContent = secNow + 's'; }
 
         if (mode === 'ai' && !b2.dead) {
           aiAcc += dt;
@@ -1685,7 +1717,7 @@
         }
 
         if (timeLeft <= 0 || (b1.dead && b2.dead)) {
-          if (isHost) DuoArena.Net.send({ type: 'r2_t', t: 0, end: 1 });
+          if (isHost) DuoArena.Net.send({ type: 'r2_t', t: 0, end: 1, s1: b1.score, s2: b2.score, force: 1 });
           finishMatch();
         }
       }
