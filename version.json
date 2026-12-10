@@ -1,4 +1,4 @@
 {
-  "version": "17.3.0",
-  "note": "Tăng tốc vào phòng & ghép trận P2P siêu nhanh (v17.3.0): đua song song 3 CDN ưu tiên jsdelivr/cdnjs tại Việt Nam + preconnect máy chủ PeerJS, áp dụng Progressive ICE (STUN trước vào phòng dưới 1 giây, tự động nâng lên TURN relay chỉ khi mạng 4G/5G chặn P2P), và loại bỏ thời gian chờ chết 3,6 giây trong bước dò ghép trận!"
+  "version": "17.3.1",
+  "note": "Bản rà soát chốt hạ (v17.3.1): vá lỗi ghép trận định kỳ qua TURN khi 2 máy 4G/5G cùng chọn 1 game hoặc cùng bấm Chơi Ngẫu Nhiên, bảo vệ kênh đang mở trong lúc dò phòng bằng openMap, và dọn sạch phần tử thừa .hero-glow!"
 }

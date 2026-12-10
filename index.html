@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.3.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.3.1" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '17.3.0';
+      var BAKED_VER = '17.3.1';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -233,7 +233,6 @@
   <!-- HUB VIEW -->
   <main class="hub-view" id="hub-view">
     <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-grid">
         <div class="hero-copy">
           <div class="hero-eyebrow">
