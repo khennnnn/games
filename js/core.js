@@ -988,11 +988,12 @@
   };
 
   /* =========================================================================
-     HIGH-SPEED PEERJS ONLINE MANAGER (v17.3.0 — Fast Progressive ICE + P2P)
-     - Progressive ICE: STUN-first (<1s join) -> auto-upgrade TURN Relay on NAT
-     - Instant Matchmaking Probe: exits on peer-unavailable (~200ms, no 3.6s stall)
-     - Mobile/iOS Room Survival: auto-reconnect + exact-code resurrection + WakeLock
-     - Live Heartbeat (__ping/__pong), Graceful Rejoin (__rejoin) & Clean Leave
+     HIGH-SPEED & CROSS-NETWORK PEERJS ONLINE MANAGER (v17.4.0)
+     - Zero-Penalty Trickle ICE (iceCandidatePoolSize: 0) with STUN + TURN on BOTH sides
+     - Automatic Forced-Relay Fallback (iceTransportPolicy: 'relay') for strict 4G/5G CGNAT
+     - RTCPeerConnection ICE-state monitoring (fast fail on 'failed', never cuts healthy handshakes)
+     - Host accepts late '__hello' & '__rejoin' seamlessly (no ghost disconnect on remote retry)
+     - Mobile/iOS Room Survival: auto-reconnect + exact-code resurrection + WakeLock + Heartbeat
      ========================================================================= */
   var PEER_PREFIX = 'duoarena26-';
   var MM_PREFIX = 'choide26-mm-';
@@ -1002,6 +1003,7 @@
   var STUN_ICE = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' }
   ];
   var TURN_ICE = [
@@ -1010,21 +1012,47 @@
     { urls: 'turn:openrelay.metered.ca:443',               username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
   ];
+  var ALL_ICE = STUN_ICE.concat(TURN_ICE);
 
-  var PEER_CONFIG_FAST = {
+  // Trickle ICE with pool=0: LAN/STUN connects in <300ms while TURN trickles in parallel with ZERO startup delay!
+  var PEER_CONFIG_ALL = {
     debug: 0,
     pingInterval: 5000,
-    config: { iceCandidatePoolSize: 2, iceServers: STUN_ICE }
+    config: { iceCandidatePoolSize: 0, iceTransportPolicy: 'all', iceServers: ALL_ICE }
   };
-  var PEER_CONFIG_RELAY = {
+  // Forced TURN Relay: bypasses strict Symmetric NAT / 4G CGNAT / firewalls that stall direct UDP
+  var PEER_CONFIG_FORCE_RELAY = {
     debug: 0,
     pingInterval: 5000,
-    config: { iceCandidatePoolSize: 4, iceServers: STUN_ICE.concat(TURN_ICE) }
+    config: { iceCandidatePoolSize: 0, iceTransportPolicy: 'relay', iceServers: ALL_ICE }
   };
 
-  function makePeer(id, useRelay) {
-    var cfg = useRelay ? PEER_CONFIG_RELAY : PEER_CONFIG_FAST;
+  function makePeer(id, forceRelay) {
+    var cfg = forceRelay ? PEER_CONFIG_FORCE_RELAY : PEER_CONFIG_ALL;
     return id ? new window.Peer(id, cfg) : new window.Peer(cfg);
+  }
+
+  function bindIceFailMonitor(conn, onIceFailed) {
+    if (!conn || typeof onIceFailed !== 'function') return;
+    var fired = false;
+    function triggerFail() {
+      if (fired) return;
+      fired = true;
+      onIceFailed();
+    }
+    try {
+      if (typeof conn.on === 'function') {
+        conn.on('iceStateChanged', function (state) {
+          if (state === 'failed') triggerFail();
+        });
+      }
+      var pc = conn.peerConnection;
+      if (pc && typeof pc.addEventListener === 'function') {
+        pc.addEventListener('iceconnectionstatechange', function () {
+          if (pc.iceConnectionState === 'failed') triggerFail();
+        });
+      }
+    } catch (e) {}
   }
 
   function genCode() {
@@ -1141,7 +1169,8 @@
           self._lastPingSentAt = Date.now();
           try { self.conn.send({ type: '__ping', t: self._lastPingSentAt }); } catch (e) {}
         }
-        if (Date.now() - self._lastPongAt > 13000 && !self._reconnecting) {
+        // Tolerate up to 16s of silent mobile latency/module-load before declaring live drop
+        if (Date.now() - self._lastPongAt > 16000 && !self._reconnecting) {
           self._handleLiveDrop();
         }
       }, 3500);
@@ -1177,7 +1206,7 @@
         self._statusHandler('reconnecting', 'Đường truyền chập chờn — đang tự kết nối lại...');
       }
 
-      var deadline = Date.now() + 10000;
+      var deadline = Date.now() + 14000;
       if (self.role === 'host') {
         if (self.peer && !self.peer.destroyed && self.peer.disconnected) {
           try { self.peer.reconnect(); } catch (e) {}
@@ -1191,11 +1220,13 @@
             self.connected = false;
             if (was && typeof self._closeHandler === 'function') self._closeHandler();
           }
-        }, 10500);
+        }, 14500);
         return;
       }
 
-      // Guest actively redials Host with TURN relay enabled for maximum recovery odds
+      // Guest actively redials Host (attempt 1: ALL, attempt 2+: FORCED RELAY without thrashing open Peer)
+      var redialAttempt = 0;
+      var redialHasRelay = false;
       function tryRedial() {
         if (sess !== self._session || !self._reconnecting || self._peerLeftCleanly) return;
         if (self.conn && self.conn.open && (Date.now() - self._lastPongAt < 5000)) {
@@ -1211,13 +1242,10 @@
           if (was && typeof self._closeHandler === 'function') self._closeHandler();
           return;
         }
-        if (!self.peer || self.peer.destroyed) {
-          self.peer = makePeer(null, true);
-          self.peer.on('call', function (mc) { if (typeof self._callHandler === 'function') self._callHandler(mc); });
-        } else if (self.peer.disconnected) {
-          try { self.peer.reconnect(); } catch (e) {}
-        }
-        if (self.peer.open && self.remotePeerId) {
+        redialAttempt++;
+        var wantRelay = redialAttempt >= 2;
+        function dialNow() {
+          if (sess !== self._session || !self._reconnecting || self._peerLeftCleanly || !self.remotePeerId) return;
           try {
             var newConn = self.peer.connect(self.remotePeerId, { reliable: true, serialization: 'json' });
             newConn.on('open', function () {
@@ -1226,12 +1254,13 @@
               self.conn = newConn;
               self._reconnecting = false;
               self._lastPongAt = Date.now();
+              if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
               try { newConn.send({ type: '__rejoin', code: self.code }); } catch (e) {}
               if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đã khôi phục kết nối!');
             });
             newConn.on('data', function (d) {
               if (newConn !== self.conn) return;
-              if (d && d.type === '__rejoin_ok') { self._lastPongAt = Date.now(); return; }
+              if (d && (d.type === '__rejoin_ok' || d.type === '__welcome')) { self._lastPongAt = Date.now(); return; }
               self._routeLiveData(d);
             });
             newConn.on('close', function () {
@@ -1239,26 +1268,46 @@
             });
           } catch (e) {}
         }
-        self._reconnectTimer = setTimeout(tryRedial, 1800);
+
+        if (!self.peer || self.peer.destroyed || (wantRelay && !redialHasRelay)) {
+          if (self.peer) { try { self.peer.destroy(); } catch (e) {} }
+          redialHasRelay = wantRelay;
+          self.peer = makePeer(null, wantRelay);
+          self.peer.on('call', function (mc) { if (typeof self._callHandler === 'function') self._callHandler(mc); });
+          self.peer.once('open', dialNow);
+        } else if (self.peer.disconnected) {
+          try { self.peer.reconnect(); } catch (e) {}
+          self.peer.once('open', dialNow);
+        } else if (self.peer.open) {
+          dialNow();
+        }
+        self._reconnectTimer = setTimeout(tryRedial, 3600);
       }
       tryRedial();
     },
 
     _acceptHostRejoin: function (conn, sess) {
       var self = this;
+      function adoptConn(replyType) {
+        if (sess !== self._session) return;
+        if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
+        self.conn = conn;
+        self.remotePeerId = conn.peer || self.remotePeerId;
+        self._reconnecting = false;
+        self._lastPongAt = Date.now();
+        if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
+        try {
+          if (replyType === '__welcome') conn.send({ type: '__welcome', gameId: self.gameId, code: self.code });
+          else conn.send({ type: '__rejoin_ok' });
+        } catch (e) {}
+        if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đối thủ đã kết nối lại!');
+      }
+
       conn.on('data', function (data) {
         if (sess !== self._session) return;
-        if (data && data.type === '__rejoin') {
-          if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
-          self.conn = conn;
-          self.remotePeerId = conn.peer || self.remotePeerId;
-          self._reconnecting = false;
-          self._lastPongAt = Date.now();
-          if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
-          try { conn.send({ type: '__rejoin_ok' }); } catch (e) {}
-          if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đối thủ đã kết nối lại!');
-          return;
-        }
+        if (data && data.type === '__rejoin') { adoptConn('__rejoin_ok'); return; }
+        // Handle late Guest retry that arrived right after Host already mounted the game!
+        if (data && data.type === '__hello') { adoptConn('__welcome'); return; }
         if (conn === self.conn) self._routeLiveData(data);
       });
       conn.on('close', function () {
@@ -1370,7 +1419,7 @@
         self.code = code;
 
         if (self.peer) { try { self.peer.destroy(); } catch (e) {} self.peer = null; }
-        // Fast STUN-first config for instant room creation (<500ms); seamlessly accepts Guest TURN relay candidates!
+        // Trickle ICE with STUN + TURN enabled on Host (pool=0 -> zero startup penalty, full NAT traversal!)
         var peer = makePeer(PEER_PREFIX + code, false);
         self.peer = peer;
         var opened = false;
@@ -1391,7 +1440,7 @@
               cb.onError('Máy chủ định tuyến phản hồi chậm. Vui lòng thử tạo phòng lại.');
             }
           }
-        }, 9000);
+        }, 10000);
 
         peer.on('open', function () {
           if (sess !== self._session || peer !== self.peer) { try { peer.destroy(); } catch (e) {} return; }
@@ -1605,10 +1654,10 @@
         var attemptTimer = null;
         var retryTimer = null;
         var attemptNum = 0;
-        var MAX_ATTEMPTS = 14;
-        var useRelay = false; // Progressive ICE: FAST STUN first -> auto TURN relay only if NAT blocks!
+        var MAX_ATTEMPTS = 8;
+        var forceRelay = false; // Attempt 1: STUN+TURN Trickle ('all'); if ICE stalls/fails -> Force TURN Relay ('relay')!
         var peer = null;
-        var peerHasRelay = false;
+        var peerForceRelay = false;
 
         function clearJoinTimers() {
           if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
@@ -1623,19 +1672,18 @@
           clearJoinTimers();
           self.disconnect(true);
           if (cb.onError) {
-            cb.onError('Không kết nối được tới phòng ' + code + '. Kiểm tra lại mã hoặc nhắc chủ phòng quay lại tab game.');
+            cb.onError('Không kết nối được tới phòng ' + code + '. Kiểm tra lại mã, mạng 4G/Wi-Fi hoặc nhắc chủ phòng giữ tab mở.');
           }
-        }, 30000);
+        }, 42000);
 
         function ensureGuestPeer(onOpen) {
-          // Reuse open peer unless we just upgraded from FAST to RELAY
-          if (peer && !peer.destroyed && peer.open && peerHasRelay === useRelay) {
+          if (peer && !peer.destroyed && peer.open && peerForceRelay === forceRelay) {
             onOpen();
             return;
           }
           if (peer) { try { peer.destroy(); } catch (e) {} }
-          peerHasRelay = useRelay;
-          peer = makePeer(null, useRelay);
+          peerForceRelay = forceRelay;
+          peer = makePeer(null, forceRelay);
           self.peer = peer;
 
           peer.on('call', function (mediaConn) {
@@ -1652,12 +1700,12 @@
             if (finished || sess !== self._session) return;
             var kind = err && err.type ? err.type : '';
             if (kind === 'peer-unavailable') {
-              scheduleRetry('Chưa thấy chủ phòng ' + code + ' — đang tự thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1200);
+              scheduleRetry('Chưa thấy chủ phòng ' + code + ' — đang tự thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1500);
             } else {
-              useRelay = true;
+              forceRelay = true;
               try { peer.destroy(); } catch (e) {}
               peer = null;
-              scheduleRetry('Đang đổi đường truyền dự phòng (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1200);
+              scheduleRetry('Đang chuyển sang đường truyền trung chuyển (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1200);
             }
           });
         }
@@ -1673,13 +1721,13 @@
             clearJoinTimers();
             self.disconnect(true);
             if (cb.onError) {
-              cb.onError('Không tìm thấy phòng ' + code + '. Kiểm tra lại mã 6 ký tự hoặc nhắc chủ phòng mở lại tab game.');
+              cb.onError('Không kết nối được tới phòng ' + code + '. Hai mạng có thể đang chặn P2P — thử đổi Wi-Fi/4G rồi vào lại.');
             }
             return;
           }
           if (cb.onStatus) cb.onStatus(statusMsg);
           if (retryTimer) clearTimeout(retryTimer);
-          retryTimer = setTimeout(dialOnce, delayMs || 1200);
+          retryTimer = setTimeout(dialOnce, delayMs || 1400);
         }
 
         function dialOnce() {
@@ -1688,8 +1736,8 @@
           if (cb.onStatus) {
             cb.onStatus(attemptNum === 1
               ? ('Đang kết nối tới phòng ' + code + '...')
-              : (useRelay
-                  ? ('Đang kết nối qua máy chủ trung chuyển (' + attemptNum + '/' + MAX_ATTEMPTS + ')...')
+              : (forceRelay
+                  ? ('Đang kết nối xuyên NAT qua máy chủ trung chuyển (' + attemptNum + '/' + MAX_ATTEMPTS + ')...')
                   : ('Đang tìm phòng ' + code + ' (lần ' + attemptNum + '/' + MAX_ATTEMPTS + ')...')));
           }
 
@@ -1699,20 +1747,32 @@
             try {
               conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
             } catch (e) {
-              useRelay = true;
-              scheduleRetry('Đang thử đường truyền dự phòng (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1000);
+              forceRelay = true;
+              scheduleRetry('Đang thử đường truyền trung chuyển (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1000);
               return;
             }
             self.conn = conn;
 
-            // Fast 3.2s stall detection on STUN -> auto-upgrades to TURN relay on next attempt!
+            // Give remote cross-ISP ICE + DTLS generous 8.5s (11s on forced relay); alternate modes if one stalls
             if (attemptTimer) clearTimeout(attemptTimer);
             attemptTimer = setTimeout(function () {
-              if (!finished && sess === self._session) {
-                useRelay = true;
-                scheduleRetry('Mạng chặn P2P trực tiếp — chuyển sang đường truyền trung chuyển...', 600);
+              if (!finished && sess === self._session && conn === self.conn) {
+                forceRelay = !forceRelay;
+                scheduleRetry(forceRelay
+                  ? 'Mạng ở xa phản hồi chậm — chuyển sang đường truyền trung chuyển TURN...'
+                  : 'Máy chủ trung chuyển chậm — thử lại đường truyền song song...', 600);
               }
-            }, useRelay ? 6200 : 3200);
+            }, forceRelay ? 11000 : 8500);
+
+            // Fast-fail if WebRTC ICE explicitly reports 'failed' (switches immediately without waiting 8.5s)
+            bindIceFailMonitor(conn, function () {
+              if (!finished && sess === self._session && conn === self.conn) {
+                forceRelay = !forceRelay;
+                scheduleRetry(forceRelay
+                  ? 'Mạng chặn kết nối trực tiếp — đang xuyên NAT qua TURN...'
+                  : 'Đường truyền trung chuyển gián đoạn — đang thử lại...', 500);
+              }
+            });
 
             function sendHello() {
               if (sess !== self._session || finished) {
@@ -1724,13 +1784,24 @@
               }
             }
 
-            conn.on('open', function () {
-              if (finished || sess !== self._session || conn !== self.conn) return;
-              if (cb.onStatus) cb.onStatus('Đã thấy phòng! Đang đồng bộ trò chơi...');
+            var openHandled = false;
+            function onConnOpen() {
+              if (openHandled || finished || sess !== self._session || conn !== self.conn) return;
+              openHandled = true;
+              // Connection is OPEN: reset attemptTimer to 6s so __welcome ALWAYS arrives safely
+              if (attemptTimer) clearTimeout(attemptTimer);
+              attemptTimer = setTimeout(function () {
+                if (!finished && sess === self._session && conn === self.conn) {
+                  scheduleRetry('Đồng bộ chậm — đang kết nối lại phòng ' + code + '...', 600);
+                }
+              }, 6000);
+              if (cb.onStatus) cb.onStatus('Đã kết nối phòng! Đang đồng bộ trò chơi...');
               sendHello();
               if (helloTimer) clearInterval(helloTimer);
               helloTimer = setInterval(sendHello, 300);
-            });
+            }
+
+            conn.on('open', onConnOpen);
 
             conn.on('data', function (data) {
               if (sess !== self._session) return;
@@ -1752,20 +1823,20 @@
             conn.on('close', function () {
               if (finished && conn === self.conn && self.connected && !self._peerLeftCleanly) {
                 self._handleLiveDrop();
+              } else if (!finished && conn === self.conn) {
+                forceRelay = true;
+                scheduleRetry('Kết nối bị ngắt — đang thử đường truyền trung chuyển...', 800);
               }
             });
 
             conn.on('error', function () {
               if (!finished && conn === self.conn) {
-                useRelay = true;
+                forceRelay = true;
                 scheduleRetry('Đường truyền gián đoạn — đang thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 900);
               }
             });
 
-            if (conn.open) {
-              sendHello();
-              helloTimer = setInterval(sendHello, 300);
-            }
+            if (conn.open) onConnOpen();
           });
         }
 
@@ -1774,11 +1845,10 @@
     },
 
     /* =========================================================================
-       FAST SERVERLESS P2P RANDOM MATCHMAKING WITH CROSS-MATCHING
-       - Specific waiter holds: g-<gameId>-0..1 + open-0..1 beacon
-       - Random waiter holds:   any-0..1
-       - Probe exits immediately when all slots report peer-unavailable (~200ms!)
-       - Periodic cross-probe alternates STUN / TURN Relay every 6.5s
+       FAST & CROSS-NETWORK SERVERLESS P2P MATCHMAKING
+       - Empty slots exit in ~200ms (instant peer-unavailable detection)
+       - Occupied remote slots get 5.5s (8s on forced relay) to complete ICE+DTLS
+       - Periodic probes alternate ALL ('all') <-> FORCED TURN RELAY ('relay')
        ========================================================================= */
     findMatch: function (wantGameId, callbacks) {
       var self = this;
@@ -1863,11 +1933,11 @@
         }
       }
 
-      function probeTargets(targetIds, useRelay, onNoMatch) {
+      function probeTargets(targetIds, forceRelay, onNoMatch) {
         if (isStale()) return;
         if (!targetIds || targetIds.length === 0) { if (onNoMatch) onNoMatch(); return; }
 
-        var seeker = trackPeer(makePeer(null, !!useRelay));
+        var seeker = trackPeer(makePeer(null, !!forceRelay));
         var probeConns = [];
         var finishedProbe = false;
         var pendingMap = {};
@@ -1902,7 +1972,8 @@
           if (pendingCount <= 0) finishProbe();
         }
 
-        probeCapTimer = addTimer(finishProbe, useRelay ? 2800 : 1600);
+        // Empty slots fail immediately via peer-unavailable (~200ms); occupied remote slots get 5.5s (8s on forced relay)
+        probeCapTimer = addTimer(finishProbe, forceRelay ? 8000 : 5500);
 
         seeker.on('open', function () {
           if (isStale() || finishedProbe) { try { seeker.destroy(); } catch (e) {} return; }
@@ -1913,11 +1984,12 @@
             catch (e) { markSlotFailed(tid); return; }
             probeConns.push(conn);
 
+            bindIceFailMonitor(conn, function () { markSlotFailed(tid); });
+
             conn.on('open', function () {
               if (isStale() || finishedProbe) { try { conn.close(); } catch (e) {} return; }
               openMap[tid] = true;
-              // Active peer found! Extend handshake timeout cleanly so __mm_welcome arrives
-              if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = addTimer(finishProbe, 2400); }
+              if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = addTimer(finishProbe, 4000); }
               try { conn.send({ type: '__mm_hello', wantGame: want }); } catch (e) {}
             });
 
@@ -2028,7 +2100,7 @@
 
             addTimer(function () {
               if (!accepted && !isStale() && conn.open) acceptGuest('any');
-            }, 1200);
+            }, 1400);
           });
 
           hostPeer.on('error', function (err) {
@@ -2066,13 +2138,13 @@
           addTimer(function () {
             if (isStale()) return;
             probeRound++;
-            var useRelayNow = (probeRound % 2 === 1);
+            var forceRelayNow = (probeRound % 2 === 1);
             var allTargets = want !== 'any'
               ? [MM_PREFIX + 'g-' + want + '-0', MM_PREFIX + 'g-' + want + '-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
               : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1'];
             var targets = allTargets.filter(function (tid) { return !myOwnedIds[tid]; });
-            probeTargets(targets, useRelayNow, schedulePeriodicProbe);
-          }, 6500);
+            probeTargets(targets, forceRelayNow, schedulePeriodicProbe);
+          }, 7000);
         }
         schedulePeriodicProbe();
       }
