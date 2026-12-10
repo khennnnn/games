@@ -1,6 +1,10 @@
-# CHƠI ĐÊ — Chơi game đê (v24.0.0)
+# CHƠI ĐÊ — Chơi game đê (v25.0.0)
 
-Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v25.0.0 (Netcode P2P WebRTC Trực Tiếp — Hết Giật Lag Máy Khách)
+- **Tự động nâng cấp WebRTC P2P DataChannel 2 kênh (`js/core.js`):** Ngay khi Chủ phòng & Khách kết nối qua MQTT, hệ thống tự đàm phán 2 kênh P2P trực tiếp (`cd_fast` UDP không chặn gói `maxRetransmits: 0` chạy 60Hz cho trạng thái game + `cd_rel` tin cậy cho nút bấm/sự kiện), giảm độ trễ từ ~200–450ms (relay nước ngoài) xuống ~5–25ms; tự động giữ MQTT dự phòng 100% không gián đoạn nếu mạng chặn WebRTC.
+- **Chống giật lùi & dự đoán 60fps toàn diện (`DuoArena.reconcile`):** Bổ sung cơ chế hòa giải có vùng chết (*deadzone*) chống kéo lùi khi máy Khách đang di chuyển; nén 80% gói `bm_st` (Bomberman); đồng bộ góc thả móc chuẩn của máy Khách (Đào Vàng); nâng cấp dự đoán & nội suy 60fps cho toàn bộ game thời gian thực (*Lửa & Nước, Bóng Chuyền, Pong, Khúc Côn Cầu, Sumo, Flappy, Đấu Tăng, Bomberman, Overcooked, Quán Trà Sữa, Granny 3D, Đua Xe 3D*).
 
 ## Điểm mới nổi bật ở bản v24.0.0 (Đại Cách Mạng Đồ Hoạ, Cân Bằng & Netcode 60fps)
 - **Vá 100% biểu tượng game bị trống:** Bổ sung đủ 8 biểu tượng SVG sắc nét cho các game mới (`neonkart`, `goldminer`, `overcooked`, `bomberman`, `granny`, `feedcups`, `bubbleshooter`, `xiangqi`) kèm icon dự phòng an toàn trong `app.js` (0 thẻ bị trống).
