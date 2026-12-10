@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CHƠI ĐÊ — Chơi game đê</title>
   <meta name="description" content="Chơi game đê" />
+  <meta name="theme-color" id="meta-theme-color" content="#f2efe4" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -27,9 +28,9 @@
       outline: none;
     }
     html.app-booting body { opacity: 0; visibility: hidden; }
-    body { transition: opacity 0.16s ease; }
+    html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=16.1.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=16.2.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -37,15 +38,15 @@
         var savedTheme = localStorage.getItem('duoarena_hub_theme');
         if (savedTheme === 'arcade') savedTheme = 'sunset';
         if (savedTheme === 'daylight') savedTheme = 'matcha';
-        if (savedTheme === 'matcha' || savedTheme === 'midnight' || savedTheme === 'sunset') {
-          document.documentElement.setAttribute('data-theme', savedTheme);
-        } else {
-          document.documentElement.setAttribute('data-theme', 'matcha');
-        }
+        var activeTheme = (savedTheme === 'matcha' || savedTheme === 'midnight' || savedTheme === 'sunset') ? savedTheme : 'matcha';
+        document.documentElement.setAttribute('data-theme', activeTheme);
+        var tcMap = { matcha: '#f2efe4', midnight: '#0f1521', sunset: '#1a1320' };
+        var mtc = document.getElementById('meta-theme-color');
+        if (mtc) mtc.setAttribute('content', tcMap[activeTheme] || '#f2efe4');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'matcha');
       }
-      var BAKED_VER = '16.1.0';
+      var BAKED_VER = '16.2.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 

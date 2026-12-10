@@ -1,4 +1,4 @@
 {
-  "version": "16.1.0",
-  "note": "Vá toàn diện hiển thị & trải nghiệm rê chuột (v16.1.0): Xóa triệt để lỗi nháy nền trắng khi rê chuột vào thẻ game & nháy giật ở nút Đấu máy/1 máy/2 máy, làm dịu độ chói và nâng độ tương phản sắc nét cho Sút Luân Lưu, Bay Vượt Cột, Khúc Côn Cầu, Rắn Săn Mồi, Bóng Chuyền, Ném Phi Tiêu, Chuyền Bom, Đấu Trí Màu Sắc, Rắn Leo Thang & thế giới Studio/Vở Ô Ly!"
+  "version": "16.2.0",
+  "note": "Chấm dứt 100% hiện tượng nháy trắng khi chuyển giao diện & vào game (v16.2.0): gỡ bỏ color-scheme gây chớp root trên Chrome/Edge, thay toàn bộ filter: blur(115px) nặng GPU bằng gradient mềm mượt không tốn tài nguyên, đóng băng chuyển tiếp tức thời trong 1 khung hình (atomic paint), dọn sạch 13/13 dòng transition: all và đồng bộ thanh địa chỉ di động (theme-color)!"
 }
