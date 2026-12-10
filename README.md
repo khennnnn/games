@@ -1,6 +1,13 @@
-# CHƠI ĐÊ — Chơi game đê (v21.0.0)
+# CHƠI ĐÊ — Chơi game đê (v24.0.0)
 
-Cổng **53 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v24.0.0 (Đại Cách Mạng Đồ Hoạ, Cân Bằng & Netcode 60fps)
+- **Vá 100% biểu tượng game bị trống:** Bổ sung đủ 8 biểu tượng SVG sắc nét cho các game mới (`neonkart`, `goldminer`, `overcooked`, `bomberman`, `granny`, `feedcups`, `bubbleshooter`, `xiangqi`) kèm icon dự phòng an toàn trong `app.js` (0 thẻ bị trống).
+- **Bomberman 2.5D Deluxe (`bomberman`):** Đại tu toàn diện với **3 đấu trường chuyển đổi** (*Công Viên Xanh*, *Đấu Trường Băng*, *Pháo Đài Nham Thạch*), **6 vật phẩm** gồm 👟 **Đá Bom trượt** và 🟣 **Bom Xuyên Gạch**, **Rương Vàng** chắc chắn rơi vật phẩm, vòng sóng xung kích, thể thức **Bo3** & bo tường tử thần ở giây 80.
+- **Ảnh bìa đồ hoạ Studio (`js/art.js`):** Nâng cấp toàn bộ 8 ảnh bìa chủ lực với ánh sáng chiều sâu, bóng đổ, vân gỗ/địa tầng và gradient ID tách biệt hoàn toàn.
+- **Cân bằng thời gian & tốc độ hợp lý toàn bộ:** Đào Vàng 75s + móc xoay chuẩn nhịp; Overcooked 180s + cháy chậm dễ thở; Quán Trà Sữa 160s + 5 mức áp lực; Granny 3D chỉnh góc xoay & tầm nhìn hợp lý kèm Nỏ Gây Mê 15s & mô hình tay cầm 3D; Đua Xe 3D Turbo mượt dễ lái; Bắn Bóng 8 phát/lần hạ trần + đổi bóng; 2048 150s; Đập Chuột 60s; Rắn Săn Mồi 90s; Pong & Flappy nhịp tốc độ cân đối.
+- **Netcode 60fps cho máy Khách + Game thứ 54 (`neonkart`):** Ra mắt **Đua Xe 3D Turbo** (OutRun Pseudo-3D, chia đôi màn hình 2P & Online 60fps); bổ sung nội suy mượt `DuoArena.smooth`, dự đoán cục bộ cho máy Khách & `createInputSender` (giảm ~85% gói MQTT).
 
 ## Điểm mới nổi bật ở bản v21.0.0 (Đại nâng cấp 3D/2.5D, Giao diện & Vá lỗi)
 - **Thoát Khỏi Bà Ngoại 3D (`granny`):**

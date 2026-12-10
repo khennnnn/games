@@ -1,4 +1,4 @@
 {
-  "version": "23.0.0",
-  "note": "CHƠI ĐÊ v23.0.0 — Tối ưu Netcode 60fps không giật lag cho máy Khách & Thêm game Đua Xe 3D Turbo! Bổ sung nội suy mượt (Exponential LERP), dự đoán chuyển động cục bộ cho máy Khách, gửi phím theo thay đổi (Delta Input giảm 85% gói MQTT) và chống vẽ lại DOM thừa ở Đào Vàng, Granny 3D, Overcooked, Bomberman, Feed the Cups, Đấu Tăng; ra mắt game thứ 54: Đua Xe 3D Turbo (OutRun Pseudo-3D, chia đôi màn hình 2P & Online 60fps 0 độ trễ)!"
+  "version": "24.0.0",
+  "note": "CHƠI ĐÊ v24.0.0 — Đại Cách Mạng Toàn Diện! Vá 100% 8 biểu tượng game bị trống kèm icon dự phòng an toàn; đại tu Bomberman 2.5D với 3 đấu trường (Công Viên, Băng, Nham Thạch), Đá Bom trượt, Bom Xuyên Gạch, Rương Vàng & Bo3; nâng cấp ảnh bìa đồ hoạ Studio sắc nét cho 8 game chủ lực; tinh chỉnh thời gian & tốc độ hợp lý toàn bộ (Đào Vàng 75s, Overcooked 180s, Trà Sữa 160s, Granny 3D, Đua Xe 3D, Bắn Bóng, 2048, Đập Chuột 60s, Rắn Săn Mồi 90s, Pong, Flappy); giữ nguyên Netcode 60fps siêu mượt cho máy Khách!"
 }
