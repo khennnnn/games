@@ -267,7 +267,7 @@
 
   function cycleHubTheme() {
     var list = DuoArena.HUB_THEMES || [];
-    var cur = document.documentElement.getAttribute('data-theme') || 'matcha';
+    var cur = document.documentElement.getAttribute('data-theme') || 'midnight';
     var idx = list.findIndex(function (t) { return t.id === cur; });
     var next = list[(idx + 1) % list.length];
     DuoArena.SFX.click();
@@ -946,7 +946,7 @@
       launchGame(pick.id, pick.defaultMode);
     };
   }
-  applyHubTheme(DuoArena.Store ? DuoArena.Store.getTheme() : 'matcha', false);
+  applyHubTheme(DuoArena.Store ? DuoArena.Store.getTheme() : 'midnight', false);
   var initialRoute = parseRouteFromLocation();
 
   if (initialRoute.type === 'room') {

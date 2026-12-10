@@ -621,7 +621,6 @@
   };
 
   DuoArena.HUB_THEMES = [
-    { id: 'matcha',   name: 'Matcha Ấm Áp', icon: '🍵', short: 'Matcha',    bg: '#e9e5d6' },
     { id: 'midnight', name: 'Đêm Dịu Mắt',  icon: '🌙', short: 'Đêm',       bg: '#0e1420' },
     { id: 'sunset',   name: 'Hoàng Hôn Ấm', icon: '🌅', short: 'Hoàng hôn', bg: '#1a1320' }
   ];
@@ -631,10 +630,10 @@
       try {
         var t = localStorage.getItem('duoarena_hub_theme');
         if (t === 'arcade') t = 'sunset';
-        if (t === 'daylight') t = 'matcha';
+        if (t === 'daylight' || t === 'matcha') t = 'midnight';
         if (DuoArena.HUB_THEMES.some(function (x) { return x.id === t; })) return t;
       } catch (e) {}
-      return 'matcha';
+      return 'midnight';
     },
     setTheme: function (id) {
       try { localStorage.setItem('duoarena_hub_theme', id); } catch (e) {}
