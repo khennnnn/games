@@ -8,6 +8,24 @@
      Crafted in warm editorial / tabletop / studio styles per game world.
      ========================================================================= */
   DuoArena.SVG_ART = {
+    neonkart: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="a_nk_sky" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#090b1a"/><stop offset="0.58" stop-color="#4c1d95"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+          '<rect width="480" height="128" fill="url(#a_nk_sky)"/>' +
+          '<circle cx="240" cy="118" r="46" fill="#fde047" opacity="0.88"/>' +
+          '<rect y="124" width="480" height="146" fill="#111827"/>' +
+          '<polygon points="196,124 284,124 440,270 40,270" fill="#ef4444"/>' +
+          '<polygon points="204,124 276,124 404,270 76,270" fill="#334155"/>' +
+          '<polygon points="237,124 243,124 252,270 228,270" fill="#fde047" opacity="0.8"/>' +
+          '<rect x="190" y="196" width="100" height="28" rx="10" fill="#f97316" stroke="#fff" stroke-width="3"/>' +
+          '<rect x="176" y="206" width="18" height="28" rx="5" fill="#0f172a"/><rect x="286" y="206" width="18" height="28" rx="5" fill="#0f172a"/>' +
+          '<circle cx="240" cy="186" r="14" fill="#fff"/><path d="M226 186a14 14 0 0 1 28 0z" fill="#f97316"/>' +
+          '<polygon points="218,224 224,252 230,224" fill="#38bdf8"/><polygon points="250,224 256,252 262,224" fill="#38bdf8"/>' +
+          '<rect x="266" y="152" width="46" height="16" rx="6" fill="#38bdf8" stroke="#fff" stroke-width="2"/>' +
+        '</svg>'
+      );
+    },
     goldminer: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +

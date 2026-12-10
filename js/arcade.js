@@ -675,16 +675,22 @@
       }
 
       if (isGuest) {
-        netAccum += dt;
-        if (netAccum >= 0.025) {
-          netAccum = 0;
-          DuoArena.Net.send({
-            type: 'tk_in',
-            f: (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0, b: (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0,
-            l: (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0, r: (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0,
-            fire: (keys['Space'] || keys['Enter']) ? 1 : 0
-          });
-        }
+        if (!stepPhysics.sendIn) stepPhysics.sendIn = DuoArena.createInputSender('tk_in', 200);
+        stepPhysics.sendIn({
+          f: (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0, b: (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0,
+          l: (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0, r: (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0,
+          fire: (keys['Space'] || keys['Enter']) ? 1 : 0
+        });
+        [t1, t2].forEach(function (tk) {
+          if (typeof tk.tx === 'number') {
+            if (Math.hypot(tk.tx - tk.x, tk.ty - tk.y) > 90) { tk.x = tk.tx; tk.y = tk.ty; }
+            else {
+              tk.x = DuoArena.smooth(tk.x, tk.tx, dt, 22);
+              tk.y = DuoArena.smooth(tk.y, tk.ty, dt, 22);
+            }
+            tk.ang = DuoArena.smoothAngle(tk.ang, tk.tAng, dt, 22);
+          }
+        });
         return;
       }
 
@@ -876,14 +882,15 @@
         if (!msg) return;
         if (isHost && msg.type === 'tk_in') { remoteIn = msg; }
         else if (isGuest && msg.type === 'tk_st') {
-          mapIdx = msg.mapIdx || 0; mapBtn.textContent = 'Bản đồ: ' + (mapIdx + 1) + '/' + MAPS.length;
+          var nextMap = msg.mapIdx || 0;
+          if (nextMap !== mapIdx) { mapIdx = nextMap; mapBtn.textContent = 'Bản đồ: ' + (mapIdx + 1) + '/' + MAPS.length; }
           if (msg.s1 !== s1 || msg.s2 !== s2) {
             var hitP = msg.s1 !== s1 ? t2 : t1;
             burst(hitP.x, hitP.y, msg.s1 !== s1 ? '#38bdf8' : '#f97316', 32, true);
             s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.explode();
           }
-          t1.x = msg.t1[0]; t1.y = msg.t1[1]; t1.ang = msg.t1[2]; t1.alive = !!msg.t1[3]; t1.shield = !!msg.t1[4];
-          t2.x = msg.t2[0]; t2.y = msg.t2[1]; t2.ang = msg.t2[2]; t2.alive = !!msg.t2[3]; t2.shield = !!msg.t2[4];
+          t1.tx = msg.t1[0]; t1.ty = msg.t1[1]; t1.tAng = msg.t1[2]; t1.alive = !!msg.t1[3]; t1.shield = !!msg.t1[4];
+          t2.tx = msg.t2[0]; t2.ty = msg.t2[1]; t2.tAng = msg.t2[2]; t2.alive = !!msg.t2[3]; t2.shield = !!msg.t2[4];
           bullets = (msg.bl || []).map(function (b) { return { x: b[0], y: b[1], owner: b[2] }; });
           powerups = msg.pu || [];
           if (msg.win && !winner) showWin(msg.win);

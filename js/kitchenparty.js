@@ -448,16 +448,28 @@
       if (finished) return;
 
       if (isGuest) {
-        netAccum += dt;
-        if (netAccum >= 0.03) {
-          netAccum = 0;
-          DuoArena.Net.send({
-            type: 'oc_in',
-            u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0,
-            d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
-            l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0,
-            r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0
-          });
+        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('oc_in', 200);
+        var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
+        var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
+        var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
+        var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
+        step.sendIn({ u: gu, d: gd, l: gl, r: gr });
+        // Client-side local 60fps prediction for Guest chef (p2) + smooth reconciliation!
+        moveChef(p2, gr - gl, gd - gu, dt);
+        if (typeof p2.tx === 'number') {
+          var oErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
+          if (oErr > 80) { p2.x = p2.tx; p2.y = p2.ty; }
+          else {
+            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
+            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
+          }
+        }
+        // Smooth 60fps interpolation for Host chef (p1)!
+        if (typeof p1.tx === 'number') {
+          var ox = p1.x, oy = p1.y;
+          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);
+          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 20);
+          if (Math.hypot(p1.x - ox, p1.y - oy) > 0.4) p1.walkT += dt * 13;
         }
         return;
       }
@@ -832,11 +844,13 @@
         else if (isHost && msg.type === 'oc_dash') triggerDash(p2);
         else if (msg.type === 'oc_restart') { if (typeof msg.m === 'number') mapIdx = msg.m % MAPS.length; restart(false); }
         else if (isGuest && msg.type === 'oc_st') {
-          score = msg.sc || 0; served = msg.sv || 0; combo = msg.cb || 1; timeLeft = msg.tm || 0;
-          scoreEl.textContent = '$' + score; servedEl.textContent = String(served);
-          comboEl.textContent = String(combo); timeEl.textContent = timeLeft + 's';
-          if (msg.p1) { p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.hold = msg.p1[2]; if (msg.p1.length >= 5) { p1.fx = msg.p1[3] / 100; p1.fy = msg.p1[4] / 100; } }
-          if (msg.p2) { p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.hold = msg.p2[2]; if (msg.p2.length >= 5) { p2.fx = msg.p2[3] / 100; p2.fy = msg.p2[4] / 100; } }
+          var nSc = msg.sc || 0, nSv = msg.sv || 0, nCb = msg.cb || 1, nTm = msg.tm || 0;
+          if (nSc !== score) { score = nSc; scoreEl.textContent = '$' + score; }
+          if (nSv !== served) { served = nSv; servedEl.textContent = String(served); }
+          if (nCb !== combo) { combo = nCb; comboEl.textContent = String(combo); }
+          if (nTm !== timeLeft) { timeLeft = nTm; timeEl.textContent = timeLeft + 's'; }
+          if (msg.p1) { p1.tx = msg.p1[0]; p1.ty = msg.p1[1]; p1.hold = msg.p1[2]; if (msg.p1.length >= 5) { p1.fx = msg.p1[3] / 100; p1.fy = msg.p1[4] / 100; } }
+          if (msg.p2) { p2.tx = msg.p2[0]; p2.ty = msg.p2[1]; p2.hold = msg.p2[2]; }
           if (msg.ct) counters = msg.ct;
           if (msg.od) orders = msg.od;
           if (msg.fn && !finished) finishShift();
@@ -1143,16 +1157,26 @@
       if (finished) return;
 
       if (isGuest) {
-        netAccum += dt;
-        if (netAccum >= 0.03) {
-          netAccum = 0;
-          DuoArena.Net.send({
-            type: 'fc_in',
-            u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0,
-            d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
-            l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0,
-            r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0
-          });
+        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('fc_in', 200);
+        var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
+        var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
+        var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
+        var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
+        step.sendIn({ u: gu, d: gd, l: gl, r: gr });
+        moveStaff(p2, gr - gl, gd - gu, dt);
+        if (typeof p2.tx === 'number') {
+          var fErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
+          if (fErr > 80) { p2.x = p2.tx; p2.y = p2.ty; }
+          else {
+            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
+            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
+          }
+        }
+        if (typeof p1.tx === 'number') {
+          var ox = p1.x, oy = p1.y;
+          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);
+          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 20);
+          if (Math.hypot(p1.x - ox, p1.y - oy) > 0.4) p1.walkT += dt * 13;
         }
         return;
       }
@@ -1421,11 +1445,14 @@
         else if (isHost && msg.type === 'fc_act') doAction(p2);
         else if (msg.type === 'fc_restart') restart(false);
         else if (isGuest && msg.type === 'fc_st') {
-          score = msg.sc || 0; served = msg.sv || 0; combo = msg.cb || 1; stress = msg.st || 0; timeLeft = msg.tm || 0;
-          scoreEl.textContent = '$' + score; servedEl.textContent = String(served); comboEl.textContent = String(combo);
-          stressEl.textContent = stress + '/' + maxStress; timeEl.textContent = timeLeft + 's';
-          if (msg.p1) { p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.hold = msg.p1[2]; }
-          if (msg.p2) { p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.hold = msg.p2[2]; }
+          var nSc = msg.sc || 0, nSv = msg.sv || 0, nCb = msg.cb || 1, nSt = msg.st || 0, nTm = msg.tm || 0;
+          if (nSc !== score) { score = nSc; scoreEl.textContent = '$' + score; }
+          if (nSv !== served) { served = nSv; servedEl.textContent = String(served); }
+          if (nCb !== combo) { combo = nCb; comboEl.textContent = String(combo); }
+          if (nSt !== stress) { stress = nSt; stressEl.textContent = stress + '/' + maxStress; }
+          if (nTm !== timeLeft) { timeLeft = nTm; timeEl.textContent = timeLeft + 's'; }
+          if (msg.p1) { p1.tx = msg.p1[0]; p1.ty = msg.p1[1]; p1.hold = msg.p1[2]; }
+          if (msg.p2) { p2.tx = msg.p2[0]; p2.ty = msg.p2[1]; p2.hold = msg.p2[2]; }
           if (msg.cu) customers = msg.cu;
           if (msg.mc) machines = msg.mc;
           if (msg.sp) spills = msg.sp;

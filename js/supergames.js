@@ -611,7 +611,24 @@
         if (floats[f].life <= 0) floats.splice(f, 1);
       }
       if (winner || inShop) return;
-      if (isGuest) return;
+      if (isGuest) {
+        [p1, p2].forEach(function (m) {
+          if (typeof m.tAngle === 'number') m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 24);
+          if (typeof m.tLen === 'number') {
+            var prevL = m.len;
+            m.len = DuoArena.smooth(m.len, m.tLen, dt, 24);
+            m.crankAng += (m.len - prevL) * 0.1;
+          }
+        });
+        for (var gi = 0; gi < items.length; gi++) {
+          var git = items[gi];
+          if (typeof git.tx === 'number') {
+            git.x = DuoArena.smooth(git.x, git.tx, dt, 20);
+            git.y = DuoArena.smooth(git.y, git.ty, dt, 20);
+          }
+        }
+        return;
+      }
 
       if (roundPause > 0) {
         roundPause -= dt;
@@ -1049,21 +1066,32 @@
         } else if (msg.type === 'gm_restart') {
           restartMatch(false);
         } else if (isGuest && msg.type === 'gm_st') {
-          round = msg.r || 1; timeLeft = msg.t || 0;
-          rndEl.textContent = round + '/' + TOTAL_ROUNDS;
-          if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 3900);
+          if (round !== (msg.r || 1)) {
+            round = msg.r || 1;
+            rndEl.textContent = round + '/' + TOTAL_ROUNDS;
+            if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 3900);
+          }
+          timeLeft = msg.t || 0;
           if (msg.p1) {
             if (msg.p1[2] > p1.score) { burst(p1.x, p1.y + 18, p1.accent, 12, 28); addFloat(p1.x, p1.y + 24, '+$' + (msg.p1[2] - p1.score), '#fde047'); }
-            if (msg.p1[1] !== p1.len) p1.crankAng += (msg.p1[1] - p1.len) * 0.08;
-            p1.angle = msg.p1[0] / 100; p1.len = msg.p1[1]; p1.score = msg.p1[2]; p1.dynamite = msg.p1[3]; p1.strengthTimer = msg.p1[4] ? 1 : 0; p1.grabbed = msg.p1[5] ? { weight: 4 } : null; p1.state = msg.p1[6] || 'swing';
+            p1.tAngle = msg.p1[0] / 100; p1.tLen = msg.p1[1];
+            if (Math.abs(p1.len - p1.tLen) > 120) p1.len = p1.tLen;
+            p1.score = msg.p1[2]; p1.dynamite = msg.p1[3]; p1.strengthTimer = msg.p1[4] ? 1 : 0; p1.grabbed = msg.p1[5] ? { weight: 4 } : null; p1.state = msg.p1[6] || 'swing';
           }
           if (msg.p2) {
             if (msg.p2[2] > p2.score) { burst(p2.x, p2.y + 18, p2.accent, 12, 28); addFloat(p2.x, p2.y + 24, '+$' + (msg.p2[2] - p2.score), '#7dd3fc'); }
-            if (msg.p2[1] !== p2.len) p2.crankAng += (msg.p2[1] - p2.len) * 0.08;
-            p2.angle = msg.p2[0] / 100; p2.len = msg.p2[1]; p2.score = msg.p2[2]; p2.dynamite = msg.p2[3]; p2.strengthTimer = msg.p2[4] ? 1 : 0; p2.grabbed = msg.p2[5] ? { weight: 4 } : null; p2.state = msg.p2[6] || 'swing';
+            p2.tAngle = msg.p2[0] / 100; p2.tLen = msg.p2[1];
+            if (Math.abs(p2.len - p2.tLen) > 120) p2.len = p2.tLen;
+            p2.score = msg.p2[2]; p2.dynamite = msg.p2[3]; p2.strengthTimer = msg.p2[4] ? 1 : 0; p2.grabbed = msg.p2[5] ? { weight: 4 } : null; p2.state = msg.p2[6] || 'swing';
           }
           if (msg.it) {
-            items = msg.it.map(function (a) { return { id: a[0], type: a[1], x: a[2], y: a[3], r: a[4], vx: a[5], alive: true, grabbedBy: 0, phase: a[0] }; });
+            var byId = {};
+            for (var oi = 0; oi < items.length; oi++) byId[items[oi].id] = items[oi];
+            items = msg.it.map(function (a) {
+              var ex = byId[a[0]];
+              if (ex) { ex.tx = a[2]; ex.ty = a[3]; ex.vx = a[5]; return ex; }
+              return { id: a[0], type: a[1], x: a[2], y: a[3], tx: a[2], ty: a[3], r: a[4], vx: a[5], alive: true, grabbedBy: 0, phase: a[0] };
+            });
           }
           syncHUD(false);
           if (msg.w && !winner) { winner = msg.w; finishMatch(); }
@@ -1408,16 +1436,34 @@
       if (winner >= 0) return;
 
       if (isGuest) {
-        netAccum += dt;
-        if (netAccum >= 0.025) {
-          netAccum = 0;
-          DuoArena.Net.send({
-            type: 'bm_in',
-            u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0,
-            d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
-            l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0,
-            r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0
-          });
+        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('bm_in', 220);
+        var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
+        var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
+        var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
+        var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
+        step.sendIn({ u: gu, d: gd, l: gl, r: gr });
+        // Client-side local prediction for Guest (players[1]) + smooth reconciliation!
+        if (players[1] && players[1].alive) {
+          movePlayer(players[1], gr - gl, gd - gu, dt);
+          if (typeof players[1].tx === 'number') {
+            var err = Math.hypot(players[1].tx - players[1].x, players[1].ty - players[1].y);
+            if (err > 60) { players[1].x = players[1].tx; players[1].y = players[1].ty; }
+            else {
+              players[1].x = DuoArena.smooth(players[1].x, players[1].tx, dt, 10);
+              players[1].y = DuoArena.smooth(players[1].y, players[1].ty, dt, 10);
+            }
+          }
+        }
+        // Smooth 60fps interpolation for Host & bots
+        for (var gi = 0; gi < players.length; gi++) {
+          if (gi === 1) continue;
+          var gp = players[gi];
+          if (gp && typeof gp.tx === 'number') {
+            var ox = gp.x, oy = gp.y;
+            gp.x = DuoArena.smooth(gp.x, gp.tx, dt, 20);
+            gp.y = DuoArena.smooth(gp.y, gp.ty, dt, 20);
+            if (Math.hypot(gp.x - ox, gp.y - oy) > 0.4) gp.walkT += dt * 12;
+          }
         }
         return;
       }
@@ -1732,18 +1778,24 @@
         else if (isHost && msg.type === 'bm_bomb') { placeBomb(players[1]); }
         else if (msg.type === 'bm_restart') { restart(false); }
         else if (isGuest && msg.type === 'bm_st') {
-          elapsed = msg.e || 0; clockEl.textContent = elapsed + 's';
+          var nextEl = msg.e || 0;
+          if (nextEl !== elapsed) { elapsed = nextEl; clockEl.textContent = elapsed + 's'; }
           if (msg.g) grid = msg.g;
+          var statsChanged = false;
           if (msg.pl) {
             for (var i = 0; i < msg.pl.length && i < players.length; i++) {
-              players[i].x = msg.pl[i][0]; players[i].y = msg.pl[i][1]; players[i].alive = !!msg.pl[i][2];
-              players[i].maxBombs = msg.pl[i][3]; players[i].range = msg.pl[i][4]; players[i].shield = !!msg.pl[i][5];
+              var pl = players[i], d = msg.pl[i];
+              pl.tx = d[0]; pl.ty = d[1];
+              if (typeof pl.x !== 'number') { pl.x = d[0]; pl.y = d[1]; }
+              var na = !!d[2], ns = !!d[5];
+              if (pl.alive !== na || pl.maxBombs !== d[3] || pl.range !== d[4] || pl.shield !== ns) statsChanged = true;
+              pl.alive = na; pl.maxBombs = d[3]; pl.range = d[4]; pl.shield = ns;
             }
           }
-          bombs = (msg.bm || []).map(function (a) { return { c: a[0], r: a[1], fuse: a[2] / 10 }; });
+          bombs = (msg.bm || []).map(function (a) { return { c: a[0], r: a[1], fuse: a[2] / 10, pass: {} }; });
           flames = (msg.fl || []).map(function (a) { return { c: a[0], r: a[1], life: 0.3, max: 0.45 }; });
           powerups = (msg.pu || []).map(function (a) { return { c: a[0], r: a[1], type: a[2] }; });
-          renderStats();
+          if (statsChanged) renderStats();
           if (msg.w >= 0 && winner < 0) { winner = msg.w; checkWin(); }
         }
       });
@@ -2209,20 +2261,47 @@
       if (outcome) return;
 
       if (isGuest) {
-        netAccum += dt;
-        if (netAccum >= 0.03) {
-          netAccum = 0;
-          DuoArena.Net.send({
-            type: 'gr_in',
-            u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0,
-            d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
-            l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0,
-            r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0,
-            s: (keys['ShiftLeft'] || keys['ShiftRight']) ? 1 : 0,
-            v3: view3D ? 1 : 0,
-            ang: Math.round(p2.ang * 100)
-          });
+        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('gr_in', 200);
+        var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
+        var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
+        var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
+        var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
+        var gs = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1 : 0;
+        // Client-side local 60fps movement & crouch prediction for Guest (p2)!
+        p2.crouch += ((gs ? 1 : 0) - (p2.crouch || 0)) * Math.min(1, dt * 10);
+        if (!p2.hiding && p2.trapped <= 0) {
+          var gSpdLoc = gs ? 84 : 158;
+          if (view3D) {
+            if (gl) p2.ang -= 2.4 * dt;
+            if (gr) p2.ang += 2.4 * dt;
+            var gFwd = gu - gd;
+            var gStr = (keys['KeyC'] ? 1 : 0) - (keys['KeyQ'] ? 1 : 0);
+            if (gFwd !== 0 || gStr !== 0) {
+              moveEntity(p2, Math.cos(p2.ang) * gFwd - Math.sin(p2.ang) * gStr, Math.sin(p2.ang) * gFwd + Math.cos(p2.ang) * gStr, gSpdLoc, dt, true);
+            }
+          } else {
+            moveEntity(p2, gr - gl, gd - gu, gSpdLoc, dt, false);
+          }
         }
+        if (typeof p2.tx === 'number') {
+          var gErr = Math.hypot(p2.tx - p2.x, p2.ty - p2.y);
+          if (gErr > 75 || p2.hiding) { p2.x = p2.tx; p2.y = p2.ty; }
+          else {
+            p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 10);
+            p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 10);
+          }
+        }
+        // Smooth 60fps interpolation for Host (p1) and Granny!
+        if (typeof p1.tx === 'number') {
+          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);
+          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 20);
+          if (typeof p1.tAng === 'number') p1.ang = DuoArena.smoothAngle(p1.ang, p1.tAng, dt, 20);
+        }
+        if (typeof granny.tx === 'number') {
+          granny.x = DuoArena.smooth(granny.x, granny.tx, dt, 20);
+          granny.y = DuoArena.smooth(granny.y, granny.ty, dt, 20);
+        }
+        step.sendIn({ u: gu, d: gd, l: gl, r: gr, s: gs, v3: view3D ? 1 : 0, ang: Math.round(p2.ang * 100) });
         return;
       }
 
@@ -2927,19 +3006,36 @@
         else if (isHost && msg.type === 'gr_act') { if (msg.a === 'use') doInteract(p2); else doLure(p2); }
         else if (msg.type === 'gr_restart') restart(false);
         else if (isGuest && msg.type === 'gr_st') {
-          if (msg.d !== day) { daySplashTimer = 1.4; jumpscareT = 0.45; }
+          var hudDirty = false;
+          if (msg.d !== day) { daySplashTimer = 1.4; jumpscareT = 0.45; hudDirty = true; }
           day = msg.d || 1;
-          if (msg.lk) doorLocks = msg.lk;
-          if (msg.p1) { p1.x = msg.p1[0]; p1.y = msg.p1[1]; p1.hiding = !!msg.p1[2]; p1.ang = msg.p1[4] / 100; p1.carry = ITEM_DEFS.find(function (z) { return z.id === msg.p1[3]; }) || null; }
-          if (msg.p2) { p2.x = msg.p2[0]; p2.y = msg.p2[1]; p2.hiding = !!msg.p2[2]; if (!dragLooking) p2.ang = msg.p2[4] / 100; p2.carry = ITEM_DEFS.find(function (z) { return z.id === msg.p2[3]; }) || null; }
-          if (msg.g) { granny.x = msg.g[0]; granny.y = msg.g[1]; granny.state = msg.g[2]; granny.stunTimer = msg.g[3] || 0; }
+          if (msg.lk) {
+            if (JSON.stringify(doorLocks) !== JSON.stringify(msg.lk)) hudDirty = true;
+            doorLocks = msg.lk;
+          }
+          if (msg.p1) {
+            p1.tx = msg.p1[0]; p1.ty = msg.p1[1]; p1.hiding = !!msg.p1[2]; p1.tAng = msg.p1[4] / 100;
+            var c1 = ITEM_DEFS.find(function (z) { return z.id === msg.p1[3]; }) || null;
+            if (p1.carry !== c1) { p1.carry = c1; hudDirty = true; }
+          }
+          if (msg.p2) {
+            p2.tx = msg.p2[0]; p2.ty = msg.p2[1]; p2.hiding = !!msg.p2[2];
+            var c2 = ITEM_DEFS.find(function (z) { return z.id === msg.p2[3]; }) || null;
+            if (p2.carry !== c2) { p2.carry = c2; hudDirty = true; }
+          }
+          if (msg.g) {
+            granny.tx = msg.g[0]; granny.ty = msg.g[1]; granny.state = msg.g[2];
+            var stn = msg.g[3] || 0;
+            if (Math.ceil(granny.stunTimer) !== Math.ceil(stn)) hudDirty = true;
+            granny.stunTimer = stn;
+          }
           if (msg.it) {
             for (var i = 0; i < msg.it.length && i < items.length; i++) {
               items[i].x = msg.it[i][1]; items[i].y = msg.it[i][2]; items[i].heldBy = msg.it[i][3]; items[i].used = !!msg.it[i][4];
             }
           }
           if (msg.tr) traps = msg.tr.map(function (a) { return { x: a[0], y: a[1] }; });
-          updateHud();
+          if (hudDirty) updateHud();
           if (msg.o && !outcome) finishGame(msg.o);
         }
       });

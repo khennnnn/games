@@ -17,6 +17,7 @@
   var activeReadyGate = null;
   var startedOnlineGameId = null;
   var FACTORY_NAMES = {
+    neonkart: 'createNeonKartGame',
     goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
     bomberman: 'createBombermanGame', granny: 'createGrannyGame',
     feedcups: 'createFeedCupsGame', bubbleshooter: 'createBubbleShooterGame',

@@ -86,6 +86,17 @@
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
     {
+      id: 'neonkart',
+      title: 'Đua Xe 3D Turbo',
+      category: 'action',
+      categoryLabel: 'Hành động',
+      accent: '#06b6d4',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đường đua 3D góc nhìn sau phong cách Mario Kart / OutRun: khúc cua nghiêng, dải tăng tốc Nitro, vỏ chuối bẫy đối thủ, đua 3 vòng siêu mượt 60fps.'
+    },
+    {
       id: 'goldminer',
       title: 'Đào Vàng Đua',
       category: 'action',
@@ -685,7 +696,7 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
-    goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
+    neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
     caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
     othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
     dots: 'paper', mastermind: 'paper', race2048: 'paper',
@@ -2923,9 +2934,39 @@
   };
 
   /* =========================================================================
+     SMOOTH ONLINE NETCODE HELPERS (Zero-Jitter Guest Interpolation + Delta Input)
+     ========================================================================= */
+  DuoArena.smooth = function (cur, target, dt, rate) {
+    var k = 1 - Math.exp(-(rate || 18) * Math.min(0.05, dt || 0.016));
+    return cur + (target - cur) * k;
+  };
+  DuoArena.smoothAngle = function (cur, target, dt, rate) {
+    var diff = target - cur;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    var k = 1 - Math.exp(-(rate || 18) * Math.min(0.05, dt || 0.016));
+    return cur + diff * k;
+  };
+  /* Sends input IMMEDIATELY on change (0ms latency) and throttles idle keepalive (cuts MQTT load ~85%) */
+  DuoArena.createInputSender = function (type, keepaliveMs) {
+    var lastSig = '', lastSent = 0, ka = keepaliveMs || 220;
+    return function (payload, force) {
+      var now = performance.now();
+      var sig = JSON.stringify(payload);
+      if (force || sig !== lastSig || (now - lastSent) >= ka) {
+        lastSig = sig;
+        lastSent = now;
+        payload.type = type;
+        DuoArena.Net.send(payload);
+      }
+    };
+  };
+
+  /* =========================================================================
      ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
      ========================================================================= */
   DuoArena.GAME_MODULES = {
+    neonkart: 'js/race3d.js',
     goldminer: 'js/supergames.js',
     bomberman: 'js/supergames.js',
     granny: 'js/supergames.js',
