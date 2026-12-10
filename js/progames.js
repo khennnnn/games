@@ -649,7 +649,7 @@
   };
 
   /* =========================================================================
-     3. BẮN PHÁO TỌA ĐỘ / ARTILLERY NEON (GÓC · LỰC · GIÓ · ĐỊA HÌNH PHÁ HỦY)
+     3. BẮN PHÁO TỌA ĐỘ / ARTILLERY DUEL (GÓC · LỰC · GIÓ · ĐỊA HÌNH PHÁ HỦY)
      ========================================================================= */
   DuoArena.createArtilleryGame = function (container, options) {
     var mode = options.mode || 'ai';

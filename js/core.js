@@ -149,7 +149,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Xếp 5 chiến hạm mô phỏng chân thực (tàu sân bay, thiết giáp, tàu ngầm...), chuột phải xoay tàu, săn hạm đội địch.'
+      desc: 'Xếp 5 chiến hạm mô phỏng chân thực (tàu sân bay, thiết giáp, tàu ngầm...), xoay tàu ngang/dọc linh hoạt, săn hạm đội địch.'
     },
     {
       id: 'caro',
@@ -593,7 +593,6 @@
     }
   ];
 
-
   /* =========================================================================
      8 BESPOKE GAME WORLDS & 4 HUB THEMES (v13 Visual Overhaul)
      ========================================================================= */
@@ -726,8 +725,6 @@
       return '🏆 ' + this.name(mode, winnerSide, tag) + ' chiến thắng' + sc + '!';
     }
   };
-
-
 
   /* =========================================================================
      VIEWPORT-AWARE CANVAS SIZER (Fits Mobile Portrait, Mobile Landscape & Desktop)
@@ -988,7 +985,7 @@
   };
 
   /* =========================================================================
-     HIGH-SPEED & CROSS-NETWORK PEERJS ONLINE MANAGER (v17.4.0)
+     HIGH-SPEED & CROSS-NETWORK PEERJS ONLINE MANAGER
      - Zero-Penalty Trickle ICE (iceCandidatePoolSize: 0) with STUN + TURN on BOTH sides
      - Automatic Forced-Relay Fallback (iceTransportPolicy: 'relay') for strict 4G/5G CGNAT
      - RTCPeerConnection ICE-state monitoring (fast fail on 'failed', never cuts healthy handshakes)

@@ -2418,7 +2418,7 @@
   };
 
   /* =========================================================================
-     10. ĐẬP MỤC TIÊU NEON / WHACK-A-NEON (35s PHẢN XẠ CHẠM · AI · 1 MÁY · 2 MÁY)
+     10. ĐẬP MỤC TIÊU NHANH / WHACK-A-TARGET (35s PHẢN XẠ CHẠM · AI · 1 MÁY · 2 MÁY)
      ========================================================================= */
   DuoArena.createWhackGame = function (container, options) {
     var mode = options.mode || 'ai';

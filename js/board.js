@@ -1070,8 +1070,6 @@
         pitBtnHTML(6, 'quan-right', 'Quan Phải') +
         [1, 2, 3, 4, 5].map(function (idx, n) { return pitBtnHTML(idx, '', 'Dưới ' + (n + 1)); }).join('');
 
-
-
       if (selectedPit >= 0 && ok) {
         // Visually left vs right depends on top row (P2) vs bottom row (P1)
         var leftDir = turn === 1 ? -1 : 1;

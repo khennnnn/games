@@ -4,7 +4,7 @@
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
   /* =========================================================================
-     CHƠI ĐÊ v14.0.0 — 40 BESPOKE ILLUSTRATED VECTOR COVERS (ZERO NEON!)
+     CHƠI ĐÊ — 46 BESPOKE ILLUSTRATED VECTOR COVERS (ZERO NEON!)
      Crafted in warm editorial / tabletop / studio styles per game world.
      ========================================================================= */
   DuoArena.SVG_ART = {

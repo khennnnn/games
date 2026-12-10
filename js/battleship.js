@@ -190,7 +190,7 @@
             '<span class="status-banner p1" id="bs-status">Đặt hạm đội của bạn</span>' +
           '</div>' +
           '<div class="subbar-group">' +
-            '<button type="button" class="btn-sm" id="bs-rotate">' + DuoArena.ICONS.rotate + '<span id="bs-rot-txt">Xoay: Ngang (Chuột phải)</span></button>' +
+            '<button type="button" class="btn-sm" id="bs-rotate">' + DuoArena.ICONS.rotate + '<span id="bs-rot-txt">Xoay: Ngang</span></button>' +
             '<button type="button" class="btn-sm" id="bs-clear">' + DuoArena.ICONS.trash + '<span>Xếp lại</span></button>' +
             '<button type="button" class="btn-sm" id="bs-random">' + DuoArena.ICONS.dice + '<span>Xếp ngẫu nhiên</span></button>' +
             '<span class="pill-stat rand-pill hidden" id="bs-first-pill"></span>' +
@@ -295,7 +295,7 @@
     function toggleRotate() {
       if (!isPlacing()) return;
       horiz = !horiz;
-      rotTxt.textContent = 'Xoay: ' + (horiz ? 'Ngang' : 'Dọc') + ' (Chuột phải)';
+      rotTxt.textContent = 'Xoay: ' + (horiz ? 'Ngang' : 'Dọc');
       DuoArena.SFX.click();
       updatePreview();
     }
@@ -369,16 +369,16 @@
       randomBtn.classList.toggle('hidden', !placing);
       confirmBtn.classList.toggle('hidden', !(placing && b.own.ships.length === SHIPS.length));
       rematchBtn.classList.toggle('hidden', phase !== 'over');
-      rotTxt.textContent = 'Xoay: ' + (horiz ? 'Ngang' : 'Dọc') + ' (Chuột phải)';
+      rotTxt.textContent = 'Xoay: ' + (horiz ? 'Ngang' : 'Dọc');
 
       if (phase === 'place1') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
+          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Chạm ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Bấm Xoay để đổi hướng')
           : 'Đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p1';
       } else if (phase === 'place2') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ('Người chơi 2 · Click trái đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
+          ? ('Người chơi 2 · Chạm ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Bấm Xoay để đổi hướng')
           : 'Người chơi 2 đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p2';
       } else if (phase === 'wait_online') {
@@ -387,7 +387,7 @@
       } else if (phase === 'battle') {
         var myTurn = mode === 'online' ? (turn === myPlayerNum()) : (mode === 'ai' ? turn === 1 : true);
         if (mode === 'local') {
-          statusEl.textContent = 'Lượt bắn: Người chơi ' + turn + ' — Click ô bên phải để khai hỏa!';
+          statusEl.textContent = 'Lượt bắn: Người chơi ' + turn + ' — Chạm vùng biển đối thủ để khai hỏa!';
           statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
         } else {
           statusEl.textContent = myTurn ? 'Lượt của bạn — Khai hỏa vào vùng biển đối thủ!' : (mode === 'ai' ? 'AI đang tính tọa độ bắn...' : 'Đang chờ đối thủ khai hỏa...');
@@ -452,7 +452,7 @@
       var r = Math.floor(idx / 10), c = idx % 10;
       var def = SHIPS[placingIdx];
       if (!canPlace(own, r, c, def.len, horiz)) {
-        DuoArena.toast('Vị trí bị tràn viền hoặc chồng lên tàu khác! Click chuột phải để xoay.', true);
+        DuoArena.toast('Vị trí bị tràn viền hoặc chồng lên tàu khác! Bấm nút Xoay để đổi hướng.', true);
         return;
       }
       placeShip(own, r, c, def, horiz);
