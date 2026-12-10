@@ -1,6 +1,20 @@
-# CHƠI ĐÊ — Chơi game đê (v19.3.1)
+# CHƠI ĐÊ — Chơi game đê (v20.0.0)
 
-Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+Cổng **53 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v20.0.0 (53 trò chơi)
+- **Thêm 7 trò chơi mới chuẩn luật gốc (hỗ trợ Đấu AI, 1 máy & 2 máy Online):**
+  - **Đào Vàng Đua (`goldminer`):** Đua 3 mỏ vàng 2 người với móc xoay vật lý theo trọng lượng, vàng nhỏ/vừa/lớn, kim cương, chuột chũi, túi bí ẩn, thùng TNT nổ dây chuyền và mìn phá đá.
+  - **Bếp Loạn Đôi — Overcooked (`overcooked`):** Phối hợp 2 đầu bếp lấy nguyên liệu, thái trên thớt, nướng thịt canh lửa chống cháy, bày đĩa và giao đơn ăn combo tip x4.
+  - **Đặt Bom Kinh Điển — Bomberman (`bomberman`):** Đấu trường 2–4 người, phá gạch nhặt vật phẩm (+Bom, +Tầm nổ, +Tốc độ, Khiên), nổ dây chuyền và bo tường tử thần sau 60 giây.
+  - **Thoát Khỏi Bà Ngoại — Granny 2P (`granny`):** Sinh tồn lén lút 5 ngày, đi êm tránh sàn kêu, trốn tủ đồ, đánh lạc hướng Bà Ngoại, vượt bẫy gấu và tìm đủ 4 dụng cụ (Búa, Kìm, Chìa Ổ Khóa, Chìa Chính) mở Cửa Chính.
+  - **Quán Trà Sữa — Feed the Cups (`feedcups`):** Pha chế trà sữa tốc độ 2 người với 4 máy pha (Trà Đen, Matcha, Cà Phê, Dâu), 3 loại topping (Trân châu, Đá, Kem Cheese), lau nước tràn và quản lý áp lực quán.
+  - **Bắn Bóng Cổ Điển — Puzzle Bobble (`bubbleshooter`):** Đấu trường 2 khung lục giác, ngắm nảy tường nổ cụm 3+ bóng, đánh rơi chùm bóng treo để ép trần đối thủ.
+  - **Cờ Tướng 9×10 (`xiangqi`):** Bàn cờ Sở Hà – Hán Giới chuẩn luật (Cản Mã, Mắt Tượng, Pháo ăn qua ngòi, cấm lộ mặt Tướng, hết nước đi thua) kèm AI 2-ply.
+- **Vá lỗi & chuẩn hóa luật ở bản cũ:**
+  - **Xì Dách 21 (`js/mastergames.js`):** Khóa chống bấm đúp khi đã chốt/quắc/21 điểm trong nhịp chuyển lượt 520ms; sửa nút *Chia ván tiếp* trên máy Khách gửi `bj_req_next` tới Chủ phòng thay vì tự chia lệch bộ bài.
+  - **Cờ Vua 8×8 (`js/mastergames.js`):** Bổ sung luật hòa 50 nước không ăn quân/đi Tốt và bảo vệ `destroyed` cho timer AI khi thoát trận.
+  - **Cờ Cá Ngựa (`js/partygames.js`):** Bổ sung luật chuẩn ra 6 ba lần liên tiếp sẽ mất lượt.
 
 ## Điểm nổi bật ở bản v19.3.1 (Tổng rà soát 46 game)
 - **Chuẩn hóa luật chơi & vá lỗi logic trọng yếu:**

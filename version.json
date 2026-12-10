@@ -1,4 +1,4 @@
 {
-  "version": "19.3.1",
-  "note": "CHƠI ĐÊ v19.3.1 — Vá nốt 3 khe hở vi mô cuối cùng: khóa pha wait_ai chống bấm lượt 11 & sửa dòng trạng thái hết 10 lượt ở Đoán Mã Bí Mật, bổ sung tự đồng bộ cm_sync_req chống kẹt chờ ở Carrom Online khi rớt mạng nhẹ, và tự đổi màu quân Trắng/Đen công bằng khi đấu lại Cờ Vua Online!"
+  "version": "20.0.0",
+  "note": "CHƠI ĐÊ v20.0.0 — Đại cập nhật 53 trò chơi! Thêm 7 siêu phẩm mới chuẩn luật gốc: Đào Vàng Đua, Bếp Loạn Đôi (Overcooked), Đặt Bom Kinh Điển (Bomberman), Thoát Khỏi Bà Ngoại (Granny 2P), Quán Trà Sữa (Feed the Cups), Bắn Bóng Cổ Điển (Puzzle Bobble) và Cờ Tướng 9×10; đồng thời vá lỗi luật 50 nước Cờ Vua, chống bấm đúp & đồng bộ Khách Xì Dách 21, và luật 3 lần ra 6 Cờ Cá Ngựa!"
 }
