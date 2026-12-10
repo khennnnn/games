@@ -19,6 +19,7 @@
     html, body { margin: 0; background: #0e1420; color: #f1f5f9; }
     html[data-theme="midnight"], html[data-theme="midnight"] body { background: #0e1420; color: #f1f5f9; }
     html[data-theme="sunset"], html[data-theme="sunset"] body { background: #1a1320; color: #fdf2ea; }
+    html[data-theme="neon"], html[data-theme="neon"] body { background: #070b18; color: #f8fafc; }
     .hidden { display: none !important; }
     button {
       background: transparent;
@@ -31,21 +32,21 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=20.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=21.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
       try {
         var savedTheme = localStorage.getItem('duoarena_hub_theme');
         if (savedTheme === 'arcade') savedTheme = 'sunset';
-        var activeTheme = savedTheme === 'sunset' ? 'sunset' : 'midnight';
+        var activeTheme = (savedTheme === 'sunset' || savedTheme === 'neon') ? savedTheme : 'midnight';
         document.documentElement.setAttribute('data-theme', activeTheme);
         var mtc = document.getElementById('meta-theme-color');
-        if (mtc) mtc.setAttribute('content', activeTheme === 'sunset' ? '#1a1320' : '#0e1420');
+        if (mtc) mtc.setAttribute('content', activeTheme === 'sunset' ? '#1a1320' : (activeTheme === 'neon' ? '#070b18' : '#0e1420'));
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '20.0.0';
+      var BAKED_VER = '21.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -252,6 +253,7 @@
           <div class="hero-theme-seg" id="hero-theme-bar" role="group" aria-label="Chọn giao diện web">
             <button type="button" class="hero-theme-opt active" data-pick-theme="midnight"><span>🌙</span><span>Đêm Dịu Mắt</span></button>
             <button type="button" class="hero-theme-opt" data-pick-theme="sunset"><span>🌅</span><span>Hoàng Hôn Ấm</span></button>
+            <button type="button" class="hero-theme-opt" data-pick-theme="neon"><span>✨</span><span>Arcade 3D</span></button>
           </div>
         </div>
       </div>

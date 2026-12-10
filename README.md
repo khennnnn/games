@@ -1,4 +1,24 @@
-# CHƠI ĐÊ — Chơi game đê (v20.0.0)
+# CHƠI ĐÊ — Chơi game đê (v21.0.0)
+
+Cổng **53 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v21.0.0 (Đại nâng cấp 3D/2.5D, Giao diện & Vá lỗi)
+- **Thoát Khỏi Bà Ngoại 3D (`granny`):**
+  - Tích hợp **động cơ 3D Góc nhìn thứ nhất (Raycasting)** thuần Canvas: tường giấy dán cổ điển có chân gỗ, đèn pin chiếu sáng, sương mù kinh dị, sprite 3D Bà Ngoại cầm gậy & mắt đỏ, vật phẩm phát sáng, màn chuyển ngày kinh điển, nhịp tim cảnh báo và minimap radar.
+  - Chuyển đổi tức thì giữa **🎥 3D Góc nhìn 1** và **🗺️ 2.5D Toàn cảnh** bằng phím `V` hoặc nút trên thanh công cụ.
+  - **Vá lỗi trọng yếu:** Thêm thuật toán tìm đường **BFS** cho Bà Ngoại và Đồng đội AI (hết kẹt tường), kiểm tra tầm nhìn tia mịn (Fine LOS) và khóa chống nhảy đúp 2 ngày trong 1 khung hình.
+- **Đào Vàng Đua 2.5D (`goldminer`):**
+  - Đại tu đồ họa tiệm cận game gốc: xe mỏ, thợ mỏ đội mũ đèn pin, ròng rọc xoay, dây xích, móng vuốt mở/khép, vàng cắt khối lấp lánh, kim cương tán sắc, thùng TNT có ngòi cháy, chuột chũi chạy và nền địa chất lưu đệm (offscreen cache).
+  - Bổ sung **Cửa hàng nâng cấp giữa các màn (Shop):** Thuốc tăng lực, Cỏ 4 lá may mắn, Đánh bóng kim cương, Sách đá quý, Mìn phá đá và hiệu ứng rung màn hình (screen shake).
+- **Bếp Loạn Đôi 2.5D — Overcooked (`overcooked`):**
+  - Đồ họa bếp nổi khối 2.5D, viền sáng nhận diện quầy đang chọn, món ăn phân tầng thực tế (đĩa sứ, bánh mì vừng, thịt nướng, phô mai, rau, cà chua), kích hoạt hệ thống hạt khói/lửa/gia vị.
+  - Bổ sung kỹ năng **Lướt nhanh (Dash - Shift)**, **3 bản đồ bếp** và **tìm đường BFS** cho Đầu bếp AI (hết kẹt đảo bếp), đồng bộ đầy đủ hướng nhìn `fx, fy` trên máy Khách.
+- **Bomberman 2.5D, Quán Trà Sữa 2.5D, Bắn Bóng 3D Orbs & Cờ Tướng 3D:**
+  - Nâng cấp khối đùn 2.5D đổ bóng, ly trà sữa trong suốt nhìn rõ trân châu/đá/kem cheese, bi cầu thủy tinh 3D kèm đường ngắm nảy tường chuẩn xác, bàn Cờ Tướng gỗ hương khắc hoa thị + quân cờ tiện 3D + tối ưu cache nước đi.
+- **Giao diện Sảnh thế hệ mới:** Bổ sung chủ đề **✨ Arcade 3D**, thẻ game nâng nổi mượt mà có ánh sáng góc, khung canvas nổi khối và tối ưu bộ nhớ đệm tĩnh (offscreen canvas).
+
+---
+
 
 Cổng **53 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
 

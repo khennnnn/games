@@ -1,4 +1,4 @@
 {
-  "version": "20.0.0",
-  "note": "CHƠI ĐÊ v20.0.0 — Đại cập nhật 53 trò chơi! Thêm 7 siêu phẩm mới chuẩn luật gốc: Đào Vàng Đua, Bếp Loạn Đôi (Overcooked), Đặt Bom Kinh Điển (Bomberman), Thoát Khỏi Bà Ngoại (Granny 2P), Quán Trà Sữa (Feed the Cups), Bắn Bóng Cổ Điển (Puzzle Bobble) và Cờ Tướng 9×10; đồng thời vá lỗi luật 50 nước Cờ Vua, chống bấm đúp & đồng bộ Khách Xì Dách 21, và luật 3 lần ra 6 Cờ Cá Ngựa!"
+  "version": "21.0.0",
+  "note": "CHƠI ĐÊ v21.0.0 — Đại tu đồ họa 3D/2.5D, giao diện & luật game! Nâng cấp Granny lên động cơ 3D Góc nhìn thứ nhất (chuyển 3D/2.5D bằng phím V) + AI tìm đường BFS; Đào Vàng 2.5D kèm Cửa hàng nâng cấp giữa màn & hiệu ứng rung chấn; Overcooked 2.5D thêm Lướt nhanh (Shift), 3 bản đồ bếp, khói lửa & món ăn phân tầng; nâng cấp 2.5D/3D Bomberman, Feed the Cups, Puzzle Bobble, Cờ Tướng và thêm giao diện Arcade 3D!"
 }
