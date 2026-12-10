@@ -262,14 +262,14 @@
     }
 
     function render() {
-      // Crisp frosted ice rink surface (Stadium Ice Arena)
+      // Matte glacial ice rink surface (Soft on eyes, zero white glare)
       var ice = ctx.createLinearGradient(0, 0, 0, H);
-      ice.addColorStop(0, '#eef7fd'); ice.addColorStop(0.5, '#f8fcff'); ice.addColorStop(1, '#e1f0fa');
+      ice.addColorStop(0, '#d2e4f0'); ice.addColorStop(0.5, '#e0eef7'); ice.addColorStop(1, '#c4dae9');
       ctx.fillStyle = ice; ctx.fillRect(0, 0, W, H);
 
-      // Subtle glossy arena overhead light reflection
+      // Gentle arena overhead light reflection
       var sheen = ctx.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H / 2, 520);
-      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.85)'); sheen.addColorStop(1, 'rgba(186, 230, 253, 0.16)');
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.34)'); sheen.addColorStop(1, 'rgba(148, 197, 232, 0.12)');
       ctx.fillStyle = sheen; ctx.fillRect(0, 0, W, H);
 
       if (goalFlash > 0) {
@@ -789,7 +789,7 @@
     function render(now) {
       // Warm Desert Toy-Tank Battlefield
       var sandBg = ctx.createLinearGradient(0, 0, W, H);
-      sandBg.addColorStop(0, '#f3e5cb'); sandBg.addColorStop(1, '#dfc297');
+      sandBg.addColorStop(0, '#e3cfa9'); sandBg.addColorStop(1, '#caa777');
       ctx.fillStyle = sandBg; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = 'rgba(139, 90, 43, 0.11)'; ctx.lineWidth = 1;
       for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
@@ -1577,9 +1577,11 @@
         ctx.fillStyle = 'rgba(253, 224, 71, ' + (frac * 0.26) + ')';
         ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac * 0.88, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 20; ctx.fillStyle = '#fde047';
+      ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.35)'; ctx.shadowBlur = 10; ctx.fillStyle = '#fffbeb';
       ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, BR * 0.62, -0.8, 0.8); ctx.stroke(); ctx.restore();
 
       drawDome(p1, '#ea580c', '#fed7aa', true);
       drawDome(p2, '#0284c7', '#bae6fd', false);

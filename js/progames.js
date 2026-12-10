@@ -977,8 +977,8 @@
       });
       ctx.globalAlpha = 1;
       shells.forEach(function (sh) {
-        ctx.save(); ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16; ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(sh.x, sh.y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(sh.x, sh.y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       });
 

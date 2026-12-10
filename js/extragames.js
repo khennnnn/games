@@ -332,14 +332,14 @@
     }
 
     function render(now) {
-      // Bright Lush Meadow Checkerboard (Zero dark neon!)
+      // Soft Calm Sage Meadow Checkerboard (Zero glare, high contrast!)
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#dcfce7' : '#cef7dc';
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#bedbc2' : '#b2d3b7';
           ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
         }
       }
-      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+      ctx.strokeStyle = '#1e4d2b'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
 
       foods.forEach(function (f) {
         var cx = f.x * CELL + CELL / 2, cy = f.y * CELL + CELL / 2;
@@ -347,11 +347,11 @@
         ctx.save();
         ctx.translate(cx, cy); ctx.scale(pulse, pulse);
         if (f.kind === 2) {
-          ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 18; ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = 'rgba(29,78,216,0.35)'; ctx.shadowBlur = 10; ctx.fillStyle = '#2563eb';
           ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(11, 0); ctx.lineTo(0, 12); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; ctx.stroke();
         } else {
-          ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 14; ctx.fillStyle = '#fb7185';
+          ctx.shadowColor = 'rgba(185,28,28,0.3)'; ctx.shadowBlur = 8; ctx.fillStyle = '#dc2626';
           ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#34d399'; ctx.fillRect(-1.5, -13, 3, 5);
         }
@@ -652,61 +652,70 @@
     }
 
     function render() {
-      // Bright Daytime Stadium Sky + Lush Striped Turf
+      // Twilight Stadium Sky + Grandstand Backdrop (Zero glare, ultra legible!)
       var sky = ctx.createLinearGradient(0, 0, 0, 290);
-      sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+      sky.addColorStop(0, '#132642'); sky.addColorStop(0.58, '#23466e'); sky.addColorStop(1, '#3b6a94');
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 290);
 
-      // Striped emerald stadium grass
-      ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 290, W, H - 290);
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 325, W, 38); ctx.fillRect(0, 400, W, 42);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3.5;
+      // Subtle stadium stands silhouette
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+      ctx.fillRect(0, 212, W, 78);
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.14)';
+      ctx.beginPath(); ctx.arc(130, 42, 54, 0, Math.PI * 2); ctx.arc(W - 130, 42, 54, 0, Math.PI * 2); ctx.fill();
+
+      // Rich deep emerald stadium pitch
+      ctx.fillStyle = '#157347'; ctx.fillRect(0, 290, W, H - 290);
+      ctx.fillStyle = '#11603b';
+      ctx.fillRect(0, 326, W, 38); ctx.fillRect(0, 402, W, 42);
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, 290); ctx.lineTo(W, 290); ctx.stroke();
       ctx.strokeRect(120, 290, W - 240, 145);
 
-      // Goal frame & net
+      // Goal interior subtle shadow + crisp net
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      ctx.fillRect(190, 70, 520, 220);
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.26)'; ctx.lineWidth = 1.5;
       for (var nx = 190; nx <= 710; nx += 26) { ctx.beginPath(); ctx.moveTo(nx, 70); ctx.lineTo(nx, 290); ctx.stroke(); }
       for (var ny = 70; ny <= 290; ny += 24) { ctx.beginPath(); ctx.moveTo(190, ny); ctx.lineTo(710, ny); ctx.stroke(); }
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; ctx.shadowColor = 'rgba(15,23,42,0.25)'; ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8; ctx.shadowColor = 'rgba(15,23,42,0.45)'; ctx.shadowBlur = 10;
       ctx.beginPath(); ctx.moveTo(190, 290); ctx.lineTo(190, 70); ctx.lineTo(710, 70); ctx.lineTo(710, 290); ctx.stroke();
       ctx.restore();
 
-      // Target zone markers while choosing
+      // High-contrast frosted target zone badges (100% readable!)
       if (phase === 'choose' || phase === 'local_keeper') {
         ZONES.forEach(function (z) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-          ctx.beginPath(); ctx.arc(z.x, z.y, 26, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.85)'; ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.roundRect(z.x - 42, z.y - 18, 84, 36, 18); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(z.label, z.x, z.y);
+          ctx.fillText(z.label, z.x, z.y + 0.5);
           ctx.restore();
         });
       }
 
-      // Goalkeeper
+      // Goalkeeper with crisp white outline for high visibility
       var ease = phase === 'anim' ? Math.min(1, animT / 0.48) : 0;
       ease = 1 - Math.pow(1 - ease, 3);
       var kpZ = keepChoice >= 0 && phase === 'anim' ? ZONES[keepChoice] : null;
       var kx = kpZ ? (450 + (kpZ.diveX - 450) * ease) : 450;
       var ky = kpZ ? (238 + (kpZ.diveY - 238) * ease) : 238;
       var ktilt = kpZ ? kpZ.tilt * ease : 0;
-      var keeperCol = shooter === 1 ? '#0ea5e9' : '#f97316';
+      var keeperCol = shooter === 1 ? '#0284c7' : '#ea580c';
 
       ctx.save();
       ctx.translate(kx, ky); ctx.rotate(ktilt);
-      ctx.shadowColor = keeperCol; ctx.shadowBlur = 16;
-      ctx.fillStyle = keeperCol;
-      ctx.beginPath(); ctx.roundRect(-22, -32, 44, 62, 12); ctx.fill();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
+      ctx.fillStyle = keeperCol; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.roundRect(-22, -32, 44, 62, 12); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.arc(0, -44, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -44, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       // Gloves
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-34, -18, 10, 0, Math.PI * 2); ctx.arc(34, -18, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-34, -18, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(34, -18, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
 
       // Penalty spot & Ball
@@ -999,14 +1008,19 @@
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(7.5, -4, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(24, 2); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
       ctx.restore();
-      ctx.fillStyle = rim; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-      ctx.fillText(label, b.x, b.y - BR - 7);
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.beginPath(); ctx.roundRect(b.x - 16, b.y - BR - 22, 32, 16, 8); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, b.x, b.y - BR - 14);
+      ctx.restore();
     }
 
     function render() {
-      // Bright Daytime Sky + Clouds
+      // Soft Afternoon Sky + Clouds (Zero glare!)
       var bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#38bdf8'); bg.addColorStop(0.7, '#bae6fd'); bg.addColorStop(1, '#e0f2fe');
+      bg.addColorStop(0, '#4482b8'); bg.addColorStop(0.68, '#7eb4dc'); bg.addColorStop(1, '#b9daf0');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
       // Soft daytime clouds
@@ -1844,7 +1858,7 @@
       { id: 0, name: 'ĐỎ',    hex: '#f43f5e' },
       { id: 1, name: 'XANH',  hex: '#38bdf8' },
       { id: 2, name: 'LÁ',    hex: '#34d399' },
-      { id: 3, name: 'VÀNG',  hex: '#facc15' },
+      { id: 3, name: 'VÀNG',  hex: '#d97706' },
       { id: 4, name: 'TÍM',   hex: '#c084fc' }
     ];
 

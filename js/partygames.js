@@ -301,7 +301,7 @@
       // Render crisp SVG 11x11 Ludo board
       var SZ = 550, CELL = 50;
       var parts = ['<svg class="ludo-svg" viewBox="0 0 ' + SZ + ' ' + SZ + '" xmlns="http://www.w3.org/2000/svg">'];
-      parts.push('<rect width="' + SZ + '" height="' + SZ + '" rx="22" fill="#fbf7ee" stroke="#d4b483" stroke-width="4"/>');
+      parts.push('<rect width="' + SZ + '" height="' + SZ + '" rx="22" fill="#f1ead8" stroke="#b9935a" stroke-width="4"/>');
 
       // 4 corner home yards
       var yardRects = [[0,0,4,4],[7,7,4,4],[7,0,4,4],[0,7,4,4]];
@@ -1528,7 +1528,7 @@
       holderEl.textContent = winner >= 0
         ? (playerLabel(winner, mode, isHost, numPlayers) + ' VÔ ĐỊCH!')
         : (running ? ('Đang giữ bom: ' + playerLabel(holder, mode, isHost, numPlayers)) : (isGuest ? 'Đang chờ chủ phòng bấm Bắt đầu...' : 'Nhấn Bắt đầu để kích hoạt bom!'));
-      holderEl.style.color = winner >= 0 ? '#fde047' : (running ? P_META[holder].rim : '#cbd5e1');
+      holderEl.style.color = winner >= 0 ? '#b45309' : (running ? P_META[holder].col : '#475569');
 
       taskEl.textContent = running && curTask ? curTask.prompt : '—';
       var ok = canAnswer();

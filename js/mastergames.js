@@ -1894,7 +1894,9 @@
     }
 
     function render() {
-      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, SZ, SZ);
+      var pubBg = ctx.createRadialGradient(CX, CY, 60, CX, CY, 310);
+      pubBg.addColorStop(0, '#243552'); pubBg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = pubBg; ctx.fillRect(0, 0, SZ, SZ);
       // Outer matte black number ring
       ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(CX, CY, R + 32, 0, Math.PI * 2); ctx.fill();
 

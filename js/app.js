@@ -37,9 +37,7 @@
   var btnTheme = document.getElementById('btn-theme');
   var btnThemeIcon = document.getElementById('btn-theme-icon');
   var btnThemeLabel = document.getElementById('btn-theme-label');
-  var btnHeroTheme = document.getElementById('btn-hero-theme');
-  var heroThemeIco = document.getElementById('hero-theme-ico');
-  var heroThemeName = document.getElementById('hero-theme-name');
+  var heroThemeBar = document.getElementById('hero-theme-bar');
   var btnSurpriseGame = document.getElementById('btn-surprise-game');
   var btnIngameShare = document.getElementById('btn-ingame-share');
   var btnIngameRestart = document.getElementById('btn-ingame-restart');
@@ -231,10 +229,14 @@
     document.documentElement.setAttribute('data-theme', found.id);
     if (DuoArena.Store) DuoArena.Store.setTheme(found.id);
     if (btnThemeIcon) btnThemeIcon.textContent = found.icon;
-    var shortNames = { daylight: 'Sáng', matcha: 'Matcha', midnight: 'Đêm', sunset: 'Hoàng hôn' };
-    if (btnThemeLabel) btnThemeLabel.textContent = shortNames[found.id] || found.name.split(' ')[0];
-    if (heroThemeIco) heroThemeIco.textContent = found.icon;
-    if (heroThemeName) heroThemeName.textContent = found.name;
+    if (btnThemeLabel) btnThemeLabel.textContent = found.short || found.name.split(' ')[0];
+    if (heroThemeBar) {
+      heroThemeBar.querySelectorAll('[data-pick-theme]').forEach(function (b) {
+        var isAct = b.dataset.pickTheme === found.id;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+    }
     if (notify) {
       var suffix = currentGameId ? ' (áp dụng ở Trang chủ)' : '';
       DuoArena.toast(found.icon + ' Giao diện: ' + found.name + suffix);
@@ -243,7 +245,7 @@
 
   function cycleHubTheme() {
     var list = DuoArena.HUB_THEMES || [];
-    var cur = document.documentElement.getAttribute('data-theme') || 'daylight';
+    var cur = document.documentElement.getAttribute('data-theme') || 'matcha';
     var idx = list.findIndex(function (t) { return t.id === cur; });
     var next = list[(idx + 1) % list.length];
     DuoArena.SFX.click();
@@ -895,7 +897,17 @@
   });
 
   if (btnTheme) btnTheme.onclick = function () { btnTheme.blur(); cycleHubTheme(); };
-  if (btnHeroTheme) btnHeroTheme.onclick = function () { btnHeroTheme.blur(); cycleHubTheme(); };
+  if (heroThemeBar) {
+    heroThemeBar.querySelectorAll('[data-pick-theme]').forEach(function (btn) {
+      btn.onclick = function () {
+        btn.blur();
+        var target = btn.dataset.pickTheme;
+        if (document.documentElement.getAttribute('data-theme') === target) return;
+        DuoArena.SFX.click();
+        applyHubTheme(target, true);
+      };
+    });
+  }
   if (btnSurpriseGame) {
     btnSurpriseGame.onclick = function () {
       btnSurpriseGame.blur();
@@ -906,7 +918,7 @@
       launchGame(pick.id, pick.defaultMode);
     };
   }
-  applyHubTheme(DuoArena.Store ? DuoArena.Store.getTheme() : 'daylight', false);
+  applyHubTheme(DuoArena.Store ? DuoArena.Store.getTheme() : 'matcha', false);
   var initialRoute = parseRouteFromLocation();
 
   if (initialRoute.type === 'room') {
