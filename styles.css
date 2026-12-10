@@ -3958,24 +3958,43 @@ html[data-theme="neon"] {
 }
 
 .game-card {
-  transform: translateY(0);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+  transform: translateY(0) scale(1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.18s ease, box-shadow 0.22s ease;
+  will-change: transform;
 }
 .game-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px) scale(1.012);
+}
+.game-card .card-art {
+  overflow: hidden;
 }
 .game-card .card-art::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 42%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 46%);
   pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.game-card:hover .card-art svg {
+  transform: scale(1.04);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.game-card .card-art svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .canvas-wrap {
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 68px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .game-subbar {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.pill-stat {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.btn-sm:active, .btn-primary:active, .btn-accent:active {
+  transform: translateY(1px) scale(0.98);
 }
