@@ -1,4 +1,4 @@
 {
-  "version": "22.0.0",
-  "note": "CHƠI ĐÊ v22.0.0 — Nâng cấp đồ họa 3D có vân bề mặt & chuẩn game gốc! Granny 3D nâng cấp tường giấy dán tường/gỗ/cửa 4 khóa có vân 64×64, vật phẩm cầm tay góc nhìn thứ nhất, Nỏ Thuốc Mê gây mê Bà Ngoại 15s, ngồi êm Shift hạ góc nhìn, gợi ý tương tác [E] & vá lỗi xoay góc nhìn Online; Đào Vàng 2.5D Deluxe thêm hoàng hôn mây trôi, đường ray xe mỏ, thợ mỏ biểu cảm quay tời, thưởng đạt mục tiêu, Kính Ngắm Laser trong Shop & vá lỗi mìn/đồng bộ Online; Overcooked 2.5D thêm băng chuyền giao món động, chảo rán bếp ga, dao thớt, đầu bếp mắt nhìn hướng; Bomberman chuẩn hóa vòng bo xoắn ốc; Feed the Cups thêm khách biểu cảm & dòng rót; Puzzle Bobble thêm đổi bóng (C/chuột phải)!"
+  "version": "23.0.0",
+  "note": "CHƠI ĐÊ v23.0.0 — Tối ưu Netcode 60fps không giật lag cho máy Khách & Thêm game Đua Xe 3D Turbo! Bổ sung nội suy mượt (Exponential LERP), dự đoán chuyển động cục bộ cho máy Khách, gửi phím theo thay đổi (Delta Input giảm 85% gói MQTT) và chống vẽ lại DOM thừa ở Đào Vàng, Granny 3D, Overcooked, Bomberman, Feed the Cups, Đấu Tăng; ra mắt game thứ 54: Đua Xe 3D Turbo (OutRun Pseudo-3D, chia đôi màn hình 2P & Online 60fps 0 độ trễ)!"
 }
