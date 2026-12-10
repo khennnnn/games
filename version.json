@@ -1,4 +1,4 @@
 {
-  "version": "17.3.1",
-  "note": "Bản rà soát chốt hạ (v17.3.1): vá lỗi ghép trận định kỳ qua TURN khi 2 máy 4G/5G cùng chọn 1 game hoặc cùng bấm Chơi Ngẫu Nhiên, bảo vệ kênh đang mở trong lúc dò phòng bằng openMap, và dọn sạch phần tử thừa .hero-glow!"
+  "version": "17.4.1",
+  "note": "Rà soát từng dòng bản chốt (v17.4.1): sửa lỗi tự hủy Peer khi Khách nối lại giữa trận ở chế độ TURN, chuẩn hóa luân phiên song song/TURN (bỏ biểu thức dư), nâng cấp bộ bắt lỗi ICE qua cả sự kiện gốc PeerJS & RTCPeerConnection, và gộp gọn luồng mở kết nối onConnOpen!"
 }
