@@ -1,4 +1,4 @@
 {
-  "version": "10.1.0",
-  "note": "Sửa triệt để lỗi nháy ô vuông trắng khi mở link, nâng cấp quay Random lượt đi chậm rãi & hồi hộp hơn, tối ưu hiệu năng Mobile và vá toàn bộ lỗi đồng bộ Online (Kéo Co, Phản Xạ, Caro, Tron, Hải Chiến, Ô Ăn Quan, Lật Thẻ, Lửa & Nước, Đập Mục Tiêu, Gọi thoại)!"
+  "version": "11.0.0",
+  "note": "Hỗ trợ nút Back của trình duyệt/điện thoại (về Trang chủ & đóng modal mượt mà thay vì thoát web), thêm thanh tìm kiếm nhanh, bổ sung 8 game mới (Rắn Săn Mồi Đấu Trường, Sút Luân Lưu, Bay Vượt Cột, Bốc Đá Nim, Rải Sỏi Kalah, Tính Nhẩm Tốc Độ, Đấu Trí Màu Sắc, Oẳn Tù Tì 5 Nguyên Tố — tổng 30 game) và tối ưu toàn diện!"
 }
