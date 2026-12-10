@@ -580,15 +580,36 @@
           '<canvas id="sm-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="sm-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-dpad">' +
-            '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
-            '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
-            '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
-            '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
-          '</div>' +
-          '<button type="button" class="touch-action-big" data-smbtn="Space">⚡ HÚC</button>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls dual-dpad">' +
+              '<div class="touch-cluster">' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
+                  '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
+                  '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
+                '</div>' +
+                '<button type="button" class="touch-btn fire touch-fire-mini" data-smbtn="Space">⚡</button>' +
+              '</div>' +
+              '<div class="touch-cluster">' +
+                '<button type="button" class="touch-btn water touch-fire-mini" data-smbtn="Enter">⚡</button>' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn water" data-smbtn="ArrowUp">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn water" data-smbtn="ArrowLeft">◀</button>' +
+                  '<button type="button" class="touch-btn water" data-smbtn="ArrowDown">▼</button>' +
+                  '<button type="button" class="touch-btn water" data-smbtn="ArrowRight">▶</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls">' +
+              '<div class="touch-dpad">' +
+                '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
+                '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
+                '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big" data-smbtn="Space">⚡ HÚC</button>' +
+            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#sm-canvas');
@@ -598,17 +619,7 @@
     var s2El = container.querySelector('#sm-s2');
 
     function resize() {
-      var wrap = container.querySelector('#sm-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(400, window.innerHeight - 134);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sm-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {
@@ -942,17 +953,7 @@
     var s2El = container.querySelector('#pg-s2');
 
     function resize() {
-      var wrap = container.querySelector('#pg-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(400, window.innerHeight - 134);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pg-wrap'), W, H, { hasControls: false, maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {

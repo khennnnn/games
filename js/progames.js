@@ -704,17 +704,7 @@
     var rematchBtn = container.querySelector('#ar-rematch');
 
     function resize() {
-      var wrap = container.querySelector('#ar-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(300, window.innerHeight - 220);
-      var scale = Math.min(maxW / W, maxH / H, 1.3);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#ar-wrap'), W, H, { hasControls: true, maxScale: 1.3, mobileReserve: 290 });
     }
 
     function genTerrain(seed) {
@@ -1582,15 +1572,21 @@
 
     function bindSwipe(el, who) {
       var sx = 0, sy = 0, active = false;
-      el.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; active = true; });
-      el.addEventListener('pointerup', function (e) {
+      el.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        sx = e.clientX; sy = e.clientY; active = true;
+      });
+      function finishSwipe(e) {
         if (!active) return;
         active = false;
         var dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
         var dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 1) : (dy < 0 ? 2 : 3);
         handleLocalMove(who, dir);
-      });
+      }
+      el.addEventListener('pointerup', finishSwipe);
+      el.addEventListener('pointercancel', function () { active = false; });
     }
 
     function handleLocalMove(who, dir) {

@@ -626,14 +626,29 @@
             '<canvas class="tt-canvas" id="tt-c2" width="' + CW + '" height="' + CH + '"></canvas>' +
           '</div>' +
         '</div>' +
-        '<div class="touch-controls single-player">' +
-          '<div class="touch-pad">' +
-            '<button type="button" class="touch-btn fire" data-ttact="left">◀</button>' +
-            '<button type="button" class="touch-btn fire" data-ttact="rot">↻</button>' +
-            '<button type="button" class="touch-btn fire" data-ttact="right">▶</button>' +
-          '</div>' +
-          '<button type="button" class="touch-action-big" data-ttact="drop">⬇ THẢ</button>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls dual-tetris">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="left">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="rot">↻</button>' +
+                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="right">▶</button>' +
+                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="drop">⬇</button>' +
+              '</div>' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="left">◀</button>' +
+                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="rot">↻</button>' +
+                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="right">▶</button>' +
+                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="drop">⬇</button>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls single-player">' +
+              '<div class="touch-pad">' +
+                '<button type="button" class="touch-btn fire" data-ttact="left">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-ttact="rot">↻</button>' +
+                '<button type="button" class="touch-btn fire" data-ttact="right">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big" data-ttact="drop">⬇ THẢ</button>' +
+            '</div>') +
       '</div>';
 
     var c1 = container.querySelector('#tt-c1').getContext('2d');
@@ -735,7 +750,12 @@
     container.querySelectorAll('[data-ttact]').forEach(function (btn) {
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
-        doAct(myBoard(), oppBoard(), btn.dataset.ttact, true);
+        if (mode === 'local') {
+          var who = Number(btn.dataset.ttwho || 1);
+          doAct(who === 2 ? b2 : b1, who === 2 ? b1 : b2, btn.dataset.ttact, true);
+        } else {
+          doAct(myBoard(), oppBoard(), btn.dataset.ttact, true);
+        }
       });
     });
 
@@ -869,15 +889,7 @@
     var rematchBtn = container.querySelector('#cm-rematch');
 
     function resize() {
-      var wrap = container.querySelector('#cm-wrap');
-      if (!wrap) return;
-      var side = Math.min(wrap.clientWidth || SZ, Math.max(320, window.innerHeight - 150), 600);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(side) + 'px';
-      canvas.style.height = Math.floor(side) + 'px';
-      canvas.width = Math.round(SZ * dpr);
-      canvas.height = Math.round(SZ * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#cm-wrap'), SZ, SZ, { hasControls: false, maxScale: 1.07, mobileReserve: 175 });
     }
 
     function striker() { return discs[0]; }
@@ -1777,15 +1789,7 @@
     }
 
     function resize() {
-      var wrap = container.querySelector('#dr-wrap');
-      if (!wrap) return;
-      var side = Math.min(wrap.clientWidth || SZ, Math.max(300, window.innerHeight - 165), 520);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(side) + 'px';
-      canvas.style.height = Math.floor(side) + 'px';
-      canvas.width = Math.round(SZ * dpr);
-      canvas.height = Math.round(SZ * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#dr-wrap'), SZ, SZ, { hasControls: false, maxScale: 1.04, mobileReserve: 240 });
     }
 
     function scoreDart(x, y) {

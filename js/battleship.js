@@ -649,7 +649,7 @@
 
     // Delegated pointer events on left placement board — 100% responsive, zero lost clicks!
     leftCellsEl.addEventListener('pointermove', function (e) {
-      if (!isPlacing()) return;
+      if (!isPlacing() || e.pointerType === 'touch') return;
       var btn = e.target.closest('.bs-cell');
       if (!btn) return;
       var idx = Number(btn.dataset.idx);
@@ -665,7 +665,7 @@
       if (!btn) return;
       e.preventDefault();
       var idx = Number(btn.dataset.idx);
-      hoverCell = idx;
+      hoverCell = e.pointerType === 'touch' ? -1 : idx;
       handlePlaceAt(idx);
     });
 

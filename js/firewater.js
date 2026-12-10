@@ -116,19 +116,7 @@
     var timeEl = container.querySelector('#fw-time');
 
     function resizeCanvas() {
-      var wrap = container.querySelector('#fw-canvas-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || 960;
-      var maxH = Math.max(440, window.innerHeight - 130);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var cssW = Math.floor(W * scale);
-      var cssH = Math.floor(H * scale);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fw-canvas-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
     }
 
     function makePlayer(sp, kind) {

@@ -728,6 +728,29 @@
   };
 
 
+
+  /* =========================================================================
+     VIEWPORT-AWARE CANVAS SIZER (Fits Mobile Portrait, Mobile Landscape & Desktop)
+     ========================================================================= */
+  DuoArena.fitCanvas = function (canvas, ctx, wrap, W, H, opts) {
+    if (!canvas || !ctx || !wrap) return;
+    var cfg = opts || {};
+    var isCompact = window.innerWidth <= 820 || window.innerHeight <= 560;
+    var reserve = cfg.hasControls
+      ? (isCompact ? (cfg.mobileReserve || 248) : (cfg.desktopReserve || 190))
+      : (isCompact ? (cfg.mobileReserve || 168) : (cfg.desktopReserve || 136));
+    var maxW = Math.max(220, wrap.clientWidth || W);
+    var maxH = Math.max(190, window.innerHeight - reserve);
+    var maxScale = cfg.maxScale || 1.35;
+    var scale = Math.min(maxW / W, maxH / H, maxScale);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+    canvas.style.width = Math.floor(W * scale) + 'px';
+    canvas.style.height = Math.floor(H * scale) + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
   /* TOAST */
   DuoArena.toast = function (msg, isError) {
     var stack = document.getElementById('toast-stack');
@@ -966,6 +989,7 @@
 
   /* ROBUST PEERJS ONLINE MANAGER */
   var PEER_PREFIX = 'duoarena26-';
+  var MM_PREFIX = 'choide26-mm-';
   // Unikey-safe 26-char alphabet: excludes vowels, W, D, 0, 1 so generated room codes NEVER trigger Telex or VNI!
   var CODE_CHARS = 'BCFGHJKLMNPQRSTVXZ23456789';
   var PEER_CONFIG = {
@@ -1010,6 +1034,7 @@
   DuoArena.Net = {
     peer: null, conn: null, role: null, code: null, gameId: null, remotePeerId: null, connected: false,
     _msgHandler: null, _sysMsgHandler: null, _callHandler: null, _closeHandler: null, _watchdog: null,
+    _mmSession: 0, _mmPeers: [], _mmTimers: [],
 
     onMessage: function (fn) { this._msgHandler = fn; },
     onSystemMessage: function (fn) { this._sysMsgHandler = fn; },
@@ -1029,7 +1054,20 @@
       catch (e) { return null; }
     },
 
+    cancelMatchmaking: function () {
+      this._mmSession++;
+      if (this._mmTimers && this._mmTimers.length) {
+        this._mmTimers.forEach(clearTimeout);
+        this._mmTimers = [];
+      }
+      if (this._mmPeers && this._mmPeers.length) {
+        this._mmPeers.forEach(function (p) { try { p.destroy(); } catch (e) {} });
+        this._mmPeers = [];
+      }
+    },
+
     disconnect: function (silent) {
+      this.cancelMatchmaking();
       if (this._watchdog) { clearTimeout(this._watchdog); this._watchdog = null; }
       var wasConnected = this.connected;
       this.connected = false; this.role = null; this.code = null; this.remotePeerId = null;
@@ -1210,6 +1248,309 @@
             ? 'Không tìm thấy phòng ' + code + '. Kiểm tra lại mã 6 ký tự hoặc nhắc chủ phòng giữ cửa sổ mở.'
             : 'Lỗi kết nối (' + (kind || 'mạng không ổn định') + '). Vui lòng thử lại.');
         });
+      });
+    },
+
+    /* =========================================================================
+       SERVERLESS P2P RANDOM MATCHMAKING WITH CROSS-MATCHING
+       - Specific game waiter holds: g-<gameId>-0..1 AND open-0..2 beacon
+       - Random game waiter holds:   any-0..2
+       - Specific game seeker probes: g-<gameId>-0..1 + any-0..2
+       - Random game seeker probes:   open-0..2 (specific waiters!) + any-0..2
+       Zero backend needed — 100% static PeerJS compatible with Chat & Voice!
+       ========================================================================= */
+    findMatch: function (wantGameId, callbacks) {
+      var self = this;
+      var cb = callbacks || {};
+      var want = (wantGameId && DuoArena.findGameMeta(wantGameId)) ? wantGameId : 'any';
+
+      self.disconnect(true);
+      var mySession = ++self._mmSession;
+      var matched = false;
+      var localPeers = [];
+      var localTimers = [];
+
+      function isStale() { return matched || mySession !== self._mmSession; }
+      function addTimer(fn, ms) {
+        var id = setTimeout(function () {
+          var idx = localTimers.indexOf(id);
+          if (idx !== -1) localTimers.splice(idx, 1);
+          if (!isStale()) fn();
+        }, ms);
+        localTimers.push(id);
+        self._mmTimers.push(id);
+        return id;
+      }
+      function trackPeer(p) {
+        localPeers.push(p);
+        self._mmPeers.push(p);
+        return p;
+      }
+      function untrackPeer(p) {
+        var i1 = localPeers.indexOf(p);
+        if (i1 !== -1) localPeers.splice(i1, 1);
+        var i2 = self._mmPeers.indexOf(p);
+        if (i2 !== -1) self._mmPeers.splice(i2, 1);
+      }
+      function cleanupOthers(keepPeer) {
+        localTimers.forEach(clearTimeout);
+        localTimers = [];
+        self._mmTimers.forEach(clearTimeout);
+        self._mmTimers = [];
+        localPeers.forEach(function (p) {
+          if (p !== keepPeer) { try { p.destroy(); } catch (e) {} }
+        });
+        localPeers = [];
+        self._mmPeers = [];
+      }
+
+      function pickRandomOnlineGame() {
+        var pool = DuoArena.GAMES.filter(function (g) { return g.modes && g.modes.indexOf('online') !== -1; });
+        var pick = pool[Math.floor(Math.random() * pool.length)] || DuoArena.GAMES[0];
+        return pick.id;
+      }
+
+      function promoteMatch(winPeer, winConn, role, resolvedGameId, matchCode, crossMatched) {
+        matched = true;
+        cleanupOthers(winPeer);
+        self.peer = winPeer;
+        self.conn = winConn;
+        self.role = role;
+        self.gameId = resolvedGameId;
+        self.code = matchCode;
+        self.remotePeerId = winConn.peer || null;
+        self.connected = true;
+
+        winPeer.on('call', function (mediaConn) {
+          if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
+        });
+        winConn.on('close', function () {
+          var was = self.connected;
+          self.connected = false;
+          if (was && typeof self._closeHandler === 'function') self._closeHandler();
+        });
+        if (typeof cb.onMatched === 'function') {
+          cb.onMatched({
+            role: role,
+            gameId: resolvedGameId,
+            code: matchCode,
+            crossMatched: !!crossMatched
+          });
+        }
+      }
+
+      function routeLiveData(data) {
+        if (data && data.type === '__ping') { self.send({ type: '__pong' }); return; }
+        if (data && typeof data.type === 'string' && data.type.indexOf('__sys_') === 0) {
+          if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
+          return;
+        }
+        if (typeof self._msgHandler === 'function') self._msgHandler(data);
+      }
+
+      function probeTargets(targetIds, onNoMatch) {
+        if (isStale()) return;
+        if (!targetIds || targetIds.length === 0) { if (onNoMatch) onNoMatch(); return; }
+
+        var seeker = trackPeer(new window.Peer(PEER_CONFIG));
+        var probeConns = [];
+        var finishedProbe = false;
+
+        function finishProbe() {
+          if (finishedProbe || isStale()) return;
+          finishedProbe = true;
+          probeConns.forEach(function (c) { try { c.close(); } catch (e) {} });
+          untrackPeer(seeker);
+          try { seeker.destroy(); } catch (e) {}
+          if (onNoMatch) onNoMatch();
+        }
+
+        addTimer(finishProbe, 3400);
+
+        seeker.on('open', function () {
+          if (isStale() || finishedProbe) { try { seeker.destroy(); } catch (e) {} return; }
+          var pending = targetIds.length;
+          function oneDone() {
+            pending--;
+            if (pending <= 0) finishProbe();
+          }
+
+          targetIds.forEach(function (tid) {
+            var conn;
+            try { conn = seeker.connect(tid, { reliable: true, serialization: 'json' }); }
+            catch (e) { oneDone(); return; }
+            probeConns.push(conn);
+            var settledOne = false;
+            function failOne() {
+              if (settledOne || matched) return;
+              settledOne = true;
+              oneDone();
+            }
+
+            conn.on('open', function () {
+              if (isStale() || finishedProbe) { try { conn.close(); } catch (e) {} return; }
+              try { conn.send({ type: '__mm_hello', wantGame: want }); } catch (e) {}
+            });
+
+            conn.on('data', function (data) {
+              if (matched && conn === self.conn) { routeLiveData(data); return; }
+              if (isStale() || finishedProbe) return;
+              if (data && data.type === '__mm_welcome' && data.gameId) {
+                finishedProbe = true;
+                probeConns.forEach(function (other) {
+                  if (other !== conn) { try { other.close(); } catch (e) {} }
+                });
+                var validMeta = DuoArena.findGameMeta(data.gameId);
+                var gId = validMeta ? validMeta.id : (want !== 'any' ? want : pickRandomOnlineGame());
+                promoteMatch(seeker, conn, 'guest', gId, data.code || genCode(), !!data.cross);
+              }
+            });
+
+            conn.on('error', failOne);
+            conn.on('close', failOne);
+          });
+        });
+
+        seeker.on('error', function (err) {
+          var kind = err && err.type ? err.type : '';
+          // peer-unavailable is expected for empty queue slots; only abort probe on fatal network/server error
+          if (kind !== 'peer-unavailable') finishProbe();
+        });
+      }
+
+      function hostOnSlotList(slotNames, isOpenBeacon) {
+        var idx = 0;
+        var raceProbed = false;
+
+        function tryNext() {
+          if (isStale() || idx >= slotNames.length) return;
+          var fullId = MM_PREFIX + slotNames[idx++];
+          var hostPeer = trackPeer(new window.Peer(fullId, PEER_CONFIG));
+
+          hostPeer.on('open', function () {
+            if (isStale()) { try { hostPeer.destroy(); } catch (e) {} return; }
+            if (!isOpenBeacon && typeof cb.onStatus === 'function') {
+              cb.onStatus(want === 'any'
+                ? 'Đang chờ người chơi khác (sẽ ghép với cả người chọn game riêng)...'
+                : 'Đang chờ đối thủ vào phòng ghép ngẫu nhiên...');
+            }
+          });
+
+          hostPeer.on('connection', function (conn) {
+            if (isStale()) { try { conn.close(); } catch (e) {} return; }
+            var accepted = false;
+
+            function acceptGuest(guestWant) {
+              if (accepted || isStale()) return;
+              // Compatibility check
+              var resolvedGame;
+              var isCross = false;
+              if (want !== 'any') {
+                if (guestWant && guestWant !== 'any' && guestWant !== want) {
+                  try { conn.close(); } catch (e) {}
+                  return;
+                }
+                resolvedGame = want;
+                isCross = guestWant === 'any';
+              } else {
+                if (guestWant && guestWant !== 'any' && DuoArena.findGameMeta(guestWant)) {
+                  resolvedGame = guestWant;
+                  isCross = true;
+                } else {
+                  resolvedGame = pickRandomOnlineGame();
+                  isCross = false;
+                }
+              }
+              accepted = true;
+              var mCode = genCode();
+              try { conn.send({ type: '__mm_welcome', gameId: resolvedGame, code: mCode, cross: isCross }); } catch (e) {}
+              promoteMatch(hostPeer, conn, 'host', resolvedGame, mCode, isCross);
+            }
+
+            conn.on('data', function (data) {
+              if (matched && conn === self.conn) { routeLiveData(data); return; }
+              if (data && data.type === '__mm_hello') {
+                acceptGuest(data.wantGame || 'any');
+              }
+            });
+
+            // Fallback in case open fires without hello within 1.5s
+            addTimer(function () {
+              if (!accepted && !isStale() && conn.open) acceptGuest('any');
+            }, 1500);
+          });
+
+          hostPeer.on('error', function (err) {
+            if (isStale()) return;
+            var kind = err && err.type ? err.type : '';
+            try { hostPeer.destroy(); } catch (e) {}
+            if (kind === 'unavailable-id') {
+              // Simultaneous click race recovery: immediately probe the occupied slot!
+              if (!raceProbed && !isOpenBeacon) {
+                raceProbed = true;
+                addTimer(function () {
+                  probeTargets([fullId], function () { tryNext(); });
+                }, 260);
+              } else {
+                tryNext();
+              }
+            }
+          });
+        }
+        tryNext();
+      }
+
+      function enterWaitQueue() {
+        if (isStale()) return;
+        if (want !== 'any') {
+          hostOnSlotList(['g-' + want + '-0', 'g-' + want + '-1'], false);
+          hostOnSlotList(['open-0', 'open-1', 'open-2'], true);
+        } else {
+          hostOnSlotList(['any-0', 'any-1', 'any-2'], false);
+        }
+
+        // Periodic gentle cross-check every 9s in case two peers joined during a brief signaling hiccup
+        function schedulePeriodicProbe() {
+          addTimer(function () {
+            if (isStale()) return;
+            var targets = want !== 'any'
+              ? [MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
+              : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1'];
+            probeTargets(targets, schedulePeriodicProbe);
+          }, 9000);
+        }
+        schedulePeriodicProbe();
+      }
+
+      if (typeof cb.onStatus === 'function') {
+        cb.onStatus('Đang tìm đối thủ trực tuyến...');
+      }
+
+      self._ensurePeerLib().then(function (ready) {
+        if (isStale()) return;
+        if (!ready) {
+          if (typeof cb.onError === 'function') {
+            cb.onError('Không kết nối được máy chủ ghép trận P2P. Bạn có thể chuyển sang đấu với AI ngay!');
+          }
+          return;
+        }
+        var initialTargets = want !== 'any'
+          ? [
+              MM_PREFIX + 'g-' + want + '-0',
+              MM_PREFIX + 'g-' + want + '-1',
+              MM_PREFIX + 'any-0',
+              MM_PREFIX + 'any-1',
+              MM_PREFIX + 'any-2'
+            ]
+          : [
+              MM_PREFIX + 'open-0',
+              MM_PREFIX + 'open-1',
+              MM_PREFIX + 'open-2',
+              MM_PREFIX + 'any-0',
+              MM_PREFIX + 'any-1',
+              MM_PREFIX + 'any-2'
+            ];
+        probeTargets(initialTargets, enterWaitQueue);
       });
     }
   };

@@ -61,17 +61,7 @@
     var s2El = container.querySelector('#hk-s2');
 
     function resize() {
-      var wrap = container.querySelector('#hk-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || 1040;
-      var maxH = Math.max(420, window.innerHeight - 132);
-      var scale = Math.min(maxW / W, maxH / H, 1.45);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#hk-wrap'), W, H, { hasControls: false, maxScale: 1.45 });
     }
 
     function burst(x, y, col, n) {
@@ -486,15 +476,36 @@
           '<canvas id="tk-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tk-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-dpad">' +
-            '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
-            '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
-            '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
-            '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
-          '</div>' +
-          '<button type="button" class="touch-action-big" data-tkbtn="Space">🔥 BẮN</button>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls dual-dpad">' +
+              '<div class="touch-cluster">' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
+                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
+                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
+                '</div>' +
+                '<button type="button" class="touch-btn fire touch-fire-mini" data-tkbtn="Space">🔥</button>' +
+              '</div>' +
+              '<div class="touch-cluster">' +
+                '<button type="button" class="touch-btn water touch-fire-mini" data-tkbtn="Enter">❄️</button>' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn water" data-tkbtn="ArrowUp">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowLeft">◀</button>' +
+                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowDown">▼</button>' +
+                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowRight">▶</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls">' +
+              '<div class="touch-dpad">' +
+                '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
+                '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
+                '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big" data-tkbtn="Space">🔥 BẮN</button>' +
+            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#tk-canvas');
@@ -505,17 +516,7 @@
     var mapBtn = container.querySelector('#tk-map-btn');
 
     function resize() {
-      var wrap = container.querySelector('#tk-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || 1120;
-      var maxH = Math.max(420, window.innerHeight - 132);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tk-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
     }
 
     function makeTank(id, x, y, ang) {
@@ -943,15 +944,36 @@
           '<canvas id="tr-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tr-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-dpad">' +
-            '<span></span><button type="button" class="touch-btn fire" data-trdir="3">▲</button><span></span>' +
-            '<button type="button" class="touch-btn fire" data-trdir="2">◀</button>' +
-            '<button type="button" class="touch-btn fire" data-trdir="1">▼</button>' +
-            '<button type="button" class="touch-btn fire" data-trdir="0">▶</button>' +
-          '</div>' +
-          '<button type="button" class="touch-action-big cyan" id="tr-boost-btn">⚡ TURBO</button>' +
-        '</div>' +
+        (mode === 'local'
+          ? '<div class="touch-controls dual-dpad">' +
+              '<div class="touch-cluster">' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn fire" data-trdir="3" data-trwho="1">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn fire" data-trdir="2" data-trwho="1">◀</button>' +
+                  '<button type="button" class="touch-btn fire" data-trdir="1" data-trwho="1">▼</button>' +
+                  '<button type="button" class="touch-btn fire" data-trdir="0" data-trwho="1">▶</button>' +
+                '</div>' +
+                '<button type="button" class="touch-btn fire touch-fire-mini" data-trboost="Space">⚡</button>' +
+              '</div>' +
+              '<div class="touch-cluster">' +
+                '<button type="button" class="touch-btn water touch-fire-mini" data-trboost="Enter">⚡</button>' +
+                '<div class="touch-dpad">' +
+                  '<span></span><button type="button" class="touch-btn water" data-trdir="3" data-trwho="2">▲</button><span></span>' +
+                  '<button type="button" class="touch-btn water" data-trdir="2" data-trwho="2">◀</button>' +
+                  '<button type="button" class="touch-btn water" data-trdir="1" data-trwho="2">▼</button>' +
+                  '<button type="button" class="touch-btn water" data-trdir="0" data-trwho="2">▶</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="touch-controls">' +
+              '<div class="touch-dpad">' +
+                '<span></span><button type="button" class="touch-btn fire" data-trdir="3" data-trwho="1">▲</button><span></span>' +
+                '<button type="button" class="touch-btn fire" data-trdir="2" data-trwho="1">◀</button>' +
+                '<button type="button" class="touch-btn fire" data-trdir="1" data-trwho="1">▼</button>' +
+                '<button type="button" class="touch-btn fire" data-trdir="0" data-trwho="1">▶</button>' +
+              '</div>' +
+              '<button type="button" class="touch-action-big cyan" data-trboost="Space">⚡ TURBO</button>' +
+            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#tr-canvas');
@@ -961,17 +983,7 @@
     var s2El = container.querySelector('#tr-s2');
 
     function resize() {
-      var wrap = container.querySelector('#tr-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(400, window.innerHeight - 134);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tr-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
     }
 
     function burst(cx, cy, col) {
@@ -1218,14 +1230,18 @@
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         var d = Number(btn.dataset.trdir);
-        if (isGuest) guestCmd.dir = d; else setTurn(p1, d);
+        var who = Number(btn.dataset.trwho || 1);
+        if (isGuest) guestCmd.dir = d;
+        else setTurn(who === 2 ? p2 : p1, d);
       });
     });
-    var trBoostBtn = container.querySelector('#tr-boost-btn');
-    trBoostBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys['Space'] = true; });
-    trBoostBtn.addEventListener('pointerup', function () { keys['Space'] = false; });
-    trBoostBtn.addEventListener('pointerleave', function () { keys['Space'] = false; });
-    trBoostBtn.addEventListener('pointercancel', function () { keys['Space'] = false; });
+    container.querySelectorAll('[data-trboost]').forEach(function (b) {
+      var kc = b.dataset.trboost;
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[kc] = true; });
+      b.addEventListener('pointerup', function () { keys[kc] = false; });
+      b.addEventListener('pointerleave', function () { keys[kc] = false; });
+      b.addEventListener('pointercancel', function () { keys[kc] = false; });
+    });
 
     window.addEventListener('resize', resize);
 
@@ -1336,17 +1352,7 @@
     var s2El = container.querySelector('#vl-s2');
 
     function resize() {
-      var wrap = container.querySelector('#vl-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(400, window.innerHeight - 134);
-      var scale = Math.min(maxW / W, maxH / H, 1.35);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#vl-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {

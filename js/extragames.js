@@ -68,17 +68,7 @@
     var timeEl = container.querySelector('#sn-time');
 
     function resize() {
-      var wrap = container.querySelector('#sn-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(360, window.innerHeight - 140);
-      var scale = Math.min(maxW / W, maxH / H, 1.32);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sn-wrap'), W, H, { hasControls: true, maxScale: 1.32, mobileReserve: 255 });
     }
 
     function burst(cx, cy, col, n) {
@@ -509,17 +499,7 @@
     var zoneBtns = Array.prototype.slice.call(container.querySelectorAll('[data-pnz]'));
 
     function resize() {
-      var wrap = container.querySelector('#pn-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(300, window.innerHeight - 220);
-      var scale = Math.min(maxW / W, maxH / H, 1.25);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pn-wrap'), W, H, { hasControls: true, maxScale: 1.25, mobileReserve: 275 });
     }
 
     function myRoleThisKick() {
@@ -848,17 +828,7 @@
     var s2El = container.querySelector('#fl-s2');
 
     function resize() {
-      var wrap = container.querySelector('#fl-wrap');
-      if (!wrap) return;
-      var maxW = wrap.clientWidth || W;
-      var maxH = Math.max(360, window.innerHeight - 134);
-      var scale = Math.min(maxW / W, maxH / H, 1.32);
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-      canvas.style.width = Math.floor(W * scale) + 'px';
-      canvas.style.height = Math.floor(H * scale) + 'px';
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fl-wrap'), W, H, { hasControls: false, maxScale: 1.32, mobileReserve: 165 });
     }
 
     function burst(x, y, col) {
