@@ -26,7 +26,8 @@ html, body {
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
 }
 
 button, input, select { font-family: inherit; -webkit-tap-highlight-color: transparent; }
@@ -317,6 +318,9 @@ kbd {
   position: relative; z-index: 1;
   max-width: 1560px; margin: 0 auto;
   padding: 10px 18px 24px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .stage-container { width: 100%; }
 
@@ -612,12 +616,12 @@ kbd {
 }
 
 /* MOBILE TOUCH CONTROLS */
-.touch-controls { display: none; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.touch-controls { display: none; justify-content: space-between; gap: 12px; padding: 6px 0; touch-action: none; }
 .touch-pad { display: flex; align-items: center; gap: 8px; }
 .touch-btn {
   width: 52px; height: 48px; border-radius: 12px; border: 1px solid var(--border-strong);
   background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 18px; font-weight: 800;
-  user-select: none; touch-action: manipulation;
+  user-select: none; touch-action: none;
 }
 .touch-btn.fire { border-color: rgba(249, 115, 22, 0.6); }
 .touch-btn.water { border-color: rgba(56, 189, 248, 0.6); }
@@ -2242,7 +2246,7 @@ kbd {
 }
 
 /* =========================================================================
-   CHƠI ĐÊ v16.4.0 — GỌN NHẸ · 2 GIAO DIỆN DỊU MẮT · KHÔNG NHÁY TRẮNG
+   CHƠI ĐÊ v17.0.0 — GHÉP TRẬN NGẪU NHIÊN P2P & TỐI ƯU MOBILE ĐỦ 46 GAME
    4 HUB THEMES · HERO 2.0 · CARD 2.0 · 8 GAME WORLDS · TACTILE BOARD SKINS
    ========================================================================= */
 
@@ -3384,15 +3388,117 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
 /* 5. DARTS READOUT */
 .dr-last-hit { font-size: 16px; font-weight: 800; color: #fde047; min-height: 24px; }
 
+
 /* =========================================================================
-   CONSOLIDATED RESPONSIVE LAYOUT (STRICT CASCADE: 1120 -> 900 -> 860 -> 820 -> 760 -> 640)
+   v17.0.0 — RANDOM MATCHMAKING MODAL & DUAL 2P MOBILE TOUCH CLUSTERS
+   ========================================================================= */
+.mm-card { max-width: 470px; }
+.mm-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 6px 0 14px;
+}
+.mm-radar {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--accent-soft, #1a2942);
+  border: 2px solid var(--accent-border, #3b82f6);
+}
+.mm-radar-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: var(--accent, #60a5fa);
+  border-right-color: var(--accent, #60a5fa);
+  animation: spin 1.05s linear infinite;
+}
+.mm-radar-ico { font-size: 32px; line-height: 1; }
+.mm-timer {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+.mm-status {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-text, #93c5fd);
+}
+.mm-sub {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
+  max-width: 380px;
+}
+.mm-ai-prompt {
+  width: 100%;
+  margin-top: 6px;
+  padding: 15px 14px;
+  border-radius: 16px;
+  background-color: var(--modal-box-bg, #1c273b);
+  border: 1.5px solid var(--accent-border, #3b82f6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mm-ai-prompt strong { font-size: 14.5px; color: var(--text); }
+.mm-ai-prompt p { margin: 0; font-size: 12.8px; line-height: 1.48; color: var(--text-soft); }
+.mm-prompt-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.mm-prompt-actions button { flex: 1; min-width: 145px; padding: 10px 12px; font-size: 13px; }
+.mm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+/* Dual 2-player compact touch clusters (Tank, Tron, Sumo, Tetris local mode) */
+.touch-controls.dual-dpad {
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+}
+.touch-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.touch-fire-mini {
+  width: 42px;
+  height: 54px;
+  font-size: 17px;
+  border-radius: 12px;
+}
+.touch-controls.dual-tetris {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* =========================================================================
+   CONSOLIDATED RESPONSIVE LAYOUT (STRICT CASCADE: 1120 -> 900 -> 860 -> 820 -> 760 -> 640 -> 390)
    ========================================================================= */
 @media (max-width: 1120px) {
   .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px), (pointer: coarse) {
-  .touch-controls { display: flex; align-items: center; }
+  .touch-controls { display: flex; align-items: center; width: 100%; }
 }
 
 @media (max-width: 860px) {
@@ -3405,17 +3511,17 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
     gap: 8px;
     flex-wrap: wrap;
   }
-  .brand { order: 1; margin-right: auto; padding: 2px 4px; gap: 9px; }
-  .brand-icon, .brand-icon svg { width: 32px; height: 32px; }
-  .brand-text strong { font-size: 14.5px; }
-  .brand-text span { font-size: 10px; }
+  .brand { order: 1; margin-right: auto; padding: 2px 4px; gap: 8px; min-width: 0; }
+  .brand-icon, .brand-icon svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .brand-text strong { font-size: 14.5px; white-space: nowrap; }
+  .brand-text span { font-size: 10px; white-space: nowrap; }
 
-  .topbar-actions { order: 2; gap: 5px; }
+  .topbar-actions { order: 2; gap: 5px; flex-wrap: nowrap; }
   .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
   .icon-btn svg { width: 16px; height: 16px; }
   .chat-toggle-btn, .update-btn { height: 34px; padding: 0 9px; font-size: 11.5px; }
 
-  /* Row 2 full-width: eliminates quick-join colliding with action icons */
+  /* Row 2 full-width: prevents quick-join & game-bar from colliding with action icons */
   .topbar-center {
     order: 3;
     flex: 1 0 100%;
@@ -3437,7 +3543,8 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
     flex-wrap: wrap;
   }
   .btn-back { padding: 5px 9px; font-size: 12px; }
-  .game-bar-title { font-size: 13.5px; }
+  .game-bar-title { font-size: 13.5px; min-width: 0; }
+  .game-bar-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
   .world-badge { display: none; }
   .mode-switch { width: 100%; justify-content: space-between; }
   .mode-switch-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11.5px; }
@@ -3453,50 +3560,74 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
   .hub-search { width: 100%; max-width: 100%; min-width: 0; }
   .hub-search-input { font-size: 16px; }
 
-  .oq-board { gap: 6px; padding: 10px; grid-template-rows: repeat(2, 92px); }
-  .oq-stone { width: 9px; height: 9px; }
-  .oq-stone.mandarin { width: 18px; height: 18px; }
+  .oq-board { gap: 5px; padding: 8px; grid-template-rows: repeat(2, 86px); border-radius: 18px; }
+  .oq-pit { padding: 6px 3px; gap: 3px; border-radius: 12px; }
+  .oq-pit-label { font-size: 9px; letter-spacing: 0; line-height: 1.1; }
+  .oq-stones { min-height: 26px; gap: 3px; max-width: 94%; }
+  .oq-stone { width: 8px; height: 8px; }
+  .oq-stone.mandarin { width: 16px; height: 16px; }
+  .oq-count { font-size: 13px; padding: 1px 7px; }
   .mem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
 
   .rx-arena { grid-template-columns: 1fr; }
-  .rx-pad { min-height: 185px; }
-  .rx-center { flex-direction: row; padding: 6px; }
-  .rx-lamp { width: 64px; height: 64px; font-size: 24px; }
+  .rx-pad { min-height: 165px; padding: 16px; }
+  .rx-center { flex-direction: row; padding: 4px; min-width: 0; }
+  .rx-lamp { width: 60px; height: 60px; font-size: 24px; }
 
   .wh-arena { grid-template-columns: 1fr; gap: 12px; }
   .wh-panel { padding: 11px; }
-  .dots-card, .hex-card { padding: 8px; border-radius: 16px; }
+  .dots-card, .hex-card, .qr-card { padding: 8px; border-radius: 16px; }
 
   .pn-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .pn-zone-btn { padding: 10px 6px; font-size: 12.5px; }
   .nim-row { flex-direction: column; gap: 8px; padding: 10px; }
   .nim-row-lbl { min-width: 0; }
   .nim-stone { width: 36px; height: 36px; }
-  .mc-board { gap: 5px; padding: 8px; grid-template-rows: repeat(2, 86px); border-radius: 18px; }
-  .mc-gem { width: 8px; height: 8px; }
-  .mc-cnt { font-size: 13px; padding: 1px 7px; }
+  .mc-board { gap: 4px; padding: 7px; grid-template-rows: repeat(2, 82px); border-radius: 16px; }
+  .mc-pit { padding: 4px 2px; gap: 3px; border-radius: 10px; }
+  .mc-lbl { font-size: 8.5px; letter-spacing: 0; }
+  .mc-gems { min-height: 24px; gap: 2px; max-width: 94%; }
+  .mc-gem { width: 7px; height: 7px; }
+  .mc-cnt { font-size: 12px; padding: 1px 6px; }
   .quiz-pads, .rps-arena { grid-template-columns: 1fr; }
   .rps-vs { flex-direction: row; min-width: 0; padding: 4px 0; }
   .rps-btn { flex: 1 1 88px; padding: 10px 8px; }
 }
 
 @media (max-width: 640px) {
+  /* Keep Topbar Row 1 single-line & clean on 360px-414px screens */
+  .topbar-inner { padding: 7px 10px; gap: 6px; }
+  .topbar-actions { gap: 4px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
   .update-btn span#btn-update-label { display: none; }
   .update-btn.has-update span#btn-update-label { display: inline; }
-  .update-banner { left: 12px; right: 12px; bottom: 14px; width: auto; }
+  .update-banner { left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; }
+  .chat-toggle-btn { padding: 0 8px; height: 32px; }
   .chat-toggle-btn span:not(.chat-unread-badge):not(.call-live-dot) { display: none; }
   .theme-btn span#btn-theme-label { display: none; }
-  .theme-btn { width: 34px; height: 34px; padding: 0; justify-content: center; }
+  .theme-btn { width: 32px; height: 32px; padding: 0; justify-content: center; }
+
+  /* In-game mobile topbar declutter: hide non-essential hub/desktop buttons so Row 1 NEVER overflows! */
+  body.in-game .brand-text span { display: none; }
+  body.in-game #btn-theme,
+  body.in-game #btn-fullscreen { display: none; }
 
   .hub-view { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
-  .hero { padding: 16px 16px; border-radius: 18px; margin-bottom: 12px; }
-  .hero h1 { font-size: 21px; margin-bottom: 6px; }
-  .hero-desc { font-size: 13px; line-height: 1.48; }
-  .hero-actions { flex-direction: column; }
-  .hero-eyebrow { font-size: 10px; padding: 4px 10px; }
+  .hero { padding: 16px 14px; border-radius: 18px; margin-bottom: 12px; }
+  .hero-grid { gap: 14px; }
+  .hero h1 { font-size: 22px; margin-bottom: 4px; }
+  .hero-desc { font-size: 13px; line-height: 1.45; }
+  .hero-actions { flex-direction: column; gap: 8px; width: 100%; }
+  /* CRITICAL: reset flex:1 from 820px so column items keep natural height on iOS/Android */
+  .btn-hero-surprise,
+  .hero-theme-seg { flex: none; width: 100%; }
+  .hero-eyebrow { font-size: 10px; padding: 4px 10px; margin-bottom: 8px; }
+
+  .recent-strip { padding: 8px 10px; gap: 8px; margin-bottom: 12px; border-radius: 14px; }
+  .recent-chip { padding: 5px 10px; font-size: 12px; }
 
   /* Single-row horizontal scrollable filter pills on mobile */
-  .filter-row { margin-bottom: 12px; }
+  .filter-row { margin-bottom: 12px; gap: 10px; }
   .filter-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -3511,54 +3642,150 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
 
   .games-grid { gap: 13px; }
   .game-card { border-radius: 18px; }
-  .card-art { aspect-ratio: 16 / 8.5; }
-  .card-body { padding: 13px 14px 12px; gap: 7px; }
-  .card-title-row h3 { font-size: 16px; }
+  .card-art { aspect-ratio: 16 / 8.8; }
+  .card-body { padding: 12px 13px; gap: 7px; }
+  .card-title-row h3 { font-size: 15.5px; }
   .card-desc {
-    font-size: 12.6px;
+    font-size: 12.4px;
     line-height: 1.45;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .card-mode-btn { padding: 7px 6px; font-size: 11.8px; }
+  .card-modes { gap: 5px; }
+  .card-mode-btn { padding: 7px 5px; font-size: 11.5px; gap: 4px; }
 
-  .stage-view { padding: 8px 10px calc(22px + env(safe-area-inset-bottom)); }
-  .game-subbar { padding: 7px 10px; gap: 6px; border-radius: 13px; }
-  .pill-stat { padding: 4px 9px; font-size: 11.5px; }
-  .status-banner { padding: 5px 10px; font-size: 11.8px; }
-  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  /* Stage & Subbar compact spacing */
+  .stage-view { padding: 8px 8px calc(20px + env(safe-area-inset-bottom)); }
+  .game-shell { gap: 8px; }
+  .game-subbar { padding: 7px 9px; gap: 6px; border-radius: 13px; }
+  .subbar-group { gap: 5px; }
+  .pill-stat { padding: 4px 8px; font-size: 11.2px; }
+  .status-banner { padding: 5px 10px; font-size: 11.6px; }
+  .btn-sm { padding: 5px 9px; font-size: 11.4px; }
 
-  /* Prevent iOS Safari input auto-zoom */
+  /* Prevent iOS Safari input auto-zoom & tighten modals */
   .chat-input, .room-code-input { font-size: 16px; }
+  .modal-card { padding: 16px 14px; border-radius: 18px; }
+  .modal-head { margin-bottom: 12px; }
+  .modal-head h2 { font-size: 18px; }
+  .online-box { padding: 14px; gap: 10px; }
+  .room-code-value { font-size: 24px; letter-spacing: 0.18em; }
+  .keys-row { padding: 8px 10px; font-size: 12px; }
+  .overlay-panel { padding: 18px 16px; border-radius: 18px; }
+  .overlay-panel h3 { font-size: 19px; }
+  .fw-level-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+
   .chat-dock {
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    width: calc(100vw - 20px);
-    max-height: calc(100dvh - 115px);
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 110px);
   }
-  .chat-messages { height: 145px; }
-  .toast-stack { top: 108px; right: 10px; left: 10px; max-width: none; }
+  .chat-messages { height: 140px; }
+  .toast-stack { top: 96px; right: 10px; left: 10px; max-width: none; }
 
-  .uttt-meta { gap: 6px; padding: 8px; }
-  .uttt-sub { gap: 3px; padding: 4px; border-radius: 10px; }
-  .tug-pads { gap: 10px; }
-  .tug-pad { min-height: 126px; padding: 12px; }
-  .tug-pad strong { font-size: 15.5px; }
+  /* Touch Controls: guaranteed fit side-by-side on 360px phones */
+  .touch-controls { gap: 8px; padding: 4px 0; }
+  .touch-pad { gap: 5px; }
+  .touch-btn { width: 44px; height: 44px; font-size: 16px; border-radius: 11px; }
+  .touch-controls.single-player .touch-btn { width: 54px; height: 48px; }
+  .touch-dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 40px); gap: 5px; }
+  .touch-dpad .touch-btn { width: 42px; height: 40px; font-size: 15px; }
+  .touch-action-big { min-width: 78px; height: 56px; padding: 0 12px; font-size: 13px; border-radius: 14px; }
+  .touch-controls.dual-dpad .touch-dpad { grid-template-columns: repeat(3, 35px); grid-template-rows: repeat(2, 34px); gap: 3px; }
+  .touch-controls.dual-dpad .touch-dpad .touch-btn { width: 35px; height: 34px; font-size: 13px; border-radius: 9px; }
+  .touch-fire-mini { width: 34px; height: 48px; font-size: 15px; border-radius: 10px; }
+  .touch-controls.dual-tetris .touch-pad { gap: 3px; }
+  .touch-controls.dual-tetris .touch-btn { width: 36px; height: 40px; font-size: 14px; border-radius: 9px; }
+  .mm-prompt-actions { flex-direction: column; }
 
-  .uno-card { width: 58px; height: 86px; font-size: 21px; }
-  .uno-card.big { width: 78px; height: 112px; font-size: 30px; }
-  .uno-draw-pile { width: 78px; height: 112px; }
-  .chain-board { gap: 4px; padding: 8px; }
+  /* Maximize playable board area on mobile screens */
+  body.in-game[data-game="caro"] .caro-board,
+  .caro-board { padding: 5px; border-width: 3px; gap: 1px; border-radius: 12px; }
+  .caro-cell { padding: 12%; }
+  body.in-game[data-game="othello"] .othello-board,
+  .othello-board { padding: 6px; border-width: 4px; gap: 3px; border-radius: 14px; }
+  body.in-game[data-game="checkers"] .checkers-board,
+  .checkers-board,
+  .chess-board { padding: 5px; border-width: 4px; border-radius: 14px; }
+  body.in-game[data-game="connect4"] .c4-board,
+  .c4-board { padding: 8px; border-width: 4px; gap: 5px; border-radius: 16px; }
+  .mn-board { padding: 6px; gap: 3px; border-radius: 14px; }
+  .board-card { padding: 10px 8px; border-radius: 16px; }
+  .bs-axis-top { grid-template-columns: 18px repeat(10, minmax(0, 1fr)); font-size: 10px; }
+  .bs-board-row { grid-template-columns: 18px minmax(0, 1fr); }
+  .bs-axis-left { font-size: 10px; }
+  .bs-fleet { gap: 5px; margin-top: 8px; }
+  .bs-ship-chip { padding: 4px 7px; font-size: 10.5px; }
+
+  /* Compact 2-column scorecards & controls for party/quiz/arcade games */
+  .greedy-players,
+  .hb-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .greedy-pcard, .hb-pcard { padding: 10px; border-radius: 14px; font-size: 12px; }
+  .greedy-stage { padding: 18px 14px; gap: 10px; }
+  .greedy-die { font-size: 56px; }
+  .hb-core { padding: 16px 12px; gap: 9px; }
+  .hb-bomb { font-size: 52px; }
+  .hb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .art-controls { padding: 10px 12px; gap: 10px; }
+  .art-slider { width: 100%; justify-content: space-between; }
+  .art-slider input[type="range"] { flex: 1; width: auto; }
+  .art-controls .btn-sm,
+  .art-controls .btn-primary { flex: 1; padding: 10px 12px; font-size: 13px; }
+
+  .uttt-meta { gap: 5px; padding: 7px; border-radius: 16px; }
+  .uttt-sub { gap: 2.5px; padding: 4px; border-radius: 9px; }
+  .tug-stage { padding: 16px 12px; border-radius: 18px; }
+  .tug-track { height: 60px; }
+  .tug-pads { gap: 8px; }
+  .tug-pad { min-height: 120px; padding: 10px; border-radius: 16px; }
+  .tug-pad strong { font-size: 14.5px; }
+
+  .uno-table { padding: 16px 12px; gap: 18px; border-radius: 18px; }
+  .uno-hand-wrap { padding: 12px 10px; border-radius: 16px; }
+  .uno-hand { gap: 6px; }
+  .uno-card { width: 56px; height: 82px; font-size: 20px; border-radius: 11px; }
+  .uno-card.big { width: 76px; height: 108px; font-size: 28px; }
+  .uno-draw-pile { width: 76px; height: 108px; }
+
+  .chain-board { gap: 4px; padding: 7px; border-radius: 16px; }
   .chain-orbs i { width: 10px; height: 10px; }
-  .jg-board { gap: 3px; padding: 8px; }
-  .hb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jg-board { gap: 3px; padding: 7px; border-radius: 16px; }
   .tt-arena { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .tt-panel { padding: 8px; border-radius: 14px; }
+  .bj-table { grid-template-columns: 1fr; gap: 10px; }
+  .bj-seat { padding: 12px; gap: 8px; border-radius: 16px; }
   .bj-card { width: 48px; height: 68px; }
   .bj-card .bj-r { font-size: 16px; }
   .bj-card .bj-s { font-size: 18px; }
+  .ludo-board-card { padding: 6px; border-radius: 16px; }
+  .ludo-dice-box { padding: 14px; gap: 10px; }
+  .ludo-die { font-size: 48px; }
+  .mm2-panel { padding: 12px; gap: 10px; border-radius: 16px; }
+  .r2-panel { padding: 12px; border-radius: 16px; }
+  .r2-grid { gap: 6px; padding: 7px; }
+}
+
+@media (max-width: 390px) {
+  .brand-text strong { font-size: 13.5px; }
+  .card-mode-btn { padding: 6px 3px; font-size: 11px; gap: 3px; }
+  .card-mode-btn svg { width: 12px; height: 12px; }
+  .touch-btn { width: 39px; height: 40px; font-size: 15px; }
+  .touch-dpad { grid-template-columns: repeat(3, 37px); grid-template-rows: repeat(2, 37px); gap: 4px; }
+  .touch-dpad .touch-btn { width: 37px; height: 37px; font-size: 14px; }
+  .touch-controls.dual-dpad .touch-dpad { grid-template-columns: repeat(3, 31px); grid-template-rows: repeat(2, 31px); gap: 2.5px; }
+  .touch-controls.dual-dpad .touch-dpad .touch-btn { width: 31px; height: 31px; font-size: 12px; }
+  .touch-fire-mini { width: 30px; height: 44px; font-size: 13px; }
+  .touch-controls.dual-tetris .touch-btn { width: 32px; height: 38px; font-size: 13px; }
+  .oq-board { gap: 3px; padding: 5px; grid-template-rows: repeat(2, 76px); }
+  .oq-stone { width: 6px; height: 6px; }
+  .oq-stone.mandarin { width: 13px; height: 13px; }
+  .mc-board { gap: 2.5px; padding: 5px; grid-template-rows: repeat(2, 74px); }
+  .mc-gem { width: 5.5px; height: 5.5px; }
+  .mc-cnt { font-size: 11px; padding: 1px 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3569,4 +3796,3 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
     transition-duration: 0.01ms !important;
   }
 }
-

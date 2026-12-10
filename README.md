@@ -1,9 +1,12 @@
-# CHƠI ĐÊ — Chơi game đê (v16.4.0)
+# CHƠI ĐÊ — Chơi game đê (v17.0.0)
 
-Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build), hỗ trợ **1–4 người chơi**, **đấu AI** và **ghép phòng 2 máy Online P2P kèm Chat & Gọi thoại**.
+Cổng **46 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build), hỗ trợ **Ghép trận ngẫu nhiên P2P**, **1–4 người chơi**, **đấu AI** và **tạo phòng mã 6 ký tự kèm Chat & Gọi thoại**.
 
-## Nâng cấp ở bản v16.4.0
-- **Gỡ bỏ hoàn toàn giao diện Matcha cho gọn nhẹ:** Chỉ giữ lại đúng 2 giao diện tối dịu mắt, đồng bộ 100% màu đặc (solid hex), tuyệt đối không chớp trắng khi rê chuột hay chuyển giao diện:
-  1. **🌙 Đêm Dịu Mắt (Mặc định):** Tông xám xanh lì êm mắt, nổi rõ từng thẻ game và nút bấm.
-  2. **🌅 Hoàng Hôn Ấm:** Tông mận trầm phối hổ phách & san hô ấm áp.
-- **Kiến trúc tối giản, gọn sạch & mượt mà:** Nạp động 10 mô-đun cho 46 trò chơi, 46 ảnh bìa SVG chuẩn XML, 8 thế giới đồ họa trong game, 0 `backdrop-filter`, 0 `filter: blur()`, 0 `transition: all`, hỗ trợ deep-link `#play-<id>`, nút Back trình duyệt, Unikey Tiếng Việt và đồng bộ tên người chơi toàn web.
+## Điểm mới ở v17.0.0
+- **Ghép trận ngẫu nhiên P2P (Serverless — chạy thẳng trên GitHub Pages):**
+  - Bấm vào thẻ game (hoặc mục *Vừa chơi gần đây*) sẽ vào ngay hàng chờ ghép đối thủ trực tuyến cho trò đó (3 nút **Đấu máy / 1 máy / 2 máy** trên thẻ vẫn giữ nguyên để chọn trực tiếp).
+  - Bấm **🎲 Chơi Ngẫu Nhiên** ở trang chủ cũng vào hàng chờ ghép trận và **tự động ghép chéo** với người đang chờ một trò chơi cụ thể (hoặc ghép với người Chơi Ngẫu Nhiên khác rồi bốc 1 trong 46 game).
+  - **Nhắc sau 30 giây:** Hết 30 giây chưa thấy đối thủ sẽ hiện hộp thoại hỏi **Chơi với AI ngay** (hoặc 1 máy cho Lửa & Nước) hay **Tiếp tục chờ ghép trận**.
+- **Hoàn thiện tối ưu Mobile cho đủ 46/46 game:**
+  - Bổ sung đầy đủ cụm phím cảm ứng 2 người ở chế độ **1 máy** cho **Đấu Tăng**, **Rắn Ánh Sáng (Tron)**, **Đấu Sumo** và **Xếp Gạch Đối Kháng**.
+  - Sửa bóng mờ xếp tàu cảm ứng trên **Hải Chiến** và khóa `touch-action: none` trên toàn bộ phím cảm ứng.

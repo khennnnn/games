@@ -1,4 +1,4 @@
 {
-  "version": "16.4.0",
-  "note": "Gỡ bỏ hoàn toàn giao diện Matcha cho gọn nhẹ & chấm dứt mọi cảm giác chói/nền trắng (v16.4.0): giữ lại 2 giao diện tối dịu mắt đồng bộ 100% màu đặc (🌙 Đêm Dịu Mắt mặc định · 🌅 Hoàng Hôn Ấm), thanh chọn 2 nút tinh gọn ngay trang chủ!"
+  "version": "17.0.0",
+  "note": "CHƠI ĐÊ v17.0.0 — Ra mắt Ghép Trận Ngẫu Nhiên P2P không cần server: bấm vào game hoặc bấm Chơi Ngẫu Nhiên sẽ tự tìm đối thủ (hỗ trợ ghép chéo người chọn game riêng với người Chơi Ngẫu Nhiên), sau 30 giây tự hiện hỏi có muốn đấu AI hay tiếp tục chờ; hoàn thiện cụm phím cảm ứng 2 người trên Mobile cho Đấu Tăng, Rắn Ánh Sáng, Sumo, Xếp Gạch và Hải Chiến!"
 }

@@ -29,7 +29,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=16.4.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=17.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -43,7 +43,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '16.4.0';
+      var BAKED_VER = '17.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -245,7 +245,7 @@
             <span class="hero-act-ico">🎲</span>
             <span>
               <strong>Chơi Ngẫu Nhiên</strong>
-              <small>Bốc ngay 1 trong 46 game</small>
+              <small>Ghép trận ngẫu nhiên trong 46 game</small>
             </span>
           </button>
           <div class="hero-theme-seg" id="hero-theme-bar" role="group" aria-label="Chọn giao diện web">
@@ -377,6 +377,46 @@
       <div class="online-error hidden" id="online-error"></div>
       <div class="online-tip">
         Mẹo: Mở 2 tab trình duyệt khác nhau để thử kết nối 2 máy ngay trên cùng máy tính, hoặc gửi link phòng cho bạn bè.
+      </div>
+    </div>
+  </div>
+
+  <!-- RANDOM MATCHMAKING MODAL -->
+  <div class="modal-backdrop hidden" id="matchmaking-modal" role="dialog" aria-modal="true" aria-labelledby="mm-modal-title">
+    <div class="modal-card mm-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow" id="mm-eyebrow">GHÉP TRẬN NGẪU NHIÊN</span>
+          <h2 id="mm-modal-title">Đang tìm đối thủ...</h2>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-mm" aria-label="Hủy ghép trận">✕</button>
+      </div>
+
+      <div class="mm-body">
+        <div class="mm-radar" aria-hidden="true">
+          <div class="mm-radar-ring"></div>
+          <span class="mm-radar-ico" id="mm-radar-ico">🎮</span>
+        </div>
+        <div class="mm-timer" id="mm-timer">00:00</div>
+        <div class="mm-status" id="mm-status">Đang kết nối mạng P2P...</div>
+        <div class="mm-sub" id="mm-sub">Tự động ghép với người chơi cùng trò hoặc người đang chọn Chơi Ngẫu Nhiên.</div>
+
+        <!-- Appears automatically at 30 seconds -->
+        <div class="mm-ai-prompt hidden" id="mm-ai-prompt">
+          <strong id="mm-prompt-title">Chưa tìm thấy đối thủ sau 30 giây</strong>
+          <p id="mm-prompt-desc">Bạn có muốn chơi với AI ngay không, hay tiếp tục chờ ghép người thật?</p>
+          <div class="mm-prompt-actions">
+            <button type="button" class="btn-primary" id="btn-mm-play-ai">🤖 Chơi với AI ngay</button>
+            <button type="button" class="btn-secondary" id="btn-mm-keep-wait">⏳ Tiếp tục chờ</button>
+          </div>
+        </div>
+
+        <div class="online-error hidden" id="mm-error"></div>
+      </div>
+
+      <div class="mm-footer">
+        <button type="button" class="btn-secondary hidden" id="btn-mm-ai-later">🤖 Chuyển sang chơi với AI</button>
+        <button type="button" class="btn-secondary" id="btn-mm-cancel">Hủy tìm trận</button>
       </div>
     </div>
   </div>
