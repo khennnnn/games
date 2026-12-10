@@ -1792,6 +1792,7 @@
       var matched = false;
       var localPeers = [];
       var localTimers = [];
+      var myOwnedIds = {};
 
       function isStale() { return matched || mySession !== self._mmSession; }
       function addTimer(fn, ms) {
@@ -1870,6 +1871,7 @@
         var probeConns = [];
         var finishedProbe = false;
         var pendingMap = {};
+        var openMap = {};
         var pendingCount = targetIds.length;
         var probeCapTimer = null;
 
@@ -1891,7 +1893,7 @@
             delete pendingMap[tid];
             pendingCount--;
           } else {
-            var remainingKeys = Object.keys(pendingMap);
+            var remainingKeys = Object.keys(pendingMap).filter(function (k) { return !openMap[k]; });
             if (remainingKeys.length > 0) {
               delete pendingMap[remainingKeys[0]];
               pendingCount--;
@@ -1913,6 +1915,7 @@
 
             conn.on('open', function () {
               if (isStale() || finishedProbe) { try { conn.close(); } catch (e) {} return; }
+              openMap[tid] = true;
               // Active peer found! Extend handshake timeout cleanly so __mm_welcome arrives
               if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = addTimer(finishProbe, 2400); }
               try { conn.send({ type: '__mm_hello', wantGame: want }); } catch (e) {}
@@ -1965,6 +1968,7 @@
 
           hostPeer.on('open', function () {
             if (isStale()) { try { hostPeer.destroy(); } catch (e) {} return; }
+            myOwnedIds[fullId] = true;
             if (!isOpenBeacon && typeof cb.onStatus === 'function') {
               cb.onStatus(want === 'any'
                 ? 'Đang chờ đối thủ (tự ghép chéo với mọi trò chơi)...'
@@ -2030,6 +2034,7 @@
           hostPeer.on('error', function (err) {
             if (isStale()) return;
             var kind = err && err.type ? err.type : '';
+            delete myOwnedIds[fullId];
             untrackPeer(hostPeer);
             try { hostPeer.destroy(); } catch (e) {}
             if (kind === 'unavailable-id') {
@@ -2062,9 +2067,10 @@
             if (isStale()) return;
             probeRound++;
             var useRelayNow = (probeRound % 2 === 1);
-            var targets = want !== 'any'
-              ? [MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
-              : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1'];
+            var allTargets = want !== 'any'
+              ? [MM_PREFIX + 'g-' + want + '-0', MM_PREFIX + 'g-' + want + '-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
+              : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1'];
+            var targets = allTargets.filter(function (tid) { return !myOwnedIds[tid]; });
             probeTargets(targets, useRelayNow, schedulePeriodicProbe);
           }, 6500);
         }
