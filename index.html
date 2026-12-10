@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>DUO ARENA — Cổng 40 Game 2–4 Người &amp; Đấu Máy</title>
-  <meta name="description" content="Cổng 30 game 2 người &amp; Đấu máy AI tối ưu Mobile kèm Chat &amp; Gọi thoại P2P: Lửa &amp; Nước, Hải Chiến, Đấu Tăng, Khúc Côn Cầu, Rắn Ánh Sáng, Rắn Săn Mồi, Sút Luân Lưu, Bay Vượt Cột, Bóng Chuyền, Sumo, Bóng Bàn, Kéo Co, Cờ Caro, Caro Siêu Cấp, Cờ Lục Giác Hex, Othello, Cờ Đam, Ô Ăn Quan, Rải Sỏi Kalah, Bốc Đá Nim, Cờ Bốn Hàng, Cờ Gánh, Nối Ô Vuông, Lật Thẻ, Dò Mìn, Phản Xạ, Đập Mục Tiêu, Tính Nhẩm, Đấu Trí Màu Sắc, Oẳn Tù Tì 5 Nguyên Tố." />
+  <title>CHƠI ĐÊ — Chơi game đê</title>
+  <meta name="description" content="Chơi game đê" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234f46e5'/%3E%3Cpath d='M10 24V12l8 6-8 6z' fill='%23fb923c'/%3E%3Cpath d='M26 24V12l-8 6 8 6z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='36' y2='36' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23f97316'/%3E%3Cstop offset='.55' stop-color='%23ec4899'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M13.5 11.2L25.5 18L13.5 24.8V11.2Z' fill='%23fff'/%3E%3Ccircle cx='26.5' cy='10.5' r='2.6' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -26,7 +26,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     body { transition: opacity 0.16s ease; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=13.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=13.2.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -40,7 +40,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '13.0.0';
+      var BAKED_VER = '13.2.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -145,21 +145,20 @@
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
             <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
-            <path d="M10.5 23.5V12.5L18 18L10.5 23.5Z" fill="#fff"/>
-            <path d="M25.5 23.5V12.5L18 18L25.5 23.5Z" fill="#7dd3fc"/>
-            <circle cx="18" cy="18" r="2.4" fill="#fde047"/>
+            <path d="M13.5 11.2L25.5 18L13.5 24.8V11.2Z" fill="#fff"/>
+            <circle cx="26.5" cy="10.5" r="2.6" fill="#fde047"/>
             <defs>
               <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#f97316"/>
-                <stop offset="0.52" stop-color="#6366f1"/>
-                <stop offset="1" stop-color="#06b6d4"/>
+                <stop offset="0.55" stop-color="#ec4899"/>
+                <stop offset="1" stop-color="#6366f1"/>
               </linearGradient>
             </defs>
           </svg>
         </span>
         <span class="brand-text">
-          <strong>DUO ARENA</strong>
-          <span>Trạm Game 2–4 Người</span>
+          <strong>CHƠI ĐÊ</strong>
+          <span>40 game giải trí</span>
         </span>
       </button>
 
@@ -239,12 +238,10 @@
         <div class="hero-copy">
           <div class="hero-eyebrow">
             <span class="hero-pill-dot"></span>
-            <span>40 TRÒ CHƠI · 8 THẾ GIỚI ĐỒ HỌA RIÊNG BIỆT</span>
+            <span>40 GAME · 1–4 NGƯỜI · ĐẤU AI &amp; ONLINE</span>
           </div>
-          <h1>Mỗi trò chơi là một <span>thế giới riêng sống động</span></h1>
-          <p class="hero-desc">
-            Từ bàn cờ gỗ cổ điển, sòng bài nỉ hoàng gia, vở ô ly học trò đến sân băng, bãi biển hoàng hôn và đấu trường Arcade — mở là chơi ngay với 2–4 người hoặc đấu AI.
-          </p>
+          <h1><span>CHƠI ĐÊ</span></h1>
+          <p class="hero-desc">Chơi game đê</p>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn-hero-surprise" id="btn-surprise-game">
@@ -515,17 +512,9 @@
   <script>
     (function () {
       var isLocal = window.location.protocol === 'file:';
+      /* Core + App boot immediately (~5.5x lighter); game modules load on-demand with hover prefetch */
       var files = [
         'js/core.js',
-        'js/firewater.js',
-        'js/battleship.js',
-        'js/arcade.js',
-        'js/board.js',
-        'js/casual.js',
-        'js/moregames.js',
-        'js/extragames.js',
-        'js/partygames.js',
-        'js/progames.js',
         'js/app.js'
       ];
       (window.__versionPromise || Promise.resolve('local')).then(function (ver) {

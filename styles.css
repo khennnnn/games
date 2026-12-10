@@ -292,6 +292,8 @@ kbd {
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease, background 0.24s ease;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   outline: none;
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 360px;
   animation: cardFadeIn 0.36s ease both;
 }
 @keyframes cardFadeIn {
@@ -741,20 +743,6 @@ kbd {
 .toast.err { border-color: rgba(244, 63, 94, 0.6); color: #fecdd3; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* RESPONSIVE */
-@media (max-width: 1120px) {
-  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 860px) {
-  .bs-layout { grid-template-columns: 1fr; }
-}
-@media (max-width: 760px) {
-  .topbar-inner { padding: 8px 12px; flex-wrap: wrap; }
-  .quick-join { max-width: 100%; }
-  .games-grid, .online-grid { grid-template-columns: 1fr; }
-  .touch-controls { display: flex; }
-}
-
 /* UPDATE BUTTON & AUTO-UPDATE BANNER */
 .update-btn {
   position: relative;
@@ -845,12 +833,6 @@ kbd {
   color: var(--text-soft); cursor: pointer; font-size: 13px;
 }
 .btn-update-later:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
-
-@media (max-width: 640px) {
-  .update-btn span#btn-update-label { display: none; }
-  .update-btn.has-update span#btn-update-label { display: inline; }
-  .update-banner { left: 12px; right: 12px; bottom: 14px; width: auto; }
-}
 
 /* =========================================================================
    CHECKERS (CỜ ĐAM 8x8)
@@ -1055,13 +1037,6 @@ kbd {
 .mem-card.matched-p2 .mem-front {
   border-color: #38bdf8; background: rgba(56, 189, 248, 0.16);
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
-}
-
-@media (max-width: 760px) {
-  .oq-board { gap: 6px; padding: 10px; grid-template-rows: repeat(2, 92px); }
-  .oq-stone { width: 9px; height: 9px; }
-  .oq-stone.mandarin { width: 18px; height: 18px; }
-  .mem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
 }
 
 /* =========================================================================
@@ -1463,17 +1438,6 @@ kbd {
 .rx-lamp.go { background: radial-gradient(circle, #4ade80, #059669); border-color: #a7f3d0; box-shadow: 0 0 46px rgba(52, 211, 153, 0.85); transform: scale(1.1); }
 .rx-msg { font-size: 14px; font-weight: 800; text-align: center; color: #e2e8f0; max-width: 190px; }
 
-@media (max-width: 760px) {
-  .rx-arena { grid-template-columns: 1fr; }
-  .rx-pad { min-height: 185px; }
-  .rx-center { flex-direction: row; padding: 6px; }
-  .rx-lamp { width: 64px; height: 64px; font-size: 24px; }
-}
-@media (max-width: 640px) {
-  .chat-toggle-btn span:not(.chat-unread-badge):not(.call-live-dot) { display: none; }
-  .chat-dock { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
-}
-
 /* =========================================================================
    HUB "XEM THÊM / THU GỌN" PAGINATION BAR
    ========================================================================= */
@@ -1483,11 +1447,6 @@ kbd {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-}
-.hub-more-meta {
-  font-size: 12.5px;
-  color: var(--text-soft);
-  font-weight: 600;
 }
 .hub-more-actions {
   display: flex;
@@ -1706,113 +1665,6 @@ kbd {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(99, 102, 241, 0.3));
 }
 
-@media (max-width: 900px), (pointer: coarse) {
-  .touch-controls { display: flex; align-items: center; }
-}
-
-/* FIX MOBILE TOPBAR OVERFLOW + SLEEK MOBILE LAYOUT */
-@media (max-width: 820px) {
-  .topbar-inner {
-    padding: 8px 12px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .brand { order: 1; margin-right: auto; padding: 2px 4px; gap: 9px; }
-  .brand-icon, .brand-icon svg { width: 32px; height: 32px; }
-  .brand-text strong { font-size: 14.5px; }
-  .brand-text span { font-size: 10px; }
-
-  .topbar-actions { order: 2; gap: 5px; }
-  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
-  .icon-btn svg { width: 16px; height: 16px; }
-  .chat-toggle-btn, .update-btn { height: 34px; padding: 0 9px; font-size: 11.5px; }
-
-  /* Row 2 full-width: eliminates quick-join colliding with action icons! */
-  .topbar-center {
-    order: 3;
-    flex: 1 0 100%;
-    width: 100%;
-    justify-content: stretch;
-  }
-  .quick-join {
-    max-width: 100%;
-    width: 100%;
-    padding: 3px 3px 3px 12px;
-  }
-  .quick-join-input { font-size: 16px; letter-spacing: 0.1em; }
-  .btn-quick-join { padding: 7px 13px; font-size: 12px; }
-
-  .game-bar {
-    width: 100%;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .btn-back { padding: 5px 9px; font-size: 12px; }
-  .game-bar-title { font-size: 13.5px; }
-  .mode-switch { width: 100%; justify-content: space-between; }
-  .mode-switch-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11.5px; }
-}
-
-@media (max-width: 640px) {
-  .hub-view { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
-  .hero { padding: 16px 16px; border-radius: 18px; margin-bottom: 12px; }
-  .hero h1 { font-size: 21px; margin-bottom: 6px; }
-  .hero-desc { font-size: 13px; line-height: 1.48; }
-
-  /* Single-row horizontal scrollable filter pills on mobile */
-  .filter-row { margin-bottom: 12px; }
-  .filter-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    width: 100%;
-    padding-bottom: 2px;
-    gap: 6px;
-  }
-  .filter-pills::-webkit-scrollbar { display: none; }
-  .filter-pill { flex-shrink: 0; padding: 7px 12px; font-size: 12.2px; }
-
-  .games-grid { gap: 13px; }
-  .game-card { border-radius: 18px; }
-  .card-art { aspect-ratio: 16 / 8.5; }
-  .card-body { padding: 13px 14px 12px; gap: 7px; }
-  .card-title-row h3 { font-size: 16px; }
-  .card-desc {
-    font-size: 12.6px;
-    line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .card-mode-btn { padding: 7px 6px; font-size: 11.8px; }
-
-  .stage-view { padding: 8px 10px calc(22px + env(safe-area-inset-bottom)); }
-  .game-subbar { padding: 7px 10px; gap: 6px; border-radius: 13px; }
-  .pill-stat { padding: 4px 9px; font-size: 11.5px; }
-  .status-banner { padding: 5px 10px; font-size: 11.8px; }
-  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-
-  /* Prevent iOS Safari input auto-zoom */
-  .chat-input, .room-code-input { font-size: 16px; }
-  .chat-dock {
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    width: calc(100vw - 20px);
-    max-height: calc(100dvh - 115px);
-  }
-  .chat-messages { height: 145px; }
-  .toast-stack { top: 108px; right: 10px; left: 10px; max-width: none; }
-
-  .uttt-meta { gap: 6px; padding: 8px; }
-  .uttt-sub { gap: 3px; padding: 4px; border-radius: 10px; }
-  .tug-pads { gap: 10px; }
-  .tug-pad { min-height: 126px; padding: 12px; }
-  .tug-pad strong { font-size: 15.5px; }
-}
-
 /* =========================================================================
    RANDOM FIRST-TURN BADGE (READ-ONLY SINGLE ROLL INDICATOR)
    ========================================================================= */
@@ -1905,12 +1757,6 @@ kbd {
 .wh-hole.hit-bad {
   border-color: #f43f5e;
   background: rgba(244, 63, 94, 0.35);
-}
-
-@media (max-width: 760px) {
-  .wh-arena { grid-template-columns: 1fr; gap: 12px; }
-  .wh-panel { padding: 11px; }
-  .dots-card, .hex-card { padding: 8px; border-radius: 16px; }
 }
 
 /* Single-player mobile touch layout (AI / Online modes) */
@@ -2161,22 +2007,6 @@ kbd {
 .rps-btn:hover:not(:disabled) { border-color: #fde047; background: rgba(168, 85, 247, 0.24); transform: translateY(-3px); }
 .rps-btn:disabled { opacity: 0.42; cursor: default; }
 .rps-hint { text-align: center; font-size: 12px; color: var(--text-soft); line-height: 1.5; }
-
-@media (max-width: 760px) {
-  .hub-search { width: 100%; max-width: 100%; min-width: 0; }
-  .hub-search-input { font-size: 16px; }
-  .pn-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .pn-zone-btn { padding: 10px 6px; font-size: 12.5px; }
-  .nim-row { flex-direction: column; gap: 8px; padding: 10px; }
-  .nim-row-lbl { min-width: 0; }
-  .nim-stone { width: 36px; height: 36px; }
-  .mc-board { gap: 5px; padding: 8px; grid-template-rows: repeat(2, 86px); border-radius: 18px; }
-  .mc-gem { width: 8px; height: 8px; }
-  .mc-cnt { font-size: 13px; padding: 1px 7px; }
-  .quiz-pads, .rps-arena { grid-template-columns: 1fr; }
-  .rps-vs { flex-direction: row; min-width: 0; padding: 4px 0; }
-  .rps-btn { flex: 1 1 88px; padding: 10px 8px; }
-}
 
 /* =========================================================================
    1. LUDO NEON (CỜ CÁ NGỰA 2–4P)
@@ -2470,21 +2300,8 @@ kbd {
   font-family: var(--font-mono); font-weight: 900; transition: background 0.12s ease;
 }
 
-@media (max-width: 820px) {
-  .ludo-layout, .mm2-layout, .r2-arena { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .uno-card { width: 58px; height: 86px; font-size: 21px; }
-  .uno-card.big { width: 78px; height: 112px; font-size: 30px; }
-  .uno-draw-pile { width: 78px; height: 112px; }
-  .chain-board { gap: 4px; padding: 8px; }
-  .chain-orbs i { width: 10px; height: 10px; }
-  .jg-board { gap: 3px; padding: 8px; }
-  .hb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* =========================================================================
-   DUO ARENA v13.0.0 — ĐẠI CẢI CÁCH GIAO DIỆN
+   CHƠI ĐÊ v13.2.0 — ĐẠI CẢI CÁCH GIAO DIỆN
    4 HUB THEMES · HERO 2.0 · CARD 2.0 · 8 GAME WORLDS · TACTILE BOARD SKINS
    ========================================================================= */
 
@@ -3270,15 +3087,213 @@ body.in-game[data-game="ludo"] .ludo-board-card {
   border: 5px solid #8c5527;
 }
 
-/* Responsive tweaks for v13 Hero & Topbar Theme Button */
+/* =========================================================================
+   ON-DEMAND MODULE LOADING STATE
+   ========================================================================= */
+.stage-loading {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 36px 20px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-strong);
+  text-align: center;
+}
+.stage-loading-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(56, 189, 248, 0.22);
+  border-top-color: var(--accent);
+  animation: spin 0.75s linear infinite;
+}
+.stage-loading strong { font-size: 16px; color: var(--text); }
+.stage-loading span { font-size: 13px; color: var(--text-soft); }
+body.in-game[data-world="paper"] .stage-loading {
+  background: #fffdf7;
+  border-color: rgba(30, 41, 59, 0.16);
+}
+
+/* =========================================================================
+   CONSOLIDATED RESPONSIVE LAYOUT (STRICT CASCADE: 1120 -> 900 -> 860 -> 820 -> 760 -> 640)
+   ========================================================================= */
+@media (max-width: 1120px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .touch-controls { display: flex; align-items: center; }
+}
+
+@media (max-width: 860px) {
+  .bs-layout { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 820px) {
+  .topbar-inner {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand { order: 1; margin-right: auto; padding: 2px 4px; gap: 9px; }
+  .brand-icon, .brand-icon svg { width: 32px; height: 32px; }
+  .brand-text strong { font-size: 14.5px; }
+  .brand-text span { font-size: 10px; }
+
+  .topbar-actions { order: 2; gap: 5px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .chat-toggle-btn, .update-btn { height: 34px; padding: 0 9px; font-size: 11.5px; }
+
+  /* Row 2 full-width: eliminates quick-join colliding with action icons */
+  .topbar-center {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: stretch;
+  }
+  .quick-join {
+    max-width: 100%;
+    width: 100%;
+    padding: 3px 3px 3px 12px;
+  }
+  .quick-join-input { font-size: 16px; letter-spacing: 0.1em; }
+  .btn-quick-join { padding: 7px 13px; font-size: 12px; }
+
+  .game-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-back { padding: 5px 9px; font-size: 12px; }
+  .game-bar-title { font-size: 13.5px; }
+  .world-badge { display: none; }
+  .mode-switch { width: 100%; justify-content: space-between; }
+  .mode-switch-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11.5px; }
+
   .hero-actions { flex-direction: row; width: 100%; min-width: 0; }
   .btn-hero-surprise, .btn-hero-theme { flex: 1; padding: 10px 12px; }
-  .world-badge { display: none; }
+  .ludo-layout, .mm2-layout, .r2-arena { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 760px) {
+  .games-grid, .online-grid { grid-template-columns: 1fr; }
+  .hub-search { width: 100%; max-width: 100%; min-width: 0; }
+  .hub-search-input { font-size: 16px; }
+
+  .oq-board { gap: 6px; padding: 10px; grid-template-rows: repeat(2, 92px); }
+  .oq-stone { width: 9px; height: 9px; }
+  .oq-stone.mandarin { width: 18px; height: 18px; }
+  .mem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+
+  .rx-arena { grid-template-columns: 1fr; }
+  .rx-pad { min-height: 185px; }
+  .rx-center { flex-direction: row; padding: 6px; }
+  .rx-lamp { width: 64px; height: 64px; font-size: 24px; }
+
+  .wh-arena { grid-template-columns: 1fr; gap: 12px; }
+  .wh-panel { padding: 11px; }
+  .dots-card, .hex-card { padding: 8px; border-radius: 16px; }
+
+  .pn-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .pn-zone-btn { padding: 10px 6px; font-size: 12.5px; }
+  .nim-row { flex-direction: column; gap: 8px; padding: 10px; }
+  .nim-row-lbl { min-width: 0; }
+  .nim-stone { width: 36px; height: 36px; }
+  .mc-board { gap: 5px; padding: 8px; grid-template-rows: repeat(2, 86px); border-radius: 18px; }
+  .mc-gem { width: 8px; height: 8px; }
+  .mc-cnt { font-size: 13px; padding: 1px 7px; }
+  .quiz-pads, .rps-arena { grid-template-columns: 1fr; }
+  .rps-vs { flex-direction: row; min-width: 0; padding: 4px 0; }
+  .rps-btn { flex: 1 1 88px; padding: 10px 8px; }
+}
+
 @media (max-width: 640px) {
+  .update-btn span#btn-update-label { display: none; }
+  .update-btn.has-update span#btn-update-label { display: inline; }
+  .update-banner { left: 12px; right: 12px; bottom: 14px; width: auto; }
+  .chat-toggle-btn span:not(.chat-unread-badge):not(.call-live-dot) { display: none; }
   .theme-btn span#btn-theme-label { display: none; }
   .theme-btn { width: 34px; height: 34px; padding: 0; justify-content: center; }
+
+  .hub-view { padding: 12px 12px calc(38px + env(safe-area-inset-bottom)); }
+  .hero { padding: 16px 16px; border-radius: 18px; margin-bottom: 12px; }
+  .hero h1 { font-size: 21px; margin-bottom: 6px; }
+  .hero-desc { font-size: 13px; line-height: 1.48; }
   .hero-actions { flex-direction: column; }
   .hero-eyebrow { font-size: 10px; padding: 4px 10px; }
+
+  /* Single-row horizontal scrollable filter pills on mobile */
+  .filter-row { margin-bottom: 12px; }
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pill { flex-shrink: 0; padding: 7px 12px; font-size: 12.2px; }
+
+  .games-grid { gap: 13px; }
+  .game-card { border-radius: 18px; }
+  .card-art { aspect-ratio: 16 / 8.5; }
+  .card-body { padding: 13px 14px 12px; gap: 7px; }
+  .card-title-row h3 { font-size: 16px; }
+  .card-desc {
+    font-size: 12.6px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-mode-btn { padding: 7px 6px; font-size: 11.8px; }
+
+  .stage-view { padding: 8px 10px calc(22px + env(safe-area-inset-bottom)); }
+  .game-subbar { padding: 7px 10px; gap: 6px; border-radius: 13px; }
+  .pill-stat { padding: 4px 9px; font-size: 11.5px; }
+  .status-banner { padding: 5px 10px; font-size: 11.8px; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  /* Prevent iOS Safari input auto-zoom */
+  .chat-input, .room-code-input { font-size: 16px; }
+  .chat-dock {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 115px);
+  }
+  .chat-messages { height: 145px; }
+  .toast-stack { top: 108px; right: 10px; left: 10px; max-width: none; }
+
+  .uttt-meta { gap: 6px; padding: 8px; }
+  .uttt-sub { gap: 3px; padding: 4px; border-radius: 10px; }
+  .tug-pads { gap: 10px; }
+  .tug-pad { min-height: 126px; padding: 12px; }
+  .tug-pad strong { font-size: 15.5px; }
+
+  .uno-card { width: 58px; height: 86px; font-size: 21px; }
+  .uno-card.big { width: 78px; height: 112px; font-size: 30px; }
+  .uno-draw-pile { width: 78px; height: 112px; }
+  .chain-board { gap: 4px; padding: 8px; }
+  .chain-orbs i { width: 10px; height: 10px; }
+  .jg-board { gap: 3px; padding: 8px; }
+  .hb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .quick-join-dot, .call-live-dot, .ld-tok-pulse, .hb-bomb.ticking, .hb-bomb.hot {
+    animation: none !important;
+  }
+  .game-card, .btn-primary, .btn-accent, .btn-secondary {
+    transition-duration: 0.01ms !important;
+  }
 }
