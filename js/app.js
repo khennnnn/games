@@ -274,9 +274,13 @@
     applyHubTheme(next.id, true);
   }
 
+  var lastRecentSig = null;
   function renderRecentStrip() {
     if (!hubRecentEl || !DuoArena.Store) return;
     var rec = DuoArena.Store.getRecent();
+    var sig = rec.join(',');
+    if (sig === lastRecentSig) return;
+    lastRecentSig = sig;
     if (!rec.length) {
       hubRecentEl.classList.add('hidden');
       hubRecentEl.innerHTML = '';
@@ -327,7 +331,6 @@
       var card = document.createElement('article');
       card.className = 'game-card world-' + (g.world || 'cyber');
       card.style.setProperty('--card-accent', g.accent);
-      card.style.animationDelay = ((idx % STEP_VISIBLE) * 35) + 'ms';
       card.tabIndex = 0;
 
       var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
@@ -347,7 +350,6 @@
             '<span class="card-world-pill">' + worldMeta.icon + ' ' + worldMeta.label + '</span>' +
             '<button type="button" class="card-fav-btn' + (isFav ? ' active' : '') + '" data-fav-id="' + g.id + '" title="' + (isFav ? 'Bỏ yêu thích' : 'Thêm vào Yêu thích') + '" aria-label="Yêu thích">' + (isFav ? '♥' : '♡') + '</button>' +
           '</div>' +
-          '<div class="card-play-overlay"><span class="card-play-chip">' + DuoArena.ICONS.play + '<span>' + (g.hasAI ? 'Đấu máy ngay' : 'Chơi ngay') + '</span></span></div>' +
         '</div>' +
         '<div class="card-body">' +
           '<div class="card-title-row">' +

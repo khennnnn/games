@@ -621,8 +621,8 @@
   };
 
   DuoArena.HUB_THEMES = [
-    { id: 'matcha',   name: 'Matcha Ấm Áp', icon: '🍵', short: 'Matcha',    bg: '#f2efe4' },
-    { id: 'midnight', name: 'Đêm Dịu Mắt',  icon: '🌙', short: 'Đêm',       bg: '#0f1521' },
+    { id: 'matcha',   name: 'Matcha Ấm Áp', icon: '🍵', short: 'Matcha',    bg: '#e9e5d6' },
+    { id: 'midnight', name: 'Đêm Dịu Mắt',  icon: '🌙', short: 'Đêm',       bg: '#0e1420' },
     { id: 'sunset',   name: 'Hoàng Hôn Ấm', icon: '🌅', short: 'Hoàng hôn', bg: '#1a1320' }
   ];
 
