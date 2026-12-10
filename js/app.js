@@ -222,11 +222,33 @@
     ta.remove();
   }
 
+  var _freezeRaf1 = 0, _freezeRaf2 = 0;
+  function withInstantPaint(fn) {
+    var root = document.documentElement;
+    if (_freezeRaf1) cancelAnimationFrame(_freezeRaf1);
+    if (_freezeRaf2) cancelAnimationFrame(_freezeRaf2);
+    root.classList.add('theme-switching');
+    fn();
+    void root.offsetHeight; // Force single atomic style/paint flush before restoring transitions
+    _freezeRaf1 = requestAnimationFrame(function () {
+      _freezeRaf2 = requestAnimationFrame(function () {
+        root.classList.remove('theme-switching');
+        _freezeRaf1 = 0; _freezeRaf2 = 0;
+      });
+    });
+  }
+
   function applyHubTheme(themeId, notify) {
     var list = DuoArena.HUB_THEMES || [];
     var found = list.find(function (t) { return t.id === themeId; }) || list[0];
     if (!found) return;
-    document.documentElement.setAttribute('data-theme', found.id);
+
+    withInstantPaint(function () {
+      document.documentElement.setAttribute('data-theme', found.id);
+      var mtc = document.getElementById('meta-theme-color');
+      if (mtc && found.bg) mtc.setAttribute('content', found.bg);
+    });
+
     if (DuoArena.Store) DuoArena.Store.setTheme(found.id);
     if (btnThemeIcon) btnThemeIcon.textContent = found.icon;
     if (btnThemeLabel) btnThemeLabel.textContent = found.short || found.name.split(' ')[0];
@@ -430,9 +452,11 @@
     if (DuoArena.Comms) DuoArena.Comms.closeSession();
     destroyCurrentGame(false);
     currentGameId = null; currentMode = null;
-    document.body.classList.remove('in-game');
-    document.body.removeAttribute('data-world');
-    document.body.removeAttribute('data-game');
+    withInstantPaint(function () {
+      document.body.classList.remove('in-game');
+      document.body.removeAttribute('data-world');
+      document.body.removeAttribute('data-game');
+    });
     if (ingameWorldBadge) ingameWorldBadge.classList.add('hidden');
     stageView.classList.add('hidden');
     hubView.classList.remove('hidden');
@@ -486,9 +510,11 @@
       else pushNavState(nextState, targetHash);
     }
     document.title = meta.title + ' — CHƠI ĐÊ';
-    document.body.classList.add('in-game');
-    document.body.setAttribute('data-world', meta.world || 'cyber');
-    document.body.setAttribute('data-game', meta.id);
+    withInstantPaint(function () {
+      document.body.classList.add('in-game');
+      document.body.setAttribute('data-world', meta.world || 'cyber');
+      document.body.setAttribute('data-game', meta.id);
+    });
     if (DuoArena.Store) DuoArena.Store.pushRecent(meta.id);
     if (ingameWorldBadge) {
       var wm = DuoArena.WORLDS[meta.world] || { icon: '🕹️', label: 'Arcade' };
