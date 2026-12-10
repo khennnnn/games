@@ -988,50 +988,44 @@
   };
 
   /* =========================================================================
-     ROBUST PEERJS ONLINE MANAGER (v17.1.0 — Mobile/iOS Background-Resilient)
-     - Multi-STUN + Public TURN Relay (4G/5G Symmetric NAT friendly)
-     - Host Auto-Reconnect & Exact-Code Room Resurrection after app switching
-     - Guest Smart Auto-Retry (up to 30s) when Host is returning from Zalo/Messenger
-     - In-Game Heartbeat (__ping/__pong), Graceful Reconnect & Clean Leave
-     - Screen Wake Lock during Lobby / Matchmaking / Online Matches
+     HIGH-SPEED PEERJS ONLINE MANAGER (v17.3.0 — Fast Progressive ICE + P2P)
+     - Progressive ICE: STUN-first (<1s join) -> auto-upgrade TURN Relay on NAT
+     - Instant Matchmaking Probe: exits on peer-unavailable (~200ms, no 3.6s stall)
+     - Mobile/iOS Room Survival: auto-reconnect + exact-code resurrection + WakeLock
+     - Live Heartbeat (__ping/__pong), Graceful Rejoin (__rejoin) & Clean Leave
      ========================================================================= */
   var PEER_PREFIX = 'duoarena26-';
   var MM_PREFIX = 'choide26-mm-';
   // Unikey-safe 26-char alphabet: excludes vowels, W, D, 0, 1 so generated room codes NEVER trigger Telex or VNI!
   var CODE_CHARS = 'BCFGHJKLMNPQRSTVXZ23456789';
-  var PEER_CONFIG = {
+
+  var STUN_ICE = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ];
+  var TURN_ICE = [
+    { urls: 'turn:openrelay.metered.ca:80',                username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:80?transport=tcp',  username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443',               username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+  ];
+
+  var PEER_CONFIG_FAST = {
     debug: 0,
     pingInterval: 5000,
-    config: {
-      iceCandidatePoolSize: 6,
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' },
-        {
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:80?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turns:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
-      ]
-    }
+    config: { iceCandidatePoolSize: 2, iceServers: STUN_ICE }
   };
+  var PEER_CONFIG_RELAY = {
+    debug: 0,
+    pingInterval: 5000,
+    config: { iceCandidatePoolSize: 4, iceServers: STUN_ICE.concat(TURN_ICE) }
+  };
+
+  function makePeer(id, useRelay) {
+    var cfg = useRelay ? PEER_CONFIG_RELAY : PEER_CONFIG_FAST;
+    return id ? new window.Peer(id, cfg) : new window.Peer(cfg);
+  }
 
   function genCode() {
     var s = '';
@@ -1066,7 +1060,7 @@
     _msgHandler: null, _sysMsgHandler: null, _callHandler: null, _closeHandler: null, _statusHandler: null,
     _watchdog: null, _hbTimer: null, _lastPongAt: 0, _lastPingSentAt: 0,
     _reconnecting: false, _reconnectTimer: null, _peerLeftCleanly: false,
-    _hostCb: null, _hostWaiting: false, _hostReopenTimer: null,
+    _hostCb: null, _hostWaiting: false, _hostReopenTimer: null, _hostFailCount: 0,
     _mmSession: 0, _mmPeers: [], _mmTimers: [],
     _wakeLock: null, _lifecycleBound: false,
 
@@ -1078,8 +1072,7 @@
 
     _acquireWakeLock: function () {
       var self = this;
-      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function' || document.hidden) return;
-      if (self._wakeLock) return;
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function' || document.hidden || self._wakeLock) return;
       navigator.wakeLock.request('screen').then(function (lock) {
         self._wakeLock = lock;
         lock.addEventListener('release', function () {
@@ -1102,28 +1095,21 @@
 
       function onResume() {
         if (document.hidden) return;
-        if (self._hostWaiting || self.connected || self._mmPeers.length > 0) {
-          self._acquireWakeLock();
-        }
-        // 1. Recover Host room immediately when user switches back from Messenger/Zalo!
+        if (self._hostWaiting || self.connected || self._mmPeers.length > 0) self._acquireWakeLock();
         if (self._hostWaiting && self.role === 'host' && self.code) {
+          self._hostFailCount = 0;
           self._ensureHostAlive();
           return;
         }
-        // 2. Recover active PeerJS signaling if backgrounded mid-match
         if (self.connected && self.peer && !self.peer.destroyed && self.peer.disconnected) {
           try { self.peer.reconnect(); } catch (e) {}
         }
-        // 3. If DataChannel died while backgrounded mid-match, trigger live reconnect
         if (self.connected && (!self.conn || !self.conn.open)) {
           self._handleLiveDrop();
         }
-        // 4. Keep Matchmaking peers alive after brief app switch
-        if (self._mmPeers && self._mmPeers.length > 0) {
+        if (self._mmPeers.length > 0) {
           self._mmPeers.forEach(function (p) {
-            if (p && !p.destroyed && p.disconnected) {
-              try { p.reconnect(); } catch (e) {}
-            }
+            if (p && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} }
           });
         }
       }
@@ -1148,7 +1134,6 @@
       self._hbTimer = setInterval(function () {
         if (sess !== self._session || !self.connected) { self._stopHeartbeat(); return; }
         if (document.hidden) return;
-        // Keep PeerJS signaling socket alive too (needed for voice calls & reconnection)
         if (self.peer && !self.peer.destroyed && self.peer.disconnected) {
           try { self.peer.reconnect(); } catch (e) {}
         }
@@ -1156,7 +1141,6 @@
           self._lastPingSentAt = Date.now();
           try { self.conn.send({ type: '__ping', t: self._lastPingSentAt }); } catch (e) {}
         }
-        // If no pong for 13s while tab is visible, attempt graceful reconnect
         if (Date.now() - self._lastPongAt > 13000 && !self._reconnecting) {
           self._handleLiveDrop();
         }
@@ -1166,14 +1150,8 @@
     _routeLiveData: function (data) {
       if (!data) return;
       this._lastPongAt = Date.now();
-      if (data.type === '__ping') {
-        this.send({ type: '__pong', t: data.t || 0 });
-        return;
-      }
-      if (data.type === '__pong') {
-        if (data.t) this.pingMs = Math.max(1, Date.now() - data.t);
-        return;
-      }
+      if (data.type === '__ping') { this.send({ type: '__pong', t: data.t || 0 }); return; }
+      if (data.type === '__pong') { if (data.t) this.pingMs = Math.max(1, Date.now() - data.t); return; }
       if (data.type === '__sys_leave') {
         this._peerLeftCleanly = true;
         this._stopHeartbeat();
@@ -1199,9 +1177,7 @@
         self._statusHandler('reconnecting', 'Đường truyền chập chờn — đang tự kết nối lại...');
       }
 
-      // Grace period (10s): Host stays ready on room ID; Guest tries re-dialing Host
       var deadline = Date.now() + 10000;
-
       if (self.role === 'host') {
         if (self.peer && !self.peer.destroyed && self.peer.disconnected) {
           try { self.peer.reconnect(); } catch (e) {}
@@ -1219,7 +1195,7 @@
         return;
       }
 
-      // Guest actively attempts to re-establish DataConnection to Host
+      // Guest actively redials Host with TURN relay enabled for maximum recovery odds
       function tryRedial() {
         if (sess !== self._session || !self._reconnecting || self._peerLeftCleanly) return;
         if (self.conn && self.conn.open && (Date.now() - self._lastPongAt < 5000)) {
@@ -1236,7 +1212,7 @@
           return;
         }
         if (!self.peer || self.peer.destroyed) {
-          self.peer = new window.Peer(PEER_CONFIG);
+          self.peer = makePeer(null, true);
           self.peer.on('call', function (mc) { if (typeof self._callHandler === 'function') self._callHandler(mc); });
         } else if (self.peer.disconnected) {
           try { self.peer.reconnect(); } catch (e) {}
@@ -1263,9 +1239,31 @@
             });
           } catch (e) {}
         }
-        self._reconnectTimer = setTimeout(tryRedial, 2200);
+        self._reconnectTimer = setTimeout(tryRedial, 1800);
       }
       tryRedial();
+    },
+
+    _acceptHostRejoin: function (conn, sess) {
+      var self = this;
+      conn.on('data', function (data) {
+        if (sess !== self._session) return;
+        if (data && data.type === '__rejoin') {
+          if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
+          self.conn = conn;
+          self.remotePeerId = conn.peer || self.remotePeerId;
+          self._reconnecting = false;
+          self._lastPongAt = Date.now();
+          if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
+          try { conn.send({ type: '__rejoin_ok' }); } catch (e) {}
+          if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đối thủ đã kết nối lại!');
+          return;
+        }
+        if (conn === self.conn) self._routeLiveData(data);
+      });
+      conn.on('close', function () {
+        if (conn === self.conn && self.connected && !self._peerLeftCleanly) self._handleLiveDrop();
+      });
     },
 
     send: function (payload) {
@@ -1285,11 +1283,11 @@
 
     cancelMatchmaking: function () {
       this._mmSession++;
-      if (this._mmTimers && this._mmTimers.length) {
+      if (this._mmTimers.length) {
         this._mmTimers.forEach(clearTimeout);
         this._mmTimers = [];
       }
-      if (this._mmPeers && this._mmPeers.length) {
+      if (this._mmPeers.length) {
         this._mmPeers.forEach(function (p) { try { p.destroy(); } catch (e) {} });
         this._mmPeers = [];
       }
@@ -1304,10 +1302,10 @@
       if (this._hostReopenTimer) { clearTimeout(this._hostReopenTimer); this._hostReopenTimer = null; }
       this._hostWaiting = false;
       this._hostCb = null;
+      this._hostFailCount = 0;
       this._peerLeftCleanly = true;
 
       var wasConnected = this.connected;
-      // Notify opponent cleanly before tearing down DataChannel
       if (wasConnected && this.conn && this.conn.open) {
         try { this.conn.send({ type: '__sys_leave' }); } catch (e) {}
       }
@@ -1331,7 +1329,6 @@
       var cb = self._hostCb || {};
       var p = self.peer;
 
-      // Case 1: Signaling socket still healthy
       if (p && !p.destroyed && !p.disconnected && p.open) {
         if (typeof cb.onStatus === 'function') {
           cb.onStatus('Đang chờ người chơi thứ 2 nhập mã <strong>' + self.code + '</strong>...', 'ready');
@@ -1339,13 +1336,11 @@
         return;
       }
 
-      // Case 2: Socket was suspended by iOS/Android backgrounding -> reconnect immediately
       if (p && !p.destroyed && p.disconnected) {
         if (typeof cb.onStatus === 'function') {
           cb.onStatus('Đang khôi phục kết nối phòng <strong>' + self.code + '</strong>...', 'recovering');
         }
         try { p.reconnect(); } catch (e) {}
-        // If reconnect doesn't restore within 3.2s, resurrect the exact same room code!
         if (self._hostReopenTimer) clearTimeout(self._hostReopenTimer);
         var sess = self._session;
         var savedCode = self.code;
@@ -1355,11 +1350,10 @@
           if (!self.peer || self.peer.destroyed || self.peer.disconnected) {
             self._openHostPeer(savedCode, savedGame, cb, true);
           }
-        }, 3200);
+        }, 2600);
         return;
       }
 
-      // Case 3: Peer completely destroyed/expired -> resurrect exact same room code!
       self._openHostPeer(self.code, self.gameId, cb, true);
     },
 
@@ -1376,7 +1370,8 @@
         self.code = code;
 
         if (self.peer) { try { self.peer.destroy(); } catch (e) {} self.peer = null; }
-        var peer = new window.Peer(PEER_PREFIX + code, PEER_CONFIG);
+        // Fast STUN-first config for instant room creation (<500ms); seamlessly accepts Guest TURN relay candidates!
+        var peer = makePeer(PEER_PREFIX + code, false);
         self.peer = peer;
         var opened = false;
         var reconnectTries = 0;
@@ -1384,10 +1379,10 @@
         if (self._watchdog) clearTimeout(self._watchdog);
         self._watchdog = setTimeout(function () {
           if (sess !== self._session || opened || self.connected) return;
-          if (isResurrect && self._hostWaiting) {
-            // Keep room code visible and retry resurrecting on flaky mobile networks
+          if (isResurrect && self._hostWaiting && self._hostFailCount < 5) {
+            self._hostFailCount++;
             if (typeof cb.onStatus === 'function') {
-              cb.onStatus('Mạng chậm — đang thử giữ phòng <strong>' + code + '</strong>...', 'recovering');
+              cb.onStatus('Mạng chậm — đang giữ phòng <strong>' + code + '</strong>...', 'recovering');
             }
             tryOpen(code);
           } else {
@@ -1396,12 +1391,13 @@
               cb.onError('Máy chủ định tuyến phản hồi chậm. Vui lòng thử tạo phòng lại.');
             }
           }
-        }, 12000);
+        }, 9000);
 
         peer.on('open', function () {
           if (sess !== self._session || peer !== self.peer) { try { peer.destroy(); } catch (e) {} return; }
           opened = true;
           reconnectTries = 0;
+          self._hostFailCount = 0;
           if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
           if (self._hostReopenTimer) { clearTimeout(self._hostReopenTimer); self._hostReopenTimer = null; }
           if (typeof cb.onReady === 'function') cb.onReady(code, !!isResurrect);
@@ -1418,13 +1414,13 @@
               setTimeout(function () {
                 if (sess !== self._session || peer !== self.peer || peer.destroyed) return;
                 if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
-              }, reconnectTries * 900);
+              }, reconnectTries * 750);
             }
           } else if (self.connected && !document.hidden) {
             setTimeout(function () {
               if (sess !== self._session || peer !== self.peer || peer.destroyed) return;
               if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
-            }, 1000);
+            }, 900);
           }
         });
 
@@ -1435,26 +1431,8 @@
 
         peer.on('connection', function (conn) {
           if (sess !== self._session || peer !== self.peer) { try { conn.close(); } catch (e) {} return; }
-
-          // Support seamless mid-match guest rejoin!
           if (self.connected) {
-            conn.on('data', function (data) {
-              if (data && data.type === '__rejoin') {
-                if (self.conn && self.conn !== conn) { try { self.conn.close(); } catch (e) {} }
-                self.conn = conn;
-                self.remotePeerId = conn.peer || self.remotePeerId;
-                self._reconnecting = false;
-                self._lastPongAt = Date.now();
-                if (self._reconnectTimer) { clearTimeout(self._reconnectTimer); self._reconnectTimer = null; }
-                try { conn.send({ type: '__rejoin_ok' }); } catch (e) {}
-                if (typeof self._statusHandler === 'function') self._statusHandler('connected', 'Đối thủ đã kết nối lại!');
-                return;
-              }
-              if (conn === self.conn) self._routeLiveData(data);
-            });
-            conn.on('close', function () {
-              if (conn === self.conn && !self._peerLeftCleanly) self._handleLiveDrop();
-            });
+            self._acceptHostRejoin(conn, sess);
             return;
           }
 
@@ -1465,7 +1443,11 @@
           var welcomeTimer = null;
 
           function sendWelcome() {
-            if (conn && conn.open && !handshakeDone) {
+            if (sess !== self._session || handshakeDone) {
+              if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
+              return;
+            }
+            if (conn && conn.open) {
               try { conn.send({ type: '__welcome', gameId: self.gameId, code: self.code }); } catch (e) {}
             }
           }
@@ -1492,7 +1474,7 @@
               cb.onStatus('Đối thủ đang vào phòng <strong>' + self.code + '</strong>...', 'ready');
             }
             sendWelcome();
-            if (!welcomeTimer) welcomeTimer = setInterval(sendWelcome, 600);
+            if (!welcomeTimer) welcomeTimer = setInterval(sendWelcome, 300);
           });
 
           conn.on('data', function (data) {
@@ -1503,9 +1485,7 @@
 
           conn.on('close', function () {
             if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
-            if (conn === self.conn && self.connected && !self._peerLeftCleanly) {
-              self._handleLiveDrop();
-            }
+            if (conn === self.conn && self.connected && !self._peerLeftCleanly) self._handleLiveDrop();
           });
 
           conn.on('error', function () {
@@ -1517,7 +1497,7 @@
 
           if (conn.open) {
             sendWelcome();
-            welcomeTimer = setInterval(sendWelcome, 600);
+            welcomeTimer = setInterval(sendWelcome, 300);
           }
         });
 
@@ -1527,27 +1507,34 @@
           if (kind === 'unavailable-id' && !opened) {
             try { peer.destroy(); } catch (e) {}
             if (isResurrect && attempts < 4) {
-              // Server hasn't timed out our previous ghost socket yet — wait 1.5s and re-claim same code!
               if (typeof cb.onStatus === 'function') {
                 cb.onStatus('Đang lấy lại mã phòng <strong>' + code + '</strong>...', 'recovering');
               }
-              self._hostReopenTimer = setTimeout(function () { tryOpen(code); }, 1500);
+              self._hostReopenTimer = setTimeout(function () { tryOpen(code); }, 1200);
               return;
             }
             if (attempts < 4) { tryOpen(null); return; }
           }
-          // Transient network error while room is already open -> DO NOT destroy room code, auto-recover!
           if (self._hostWaiting && (kind === 'network' || kind === 'server-error' || kind === 'socket-error' || kind === 'socket-closed' || kind === 'disconnected')) {
-            if (typeof cb.onStatus === 'function') {
-              cb.onStatus('Mạng chập chờn — đang tự khôi phục phòng <strong>' + self.code + '</strong>...', 'recovering');
+            self._hostFailCount++;
+            if (self._hostFailCount <= 5) {
+              if (typeof cb.onStatus === 'function') {
+                cb.onStatus('Mạng chập chờn — đang tự khôi phục phòng <strong>' + self.code + '</strong> (' + self._hostFailCount + '/5)...', 'recovering');
+              }
+              if (self._hostReopenTimer) clearTimeout(self._hostReopenTimer);
+              self._hostReopenTimer = setTimeout(function () {
+                if (sess === self._session && self._hostWaiting) self._ensureHostAlive();
+              }, 1400);
+              return;
             }
-            if (self._hostReopenTimer) clearTimeout(self._hostReopenTimer);
-            self._hostReopenTimer = setTimeout(function () {
-              if (sess === self._session && self._hostWaiting) self._ensureHostAlive();
-            }, 1800);
+            self._hostWaiting = false;
+            self.disconnect(true);
+            if (typeof cb.onError === 'function') {
+              cb.onError('Mạng đang không ổn định — không thể kết nối máy chủ phòng. Kiểm tra Wi-Fi/4G rồi bấm Tạo lại.');
+            }
             return;
           }
-          if (!self.connected && !self._hostWaiting) {
+          if (!self.connected) {
             if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; }
             if (typeof cb.onError === 'function') {
               cb.onError('Không thể tạo phòng (' + (kind || 'lỗi mạng') + '). Vui lòng thử lại.');
@@ -1604,7 +1591,7 @@
 
       var sess = self._session;
       var cb = callbacks || {};
-      if (cb.onStatus) cb.onStatus('Đang khởi tạo kết nối P2P...');
+      if (cb.onStatus) cb.onStatus('Đang kết nối tới phòng ' + code + '...');
 
       self._ensurePeerLib().then(function (ready) {
         if (sess !== self._session) return;
@@ -1618,8 +1605,10 @@
         var attemptTimer = null;
         var retryTimer = null;
         var attemptNum = 0;
-        var MAX_ATTEMPTS = 10; // ~26-30s total patience while Host returns from Messenger/Zalo!
+        var MAX_ATTEMPTS = 14;
+        var useRelay = false; // Progressive ICE: FAST STUN first -> auto TURN relay only if NAT blocks!
         var peer = null;
+        var peerHasRelay = false;
 
         function clearJoinTimers() {
           if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
@@ -1639,12 +1628,14 @@
         }, 30000);
 
         function ensureGuestPeer(onOpen) {
-          if (peer && !peer.destroyed && peer.open) { onOpen(); return; }
-          if (peer && !peer.destroyed && peer.disconnected) {
-            try { peer.reconnect(); } catch (e) {}
+          // Reuse open peer unless we just upgraded from FAST to RELAY
+          if (peer && !peer.destroyed && peer.open && peerHasRelay === useRelay) {
+            onOpen();
+            return;
           }
           if (peer) { try { peer.destroy(); } catch (e) {} }
-          peer = new window.Peer(PEER_CONFIG);
+          peerHasRelay = useRelay;
+          peer = makePeer(null, useRelay);
           self.peer = peer;
 
           peer.on('call', function (mediaConn) {
@@ -1661,18 +1652,17 @@
             if (finished || sess !== self._session) return;
             var kind = err && err.type ? err.type : '';
             if (kind === 'peer-unavailable') {
-              scheduleRetry('Chưa thấy chủ phòng ' + code + ' — đang tự thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
-            } else if (kind === 'network' || kind === 'server-error' || kind === 'socket-error' || kind === 'disconnected') {
+              scheduleRetry('Chưa thấy chủ phòng ' + code + ' — đang tự thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1200);
+            } else {
+              useRelay = true;
               try { peer.destroy(); } catch (e) {}
               peer = null;
-              scheduleRetry('Mạng chập chờn — đang kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
-            } else {
-              scheduleRetry('Đang thử kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+              scheduleRetry('Đang đổi đường truyền dự phòng (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1200);
             }
           });
         }
 
-        function scheduleRetry(statusMsg) {
+        function scheduleRetry(statusMsg, delayMs) {
           if (finished || sess !== self._session) return;
           if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
           if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
@@ -1689,7 +1679,7 @@
           }
           if (cb.onStatus) cb.onStatus(statusMsg);
           if (retryTimer) clearTimeout(retryTimer);
-          retryTimer = setTimeout(dialOnce, 2200);
+          retryTimer = setTimeout(dialOnce, delayMs || 1200);
         }
 
         function dialOnce() {
@@ -1698,7 +1688,9 @@
           if (cb.onStatus) {
             cb.onStatus(attemptNum === 1
               ? ('Đang kết nối tới phòng ' + code + '...')
-              : ('Đang kết nối phòng ' + code + ' (lần ' + attemptNum + '/' + MAX_ATTEMPTS + ')...'));
+              : (useRelay
+                  ? ('Đang kết nối qua máy chủ trung chuyển (' + attemptNum + '/' + MAX_ATTEMPTS + ')...')
+                  : ('Đang tìm phòng ' + code + ' (lần ' + attemptNum + '/' + MAX_ATTEMPTS + ')...')));
           }
 
           ensureGuestPeer(function () {
@@ -1707,21 +1699,27 @@
             try {
               conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
             } catch (e) {
-              scheduleRetry('Đang thử kết nối lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+              useRelay = true;
+              scheduleRetry('Đang thử đường truyền dự phòng (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 1000);
               return;
             }
             self.conn = conn;
 
-            // If this DataConnection stalls (e.g., silent ICE drop on 4G), retry cleanly after 6.5s
+            // Fast 3.2s stall detection on STUN -> auto-upgrades to TURN relay on next attempt!
             if (attemptTimer) clearTimeout(attemptTimer);
             attemptTimer = setTimeout(function () {
               if (!finished && sess === self._session) {
-                scheduleRetry('Kết nối chậm (đang thử đường truyền dự phòng ' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+                useRelay = true;
+                scheduleRetry('Mạng chặn P2P trực tiếp — chuyển sang đường truyền trung chuyển...', 600);
               }
-            }, 6500);
+            }, useRelay ? 6200 : 3200);
 
             function sendHello() {
-              if (conn && conn.open && !finished) {
+              if (sess !== self._session || finished) {
+                if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+                return;
+              }
+              if (conn && conn.open) {
                 try { conn.send({ type: '__hello', version: 3 }); } catch (e) {}
               }
             }
@@ -1731,7 +1729,7 @@
               if (cb.onStatus) cb.onStatus('Đã thấy phòng! Đang đồng bộ trò chơi...');
               sendHello();
               if (helloTimer) clearInterval(helloTimer);
-              helloTimer = setInterval(sendHello, 500);
+              helloTimer = setInterval(sendHello, 300);
             });
 
             conn.on('data', function (data) {
@@ -1759,13 +1757,14 @@
 
             conn.on('error', function () {
               if (!finished && conn === self.conn) {
-                scheduleRetry('Đường truyền gián đoạn — đang thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...');
+                useRelay = true;
+                scheduleRetry('Đường truyền gián đoạn — đang thử lại (' + attemptNum + '/' + MAX_ATTEMPTS + ')...', 900);
               }
             });
 
             if (conn.open) {
               sendHello();
-              helloTimer = setInterval(sendHello, 500);
+              helloTimer = setInterval(sendHello, 300);
             }
           });
         }
@@ -1775,7 +1774,11 @@
     },
 
     /* =========================================================================
-       SERVERLESS P2P RANDOM MATCHMAKING WITH CROSS-MATCHING
+       FAST SERVERLESS P2P RANDOM MATCHMAKING WITH CROSS-MATCHING
+       - Specific waiter holds: g-<gameId>-0..1 + open-0..1 beacon
+       - Random waiter holds:   any-0..1
+       - Probe exits immediately when all slots report peer-unavailable (~200ms!)
+       - Periodic cross-probe alternates STUN / TURN Relay every 6.5s
        ========================================================================= */
     findMatch: function (wantGameId, callbacks) {
       var self = this;
@@ -1846,9 +1849,7 @@
           if (typeof self._callHandler === 'function') self._callHandler(mediaConn);
         });
         winConn.on('close', function () {
-          if (winConn === self.conn && self.connected && !self._peerLeftCleanly) {
-            self._handleLiveDrop();
-          }
+          if (winConn === self.conn && self.connected && !self._peerLeftCleanly) self._handleLiveDrop();
         });
         self._startHeartbeat();
         if (typeof cb.onMatched === 'function') {
@@ -1861,47 +1862,59 @@
         }
       }
 
-      function probeTargets(targetIds, onNoMatch) {
+      function probeTargets(targetIds, useRelay, onNoMatch) {
         if (isStale()) return;
         if (!targetIds || targetIds.length === 0) { if (onNoMatch) onNoMatch(); return; }
 
-        var seeker = trackPeer(new window.Peer(PEER_CONFIG));
+        var seeker = trackPeer(makePeer(null, !!useRelay));
         var probeConns = [];
         var finishedProbe = false;
+        var pendingMap = {};
+        var pendingCount = targetIds.length;
+        var probeCapTimer = null;
+
+        targetIds.forEach(function (tid) { pendingMap[tid] = true; });
 
         function finishProbe() {
           if (finishedProbe || isStale()) return;
           finishedProbe = true;
+          if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = null; }
           probeConns.forEach(function (c) { try { c.close(); } catch (e) {} });
           untrackPeer(seeker);
           try { seeker.destroy(); } catch (e) {}
           if (onNoMatch) onNoMatch();
         }
 
-        addTimer(finishProbe, 3600);
+        function markSlotFailed(tid) {
+          if (finishedProbe || isStale()) return;
+          if (tid && pendingMap[tid]) {
+            delete pendingMap[tid];
+            pendingCount--;
+          } else {
+            var remainingKeys = Object.keys(pendingMap);
+            if (remainingKeys.length > 0) {
+              delete pendingMap[remainingKeys[0]];
+              pendingCount--;
+            }
+          }
+          if (pendingCount <= 0) finishProbe();
+        }
+
+        probeCapTimer = addTimer(finishProbe, useRelay ? 2800 : 1600);
 
         seeker.on('open', function () {
           if (isStale() || finishedProbe) { try { seeker.destroy(); } catch (e) {} return; }
-          var pending = targetIds.length;
-          function oneDone() {
-            pending--;
-            if (pending <= 0) finishProbe();
-          }
 
           targetIds.forEach(function (tid) {
             var conn;
             try { conn = seeker.connect(tid, { reliable: true, serialization: 'json' }); }
-            catch (e) { oneDone(); return; }
+            catch (e) { markSlotFailed(tid); return; }
             probeConns.push(conn);
-            var settledOne = false;
-            function failOne() {
-              if (settledOne || matched) return;
-              settledOne = true;
-              oneDone();
-            }
 
             conn.on('open', function () {
               if (isStale() || finishedProbe) { try { conn.close(); } catch (e) {} return; }
+              // Active peer found! Extend handshake timeout cleanly so __mm_welcome arrives
+              if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = addTimer(finishProbe, 2400); }
               try { conn.send({ type: '__mm_hello', wantGame: want }); } catch (e) {}
             });
 
@@ -1910,6 +1923,7 @@
               if (isStale() || finishedProbe) return;
               if (data && data.type === '__mm_welcome' && data.gameId) {
                 finishedProbe = true;
+                if (probeCapTimer) { clearTimeout(probeCapTimer); probeCapTimer = null; }
                 probeConns.forEach(function (other) {
                   if (other !== conn) { try { other.close(); } catch (e) {} }
                 });
@@ -1919,14 +1933,24 @@
               }
             });
 
-            conn.on('error', failOne);
-            conn.on('close', failOne);
+            conn.on('error', function () { markSlotFailed(tid); });
+            conn.on('close', function () { markSlotFailed(tid); });
           });
         });
 
         seeker.on('error', function (err) {
+          if (finishedProbe || isStale()) return;
           var kind = err && err.type ? err.type : '';
-          if (kind !== 'peer-unavailable') finishProbe();
+          if (kind === 'peer-unavailable') {
+            var msgStr = String((err && err.message) || '');
+            var matchedTid = null;
+            for (var k in pendingMap) {
+              if (msgStr.indexOf(k) !== -1) { matchedTid = k; break; }
+            }
+            markSlotFailed(matchedTid);
+          } else {
+            finishProbe();
+          }
         });
       }
 
@@ -1937,13 +1961,13 @@
         function tryNext() {
           if (isStale() || idx >= slotNames.length) return;
           var fullId = MM_PREFIX + slotNames[idx++];
-          var hostPeer = trackPeer(new window.Peer(fullId, PEER_CONFIG));
+          var hostPeer = trackPeer(makePeer(fullId, false));
 
           hostPeer.on('open', function () {
             if (isStale()) { try { hostPeer.destroy(); } catch (e) {} return; }
             if (!isOpenBeacon && typeof cb.onStatus === 'function') {
               cb.onStatus(want === 'any'
-                ? 'Đang chờ người chơi khác (sẽ ghép với cả người chọn game riêng)...'
+                ? 'Đang chờ đối thủ (tự ghép chéo với mọi trò chơi)...'
                 : 'Đang chờ đối thủ vào phòng ghép ngẫu nhiên...');
             }
           });
@@ -1954,10 +1978,14 @@
               if (!isStale() && !hostPeer.destroyed && hostPeer.disconnected) {
                 try { hostPeer.reconnect(); } catch (e) {}
               }
-            }, 1200);
+            }, 900);
           });
 
           hostPeer.on('connection', function (conn) {
+            if (matched && hostPeer === self.peer && self.connected) {
+              self._acceptHostRejoin(conn, self._session);
+              return;
+            }
             if (isStale()) { try { conn.close(); } catch (e) {} return; }
             var accepted = false;
 
@@ -1996,7 +2024,7 @@
 
             addTimer(function () {
               if (!accepted && !isStale() && conn.open) acceptGuest('any');
-            }, 1500);
+            }, 1200);
           });
 
           hostPeer.on('error', function (err) {
@@ -2008,8 +2036,8 @@
               if (!raceProbed && !isOpenBeacon) {
                 raceProbed = true;
                 addTimer(function () {
-                  probeTargets([fullId], function () { tryNext(); });
-                }, 260);
+                  probeTargets([fullId], false, function () { tryNext(); });
+                }, 180);
               } else {
                 tryNext();
               }
@@ -2023,26 +2051,27 @@
         if (isStale()) return;
         if (want !== 'any') {
           hostOnSlotList(['g-' + want + '-0', 'g-' + want + '-1'], false);
-          hostOnSlotList(['open-0', 'open-1', 'open-2'], true);
+          hostOnSlotList(['open-0', 'open-1'], true);
         } else {
-          hostOnSlotList(['any-0', 'any-1', 'any-2'], false);
+          hostOnSlotList(['any-0', 'any-1'], false);
         }
 
+        var probeRound = 0;
         function schedulePeriodicProbe() {
           addTimer(function () {
             if (isStale()) return;
+            probeRound++;
+            var useRelayNow = (probeRound % 2 === 1);
             var targets = want !== 'any'
               ? [MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
               : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1'];
-            probeTargets(targets, schedulePeriodicProbe);
-          }, 8500);
+            probeTargets(targets, useRelayNow, schedulePeriodicProbe);
+          }, 6500);
         }
         schedulePeriodicProbe();
       }
 
-      if (typeof cb.onStatus === 'function') {
-        cb.onStatus('Đang tìm đối thủ trực tuyến...');
-      }
+      if (typeof cb.onStatus === 'function') cb.onStatus('Đang tìm đối thủ trực tuyến...');
 
       self._ensurePeerLib().then(function (ready) {
         if (isStale()) return;
@@ -2053,22 +2082,9 @@
           return;
         }
         var initialTargets = want !== 'any'
-          ? [
-              MM_PREFIX + 'g-' + want + '-0',
-              MM_PREFIX + 'g-' + want + '-1',
-              MM_PREFIX + 'any-0',
-              MM_PREFIX + 'any-1',
-              MM_PREFIX + 'any-2'
-            ]
-          : [
-              MM_PREFIX + 'open-0',
-              MM_PREFIX + 'open-1',
-              MM_PREFIX + 'open-2',
-              MM_PREFIX + 'any-0',
-              MM_PREFIX + 'any-1',
-              MM_PREFIX + 'any-2'
-            ];
-        probeTargets(initialTargets, enterWaitQueue);
+          ? [MM_PREFIX + 'g-' + want + '-0', MM_PREFIX + 'g-' + want + '-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1']
+          : [MM_PREFIX + 'open-0', MM_PREFIX + 'open-1', MM_PREFIX + 'any-0', MM_PREFIX + 'any-1'];
+        probeTargets(initialTargets, false, enterWaitQueue);
       });
     }
   };

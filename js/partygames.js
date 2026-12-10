@@ -493,7 +493,7 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="un-status">Bài UNO Neon</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="un-status">Bài UNO</span></div>' +
           '<div class="subbar-group">' +
             (mode !== 'online'
               ? '<button type="button" class="btn-sm" data-unp="2">2P</button>' +

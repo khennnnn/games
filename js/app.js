@@ -1081,6 +1081,10 @@
           openOnlineModal(route.gameId, '');
           return;
         }
+        // Stay seamlessly in live Online match when returning from an in-game modal (e.g. Keys/Online)
+        if (currentGameId === route.gameId && currentMode === 'online' && DuoArena.Net.connected) {
+          return;
+        }
         if (currentGameId !== route.gameId || currentMode !== route.mode) {
           startMountedGame(route.gameId, route.mode, null, { fromPop: true });
         }
