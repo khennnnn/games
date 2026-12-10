@@ -289,26 +289,24 @@ kbd {
   border: 1px solid rgba(148, 163, 184, 0.16);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease, background 0.24s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   outline: none;
-  content-visibility: auto;
-  contain-intrinsic-size: 320px 360px;
-  animation: cardFadeIn 0.36s ease both;
+  animation: cardFadeIn 0.26s ease-out;
 }
 @keyframes cardFadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .game-card:hover {
-  transform: translateY(-7px);
+  transform: translateY(-3px);
   border-color: var(--card-accent, rgba(56, 189, 248, 0.6));
   background: var(--bg-card-hover);
-  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.52), 0 0 32px color-mix(in srgb, var(--card-accent, #38bdf8) 22%, transparent);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.44);
 }
-.card-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #090f1d; border-bottom: 1px solid var(--border); }
-.card-art svg.cover-svg { width: 100%; height: 100%; display: block; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease; }
-.game-card:hover .card-art svg.cover-svg { transform: scale(1.06); filter: brightness(1.08); }
+.card-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+.card-art svg.cover-svg { width: 100%; height: 100%; display: block; backface-visibility: hidden; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.game-card:hover .card-art svg.cover-svg { transform: scale(1.035); }
 
 .card-play-overlay {
   position: absolute; inset: 0;
@@ -355,10 +353,12 @@ kbd {
   border: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(8, 12, 22, 0.72); color: #cbd5e1;
   font-size: 12px; font-weight: 700; cursor: pointer;
-  transition: all 0.16s ease; white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
 }
 .card-mode-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-.card-mode-btn:hover { transform: translateY(-1px); color: #fff; border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.2); }
+.card-mode-btn:hover { color: #fff; border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.2); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16); }
+.card-mode-btn:active { transform: scale(0.97); }
 .card-mode-btn.mode-ai:hover { border-color: rgba(167, 139, 250, 0.7); background: rgba(139, 92, 246, 0.24); }
 .card-mode-btn.mode-online:hover { border-color: rgba(52, 211, 153, 0.7); background: rgba(16, 185, 129, 0.22); }
 
@@ -2301,7 +2301,7 @@ kbd {
 }
 
 /* =========================================================================
-   CHƠI ĐÊ v15.0.0 — ĐỒNG BỘ HOÀN HẢO & 46 TRÒ CHƠI
+   CHƠI ĐÊ v16.0.0 — 3 GIAO DIỆN ĐỒNG BỘ TOÀN DIỆN (MATCHA · ĐÊM · HOÀNG HÔN)
    4 HUB THEMES · HERO 2.0 · CARD 2.0 · 8 GAME WORLDS · TACTILE BOARD SKINS
    ========================================================================= */
 
@@ -2369,10 +2369,9 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 248px;
+  min-width: 274px;
 }
-.btn-hero-surprise,
-.btn-hero-theme {
+.btn-hero-surprise {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2380,22 +2379,49 @@ kbd {
   border-radius: 16px;
   text-align: left;
   cursor: pointer;
+  background: var(--surprise-bg, linear-gradient(135deg, #ea580c, #d946ef));
+  color: #fff;
+  box-shadow: var(--surprise-shadow, 0 10px 26px rgba(234, 88, 12, 0.28));
   transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
 }
-.btn-hero-surprise {
-  background: linear-gradient(135deg, #f97316, #ec4899 58%, #6366f1);
-  color: #fff;
-  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.34);
-}
-.btn-hero-theme {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-}
-.btn-hero-surprise:hover, .btn-hero-theme:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.btn-hero-surprise:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.btn-hero-surprise:active { transform: translateY(0) scale(0.985); }
 .hero-act-ico { font-size: 24px; line-height: 1; flex-shrink: 0; }
-.btn-hero-surprise strong, .btn-hero-theme strong { display: block; font-size: 14px; font-weight: 800; }
-.btn-hero-surprise small, .btn-hero-theme small { display: block; font-size: 11.5px; opacity: 0.84; margin-top: 2px; }
+.btn-hero-surprise strong { display: block; font-size: 14px; font-weight: 800; }
+.btn-hero-surprise small { display: block; font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
+
+.hero-theme-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--seg-bg, rgba(15, 23, 42, 0.72));
+  border: 1px solid var(--border-strong);
+}
+.hero-theme-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.16s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+.hero-theme-opt:hover:not(.active) {
+  color: var(--text);
+  background: var(--surface-hover, rgba(255, 255, 255, 0.07));
+}
+.hero-theme-opt.active {
+  background: var(--seg-active-bg, #2d7a4d);
+  color: var(--seg-active-text, #ffffff);
+  box-shadow: var(--seg-active-shadow, 0 4px 12px rgba(0, 0, 0, 0.18));
+}
 
 /* --- Recently Played Strip --- */
 .recent-strip {
@@ -2449,9 +2475,7 @@ kbd {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(7, 11, 20, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(7, 11, 20, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #f8fafc;
   font-size: 10.8px;
@@ -2463,8 +2487,7 @@ kbd {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(7, 11, 20, 0.76);
-  backdrop-filter: blur(8px);
+  background: rgba(7, 11, 20, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #cbd5e1;
   font-size: 15px;
@@ -2493,199 +2516,444 @@ kbd {
 }
 
 /* =========================================================================
-   4 HUB THEMES (MIDNIGHT / DAYLIGHT PAPER / RETRO SYNTH / MATCHA WARM)
+   3 REFINED HUB THEMES (TOKEN-DRIVEN · FULL-SURFACE POLISH)
+   1. Matcha Ấm Áp (matcha — default)
+   2. Đêm Dịu Mắt  (midnight)
+   3. Hoàng Hôn Ấm (sunset)
    ========================================================================= */
 
-/* --- THEME 2: DAYLIGHT PAPER (Clean Bright Editorial UI) --- */
-html[data-theme="daylight"] {
-  --bg: #f4f6fb;
-  background: #f4f6fb;
-  --bg-elev: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.94);
-  --bg-card-hover: #ffffff;
-  --border: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.2);
-  --text: #0f172a;
-  --text-soft: #475569;
-  --text-muted: #64748b;
-  --accent: #2563eb;
+/* Smooth theme switching without jitter during initial boot */
+html:not(.app-booting) body,
+html:not(.app-booting) .topbar,
+html:not(.app-booting) .hero,
+html:not(.app-booting) .filter-pill,
+html:not(.app-booting) .quick-join,
+html:not(.app-booting) .hub-search,
+html:not(.app-booting) .modal-card,
+html:not(.app-booting) .recent-strip {
+  transition: background-color 0.24s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.24s ease;
 }
-html[data-theme="daylight"] body:not(.in-game) { background: #f4f6fb; color: #0f172a; }
-html[data-theme="daylight"] body:not(.in-game) .orb { opacity: 0.16; filter: blur(130px); }
-html[data-theme="daylight"] body:not(.in-game) .bg-grid {
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+
+/* Shared Token Application across ALL Hub surfaces (DRY, consistent contrast) */
+body:not(.in-game) {
+  background: var(--bg);
+  color: var(--text);
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
-html[data-theme="daylight"] body:not(.in-game) .bg-stars { opacity: 0; }
-html[data-theme="daylight"] body:not(.in-game) .topbar {
-  background: rgba(255, 255, 255, 0.88);
-  border-bottom-color: rgba(15, 23, 42, 0.1);
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+body:not(.in-game) .topbar {
+  background: var(--topbar-bg);
+  border-bottom-color: var(--topbar-border);
+  box-shadow: var(--topbar-shadow);
 }
-html[data-theme="daylight"] body:not(.in-game) .quick-join,
-html[data-theme="daylight"] body:not(.in-game) .hub-search,
-html[data-theme="daylight"] body:not(.in-game) .icon-btn,
-html[data-theme="daylight"] body:not(.in-game) .theme-btn,
-html[data-theme="daylight"] body:not(.in-game) .filter-pill {
-  background: #ffffff;
-  color: #334155;
-  border-color: rgba(15, 23, 42, 0.14);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+body:not(.in-game) .brand { color: var(--text); }
+body:not(.in-game) .brand:hover { background: var(--surface-hover); }
+body:not(.in-game) .quick-join,
+body:not(.in-game) .hub-search {
+  background: var(--surface-input);
+  border-color: var(--border-strong);
+  box-shadow: var(--control-shadow);
 }
-html[data-theme="daylight"] body:not(.in-game) .filter-pill.active {
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  border-color: #2563eb;
+body:not(.in-game) .quick-join:focus-within,
+body:not(.in-game) .hub-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+body:not(.in-game) .quick-join-input,
+body:not(.in-game) .hub-search-input { color: var(--text); }
+body:not(.in-game) .btn-quick-join {
+  background: var(--accent-grad);
+  color: #ffffff;
+  box-shadow: var(--accent-btn-shadow);
+}
+body:not(.in-game) .icon-btn,
+body:not(.in-game) .theme-btn,
+body:not(.in-game) .filter-pill {
+  background: var(--surface-pill);
+  color: var(--text-soft);
+  border-color: var(--border-strong);
+  box-shadow: var(--control-shadow);
+}
+body:not(.in-game) .icon-btn:hover,
+body:not(.in-game) .theme-btn:hover,
+body:not(.in-game) .filter-pill:hover {
+  color: var(--text);
+  background: var(--surface-pill-hover);
+  border-color: var(--accent-border);
+}
+body:not(.in-game) .theme-btn { color: var(--text); }
+body:not(.in-game) .filter-pill span { background: var(--badge-subtle); color: inherit; }
+body:not(.in-game) .filter-pill.active {
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--accent-btn-shadow);
+}
+body:not(.in-game) .filter-pill.active span { background: rgba(255, 255, 255, 0.22); }
+
+body:not(.in-game) .hero {
+  background: var(--hero-bg);
+  border-color: var(--hero-border);
+  box-shadow: var(--hero-shadow);
+}
+body:not(.in-game) .hero-glow { background: var(--hero-glow); }
+body:not(.in-game) .hero-eyebrow {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+body:not(.in-game) .hero h1 span {
+  background: var(--hero-title-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body:not(.in-game) .recent-strip {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--control-shadow);
+}
+body:not(.in-game) .recent-chip {
+  background: var(--surface-sub);
+  color: var(--text);
+}
+body:not(.in-game) .game-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--card-shadow);
+}
+body:not(.in-game) .game-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--card-accent, var(--accent));
+  box-shadow: var(--card-shadow-hover);
+}
+body:not(.in-game) .card-body h3 { color: var(--text); }
+body:not(.in-game) .card-world-pill {
+  background: var(--world-pill-bg);
+  border-color: var(--world-pill-border);
+  color: var(--world-pill-text);
+}
+body:not(.in-game) .card-fav-btn {
+  background: var(--world-pill-bg);
+  border-color: var(--world-pill-border);
+  color: var(--text-soft);
+}
+body:not(.in-game) .card-fav-btn:hover { color: #e11d48; border-color: #e11d48; }
+body:not(.in-game) .card-fav-btn.active { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+body:not(.in-game) .card-players-tag {
+  background: var(--surface-sub);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+body:not(.in-game) .card-players-tag.party {
+  background: var(--party-bg);
+  border-color: var(--party-border);
+  color: var(--party-text);
+}
+body:not(.in-game) .card-mode-btn {
+  background: var(--surface-sub);
+  color: var(--text);
+  border-color: var(--border);
+}
+body:not(.in-game) .card-mode-btn:hover {
+  background: var(--mode-local-hover);
+  border-color: var(--mode-local-hover);
   color: #ffffff;
 }
-html[data-theme="daylight"] body:not(.in-game) .filter-pill span { background: rgba(15, 23, 42, 0.08); }
-html[data-theme="daylight"] body:not(.in-game) .filter-pill.active span { background: rgba(255, 255, 255, 0.22); }
-html[data-theme="daylight"] body:not(.in-game) .hero {
-  background: linear-gradient(135deg, #ffffff, #eef2ff 60%, #fff7ed);
-  border-color: rgba(37, 99, 235, 0.16);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.07);
+body:not(.in-game) .card-mode-btn.mode-ai:hover {
+  background: var(--mode-ai-hover);
+  border-color: var(--mode-ai-hover);
+  color: #ffffff;
 }
-html[data-theme="daylight"] body:not(.in-game) .hero-eyebrow {
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1d4ed8;
+body:not(.in-game) .card-mode-btn.mode-online:hover {
+  background: var(--mode-online-hover);
+  border-color: var(--mode-online-hover);
+  color: #ffffff;
 }
-html[data-theme="daylight"] body:not(.in-game) .btn-hero-theme {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.15);
-  color: #0f172a;
+body:not(.in-game) .btn-load-more {
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--accent-btn-shadow);
 }
-html[data-theme="daylight"] body:not(.in-game) .game-card {
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
-  border-color: rgba(15, 23, 42, 0.1);
+body:not(.in-game) .btn-collapse-more {
+  background: var(--surface-pill);
+  border-color: var(--border-strong);
+  color: var(--text-soft);
 }
-html[data-theme="daylight"] body:not(.in-game) .game-card:hover {
-  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.13), 0 0 0 1.5px var(--card-accent, #2563eb);
-}
-html[data-theme="daylight"] body:not(.in-game) .card-mode-btn {
-  background: #f1f5f9;
-  color: #1e293b;
-  border-color: rgba(15, 23, 42, 0.12);
-}
-html[data-theme="daylight"] body:not(.in-game) .card-mode-btn:hover { color: #ffffff; background: #2563eb; border-color: #2563eb; }
-html[data-theme="daylight"] body:not(.in-game) .card-mode-btn.mode-ai:hover { background: #7c3aed; border-color: #7c3aed; }
-html[data-theme="daylight"] body:not(.in-game) .card-mode-btn.mode-online:hover { background: #059669; border-color: #059669; }
-html[data-theme="daylight"] body:not(.in-game) .card-players-tag { background: #f1f5f9; color: #334155; }
-html[data-theme="daylight"] body:not(.in-game) .card-players-tag.party { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
-html[data-theme="daylight"] body:not(.in-game) .recent-chip { background: #f8fafc; color: #0f172a; }
-html[data-theme="daylight"] body:not(.in-game) .btn-load-more {
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  border-color: #2563eb;
-  color: #fff;
-}
-html[data-theme="daylight"] body:not(.in-game) .btn-collapse-more { background: #ffffff; color: #334155; }
-html[data-theme="daylight"] body:not(.in-game) .hub-empty { background: #ffffff; }
-html[data-theme="daylight"] body:not(.in-game) .hub-empty strong { color: #0f172a; }
+body:not(.in-game) .btn-collapse-more:hover { color: var(--text); background: var(--surface-pill-hover); }
+body:not(.in-game) .hub-empty { background: var(--bg-card); border-color: var(--border-strong); }
+body:not(.in-game) .hub-empty strong { color: var(--text); }
 
-/* --- THEME 3: HOÀNG HÔN ẤM (SUNSET DUSK — ZERO HARSH NEON) --- */
-html[data-theme="sunset"] {
-  --bg: #1c1522;
-  background: #1c1522;
-  --bg-elev: #271d30;
-  --bg-card: rgba(39, 29, 48, 0.9);
-  --bg-card-hover: rgba(49, 37, 60, 0.96);
-  --border: rgba(251, 191, 36, 0.16);
-  --border-strong: rgba(251, 146, 60, 0.32);
-  --text: #fef3eb;
-  --text-soft: #d6c3c9;
-  --text-muted: #9e8a93;
-  --accent: #fb923c;
+/* Theme-Aware Modals, Toasts & Update Banner on Hub */
+body:not(.in-game) .modal-card {
+  background: var(--modal-bg);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
-html[data-theme="sunset"] body:not(.in-game) { background: #1c1522; color: #fef3eb; }
-html[data-theme="sunset"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #f97316, transparent 70%); opacity: 0.2; }
-html[data-theme="sunset"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #e11d48, transparent 70%); opacity: 0.16; }
-html[data-theme="sunset"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #f59e0b, transparent 70%); opacity: 0.14; }
-html[data-theme="sunset"] body:not(.in-game) .bg-grid {
-  background-image: radial-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+body:not(.in-game) .modal-eyebrow { color: var(--accent-text); }
+body:not(.in-game) .modal-close {
+  background: var(--surface-sub);
+  border-color: var(--border);
+  color: var(--text-soft);
 }
-html[data-theme="sunset"] body:not(.in-game) .topbar { background: rgba(28, 21, 34, 0.9); border-bottom-color: rgba(251, 146, 60, 0.22); }
-html[data-theme="sunset"] body:not(.in-game) .hero {
-  background: linear-gradient(135deg, rgba(56, 36, 58, 0.92), rgba(33, 23, 42, 0.92));
-  border-color: rgba(251, 146, 60, 0.28);
+body:not(.in-game) .modal-close:hover { color: var(--text); background: var(--surface-pill-hover); }
+body:not(.in-game) .online-box,
+body:not(.in-game) .keys-row {
+  background: var(--modal-box-bg);
+  border-color: var(--border);
+  color: var(--text);
 }
-html[data-theme="sunset"] body:not(.in-game) .hero-eyebrow {
-  background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.34); color: #fdba74;
+body:not(.in-game) .keys-row strong { color: var(--accent-text); }
+body:not(.in-game) kbd {
+  background: var(--kbd-bg);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
-html[data-theme="sunset"] body:not(.in-game) .filter-pill.active {
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.3), rgba(225, 29, 72, 0.26));
-  border-color: rgba(251, 146, 60, 0.6); color: #fff7ed;
+body:not(.in-game) .room-code-display,
+body:not(.in-game) .room-code-input {
+  background: var(--surface-input);
+  color: var(--text);
+  border-color: var(--border-strong);
 }
+body:not(.in-game) .room-code-value { color: var(--code-color); }
+body:not(.in-game) .btn-secondary {
+  background: var(--surface-sub);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+body:not(.in-game) .toast {
+  background: var(--toast-bg);
+  border-color: var(--accent-border);
+  color: var(--text);
+  box-shadow: var(--toast-shadow);
+}
+body:not(.in-game) .toast.err { border-color: rgba(225, 29, 72, 0.55); color: var(--err-text); }
+body:not(.in-game) .update-banner {
+  background: var(--toast-bg);
+  color: var(--text);
+}
+body:not(.in-game) .update-banner-body strong { color: var(--text); }
 
-/* --- THEME 4: MATCHA WARM (Soft Japanese Cream & Sage) --- */
+/* --- THEME 1: MATCHA ẤM ÁP (DEFAULT — Japanese Washi Cream & Sage) --- */
 html[data-theme="matcha"] {
-  --bg: #f3f1e7;
-  background: #f3f1e7;
-  --bg-elev: #fbfaf4;
-  --bg-card: rgba(255, 253, 246, 0.94);
-  --bg-card-hover: #fffdf6;
-  --border: rgba(58, 79, 57, 0.14);
-  --border-strong: rgba(58, 79, 57, 0.28);
-  --text: #1f2e22;
-  --text-soft: #4e6352;
-  --text-muted: #728775;
-  --accent: #2f7d4f;
+  color-scheme: light;
+  --bg: #f2efe4;
+  background: #f2efe4;
+  --bg-elev: #fbf9f2;
+  --bg-card: #fbf9f2;
+  --bg-card-hover: #fffdf8;
+  --surface-sub: #ebe6d7;
+  --surface-input: #fffdf8;
+  --surface-pill: #fbf9f2;
+  --surface-pill-hover: #f3efe2;
+  --surface-hover: rgba(45, 122, 77, 0.08);
+  --badge-subtle: rgba(30, 45, 34, 0.08);
+  --border: rgba(54, 79, 58, 0.13);
+  --border-strong: rgba(54, 79, 58, 0.24);
+  --text: #1e2d22;
+  --text-soft: #4e6353;
+  --text-muted: #728576;
+  --accent: #2d7a4d;
+  --accent-text: #1f623b;
+  --accent-soft: rgba(45, 122, 77, 0.11);
+  --accent-border: rgba(45, 122, 77, 0.42);
+  --accent-ring: rgba(45, 122, 77, 0.16);
+  --accent-grad: linear-gradient(135deg, #2d7a4d, #1f6b5c);
+  --accent-btn-shadow: 0 6px 18px rgba(45, 122, 77, 0.24);
+  --topbar-bg: rgba(251, 249, 242, 0.9);
+  --topbar-border: rgba(54, 79, 58, 0.14);
+  --topbar-shadow: 0 6px 22px rgba(30, 45, 34, 0.06);
+  --control-shadow: 0 2px 8px rgba(30, 45, 34, 0.045);
+  --hero-bg: linear-gradient(135deg, #fbf9f2 0%, #eaf2e3 58%, #f6ecdc 100%);
+  --hero-border: rgba(45, 122, 77, 0.2);
+  --hero-shadow: 0 18px 42px rgba(30, 45, 34, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --hero-glow: radial-gradient(circle, rgba(45, 122, 77, 0.13), transparent 70%);
+  --hero-title-grad: linear-gradient(120deg, #1f623b, #2d7a4d 52%, #b85d28);
+  --surprise-bg: linear-gradient(135deg, #c86428, #d97706);
+  --surprise-shadow: 0 10px 24px rgba(200, 100, 40, 0.26);
+  --seg-bg: #e7e2d2;
+  --seg-active-bg: #2d7a4d;
+  --seg-active-text: #ffffff;
+  --seg-active-shadow: 0 4px 12px rgba(45, 122, 77, 0.28);
+  --card-shadow: 0 8px 24px rgba(30, 45, 34, 0.07);
+  --card-shadow-hover: 0 20px 42px rgba(30, 45, 34, 0.13), 0 0 0 1.5px var(--card-accent, #2d7a4d);
+  --world-pill-bg: rgba(251, 249, 242, 0.92);
+  --world-pill-border: rgba(54, 79, 58, 0.2);
+  --world-pill-text: #1e2d22;
+  --party-bg: #fef3c7;
+  --party-border: #d97706;
+  --party-text: #9a3412;
+  --mode-local-hover: #2d7a4d;
+  --mode-ai-hover: #6d4c9c;
+  --mode-online-hover: #0f766e;
+  --modal-bg: #fbf9f2;
+  --modal-box-bg: #f1ede0;
+  --kbd-bg: #e6e1d1;
+  --code-color: #b45309;
+  --toast-bg: rgba(251, 249, 242, 0.98);
+  --toast-shadow: 0 12px 32px rgba(30, 45, 34, 0.16);
+  --err-text: #be123c;
+  --scroll-thumb: rgba(45, 122, 77, 0.35);
 }
-html[data-theme="matcha"] body:not(.in-game) { background: #f3f1e7; color: #1f2e22; }
-html[data-theme="matcha"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #86efac, transparent 70%); opacity: 0.25; }
-html[data-theme="matcha"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #fde68a, transparent 70%); opacity: 0.28; }
-html[data-theme="matcha"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #fdba74, transparent 70%); opacity: 0.22; }
+html[data-theme="matcha"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #86efac, transparent 70%); opacity: 0.24; }
+html[data-theme="matcha"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #fde68a, transparent 70%); opacity: 0.26; }
+html[data-theme="matcha"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #fdba74, transparent 70%); opacity: 0.18; }
 html[data-theme="matcha"] body:not(.in-game) .bg-stars { opacity: 0; }
 html[data-theme="matcha"] body:not(.in-game) .bg-grid {
-  background-image: radial-gradient(rgba(47, 125, 79, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(45, 122, 77, 0.12) 1.1px, transparent 1.1px);
   background-size: 28px 28px;
 }
-html[data-theme="matcha"] body:not(.in-game) .topbar {
-  background: rgba(251, 250, 244, 0.9);
-  border-bottom-color: rgba(47, 125, 79, 0.16);
-  box-shadow: 0 6px 24px rgba(31, 46, 34, 0.06);
+html[data-theme="matcha"] body:not(.in-game) .host-box .online-box-head h3 { color: #b45309; }
+html[data-theme="matcha"] body:not(.in-game) .guest-box .online-box-head h3 { color: #0f766e; }
+html[data-theme="matcha"] body:not(.in-game) .online-badge.host { background: #fef3c7; color: #9a3412; border-color: #f59e0b; }
+html[data-theme="matcha"] body:not(.in-game) .online-badge.guest { background: #ccfbf1; color: #0f766e; border-color: #14b8a6; }
+html[data-theme="matcha"] body:not(.in-game) .online-status-line { background: rgba(45, 122, 77, 0.1); color: #1f623b; }
+html[data-theme="matcha"] body:not(.in-game) .online-error { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+
+/* --- THEME 2: ĐÊM DỊU MẮT (MIDNIGHT SLATE — Refined Matte Dark, Zero Neon) --- */
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0f1521;
+  background: #0f1521;
+  --bg-elev: #172030;
+  --bg-card: rgba(23, 32, 48, 0.92);
+  --bg-card-hover: rgba(31, 43, 64, 0.98);
+  --surface-sub: rgba(15, 21, 33, 0.78);
+  --surface-input: #141c2b;
+  --surface-pill: rgba(23, 32, 48, 0.88);
+  --surface-pill-hover: rgba(35, 48, 72, 0.96);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --badge-subtle: rgba(255, 255, 255, 0.08);
+  --border: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text: #f1f5f9;
+  --text-soft: #9fb0c7;
+  --text-muted: #6f829c;
+  --accent: #60a5fa;
+  --accent-text: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.45);
+  --accent-ring: rgba(96, 165, 250, 0.18);
+  --accent-grad: linear-gradient(135deg, #2563eb, #4f46e5);
+  --accent-btn-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+  --topbar-bg: rgba(15, 21, 33, 0.88);
+  --topbar-border: rgba(148, 163, 184, 0.14);
+  --topbar-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  --control-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --hero-bg: linear-gradient(135deg, rgba(25, 35, 54, 0.96), rgba(18, 26, 42, 0.92));
+  --hero-border: rgba(148, 163, 184, 0.2);
+  --hero-shadow: 0 20px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --hero-glow: radial-gradient(circle, rgba(96, 165, 250, 0.14), transparent 70%);
+  --hero-title-grad: linear-gradient(120deg, #f8fafc, #93c5fd 55%, #c4b5fd);
+  --surprise-bg: linear-gradient(135deg, #3b82f6, #6366f1);
+  --surprise-shadow: 0 10px 26px rgba(59, 130, 246, 0.32);
+  --seg-bg: rgba(11, 16, 27, 0.85);
+  --seg-active-bg: #2563eb;
+  --seg-active-text: #ffffff;
+  --seg-active-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+  --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --card-shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.5), 0 0 0 1.5px var(--card-accent, #60a5fa);
+  --world-pill-bg: rgba(15, 21, 33, 0.82);
+  --world-pill-border: rgba(255, 255, 255, 0.16);
+  --world-pill-text: #f1f5f9;
+  --party-bg: rgba(245, 158, 11, 0.16);
+  --party-border: rgba(251, 191, 36, 0.48);
+  --party-text: #fde68a;
+  --mode-local-hover: #2563eb;
+  --mode-ai-hover: #6366f1;
+  --mode-online-hover: #0d9488;
+  --modal-bg: #141c2b;
+  --modal-box-bg: #1b2538;
+  --kbd-bg: rgba(255, 255, 255, 0.09);
+  --code-color: #fde68a;
+  --toast-bg: rgba(20, 28, 43, 0.97);
+  --toast-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  --err-text: #fecdd3;
+  --scroll-thumb: rgba(148, 163, 184, 0.32);
 }
-html[data-theme="matcha"] body:not(.in-game) .quick-join,
-html[data-theme="matcha"] body:not(.in-game) .hub-search,
-html[data-theme="matcha"] body:not(.in-game) .icon-btn,
-html[data-theme="matcha"] body:not(.in-game) .theme-btn,
-html[data-theme="matcha"] body:not(.in-game) .filter-pill {
-  background: #fffdf6;
-  color: #2f4332;
-  border-color: rgba(47, 125, 79, 0.2);
+html[data-theme="midnight"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #3b82f6, transparent 70%); opacity: 0.14; }
+html[data-theme="midnight"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #6366f1, transparent 70%); opacity: 0.14; }
+html[data-theme="midnight"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #14b8a6, transparent 70%); opacity: 0.1; }
+html[data-theme="midnight"] body:not(.in-game) .bg-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-html[data-theme="matcha"] body:not(.in-game) .filter-pill.active {
-  background: linear-gradient(135deg, #2f7d4f, #15803d);
-  border-color: #2f7d4f;
-  color: #fff;
+
+/* --- THEME 3: HOÀNG HÔN ẤM (SUNSET DUSK — Cozy Espresso Plum & Amber Gold) --- */
+html[data-theme="sunset"] {
+  color-scheme: dark;
+  --bg: #1a1320;
+  background: #1a1320;
+  --bg-elev: #251c2e;
+  --bg-card: rgba(37, 28, 46, 0.92);
+  --bg-card-hover: rgba(48, 36, 59, 0.98);
+  --surface-sub: rgba(24, 17, 31, 0.8);
+  --surface-input: #211829;
+  --surface-pill: rgba(37, 28, 46, 0.9);
+  --surface-pill-hover: rgba(54, 40, 66, 0.96);
+  --surface-hover: rgba(251, 191, 36, 0.08);
+  --badge-subtle: rgba(253, 242, 234, 0.09);
+  --border: rgba(251, 191, 36, 0.14);
+  --border-strong: rgba(251, 146, 60, 0.28);
+  --text: #fdf2ea;
+  --text-soft: #d5bfc8;
+  --text-muted: #9e8792;
+  --accent: #f59e0b;
+  --accent-text: #fdba74;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(251, 146, 60, 0.48);
+  --accent-ring: rgba(245, 158, 11, 0.2);
+  --accent-grad: linear-gradient(135deg, #ea580c, #d94862);
+  --accent-btn-shadow: 0 6px 20px rgba(234, 88, 12, 0.3);
+  --topbar-bg: rgba(26, 19, 32, 0.9);
+  --topbar-border: rgba(251, 146, 60, 0.2);
+  --topbar-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+  --control-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --hero-bg: linear-gradient(135deg, rgba(56, 36, 56, 0.94), rgba(34, 23, 44, 0.94));
+  --hero-border: rgba(251, 146, 60, 0.26);
+  --hero-shadow: 0 20px 48px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(254, 215, 170, 0.08);
+  --hero-glow: radial-gradient(circle, rgba(245, 158, 11, 0.16), transparent 70%);
+  --hero-title-grad: linear-gradient(120deg, #fde68a, #fb923c 55%, #fda4af);
+  --surprise-bg: linear-gradient(135deg, #ea580c, #e11d48);
+  --surprise-shadow: 0 10px 26px rgba(225, 29, 72, 0.32);
+  --seg-bg: rgba(20, 14, 26, 0.85);
+  --seg-active-bg: linear-gradient(135deg, #d97706, #ea580c);
+  --seg-active-text: #ffffff;
+  --seg-active-shadow: 0 4px 14px rgba(217, 119, 6, 0.38);
+  --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(254, 215, 170, 0.06);
+  --card-shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.52), 0 0 0 1.5px var(--card-accent, #fb923c);
+  --world-pill-bg: rgba(26, 19, 32, 0.84);
+  --world-pill-border: rgba(254, 215, 170, 0.22);
+  --world-pill-text: #fdf2ea;
+  --party-bg: rgba(245, 158, 11, 0.18);
+  --party-border: rgba(251, 191, 36, 0.52);
+  --party-text: #fde68a;
+  --mode-local-hover: #d97706;
+  --mode-ai-hover: #be3a66;
+  --mode-online-hover: #0d9488;
+  --modal-bg: #22192b;
+  --modal-box-bg: #2c2038;
+  --kbd-bg: rgba(254, 215, 170, 0.1);
+  --code-color: #fde68a;
+  --toast-bg: rgba(34, 25, 43, 0.97);
+  --toast-shadow: 0 14px 36px rgba(0, 0, 0, 0.54);
+  --err-text: #fecdd3;
+  --scroll-thumb: rgba(251, 146, 60, 0.35);
 }
-html[data-theme="matcha"] body:not(.in-game) .hero {
-  background: linear-gradient(135deg, #fffdf6, #ebf3e4 62%, #f8efe0);
-  border-color: rgba(47, 125, 79, 0.22);
-  box-shadow: 0 18px 40px rgba(31, 46, 34, 0.07);
+html[data-theme="sunset"] body:not(.in-game) .orb-1 { background: radial-gradient(circle, #f97316, transparent 70%); opacity: 0.19; }
+html[data-theme="sunset"] body:not(.in-game) .orb-2 { background: radial-gradient(circle, #e11d48, transparent 70%); opacity: 0.15; }
+html[data-theme="sunset"] body:not(.in-game) .orb-3 { background: radial-gradient(circle, #f59e0b, transparent 70%); opacity: 0.12; }
+html[data-theme="sunset"] body:not(.in-game) .bg-grid {
+  background-image: radial-gradient(rgba(251, 191, 36, 0.09) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-html[data-theme="matcha"] body:not(.in-game) .hero-eyebrow {
-  background: rgba(47, 125, 79, 0.12);
-  border-color: rgba(47, 125, 79, 0.3);
-  color: #166534;
-}
-html[data-theme="matcha"] body:not(.in-game) .btn-hero-theme { background: #fffdf6; color: #1f2e22; }
-html[data-theme="matcha"] body:not(.in-game) .game-card { box-shadow: 0 10px 26px rgba(31, 46, 34, 0.08); }
-html[data-theme="matcha"] body:not(.in-game) .card-mode-btn { background: #efece0; color: #243527; border-color: rgba(47, 125, 79, 0.16); }
-html[data-theme="matcha"] body:not(.in-game) .card-mode-btn:hover { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
-html[data-theme="matcha"] body:not(.in-game) .card-players-tag { background: #efece0; color: #3d5241; }
-html[data-theme="matcha"] body:not(.in-game) .card-players-tag.party { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
-html[data-theme="matcha"] body:not(.in-game) .recent-chip { background: #efece0; color: #1f2e22; }
-html[data-theme="matcha"] body:not(.in-game) .btn-load-more { background: linear-gradient(135deg, #2f7d4f, #0d9488); border-color: #2f7d4f; color: #fff; }
-html[data-theme="matcha"] body:not(.in-game) .btn-collapse-more { background: #fffdf6; color: #2f4332; }
-html[data-theme="matcha"] body:not(.in-game) .hub-empty { background: #fffdf6; }
-html[data-theme="matcha"] body:not(.in-game) .hub-empty strong { color: #1f2e22; }
 
 /* =========================================================================
    8 BESPOKE IN-GAME VISUAL WORLDS (TRANSFORM ENTIRE SCREEN PER GAME!)
    ========================================================================= */
 
-/* Reset text tokens cleanly inside in-game worlds regardless of Hub daylight/matcha theme */
+/* Reset text tokens cleanly inside in-game worlds regardless of Hub theme */
 body.in-game {
   --text: #f8fafc;
   --text-soft: #cbd5e1;
@@ -2735,9 +3003,9 @@ body.in-game[data-world="felt"] .world-badge {
   background: rgba(250, 204, 21, 0.18); border-color: rgba(250, 204, 21, 0.5); color: #fef08a;
 }
 
-/* --- WORLD 3: PAPER (SỔ TAY GIẤY KẺ Ô SÁNG TINH KHÔI!) --- */
+/* --- WORLD 3: PAPER (VỞ Ô LY GIẤY KEM DỊU MẮT — ZERO GLARE!) --- */
 body.in-game[data-world="paper"] {
-  background: #f5f1e6;
+  background: #ebe5d5;
   color: #1e293b;
   --text: #1e293b;
   --text-soft: #475569;
@@ -2749,13 +3017,13 @@ body.in-game[data-world="paper"] .bg-stars,
 body.in-game[data-world="paper"] .orb { opacity: 0 !important; }
 body.in-game[data-world="paper"] .bg-grid {
   background-image:
-    linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+    linear-gradient(rgba(59, 130, 246, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.09) 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: none;
 }
 body.in-game[data-world="paper"] .topbar {
-  background: rgba(255, 252, 245, 0.92);
+  background: rgba(246, 242, 231, 0.94);
   border-bottom-color: rgba(30, 41, 59, 0.14);
   box-shadow: 0 4px 18px rgba(30, 41, 59, 0.06);
 }
@@ -2768,12 +3036,22 @@ body.in-game[data-world="paper"] .theme-btn,
 body.in-game[data-world="paper"] .mode-switch,
 body.in-game[data-world="paper"] .game-subbar,
 body.in-game[data-world="paper"] .pill-stat,
-body.in-game[data-world="paper"] .btn-sm {
-  background: #fffdf7;
+body.in-game[data-world="paper"] .btn-sm,
+body.in-game[data-world="paper"] .btn-secondary {
+  background: #f8f5ec;
   color: #1e293b;
   border-color: rgba(30, 41, 59, 0.18);
   box-shadow: 0 2px 8px rgba(30, 41, 59, 0.06);
 }
+body.in-game[data-world="paper"] .ludo-board-card,
+body.in-game[data-world="paper"] .ludo-pcard,
+body.in-game[data-world="paper"] .ludo-dice-box {
+  background: #f8f5ec;
+  color: #1e293b;
+  border-color: rgba(30, 41, 59, 0.18);
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.09);
+}
+body.in-game[data-world="paper"] .ludo-pfin { color: #b45309; }
 body.in-game[data-world="paper"] .mode-switch-btn { color: #475569; }
 body.in-game[data-world="paper"] .mode-switch-btn.active,
 body.in-game[data-world="paper"] .btn-sm.active { background: #2563eb; border-color: #2563eb; color: #fff; }
@@ -2858,26 +3136,26 @@ body.in-game[data-world="cyber"] .world-badge {
   background: rgba(148, 163, 184, 0.18); border-color: rgba(148, 163, 184, 0.38); color: #e2e8f0;
 }
 
-/* --- WORLD 8: POP (STUDIO SÁNG TINH TẾ — BRIGHT EDITORIAL GAMESHOW!) --- */
+/* --- WORLD 8: POP (STUDIO ẤM DỊU MẮT — ZERO GLARE, AAA CONTRAST!) --- */
 body.in-game[data-world="pop"] {
-  background: linear-gradient(160deg, #f5f7fc, #eef2ff 55%, #fef6ee);
-  color: #0f172a;
-  --text: #0f172a;
+  background: linear-gradient(160deg, #eae6da, #e5e2ee 56%, #efe7db);
+  color: #1e293b;
+  --text: #1e293b;
   --text-soft: #475569;
   --text-muted: #64748b;
-  --border: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.22);
+  --border: rgba(15, 23, 42, 0.13);
+  --border-strong: rgba(15, 23, 42, 0.24);
 }
 body.in-game[data-world="pop"] .bg-stars,
 body.in-game[data-world="pop"] .orb { opacity: 0 !important; }
 body.in-game[data-world="pop"] .bg-grid {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(rgba(79, 70, 229, 0.12) 1.2px, transparent 1.2px);
   background-size: 28px 28px;
   mask-image: none;
 }
 body.in-game[data-world="pop"] .topbar {
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom-color: rgba(15, 23, 42, 0.1);
+  background: rgba(246, 243, 235, 0.94);
+  border-bottom-color: rgba(15, 23, 42, 0.12);
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 body.in-game[data-world="pop"] .brand-text strong,
@@ -2889,42 +3167,49 @@ body.in-game[data-world="pop"] .theme-btn,
 body.in-game[data-world="pop"] .mode-switch,
 body.in-game[data-world="pop"] .game-subbar,
 body.in-game[data-world="pop"] .pill-stat,
-body.in-game[data-world="pop"] .btn-sm {
-  background: #ffffff;
+body.in-game[data-world="pop"] .btn-sm,
+body.in-game[data-world="pop"] .btn-secondary {
+  background: #f8f6ef;
   color: #0f172a;
-  border-color: rgba(15, 23, 42, 0.15);
+  border-color: rgba(15, 23, 42, 0.16);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 body.in-game[data-world="pop"] .mode-switch-btn { color: #475569; }
 body.in-game[data-world="pop"] .mode-switch-btn.active,
 body.in-game[data-world="pop"] .btn-sm.active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
-body.in-game[data-world="pop"] .status-banner { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
-body.in-game[data-world="pop"] .status-banner.p1 { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
-body.in-game[data-world="pop"] .status-banner.p2 { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-body.in-game[data-world="pop"] .status-banner.win { background: #ecfdf5; border-color: #34d399; color: #065f46; }
-body.in-game[data-world="pop"] .world-badge { background: #eef2ff; border-color: #a5b4fc; color: #4338ca; }
-body.in-game[data-world="pop"] .rand-pill { background: #fef9c3; border-color: #eab308; color: #854d0e; }
-body.in-game[data-world="pop"] .stage-loading { background: #ffffff; border-color: rgba(15, 23, 42, 0.14); }
+body.in-game[data-world="pop"] .status-banner { background: #e0e7ff; border-color: #818cf8; color: #312e81; }
+body.in-game[data-world="pop"] .status-banner.p1 { background: #ffedd5; border-color: #fb923c; color: #9a3412; }
+body.in-game[data-world="pop"] .status-banner.p2 { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+body.in-game[data-world="pop"] .status-banner.win { background: #d1fae5; border-color: #34d399; color: #065f46; }
+body.in-game[data-world="pop"] .world-badge { background: #e0e7ff; border-color: #818cf8; color: #3730a3; }
+body.in-game[data-world="pop"] .rand-pill { background: #fef3c7; border-color: #d97706; color: #92400e; }
+body.in-game[data-world="pop"] .stage-loading { background: #f8f6ef; border-color: rgba(15, 23, 42, 0.14); }
 
-/* Bright studio tactile cards for all Pop-world games (no dark neon!) */
+/* Soft warm studio cards + crisp high-contrast text for all Pop-world games */
 body.in-game[data-world="pop"] .quiz-prompt-card,
 body.in-game[data-world="pop"] .quiz-pad,
 body.in-game[data-world="pop"] .rps-slot,
 body.in-game[data-world="pop"] .hb-core,
 body.in-game[data-world="pop"] .hb-pcard,
 body.in-game[data-world="pop"] .hex-card {
-  background: #ffffff;
+  background: #f9f7f1;
   border-color: rgba(15, 23, 42, 0.14);
   color: #0f172a;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }
 body.in-game[data-world="pop"] .quiz-big,
 body.in-game[data-world="pop"] .hb-task,
 body.in-game[data-world="pop"] .rps-pick-lbl { color: #0f172a; }
+body.in-game[data-world="pop"] .quiz-big.stroop-word { text-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
+body.in-game[data-world="pop"] .quiz-tag { background: #e0e7ff; border-color: #818cf8; color: #312e81; }
+body.in-game[data-world="pop"] .quiz-tag.ink { background: #ffe4e6; border-color: #fb7185; color: #9f1239; }
+body.in-game[data-world="pop"] .quiz-tag.word { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+body.in-game[data-world="pop"] .quiz-fb.ok { color: #047857; }
+body.in-game[data-world="pop"] .quiz-fb.bad { color: #be123c; }
 body.in-game[data-world="pop"] .quiz-pad-head { color: #334155; }
 body.in-game[data-world="pop"] .quiz-opt-btn,
 body.in-game[data-world="pop"] .rps-btn {
-  background: #f8fafc;
+  background: #efece3;
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.18);
 }
@@ -3027,7 +3312,7 @@ body.in-game[data-game="coganh"] .cg-card {
 
 /* 6. DOTS & BOXES — Authentic Lined Cream Sketchbook Paper */
 body.in-game[data-game="dots"] .dots-card {
-  background: #fffdf7;
+  background: #f8f5ec;
   border: 2px solid #cbd5e1;
   border-radius: 20px;
   box-shadow: 0 20px 50px rgba(30, 41, 59, 0.14), 0 2px 0 #e2e8f0, 0 8px 0 -4px #f8fafc, 0 9px 0 -4px #cbd5e1;
@@ -3036,7 +3321,7 @@ body.in-game[data-game="dots"] .dots-card {
 /* 7. MASTERMIND & 2048 — Clean Light Tactile Panels in Paper World */
 body.in-game[data-game="mastermind"] .mm2-panel,
 body.in-game[data-game="race2048"] .r2-panel {
-  background: #fffdf7;
+  background: #f8f5ec;
   border-color: rgba(30, 41, 59, 0.16);
   color: #1e293b;
   box-shadow: 0 16px 40px rgba(30, 41, 59, 0.1);
@@ -3152,7 +3437,7 @@ body.in-game[data-game="quoridor"] .qr-card {
 
 /* 15. LUDO — Tabletop Felt Surround */
 body.in-game[data-game="ludo"] .ludo-board-card {
-  background: #f5efe2;
+  background: #ede5d2;
   border: 5px solid #8c5527;
 }
 
@@ -3188,37 +3473,29 @@ body.in-game[data-world="paper"] .stage-loading {
 }
 
 
-/* v14.0.0 Subtle Editorial Refinement (Softer shadows, zero garish neon) */
-html[data-theme="midnight"] {
-  --bg: #0e1420;
-  background: #0e1420;
-  --bg-card: rgba(20, 28, 44, 0.88);
-  --bg-card-hover: rgba(28, 38, 58, 0.96);
+
+/* Explicit contrast lock for dark overlays/modals/toasts when inside light in-game worlds */
+body.in-game .modal-card,
+body.in-game .overlay-panel,
+body.in-game .chat-dock,
+body.in-game .rand-card,
+body.in-game .toast,
+body.in-game .update-banner {
+  color: #f8fafc;
+  --text: #f8fafc;
+  --text-soft: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.32);
 }
-html[data-theme="midnight"] body:not(.in-game) .orb { opacity: 0.15; }
-.card-art { background: #f1f5f9; }
-html[data-theme="daylight"] body:not(.in-game) .card-world-pill {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #1e293b;
+body.in-game .modal-card .btn-secondary,
+body.in-game .overlay-panel .btn-secondary {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #f8fafc;
 }
-html[data-theme="matcha"] body:not(.in-game) .card-world-pill {
-  background: rgba(255, 253, 246, 0.9);
-  border-color: rgba(47, 125, 79, 0.22);
-  color: #1f2e22;
-}
-html[data-theme="daylight"] body:not(.in-game) .card-fav-btn,
-html[data-theme="matcha"] body:not(.in-game) .card-fav-btn {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(15, 23, 42, 0.15);
-  color: #475569;
-}
-html[data-theme="daylight"] body:not(.in-game) .card-fav-btn.active,
-html[data-theme="matcha"] body:not(.in-game) .card-fav-btn.active {
-  background: #e11d48;
-  border-color: #e11d48;
-  color: #ffffff;
-}
+
+/* Clean canvas backdrop for Hex bright tiles */
 body.in-game[data-game="hex"] .hex-tile:not(.taken) { fill: #f1f5f9; stroke: #94a3b8; }
 body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97706; }
 
@@ -3382,7 +3659,8 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
   .mode-switch-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11.5px; }
 
   .hero-actions { flex-direction: row; width: 100%; min-width: 0; }
-  .btn-hero-surprise, .btn-hero-theme { flex: 1; padding: 10px 12px; }
+  .btn-hero-surprise { flex: 1; padding: 10px 12px; }
+  .hero-theme-seg { flex: 1; align-self: stretch; }
   .ludo-layout, .mm2-layout, .r2-arena { grid-template-columns: 1fr; }
 }
 
@@ -3508,12 +3786,3 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
   }
 }
 
-/* Crisp input text & brand contrast on light Hub themes */
-html[data-theme="daylight"] body:not(.in-game) .brand,
-html[data-theme="daylight"] body:not(.in-game) .quick-join-input,
-html[data-theme="daylight"] body:not(.in-game) .hub-search-input { color: #0f172a; }
-html[data-theme="matcha"] body:not(.in-game) .brand,
-html[data-theme="matcha"] body:not(.in-game) .quick-join-input,
-html[data-theme="matcha"] body:not(.in-game) .hub-search-input { color: #1f2e22; }
-html[data-theme="daylight"] body:not(.in-game) .card-body h3 { color: #0f172a; }
-html[data-theme="matcha"] body:not(.in-game) .card-body h3 { color: #1f2e22; }

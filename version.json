@@ -1,4 +1,4 @@
 {
-  "version": "15.1.0",
-  "note": "Sửa triệt để hệ thống đường dẫn & deep-link (v15.1.0): mở trực tiếp #play-<ten-game> hoặc #play-<ten-game>/local vào thẳng game không về trang chủ, giữ nút Back mượt về trang chủ, cập nhật tiêu đề tab theo tên game, nâng cấp link mời phòng (?room=...&game=...) và thêm nút 1 chạm sao chép link trò chơi!"
+  "version": "16.1.0",
+  "note": "Vá toàn diện hiển thị & trải nghiệm rê chuột (v16.1.0): Xóa triệt để lỗi nháy nền trắng khi rê chuột vào thẻ game & nháy giật ở nút Đấu máy/1 máy/2 máy, làm dịu độ chói và nâng độ tương phản sắc nét cho Sút Luân Lưu, Bay Vượt Cột, Khúc Côn Cầu, Rắn Săn Mồi, Bóng Chuyền, Ném Phi Tiêu, Chuyền Bom, Đấu Trí Màu Sắc, Rắn Leo Thang & thế giới Studio/Vở Ô Ly!"
 }
