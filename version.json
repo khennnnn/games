@@ -1,4 +1,4 @@
 {
-  "version": "19.2.0",
-  "note": "CHƠI ĐÊ v19.2.0 — Tách tr_st khỏi bộ gộp gói để nén delta Rắn Ánh Sáng mượt tuyệt đối, bổ sung hàng đợi mạng cho Cờ Cá Ngựa & Xí Ngầu Tham Lam, giữ nguyên trạng thái Bắn Pháo khi Khách đồng bộ, đặt lại bi cái chuẩn xác sau cm_settle ở Carrom và chặn triệt để chuông gọi đến trễ sau khi từ chối!"
+  "version": "19.2.1",
+  "note": "CHƠI ĐÊ v19.2.1 — Cả 2 người chơi Online phải bấm Bắt đầu mới vào trận; tắt tự bật ô chat khi vào phòng (chỉ hiện thông báo khi có tin nhắn tới)."
 }

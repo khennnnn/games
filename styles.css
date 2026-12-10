@@ -3257,6 +3257,110 @@ body.in-game[data-world="paper"] .stage-loading {
   border-color: rgba(30, 41, 59, 0.16);
 }
 
+/* =========================================================================
+   ONLINE 2-PLAYER READY / START GATE
+   ========================================================================= */
+.ready-gate {
+  min-height: min(480px, 68vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+}
+.ready-gate-card {
+  width: 100%;
+  max-width: 470px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: rgba(12, 20, 36, 0.94);
+  border: 1.5px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.48);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #f8fafc;
+}
+.ready-gate-ico {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+.ready-gate-room {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(251, 146, 60, 0.16);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  color: #fed7aa;
+}
+.ready-gate-card h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.ready-gate-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.ready-gate-players {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+}
+.ready-player {
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.ready-player.is-ready {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+}
+.ready-player-role {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.ready-player-st {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.ready-player.is-ready .ready-player-st {
+  color: #6ee7b7;
+}
+.ready-gate-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 13px 20px;
+  font-size: 15px;
+}
+.ready-gate-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+  filter: none;
+}
+
 /* Explicit contrast lock for dark overlays/modals/toasts when inside light in-game worlds */
 body.in-game .modal-card,
 body.in-game .overlay-panel,
