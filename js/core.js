@@ -94,7 +94,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đua đào vàng chuẩn kinh điển 2 người: móc vàng khổng lồ, kim cương, chuột chũi, túi bí ẩn, thùng TNT nổ dây chuyền và mìn phá đá.'
+      desc: 'Đào Vàng 2.5D chuẩn game gốc: tời kéo xoay, móng vuốt 3 chấu, vàng cắt khối lấp lánh, Cửa hàng nâng cấp giữa màn, TNT rung chấn & mìn phá đá.'
     },
     {
       id: 'overcooked',
@@ -105,7 +105,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Phối hợp 2 đầu bếp chạy đơn cực cuốn: lấy nguyên liệu, thái rau thịt, nướng chảo canh lửa chống cháy, bày đĩa và giao món ăn combo.'
+      desc: 'Bếp 2.5D chuẩn Overcooked với 3 bản đồ bếp, kỹ năng Lướt nhanh (Shift), món ăn phân tầng thực tế, khói lửa sống động và Đầu bếp AI tìm đường BFS.'
     },
     {
       id: 'bomberman',
@@ -120,14 +120,14 @@
     },
     {
       id: 'granny',
-      title: 'Thoát Khỏi Bà Ngoại (Granny 2P)',
+      title: 'Thoát Khỏi Bà Ngoại 3D (Granny)',
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#a855f7',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Sinh tồn lén lút 2 người trong 5 ngày: đi êm tránh sàn kêu, trốn tủ đồ, đánh lạc hướng Bà Ngoại, tìm Búa, Kìm & 2 Chìa mở Cửa Chính.'
+      desc: 'Động cơ 3D Góc nhìn thứ nhất (chuyển 3D/2.5D bằng phím V) với đèn pin, sương mù kinh dị, radar mini, AI tìm đường BFS và sinh tồn 5 ngày thoát Cửa Chính.'
     },
     {
       id: 'feedcups',
@@ -699,7 +699,8 @@
 
   DuoArena.HUB_THEMES = [
     { id: 'midnight', name: 'Đêm Dịu Mắt',  icon: '🌙', short: 'Đêm',       bg: '#0e1420' },
-    { id: 'sunset',   name: 'Hoàng Hôn Ấm', icon: '🌅', short: 'Hoàng hôn', bg: '#1a1320' }
+    { id: 'sunset',   name: 'Hoàng Hôn Ấm', icon: '🌅', short: 'Hoàng hôn', bg: '#1a1320' },
+    { id: 'neon',     name: 'Arcade 3D',    icon: '✨', short: 'Arcade 3D', bg: '#070b18' }
   ];
 
   DuoArena.Store = {
