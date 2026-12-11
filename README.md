@@ -1,6 +1,18 @@
-# CHƠI ĐÊ — Chơi game đê (v27.0.0)
+# CHƠI ĐÊ — Chơi game đê (v28.0.0)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v28.0.0 (Bộ 3 Siêu Phẩm Sát Game Gốc: Đào Vàng · Overcooked! 2 · Feed the Cups)
+- **Đào Vàng Classic Deluxe (`goldminer` — `js/supergames.js`):**
+  - **Giao diện & không khí chuẩn bản gốc:** Bảng điểm gỗ cổ điển ngay trong khung hình, màn chuyển cảnh giới thiệu từng mỏ (`MỎ 1/2/3 + MỤC TIÊU`), dãy que mìn đỏ xếp cạnh xe mỏ và đống vàng đầy dần trong xe theo số tiền kiếm được.
+  - **3 Mỏ địa chất riêng biệt (Offscreen Cache 60fps):** *Hẻm Núi Hoàng Hôn*, *Hang Đá Quý Lam Ngọc* và *Lõi Nham Thạch Vàng Ròng*; thêm đầu lâu (`skull`), xương, chuột chũi ôm kim cương, hoạt ảnh **ném que mìn trượt dọc dây xích** và **thợ mỏ đỏ mặt vã mồ hôi** khi kéo vàng đại/đá tảng.
+  - **Tiệm Tạp Hóa Ông Chủ đồng bộ Online:** Cả 2 máy Online giờ đều vào mua nâng cấp giữa các màn (*Nước Tăng Lực, Đánh Bóng Kim Cương, Kính Laser, Cỏ 4 Lá, Sách Đá, Mìn Phá Đá*) ngay trong giao diện Ông Chủ Mỏ có lời thoại gợi ý.
+- **Overcooked! 2 Deluxe (`overcooked` — `js/kitchenparty.js`):**
+  - **Cơ chế sát *Overcooked! 2* gốc:** **Ném nguyên liệu sống (`Q` / `Ctrl`)** bay vòng cung qua đảo bếp hoặc ném thẳng vào tay đồng đội; **Cháy bếp thật & Bình chữa cháy `🧯`** dập lửa bằng bọt trắng; **Đĩa bẩn & Bồn rửa chén `🚰`** rửa sủi bọt xà phòng sau khi giao món; bổ sung món thứ 5 **Burger Đặc Biệt**.
+  - **Đồ họa & UI chuẩn bản gốc:** Thanh phiếu đơn có từng thẻ nguyên liệu kèm ký hiệu sơ chế (`🔪` thái, `🔥` nướng), đồng hồ tròn góc dưới phải & bảng tiền/combo lửa góc dưới trái, đầu bếp Chibi **Cáo Cam & Mèo Xanh** đội mũ cao, gợi ý thao tác nổi trực quan trên quầy chọn và sàn bếp Offscreen Cache 60fps.
+- **Feed the Cups Deluxe (`feedcups` — `js/kitchenparty.js`):**
+  - **Chuẩn không gian quán Pastel *Feed the Cups*:** **3 chủ đề quán** (*Trà Sữa Trân Châu*, *Tiệm Cà Phê Ấm*, *Sinh Tố Mùa Hè*) với mái hiên kẻ sọc, tia nắng xiên, chậu cây xanh (lưu đệm Offscreen 60fps).
+  - **Khách hàng thú cưng & Khách VIP 👑:** 4 nhân vật hoạt hình (*Mèo, Gấu, Thỏ, Cún*) có biểu cảm khuôn mặt theo độ kiên nhẫn, **Khách VIP đội vương miện thưởng x2 tiền**, bong bóng thoại hiển thị **ly mẫu thu nhỏ từng lớp**; thêm **Lướt nhanh (`Shift`)**, dòng nước rót chảy thực làm mực nước trong ly dâng lên theo tiến độ, bọt xà phòng khi lau sàn và khung gợi ý nút hành động thông minh.
 
 ## Điểm mới nổi bật ở bản v27.0.0 (Vá Sạch Lỗi Bomberman · Đua Xe 3D Siêu Rõ Nét · Nâng Cấp Đồ Họa & 100% Unikey/Chat Safe)
 - **Đua Xe 3D Turbo (`js/race3d.js`) — Tái thiết động cơ Pseudo-3D siêu rõ nét:** Sửa triệt để lỗi giật ngang/dọc theo đốt (`basePct` interpolation), áp dụng **render 2 lượt chuẩn OutRun** có cắt dốc thật (`maxY` hill clipping — hết sạch lỗ đen/vỡ đường), nâng độ tương phản 3 đường đua (*Hoàng Hôn Ven Biển*, *Thành Phố Neon*, *Đèo Tuyết Rực Rỡ*), thêm **Cổng Xuất Phát/Về Đích 3D**, **vạch đích ca-rô**, **biển báo cua gắt `<<< / >>>`**, **chóp nón cảnh báo nổi 3D**, **mũi tên gắn khoảng cách đối thủ**, **vạch tốc độ Nitro** và đồng hồ **km/h** sắc nét.
