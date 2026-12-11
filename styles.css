@@ -1554,7 +1554,7 @@ kbd {
 .uttt-sub-badge {
   position: absolute; inset: 0; display: grid; place-items: center;
   pointer-events: none; z-index: 3;
-  font-size: clamp(34px, 6vw, 56px); font-weight: 900;
+  font-size: clamp(34px, 6vw, 56px); font-weight: 800;
   text-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
 }
 .uttt-sub.won-1 .uttt-sub-badge { color: rgba(251, 113, 133, 0.92); }
@@ -1857,7 +1857,7 @@ kbd {
 .quiz-tag.ink { background: rgba(236, 72, 153, 0.22); border-color: rgba(244, 114, 182, 0.55); color: #fbcfe8; }
 .quiz-tag.word { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
 .quiz-big { font-family: var(--font-mono); font-size: clamp(34px, 6vw, 56px); font-weight: 800; color: #f8fafc; letter-spacing: 0.02em; }
-.quiz-big.stroop-word { font-family: var(--font-sans); font-size: clamp(44px, 8vw, 72px); font-weight: 900; letter-spacing: 0.06em; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+.quiz-big.stroop-word { font-family: var(--font-sans); font-size: clamp(44px, 8vw, 72px); font-weight: 800; letter-spacing: 0.06em; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
 .quiz-fb { font-size: 13.5px; font-weight: 700; color: var(--text-soft); min-height: 20px; }
 .quiz-fb.ok { color: #6ee7b7; }
 .quiz-fb.bad { color: #fda4af; }
@@ -1908,7 +1908,7 @@ kbd {
 .rps-vs { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 160px; text-align: center; }
 .rps-vs-badge {
   width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(135deg, #f97316, #6366f1); color: #fff; font-weight: 900; font-size: 17px;
+  background: linear-gradient(135deg, #f97316, #6366f1); color: #fff; font-weight: 800; font-size: 17px;
   box-shadow: 0 10px 24px rgba(99, 102, 241, 0.4);
 }
 .rps-res-txt { font-size: 14px; font-weight: 800; color: #fde68a; max-width: 200px; line-height: 1.4; }
@@ -1987,13 +1987,13 @@ kbd {
 }
 .uno-draw-pile:hover:not(:disabled) { transform: translateY(-4px); border-color: #fde047; }
 .uno-draw-pile:disabled { opacity: 0.45; cursor: default; }
-.uno-draw-pile strong { font-size: 22px; font-weight: 900; letter-spacing: 0.06em; color: #fb7185; }
+.uno-draw-pile strong { font-size: 22px; font-weight: 800; letter-spacing: 0.06em; color: #fb7185; }
 .uno-draw-pile span { font-size: 11px; color: var(--text-soft); font-weight: 700; }
 .uno-top-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .uno-col-chip { padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ef4444; font-size: 12px; font-weight: 800; }
 .uno-card {
   width: 72px; height: 106px; border-radius: 14px; border: 2.5px solid rgba(255, 255, 255, 0.75);
-  color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center;
+  color: #fff; font-size: 26px; font-weight: 800; display: grid; place-items: center;
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.25);
   transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
   cursor: pointer; flex-shrink: 0;
@@ -2092,7 +2092,7 @@ kbd {
 .hb-bomb.ticking { animation: softPulse 0.7s infinite; }
 .hb-bomb.hot { animation: orbJiggle 0.18s infinite alternate; filter: drop-shadow(0 0 24px #f43f5e); }
 .hb-holder { font-size: 16px; font-weight: 800; }
-.hb-task { font-family: var(--font-mono); font-size: clamp(24px, 4.5vw, 38px); font-weight: 900; color: #f8fafc; }
+.hb-task { font-family: var(--font-mono); font-size: clamp(24px, 4.5vw, 38px); font-weight: 800; color: #f8fafc; }
 .hb-opts { display: grid; grid-template-columns: repeat(2, minmax(120px, 210px)); gap: 10px; width: 100%; justify-content: center; margin-top: 6px; }
 
 /* =========================================================================
@@ -2217,7 +2217,7 @@ kbd {
 }
 .r2-tile {
   width: 100%; min-width: 0; min-height: 0; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center;
-  font-family: var(--font-mono); font-weight: 900; transition: background 0.12s ease;
+  font-family: var(--font-mono); font-weight: 800; transition: background 0.12s ease;
 }
 
 /* =========================================================================
@@ -3333,7 +3333,7 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
 .bj-card {
   width: 58px; height: 82px; border-radius: 10px; background: #fffdf7; border: 2px solid #cbd5e1;
   color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-weight: 900; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36); animation: discPop 0.22s ease;
+  font-weight: 800; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36); animation: discPop 0.22s ease;
 }
 .bj-card.red { color: #dc2626; }
 .bj-card .bj-r { font-size: 19px; line-height: 1; font-family: var(--font-mono); }
@@ -3953,7 +3953,7 @@ html.perf-lowfx .game-card:hover {
   background: linear-gradient(135deg, #2563eb, #7c3aed);
   color: #ffffff;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
   border: 1.5px solid rgba(255, 255, 255, 0.28);
   box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
   cursor: pointer;
@@ -4443,7 +4443,7 @@ body:not(.in-game) .settings-toggle-row {
   display: grid;
   place-items: center;
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 800;
   border: 2.5px solid #fff;
 }
 .lb-card-show.back { background: #1e293b; border-color: #f59e0b; color: #fde047; }
@@ -4832,7 +4832,7 @@ body:not(.in-game) .trophy-row {
   border: 3px solid #ef4444;
   background: rgba(127, 29, 29, 0.92);
   color: #fef08a;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 15px;
   letter-spacing: 0.08em;
   transform: rotate(7deg);
@@ -4892,7 +4892,7 @@ body:not(.in-game) .trophy-row {
   left: 7px;
   font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
 }
 .lb-card-corner.bot {
@@ -4912,7 +4912,7 @@ body:not(.in-game) .trophy-row {
   left: 50%;
   transform: translateX(-50%);
   font-size: 9px;
-  font-weight: 900;
+  font-weight: 800;
   color: #15803d;
   letter-spacing: 0.04em;
 }
@@ -4928,4 +4928,54 @@ body:not(.in-game) .trophy-row {
   background: repeating-linear-gradient(45deg, #271510 0 6px, #3b1f16 6px 12px);
   border: 2.5px solid #d97706;
   color: #fde047;
+}
+
+
+/* =========================================================================
+   CHƠI ĐÊ PC v2.1.0 — Z-INDEX LAYERING & LIGHT WORLD (PAPER / POP) CONTRAST
+   ========================================================================= */
+/* Strict Modal & Chat Dock Z-Index Hierarchy (Settings/Keys/Trophies/Pause > Chat Dock > Lobby Modal) */
+.chat-dock { z-index: 115; }
+#pause-modal { z-index: 130; }
+#settings-modal,
+#keys-modal,
+#trophies-modal { z-index: 140; }
+
+/* Crisp High-Contrast States on Light In-Game Worlds (Paper & Pop) */
+body.in-game[data-world="paper"] .btn-back:hover,
+body.in-game[data-world="pop"] .btn-back:hover,
+body.in-game[data-world="paper"] .icon-btn:hover,
+body.in-game[data-world="pop"] .icon-btn:hover,
+body.in-game[data-world="paper"] .btn-sm:hover:not(.active),
+body.in-game[data-world="pop"] .btn-sm:hover:not(.active),
+body.in-game[data-world="paper"] .btn-secondary:hover,
+body.in-game[data-world="pop"] .btn-secondary:hover,
+body.in-game[data-world="paper"] .perf-btn:hover,
+body.in-game[data-world="pop"] .perf-btn:hover,
+body.in-game[data-world="paper"] .chat-toggle-btn:hover,
+body.in-game[data-world="pop"] .chat-toggle-btn:hover {
+  background: #e6e1d3;
+  border-color: rgba(15, 23, 42, 0.36);
+  color: #0f172a;
+}
+body.in-game[data-world="paper"] .mode-switch-btn:hover:not(.active),
+body.in-game[data-world="pop"] .mode-switch-btn:hover:not(.active) {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+body.in-game[data-world="paper"] .pill-stat strong,
+body.in-game[data-world="pop"] .pill-stat strong {
+  color: #0f172a;
+}
+body.in-game[data-world="paper"] .update-btn,
+body.in-game[data-world="pop"] .update-btn {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+body.in-game[data-world="paper"] .icon-btn.muted,
+body.in-game[data-world="pop"] .icon-btn.muted {
+  background: #ffe4e6;
+  border-color: #f43f5e;
+  color: #be123c;
 }

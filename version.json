@@ -1,4 +1,4 @@
 {
-  "version": "2.0.0",
-  "note": "CHƠI ĐÊ PC v2.0.0 — Gọn thanh điều hướng 1 hàng duy nhất; sửa lỗi lấy đồ tường trái & tràn chữ 100% đường ở Quán Trà Sữa; tối ưu 60fps bằng Emoji Sprite Cache & Canvas nét chuẩn Retina; nâng cấp đồ họa Cò Quay Nga & Quán Rượu Nói Dối; vá đồng bộ Online và phím tắt T."
+  "version": "2.1.0",
+  "note": "CHƠI ĐÊ PC v2.1.0 — Khởi động tức thì (bỏ độ trễ 2s); chuẩn hóa HiDPI/Retina & { alpha: false } toàn diện 14 module game; bộ đệm LRU 2–3× sắc nét cho Emoji/Glow; sửa 4 lỗi nét cắt trong Sprites & cache gradient WeakMap; vá rò rỉ mic VoiceRoom, lỗi ghi đè gói tin delta & createTurnIntro; tối ưu Hub Card Cache không dựng lại 56 SVG; vá phím Ctrl+F/P/T/M, KeyF, dọn sạch mọi setTimeout khi thoát trận."
 }

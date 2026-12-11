@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.1.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '2.0.0';
+      var BAKED_VER = '2.1.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -97,40 +97,23 @@
         return;
       }
 
-      var settled = false;
-      window.__versionPromise = new Promise(function (resolve) {
-        var timer = setTimeout(function () {
-          if (settled) return;
-          settled = true;
-          window.__APP_VERSION = BAKED_VER;
-          window.__APP_NOTE = '';
-          resolve(BAKED_VER);
-        }, 2000);
+      /* Zero-delay instant boot: scripts load immediately with BAKED_VER; version.json syncs non-blocking in background */
+      window.__APP_VERSION = BAKED_VER;
+      window.__APP_NOTE = '';
+      window.__versionPromise = Promise.resolve(BAKED_VER);
 
-        fetch('version.json?_=' + Date.now(), {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+      fetch('version.json?_=' + Date.now(), {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.version) return;
+          var ver = String(data.version).trim();
+          window.__APP_NOTE = data.note ? String(data.note) : '';
+          if (ver && ver !== BAKED_VER) hotSwapCss(ver);
         })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            var ver = (data && data.version) ? String(data.version).trim() : BAKED_VER;
-            window.__APP_VERSION = ver;
-            window.__APP_NOTE = (data && data.note) ? String(data.note) : '';
-            hotSwapCss(ver);
-            resolve(ver);
-          })
-          .catch(function () {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            window.__APP_VERSION = BAKED_VER;
-            window.__APP_NOTE = '';
-            resolve(BAKED_VER);
-          });
-      });
+        .catch(function () {});
     })();
   </script>
 </head>
@@ -493,7 +476,7 @@
     <div class="modal-card settings-card">
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v2.0</span>
+          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v2.1</span>
           <h2 id="settings-modal-title">Âm thanh &amp; Trải nghiệm</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-settings" aria-label="Đóng">✕</button>
@@ -660,14 +643,13 @@
         'js/art.js',
         'js/app.js'
       ];
-      (window.__versionPromise || Promise.resolve('local')).then(function (ver) {
-        var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
-        files.forEach(function (src) {
-          var s = document.createElement('script');
-          s.src = src + qs;
-          s.async = false; // Download in parallel, execute strictly in order
-          document.body.appendChild(s);
-        });
+      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.1.0');
+      var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
+      files.forEach(function (src) {
+        var s = document.createElement('script');
+        s.src = src + qs;
+        s.async = false; // Download in parallel immediately, execute strictly in order
+        document.body.appendChild(s);
       });
     })();
   </script>
