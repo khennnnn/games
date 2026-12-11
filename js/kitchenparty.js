@@ -1434,30 +1434,15 @@
         }
       }
 
-      // Draw all 2..4 Chibi Chefs!
+      // Draw all 2..4 Articulated Chibi Chefs (Studio Sprite Engine v33)
       chefs.forEach(function (ch) {
-        var bob = Math.sin(ch.walkT || 0) * 2.5 + (ch.chopAnim > 0 ? Math.sin(ch.chopAnim * 50) * 4 : 0);
-        ctx.save(); ctx.translate(ch.x, ch.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(0, 18, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(0, -Math.abs(bob));
-        if (ch.dashT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.fillStyle = ch.earCol || ch.col;
-        ctx.beginPath();
-        ctx.moveTo(-14, -8); ctx.lineTo(-19, -22); ctx.lineTo(-6, -14); ctx.closePath();
-        ctx.moveTo(14, -8); ctx.lineTo(19, -22); ctx.lineTo(6, -14); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = ch.col; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        var ex = (ch.fx || 0) * 5, ey = (ch.fy || 0) * 4;
-        ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(ex * 0.5, -2 + ey * 0.4, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(ex * 0.8 - 4, -2 + ey * 0.6, 2.2, 0, Math.PI * 2); ctx.arc(ex * 0.8 + 4, -2 + ey * 0.6, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = ch.hat; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(-6, -16, 7.5, 0, Math.PI * 2); ctx.arc(6, -16, 7.5, 0, Math.PI * 2); ctx.arc(0, -21, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(ch.isBot ? ('AI' + (ch.id - 1)) : ('P' + ch.id), 0, 14);
-        if (ch.hold) drawItemBadge(ch.fx * 23, ch.fy * 23, ch.hold);
-        ctx.restore();
+        DuoArena.Sprites.drawChef(ctx, {
+          x: ch.x, y: ch.y, col: ch.col, hat: ch.hat, fx: ch.fx, fy: ch.fy,
+          walkT: ch.walkT, moving: Math.hypot(ch.vx || 0, ch.vy || 0) > 12,
+          dash: ch.dashT > 0, chop: ch.chopAnim || 0, holding: !!ch.hold,
+          now: animT * 1000, tag: ch.isBot ? ('AI' + (ch.id - 1)) : ('P' + ch.id)
+        });
+        if (ch.hold) drawItemBadge(ch.x + (ch.fx || 0) * 23, ch.y + (ch.fy || 0) * 18 + 3, ch.hold);
       });
 
       for (var ti = 0; ti < thrownItems.length; ti++) {
@@ -2574,28 +2559,10 @@
 
     function drawAnimalCustomer(sx, cy, cust) {
       var ani = ANIMALS[(cust.animal || 0) % ANIMALS.length];
-      var pct = Math.max(0, cust.t / cust.maxT);
-      var bob = Math.sin(animT * 5 + sx) * 2;
-      ctx.save(); ctx.translate(sx, cy + bob);
-      ctx.fillStyle = ani.col;
-      if (ani.ear === 'bunny') { ctx.beginPath(); ctx.ellipse(-7, -20, 4, 10, -0.15, 0, Math.PI * 2); ctx.ellipse(7, -20, 4, 10, 0.15, 0, Math.PI * 2); ctx.fill(); }
-      else if (ani.ear === 'cat') { ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(-16, -20); ctx.lineTo(-4, -12); ctx.closePath(); ctx.moveTo(14, -6); ctx.lineTo(16, -20); ctx.lineTo(4, -12); ctx.closePath(); ctx.fill(); }
-      else { ctx.beginPath(); ctx.arc(-11, -11, 6, 0, Math.PI * 2); ctx.arc(11, -11, 6, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = ani.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(-5, -2, 2, 0, Math.PI * 2); ctx.arc(5, -2, 2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      if (pct > 0.35) ctx.arc(0, 2, 4, 0.15, Math.PI - 0.15);
-      else ctx.arc(0, 7, 4, Math.PI + 0.25, -0.25);
-      ctx.stroke();
-      if (cust.vip) {
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(-10, -24); ctx.lineTo(-4, -19); ctx.lineTo(0, -26); ctx.lineTo(4, -19); ctx.lineTo(10, -24); ctx.lineTo(9, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-      if (pct < 0.28) { ctx.fillStyle = '#ef4444'; ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💢', 16, -12 - Math.abs(Math.sin(animT * 10)) * 4); }
-      ctx.restore();
+      DuoArena.Sprites.drawAnimalCustomer(ctx, {
+        x: sx, y: cy, ear: ani.ear, col: ani.col,
+        pct: Math.max(0, cust.t / cust.maxT), vip: !!cust.vip, animT: animT
+      });
     }
 
     function draw() {
@@ -2726,24 +2693,16 @@
         ctx.beginPath(); ctx.ellipse(spills[sp].x, spills[sp].y, 12 + rip * 18, 7 + rip * 11, 0, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // Draw all 2..4 Barista Staff
+      // Draw all 2..4 Articulated Chibi Baristas (Studio Sprite Engine v33)
       staff.forEach(function (st) {
-        var bob = Math.sin(st.walkT || 0) * 2.5;
-        ctx.save(); ctx.translate(st.x, st.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(0, 17, 19, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(0, -Math.abs(bob));
-        if (st.dashT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-        var ex = (st.fx || 0) * 4.5, ey = (st.fy || 0) * 3.5;
-        ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(ex * 0.5, -2 + ey * 0.4, 12.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(ex * 0.5, -8 + ey * 0.2, 12, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(ex * 0.8 - 3.8, -2 + ey * 0.6, 2, 0, Math.PI * 2); ctx.arc(ex * 0.8 + 3.8, -2 + ey * 0.6, 2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(st.isBot ? ('AI' + (st.id - 1)) : ('P' + st.id), 0, 14);
-        if (st.hold) drawCup(st.fx * 24, st.fy * 24, st.hold, 1, 1);
-        ctx.restore();
+        var moved = Math.abs((st._px || st.x) - st.x) + Math.abs((st._py || st.y) - st.y) > 0.2;
+        st._px = st.x; st._py = st.y;
+        DuoArena.Sprites.drawBarista(ctx, {
+          x: st.x, y: st.y, col: st.col, fx: st.fx, fy: st.fy,
+          walkT: st.walkT, moving: moved, dash: st.dashT > 0, holding: !!st.hold,
+          tag: st.isBot ? ('AI' + (st.id - 1)) : ('P' + st.id)
+        });
+        if (st.hold) drawCup(st.x + (st.fx || 0) * 23, st.y + (st.fy || 0) * 18 + 2, st.hold, 1, 1);
       });
 
       if (tgt && tgt.label) {

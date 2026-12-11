@@ -816,35 +816,45 @@
       ctx.fillStyle = 'rgba(0,0,0,0.48)';
       ctx.beginPath(); ctx.ellipse(0, 14, 48, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Rotating treaded rear tires
+      DuoArena.drawGlow(ctx, 0, 12, col, boosting ? 54 : 34);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-32, 2); ctx.lineTo(-20, -4); ctx.moveTo(32, 2); ctx.lineTo(20, -4); ctx.stroke();
       var treadOff = ((ko.wheelSpin || animT * 12) % 1) * 10;
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.roundRect(-46, -10, 18, 26, 6); ctx.roundRect(28, -10, 18, 26, 6); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-48, -11, 19, 27, 6); ctx.roundRect(29, -11, 19, 27, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#475569';
-      ctx.fillRect(-44, -8 + treadOff, 14, 3); ctx.fillRect(30, -8 + treadOff, 14, 3);
-      ctx.fillRect(-44, 4 + treadOff * 0.6, 14, 3); ctx.fillRect(30, 4 + treadOff * 0.6, 14, 3);
-
-      // Rear spoiler wing
-      ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.roundRect(-38, -26, 76, 11, 4); ctx.fill(); ctx.stroke();
-
-      // Aerodynamic kart chassis
-      var cg = ctx.createLinearGradient(0, -18, 0, 16);
+      ctx.fillRect(-45, -8 + treadOff, 13, 3); ctx.fillRect(32, -8 + treadOff, 13, 3);
+      ctx.fillRect(-45, 4 + treadOff * 0.6, 13, 3); ctx.fillRect(32, 4 + treadOff * 0.6, 13, 3);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-24, 9, 48, 7);
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(-17, 5, 9, 10, 3); ctx.roundRect(8, 5, 9, 10, 3); ctx.fill(); ctx.stroke();
+      var cg = ctx.createLinearGradient(0, -18, 0, 14);
       cg.addColorStop(0, accent); cg.addColorStop(0.45, col); cg.addColorStop(1, '#0f172a');
-      ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.moveTo(-32, 12); ctx.lineTo(-24, -15); ctx.lineTo(24, -15); ctx.lineTo(32, 12); ctx.closePath();
+      ctx.fillStyle = cg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-34, 11); ctx.lineTo(-29, -8); ctx.lineTo(-18, -16); ctx.lineTo(18, -16); ctx.lineTo(29, -8); ctx.lineTo(34, 11); ctx.closePath();
       ctx.fill(); ctx.stroke();
-
-      if (ko.braking) { DuoArena.drawGlow(ctx, -20, 4, '#ef4444', 18); DuoArena.drawGlow(ctx, 20, 4, '#ef4444', 18); }
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.moveTo(-5, -15); ctx.lineTo(5, -15); ctx.lineTo(8, 10); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = ko.ghost ? 0.45 : 1;
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-41, -30, 5, 16); ctx.fillRect(36, -30, 5, 16);
+      ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(-38, -28, 76, 10, 3); ctx.fill(); ctx.stroke();
+      if (ko.braking) { DuoArena.drawGlow(ctx, -20, 3, '#ef4444', 20); DuoArena.drawGlow(ctx, 20, 3, '#ef4444', 20); }
       ctx.fillStyle = ko.braking ? '#fef08a' : '#ef4444';
-      ctx.fillRect(-25, 2, 10, 5); ctx.fillRect(15, 2, 10, 5);
-
-      // Driver helmet + visor
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -25, 12.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -25, 12.5, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(-7, -27, 14, 4);
-
-      ctx.fillStyle = '#64748b'; ctx.fillRect(-16, 6, 8, 9); ctx.fillRect(8, 6, 8, 9);
+      ctx.fillRect(-26, 1, 11, 5); ctx.fillRect(15, 1, 11, 5);
+      var leanX = (steer || 0) * 5;
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-16 + leanX * 0.5, -26, 32, 16, [9, 9, 3, 3]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.fillRect(-10 + leanX * 0.5, -25, 20, 14);
+      var scarfW = Math.sin(animT * 26) * 4;
+      ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(4 + leanX * 0.6, -24); ctx.quadraticCurveTo(16 + leanX, -22 + scarfW, 24 + leanX, -15 + scarfW); ctx.stroke();
+      var helG = ctx.createRadialGradient(-4 + leanX, -38, 2, leanX, -33, 14);
+      helG.addColorStop(0, '#ffffff'); helG.addColorStop(0.4, col); helG.addColorStop(1, '#0f172a');
+      ctx.fillStyle = helG; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(leanX, -33, 13.5, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(-8 + leanX, -37, 16, 5.5, 2.5); ctx.fill();
       if (boosting) {
         var fl = 18 + Math.sin(animT * 55) * 9;
         ctx.fillStyle = '#38bdf8';

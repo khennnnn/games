@@ -1133,26 +1133,11 @@
         ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(wx, SURFACE_Y - 6, 2.5, 0, Math.PI * 2); ctx.fill();
       });
 
-      var mx = m.x + strainShake, my = SURFACE_Y - 64 - (m.cheerT > 0 ? Math.abs(Math.sin(animT * 16)) * 6 : 0);
-      ctx.fillStyle = m.id === 1 ? '#dc2626' : '#0284c7';
-      ctx.beginPath(); ctx.roundRect(mx - 15, my + 8, 30, 14, 6); ctx.fill();
-      ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(mx + 12, my + 12); ctx.lineTo(m.x + Math.cos(m.crankAng) * 11, m.y + Math.sin(m.crankAng) * 11); ctx.stroke();
-      ctx.fillStyle = straining ? '#fca5a5' : '#fed7aa';
-      ctx.beginPath(); ctx.arc(mx, my, 12.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f1f5f9';
-      ctx.beginPath(); ctx.arc(mx, my + 6, 11, 0.08, Math.PI - 0.08); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      if (straining) {
-        ctx.fillRect(mx - 6, my - 3, 4.5, 1.8); ctx.fillRect(mx + 1.5, my - 3, 4.5, 1.8);
-      } else {
-        ctx.beginPath(); ctx.arc(mx - 4, my - 2, 1.9, 0, Math.PI * 2); ctx.arc(mx + 4, my - 2, 1.9, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = m.col;
-      ctx.beginPath(); ctx.arc(mx, my - 5, 15, Math.PI, 0); ctx.fill();
-      ctx.fillRect(mx - 17, my - 6, 34, 4);
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(mx, my - 13, 4.8, 0, Math.PI * 2); ctx.fill();
+      var mx = m.x + strainShake, my = SURFACE_Y - 68 - (m.cheerT > 0 ? Math.abs(Math.sin(animT * 16)) * 6 : 0);
+      DuoArena.Sprites.drawProspector(ctx, {
+        id: m.id, mx: mx, my: my, col: m.col, straining: straining,
+        crankX: m.x + Math.cos(m.crankAng) * 11, crankY: m.y + Math.sin(m.crankAng) * 11
+      });
 
       ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.crankAng);
       ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2;
@@ -2810,68 +2795,31 @@
         ctx.restore();
       }
 
-      // Adventure Monsters & Boss
+      // Illustrated Adventure Monsters & Winged Dragon Boss (Studio Sprite Engine v33)
       for (var mi = 0; mi < monsters.length; mi++) {
         var m = monsters[mi];
         if (!m.alive) continue;
         if (m.invuln > 0 && Math.floor(now / 70) % 2 === 0) continue;
-        var mBob = Math.sin(m.bob) * 3;
-        ctx.save(); ctx.translate(m.x, m.y + mBob);
-        var rad = m.kind === 'boss' ? 24 : 16;
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.beginPath(); ctx.ellipse(0, rad - 2, rad * 0.9, 6, 0, 0, Math.PI * 2); ctx.fill();
-        var mCol = m.kind === 'boss' ? '#dc2626' : (m.kind === 'knight' ? '#eab308' : (m.kind === 'ghost' ? '#a855f7' : '#22c55e'));
-        if (m.kind === 'boss') DuoArena.drawGlow(ctx, 0, 0, '#ef4444', 36);
-        ctx.fillStyle = mCol; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-rad * 0.35, -3, rad * 0.2, 0, Math.PI * 2); ctx.arc(rad * 0.35, -3, rad * 0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(-rad * 0.35, -3, rad * 0.09, 0, Math.PI * 2); ctx.arc(rad * 0.35, -3, rad * 0.09, 0, Math.PI * 2); ctx.fill();
+        DuoArena.Sprites.drawMonster(ctx, { kind: m.kind, x: m.x, y: m.y, bob: m.bob, now: now });
         if (m.maxHp > 1) {
-          var bw = m.kind === 'boss' ? 46 : 28;
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(-bw / 2, -rad - 12, bw, 6);
-          ctx.fillStyle = '#ef4444'; ctx.fillRect(-bw / 2 + 1, -rad - 11, (bw - 2) * (m.hp / m.maxHp), 4);
+          var bw = m.kind === 'boss' ? 48 : 30;
+          var byH = m.y - (m.kind === 'boss' ? 38 : 32);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x - bw / 2, byH, bw, 6);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(m.x - bw / 2 + 1, byH + 1, (bw - 2) * (m.hp / m.maxHp), 4);
         }
-        ctx.restore();
       }
 
-      // 2.5D Bomberman Characters with distinct hats & animations
+      // Full-Body Articulated Bomberman Heroes (Studio Sprite Engine v33)
       for (var i = 0; i < players.length; i++) {
         var pl = players[i];
         if (!pl.alive) continue;
         if (pl.invuln > 0 && Math.floor(now / 80) % 2 === 0) continue;
-        var stepBob = Math.sin(pl.walkT || 0) * 2.5;
-        var breath = Math.sin(now * 0.005 + i) * 0.03;
-        var pSq = pl.placeAnim > 0 ? 0.14 : 0;
-        ctx.save();
-        ctx.translate(pl.x, pl.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.44)';
-        ctx.beginPath(); ctx.ellipse(0, 15, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pl.canKick ? '#22c55e' : '#1e293b';
-        ctx.beginPath();
-        ctx.ellipse(-6, 13 + stepBob * 0.6, 5.5, 4, 0, 0, Math.PI * 2);
-        ctx.ellipse(6, 13 - stepBob * 0.6, 5.5, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.translate(0, -Math.abs(stepBob));
-        ctx.scale(1 + pSq + breath, 1 - pSq - breath);
-        if (pl.shield) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.stroke();
-        }
-        drawHat(pl);
-        var hg = ctx.createRadialGradient(-5, -6, 2, 0, 0, 18);
-        hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.35, pl.col); hg.addColorStop(1, '#0f172a');
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
-        var ex = (pl.dirX || 0) * 2.5, ey = (pl.dirY || 0) * 1.8;
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-10 + ex * 0.6, -6 + ey * 0.6, 20, 11, 5); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.ellipse(-4 + ex, -0.5 + ey, 2.4, 3.6, 0, 0, Math.PI * 2);
-        ctx.ellipse(4 + ex, -0.5 + ey, 2.4, 3.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        var mvNow = Math.hypot(pl.vx || 0, pl.vy || 0) > 10;
+        DuoArena.Sprites.drawBomber(ctx, {
+          x: pl.x, y: pl.y, col: pl.col, hat: pl.hat,
+          dx: pl.dirX, dy: pl.dirY, walkT: pl.walkT, moving: mvNow,
+          shield: pl.shield, canKick: pl.canKick, sq: pl.placeAnim > 0 ? 0.14 : 0, now: now
+        });
         var pTag = (mode === 'online')
           ? ((i === (isGuest ? 1 : 0)) ? 'BẠN' : 'ĐỐI THỦ')
           : (pl.isBot ? ('BOT ' + i) : ('P' + (i + 1)));
@@ -4222,21 +4170,10 @@
           var stunned = granny.stunTimer > 0;
           var gBob = stunned ? sz * 0.25 : Math.sin(animT * (granny.state === 'chase' ? 12 : 7)) * sz * 0.03;
           var gy = halfH + gBob;
-          ctx.fillStyle = stunned ? '#3f3f46' : (granny.state === 'chase' ? '#450a0a' : '#27272a');
-          ctx.beginPath(); ctx.moveTo(screenX, gy - sz * 0.28); ctx.lineTo(screenX - sz * 0.25, gy + sz * 0.48); ctx.lineTo(screenX + sz * 0.25, gy + sz * 0.48); ctx.closePath(); ctx.fill();
-          if (!stunned) {
-            ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(3, sz * 0.048); ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(screenX + sz * 0.17, gy + sz * 0.06); ctx.lineTo(screenX + sz * 0.36, gy - sz * 0.28); ctx.stroke();
-          }
-          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(screenX, gy - sz * 0.28, sz * 0.145, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#09090b';
-          ctx.beginPath(); ctx.arc(screenX - sz * 0.048, gy - sz * 0.3, Math.max(3, sz * 0.038), 0, Math.PI * 2); ctx.arc(screenX + sz * 0.048, gy - sz * 0.3, Math.max(3, sz * 0.038), 0, Math.PI * 2); ctx.fill();
-          if (!stunned) {
-            ctx.fillStyle = granny.state === 'chase' ? '#ef4444' : '#fb923c';
-            ctx.beginPath(); ctx.arc(screenX - sz * 0.048, gy - sz * 0.3, Math.max(2, sz * 0.022), 0, Math.PI * 2); ctx.arc(screenX + sz * 0.048, gy - sz * 0.3, Math.max(2, sz * 0.022), 0, Math.PI * 2); ctx.fill();
-          } else {
+          DuoArena.Sprites.drawGranny3D(ctx, { x: screenX, y: gy, sz: sz, stunned: stunned, chase: granny.state === 'chase', now: animT * 1000 });
+          if (stunned) {
             ctx.fillStyle = '#fde047'; ctx.font = '800 ' + Math.max(12, Math.round(sz * 0.13)) + 'px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('💤 ' + Math.ceil(granny.stunTimer) + 's', screenX, gy - sz * 0.5);
+            ctx.fillText('💤 ' + Math.ceil(granny.stunTimer) + 's', screenX, gy - sz * 0.52);
           }
         } else if (sp.kind === 'car') {
           var cy = halfH + sz * 0.16;
@@ -4273,8 +4210,11 @@
           ctx.fillRect(screenX - sz * 0.21, halfH - sz * 0.3, sz * 0.42, sz * 0.78);
           ctx.strokeRect(screenX - sz * 0.21, halfH - sz * 0.3, sz * 0.42, sz * 0.78);
         } else if (sp.kind === 'mate') {
-          ctx.fillStyle = sp.col; ctx.beginPath(); ctx.roundRect(screenX - sz * 0.15, halfH - sz * 0.15, sz * 0.3, sz * 0.6, 8); ctx.fill();
-          ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(screenX, halfH - sz * 0.24, sz * 0.11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(screenX - sz * 0.11, halfH + sz * 0.22, sz * 0.08, sz * 0.24); ctx.fillRect(screenX + sz * 0.03, halfH + sz * 0.22, sz * 0.08, sz * 0.24);
+          ctx.fillStyle = sp.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(screenX - sz * 0.16, halfH - sz * 0.14, sz * 0.32, sz * 0.38, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(screenX, halfH - sz * 0.25, sz * 0.11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(screenX, halfH - sz * 0.28, sz * 0.11, Math.PI, 0); ctx.fill();
         }
         ctx.restore();
       }
@@ -4428,19 +4368,14 @@
       });
       [p1, p2].forEach(function (pl) {
         if (pl.hiding || pl.floor !== fl) return;
-        ctx.fillStyle = pl.col; ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = pl.trapped > 0 ? '#ef4444' : '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '800 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P' + pl.id, pl.x, pl.y + 3.5);
-        if (pl.carry) { ctx.font = '15px sans-serif'; ctx.fillText(pl.carry.icon, pl.x, pl.y - 20); }
+        DuoArena.Sprites.drawSurvivor25D(ctx, { x: pl.x, y: pl.y, col: pl.col, ang: pl.ang, trapped: pl.trapped > 0, tag: 'P' + pl.id });
+        if (pl.carry) { ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(pl.carry.icon, pl.x, pl.y - 24); }
       });
       var cfg = DIFF_CFG[difficulty] || DIFF_CFG.normal;
       if (!cfg.noGranny && granny.floor === fl) {
-        ctx.save(); ctx.translate(granny.x, granny.y);
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, 0, granny.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = granny.stunTimer > 0 ? '#22c55e' : (granny.state === 'chase' ? '#ef4444' : '#a855f7'); ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.font = '800 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(granny.stunTimer > 0 ? ('💤' + Math.ceil(granny.stunTimer) + 's') : ('👵 ' + granny.state.toUpperCase()), 0, -20);
-        ctx.restore();
+        DuoArena.Sprites.drawGranny3D(ctx, { x: granny.x, y: granny.y - 4, sz: 44, stunned: granny.stunTimer > 0, chase: granny.state === 'chase', now: animT * 1000 });
+        ctx.fillStyle = '#fde047'; ctx.font = '800 10px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(granny.stunTimer > 0 ? ('💤' + Math.ceil(granny.stunTimer) + 's') : ('👵 ' + granny.state.toUpperCase()), granny.x, granny.y - 30);
       }
     }
 

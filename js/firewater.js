@@ -928,94 +928,20 @@
 
     function drawCharacter(p, now) {
       if (!p.alive) return;
-      var isFire = p.kind === 'fire';
       var cx = p.x + p.w / 2;
       var feetY = p.y + p.h;
-      var moving = Math.abs(p.vx || 0) > 25;
-      var bob = p.onGround ? Math.sin(now * 0.01 + (isFire ? 0 : 2)) * 1.4 : 0;
-      var scaleX = 1 + (p.squash || 0) * 0.2 - (!p.onGround && Math.abs(p.vy) > 120 ? 0.1 : 0);
-      var scaleY = 1 - (p.squash || 0) * 0.18 + (!p.onGround && Math.abs(p.vy) > 120 ? 0.12 : 0);
-      var lean = moving ? Math.max(-0.16, Math.min(0.16, (p.vx || 0) * 0.0005)) : 0;
-
-      ctx.save();
-      DuoArena.drawGlow(ctx, cx, p.y + p.h * 0.5, isFire ? '#f97316' : '#38bdf8', p.inDoor ? 38 : 28);
       if (p.interactFlash > 0) {
+        ctx.save();
         ctx.strokeStyle = 'rgba(254, 240, 138, ' + p.interactFlash.toFixed(2) + ')';
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(cx, p.y + p.h * 0.5, 22 + (1 - p.interactFlash) * 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
-
-      ctx.translate(cx, feetY);
-      ctx.rotate(lean);
-      ctx.scale(scaleX, scaleY);
-
-      // Animated little legs when running
-      var legSwing = moving && p.onGround ? Math.sin(p.runPhase || 0) * 5.5 : 0;
-      ctx.strokeStyle = isFire ? '#b91c1c' : '#0369a1';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-4, -8); ctx.lineTo(-4 - legSwing, -1);
-      ctx.moveTo(4, -8); ctx.lineTo(4 + legSwing, -1);
-      ctx.stroke();
-
-      // Body teardrop / flame shape
-      var grad = ctx.createLinearGradient(0, -p.h, 0, -4);
-      if (isFire) {
-        grad.addColorStop(0, '#fde047');
-        grad.addColorStop(0.45, '#f97316');
-        grad.addColorStop(1, '#dc2626');
-      } else {
-        grad.addColorStop(0, '#e0f2fe');
-        grad.addColorStop(0.45, '#38bdf8');
-        grad.addColorStop(1, '#0284c7');
-      }
-
-      var sway = Math.sin(now * 0.018 + (isFire ? 0 : 1.7)) * 2.4 - (p.vx || 0) * 0.012;
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(sway, -p.h - (isFire ? 8 : 5) + bob);
-      ctx.quadraticCurveTo(p.w / 2 + 4, -p.h + 15, p.w / 2, -6);
-      ctx.quadraticCurveTo(0, -1, -p.w / 2, -6);
-      ctx.quadraticCurveTo(-p.w / 2 - 4, -p.h + 15, sway, -p.h - (isFire ? 8 : 5) + bob);
-      ctx.fill();
-      if (isFire) {
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.moveTo(sway * 1.1, -p.h - 2 + bob);
-        ctx.quadraticCurveTo(6, -p.h + 12, 0, -p.h + 22);
-        ctx.quadraticCurveTo(-6, -p.h + 12, sway * 1.1, -p.h - 2 + bob);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = 'rgba(224,242,254,0.58)';
-        ctx.beginPath();
-        ctx.ellipse(-4, -p.h + 10 + bob * 0.5, 3.2, 6, -0.25, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Expressive eyes (happy arc when inside exit door!)
-      var ex = p.facing * 2.5;
-      if (p.inDoor) {
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(ex - 4, -p.h + 19, 3, Math.PI, 0);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(ex + 4, -p.h + 19, 3, Math.PI, 0);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(ex - 4, -p.h + 18, 3.2, 0, Math.PI * 2);
-        ctx.arc(ex + 4, -p.h + 18, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(ex - 4 + p.facing * 1.1, -p.h + 18, 1.5, 0, Math.PI * 2);
-        ctx.arc(ex + 4 + p.facing * 1.1, -p.h + 18, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
+      DuoArena.Sprites.drawFireWaterHero(ctx, {
+        kind: p.kind, cx: cx, feetY: feetY, vx: p.vx, vy: p.vy,
+        facing: p.facing, onGround: p.onGround, inDoor: p.inDoor,
+        squash: p.squash, runPhase: p.runPhase, now: now
+      });
     }
 
     function render(now) {

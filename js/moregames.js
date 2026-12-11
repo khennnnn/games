@@ -789,24 +789,12 @@
     }
 
     function drawSumo(p, col, rim) {
-      ctx.save();
-      DuoArena.drawGlow(ctx, p.x, p.y, col, p.dashTime > 0 ? PR + 26 : PR + 14);
-      ctx.fillStyle = col; ctx.strokeStyle = p.dashTime > 0 ? '#fde047' : rim; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Eyes pointing toward facing dir
-      var ang = Math.atan2(p.fy, p.fx);
-      var ex = p.x + Math.cos(ang) * 12, ey = p.y + Math.sin(ang) * 12;
-      var px = -Math.sin(ang) * 8, py = Math.cos(ang) * 8;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(ex + px, ey + py, 5, 0, Math.PI * 2); ctx.arc(ex - px, ey - py, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(ex + px + Math.cos(ang) * 2, ey + py + Math.sin(ang) * 2, 2.3, 0, Math.PI * 2);
-      ctx.arc(ex - px + Math.cos(ang) * 2, ey - py + Math.sin(ang) * 2, 2.3, 0, Math.PI * 2); ctx.fill();
-      // Dash cooldown arc underneath
+      DuoArena.Sprites.drawSumo(ctx, { x: p.x, y: p.y, r: PR, fx: p.fx, fy: p.fy, col: col, dash: p.dashTime > 0 });
       var readyFrac = Math.max(0, 1 - p.dashCd / 1.65);
-      ctx.strokeStyle = readyFrac >= 1 ? '#fde047' : 'rgba(255,255,255,0.4)';
+      ctx.save();
+      ctx.strokeStyle = readyFrac >= 1 ? '#fde047' : 'rgba(255,255,255,0.42)';
       ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(p.x, p.y, PR + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * readyFrac); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, PR + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * readyFrac); ctx.stroke();
       ctx.restore();
     }
 

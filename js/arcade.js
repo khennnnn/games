@@ -1655,17 +1655,10 @@
     }
 
     function drawDome(p, col, rim, faceRight) {
-      ctx.save();
-      DuoArena.drawGlow(ctx, p.x, p.y - PR * 0.4, col, PR + 16);
-      ctx.fillStyle = 'rgba(15,23,42,0.22)';
-      ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 2, PR * 0.9, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = col; ctx.strokeStyle = rim; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(p.x, p.y, PR, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      var ex = p.x + (faceRight ? 18 : -18), ey = p.y - 22;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
-      var ang = Math.atan2(ball.y - ey, ball.x - ex);
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex + Math.cos(ang) * 3, ey + Math.sin(ang) * 3, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      DuoArena.Sprites.drawVolleyPlayer(ctx, {
+        x: p.x, y: p.y, floorY: FLOOR, r: PR, col: col,
+        faceRight: faceRight, inAir: p.y < FLOOR - 4, ballX: ball.x, ballY: ball.y
+      });
     }
 
     function render() {

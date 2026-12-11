@@ -1839,6 +1839,7 @@
       if (!isMinimized) {
         unreadCount = 0;
         updateUnreadBadge();
+        if (DuoArena.dismissToast) DuoArena.dismissToast('chat-latest');
         if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
       } else {
         updateUnreadBadge();
@@ -2164,8 +2165,13 @@
         if (isMinimized) {
           unreadCount++;
           updateUnreadBadge();
-          var preview = rawMsg.length > 140 ? (rawMsg.slice(0, 140) + '…') : rawMsg;
-          DuoArena.toast('💬 ' + oppName + ': ' + preview);
+          var cleanOneLine = rawMsg.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          DuoArena.toast('💬 ' + oppName + ': ' + cleanOneLine, false, {
+            replaceId: 'chat-latest',
+            singleLine: true,
+            duration: 3200,
+            onClick: function () { setMinimized(false); }
+          });
         }
       } else if (data.type === '__sys_call_ring') {
         if (activeMediaCall || (Date.now() - lastRejectedAt < 1800)) return;
