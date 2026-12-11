@@ -98,11 +98,12 @@
       title: 'Đua Xe 3D Turbo',
       category: 'action',
       categoryLabel: 'Hành động',
+      players: '1–2P (4 Xe)',
       accent: '#06b6d4',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đường đua 3D OutRun / Mario Kart đỉnh cao: 3 cung đường, Drift 3 cấp Ultra-Turbo, hộp vật phẩm (Khiên/Nitro), đồng hồ vòng tua RPM & đua 3 vòng 60fps.'
+      desc: 'Kart Racing 3D Arcade 4 tay đua: 4 mẫu xe chỉ số thực (mở khóa theo tiến trình), 4 cung đường có đường tắt, 5 vật phẩm (Tên lửa đuổi, Bẫy dầu, Sét, Khiên, Turbo), Đua Nhanh, Grand Prix 4 chặng & Time Trial Ghost!'
     },
     {
       id: 'goldminer',
@@ -113,51 +114,55 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đào Vàng 2.5D chuẩn game gốc: tời kéo xoay, móng vuốt 3 chấu, vàng cắt khối lấp lánh, Cửa hàng nâng cấp giữa màn, TNT rung chấn & mìn phá đá.'
+      desc: 'Chiến dịch 6 khu mỏ 2.5D, Cổ điển 60s vô tận & Đua 2P Online: Rương cổ, Vàng thiên thạch, Cửa hàng 8 món xoay vòng giảm giá, chấm 1–3 sao & lưu kỷ lục.'
     },
     {
       id: 'overcooked',
       title: 'Bếp Loạn Đôi (Overcooked)',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
+      players: '1–4P',
       accent: '#ef4444',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bếp 2.5D chuẩn Overcooked với 3 bản đồ bếp, kỹ năng Lướt nhanh (Shift), món ăn phân tầng thực tế, khói lửa sống động và Đầu bếp AI tìm đường BFS.'
+      desc: 'Chiến dịch 3 Thế giới × 3 Màn (9 màn · 1–3★) cho 2–4 đầu bếp (Local/AI 1–4P · Online 2P): Burger, Súp, Sushi, Pizza nướng lò, băng chuyền, sàn băng, cổng dịch chuyển & cầu động!'
     },
     {
       id: 'bomberman',
       title: 'Đặt Bom Kinh Điển',
       category: 'action',
       categoryLabel: 'Hành động',
+      players: '1–4P',
       accent: '#f97316',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bomberman 2.5D đại tu với 3 đấu trường (Công Viên, Băng, Nham Thạch), 6 vật phẩm gồm Đá Bom trượt, Bom Xuyên Gạch, Rương Vàng báu vật, thi đấu Bo3 & bo tường tử thần!'
+      desc: 'Battle Mode BO3 (2–4P Local/AI 3 cấp · 2P Online) + Adventure Mode 6 màn (quái vật, cửa thoát ẩn & Trùm Rồng Bom), 7 vật phẩm gồm Bom Điều Khiển (Q), Đá Bom & 4 ngoại hình Bomber!'
     },
     {
       id: 'granny',
       title: 'Thoát Khỏi Bà Ngoại 3D (Granny)',
       category: 'puzzle',
-      categoryLabel: 'Giải đố',
+      categoryLabel: 'Kinh dị 1–2P',
+      players: '1–2P',
       accent: '#a855f7',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Động cơ 3D Góc nhìn thứ nhất (chuyển 3D/2.5D bằng phím V) với đèn pin, sương mù kinh dị, radar mini, AI tìm đường BFS và sinh tồn 5 ngày thoát Cửa Chính.'
+      desc: 'Kinh dị sinh tồn 3D nhà 3 tầng (Tầng Hầm · Trệt & Gara · Gác Mái), 2 lối thoát (Cửa Chính & Xe Hơi Gara), AI Bà Ngoại 6 trạng thái, âm thanh định hướng Stereo, Practice Mode & 3 cấp độ khó!'
     },
     {
       id: 'feedcups',
       title: 'Quán Trà Sữa (Feed the Cups)',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
+      players: '1–4P',
       accent: '#ec4899',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Pha chế trà sữa tốc độ 2 người: lấy ly, rót Trà Đen / Matcha / Cà Phê / Dâu, thêm Trân châu / Đá / Kem Cheese, lau nước tràn & giữ khách.'
+      desc: 'Quản lý quán đồ uống roguelite nhiều ngày (Local/AI 1–4 NV · Online 2P): 5 nền uống, Size M/L, đường 50%/100%, 4 topping, máy ép nắp, tồn kho thực, sửa máy hỏng & thẻ nâng cấp roguelite!'
     },
     {
       id: 'bubbleshooter',
@@ -190,7 +195,7 @@
       hasAI: false,
       defaultMode: 'local',
       modes: ['local', 'online'],
-      desc: '16 màn giải đố trần cao thoáng đãng với cần gạt, thang máy, quạt gió, băng trượt và cổng dịch chuyển.'
+      desc: '32 màn chiến dịch qua 4 khu đền (kèm 4 màn Thử thách Đá quý): cần gạt, công tắc hẹn giờ, cửa liên động 2 nút, hộp đẩy xuyên cổng, bản đồ hành trình & chấm 1–3 sao.'
     },
     {
       id: 'hockey',
@@ -775,12 +780,12 @@
   };
 
   DuoArena.FEATURED_IDS = {
-    neonkart: 1, goldminer: 1, overcooked: 1, bomberman: 1,
-    granny: 1, feedcups: 1, bubbleshooter: 1, firewater: 1
+    goldminer: 1, bomberman: 1, firewater: 1,
+    overcooked: 1, feedcups: 1, granny: 1, neonkart: 1
   };
   DuoArena.GAMES.forEach(function (g) {
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
-    g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
+    if (!g.players) g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
     g.featured = !!DuoArena.FEATURED_IDS[g.id];
   });
 
@@ -955,7 +960,11 @@
     createShaker: function () {
       var mag = 0, x = 0, y = 0;
       return {
-        kick: function (amount) { mag = Math.min(24, Math.max(mag, amount || 8)); },
+        kick: function (amount) {
+          var scale = (DuoArena.Settings && typeof DuoArena.Settings.shakeScale === 'function') ? DuoArena.Settings.shakeScale() : 1;
+          if (scale <= 0) return;
+          mag = Math.min(24, Math.max(mag, (amount || 8) * scale));
+        },
         step: function (dt) {
           if (mag > 0.15) {
             mag = Math.max(0, mag - dt * 28);
@@ -1046,16 +1055,74 @@
   };
 
   /* =========================================================================
-     STUDIO PROCEDURAL FOLEY AUDIO ENGINE v29.0.0 (Compressor + Noise + Harmonics)
+     UNIFIED SETTINGS & ACCESSIBILITY MANAGER (v31.0.0 Phase 0)
+     ========================================================================= */
+  var SETTINGS_KEY = 'duoarena_settings_v31';
+  var _settingsData = {
+    sfxVol: 0.85,
+    bgmVol: 0.38,
+    bgmEnabled: true,
+    reduceShake: false,
+    autoPauseOnBlur: true
+  };
+  var _settingsListeners = [];
+  (function loadSettings() {
+    try {
+      var legacyVol = parseFloat(localStorage.getItem('duoarena_vol'));
+      if (Number.isFinite(legacyVol) && legacyVol >= 0 && legacyVol <= 1) _settingsData.sfxVol = legacyVol;
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (Number.isFinite(parsed.sfxVol)) _settingsData.sfxVol = Math.max(0, Math.min(1, parsed.sfxVol));
+          if (Number.isFinite(parsed.bgmVol)) _settingsData.bgmVol = Math.max(0, Math.min(1, parsed.bgmVol));
+          if (typeof parsed.bgmEnabled === 'boolean') _settingsData.bgmEnabled = parsed.bgmEnabled;
+          if (typeof parsed.reduceShake === 'boolean') _settingsData.reduceShake = parsed.reduceShake;
+          if (typeof parsed.autoPauseOnBlur === 'boolean') _settingsData.autoPauseOnBlur = parsed.autoPauseOnBlur;
+        }
+      }
+    } catch (e) {}
+  })();
+  function persistSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(_settingsData));
+      localStorage.setItem('duoarena_vol', String(_settingsData.sfxVol));
+    } catch (e) {}
+    for (var i = 0; i < _settingsListeners.length; i++) {
+      try { _settingsListeners[i](_settingsData); } catch (e) {}
+    }
+  }
+  DuoArena.Settings = {
+    get: function (key) {
+      if (key) return _settingsData[key];
+      return Object.assign({}, _settingsData);
+    },
+    set: function (key, val) {
+      if (!(key in _settingsData)) return;
+      if (key === 'sfxVol' || key === 'bgmVol') _settingsData[key] = Math.max(0, Math.min(1, Number(val) || 0));
+      else _settingsData[key] = !!val;
+      if (key === 'sfxVol') { masterVol = _settingsData.sfxVol; syncMuteUI(); }
+      if (key === 'bgmVol' || key === 'bgmEnabled') { bgmVol = _settingsData.bgmVol; bgmEnabled = _settingsData.bgmEnabled; syncMuteUI(); }
+      persistSettings();
+    },
+    shakeScale: function () { return _settingsData.reduceShake ? 0 : 1; },
+    onChange: function (fn) { if (typeof fn === 'function') _settingsListeners.push(fn); }
+  };
+
+  /* =========================================================================
+     STUDIO PROCEDURAL FOLEY + BGM AUDIO ENGINE v31.0.0 (Dual-Bus Compressor)
      ========================================================================= */
   var audioCtx = null;
+  var compNode = null;
   var masterBus = null;
+  var bgmBus = null;
   var noiseBuf = null;
   var muted = false;
-  var masterVol = 0.85;
+  var masterVol = _settingsData.sfxVol;
+  var bgmVol = _settingsData.bgmVol;
+  var bgmEnabled = _settingsData.bgmEnabled;
+  var bgmDucked = false;
   try {
-    var sv = parseFloat(localStorage.getItem('duoarena_vol'));
-    if (Number.isFinite(sv) && sv >= 0 && sv <= 1) masterVol = sv;
     if (localStorage.getItem('duoarena_muted') === '1') muted = true;
   } catch (e) {}
   var ringtoneTimer = null;
@@ -1065,7 +1132,7 @@
 
   function ensureAudioNodes(ctx) {
     if (!ctx) return null;
-    if (!masterBus) {
+    if (!compNode) {
       try {
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -14;
@@ -1073,13 +1140,31 @@
         comp.ratio.value = 6;
         comp.attack.value = 0.004;
         comp.release.value = 0.12;
+        comp.connect(ctx.destination);
+        compNode = comp;
+      } catch (e) {
+        compNode = ctx.destination;
+      }
+    }
+    if (!masterBus) {
+      try {
         var g = ctx.createGain();
         g.gain.value = muted ? 0 : masterVol;
-        g.connect(comp);
-        comp.connect(ctx.destination);
+        g.connect(compNode);
         masterBus = g;
       } catch (e) {
         masterBus = ctx.destination;
+      }
+    }
+    if (!bgmBus) {
+      try {
+        var bg = ctx.createGain();
+        var effBgm = (muted || !bgmEnabled) ? 0 : (bgmVol * (bgmDucked ? 0.12 : 0.42));
+        bg.gain.value = effBgm;
+        bg.connect(compNode);
+        bgmBus = bg;
+      } catch (e) {
+        bgmBus = compNode || ctx.destination;
       }
     }
     if (!noiseBuf) {
@@ -1106,6 +1191,7 @@
     ensureAudioNodes(audioCtx);
     return audioCtx;
   }
+  DuoArena.getAudioContext = getAudioContext;
 
   function unlockAudio() {
     var ctx = getAudioContext(true);
@@ -1192,7 +1278,11 @@
     if (on && off) { on.classList.toggle('hidden', muted); off.classList.toggle('hidden', !muted); }
     if (btn) btn.classList.toggle('muted', muted);
     if (masterBus && masterBus.gain && audioCtx) {
-      masterBus.gain.setValueAtTime(muted ? 0 : masterVol, audioCtx.currentTime);
+      masterBus.gain.setTargetAtTime(muted ? 0 : masterVol, audioCtx.currentTime, 0.02);
+    }
+    if (bgmBus && bgmBus.gain && audioCtx) {
+      var targetBgm = (muted || !bgmEnabled || document.hidden) ? 0 : (bgmVol * (bgmDucked ? 0.12 : 0.42));
+      bgmBus.gain.setTargetAtTime(targetBgm, audioCtx.currentTime, 0.04);
     }
   }
   if (document.readyState === 'loading') {
@@ -1406,8 +1496,261 @@
       var v = 0.06 + Math.max(0, Math.min(1, intensity || 0.5)) * 0.08;
       tone(68, 0.11, 'sine', v, 42, 0);
       tone(58, 0.13, 'sine', v * 0.8, 36, 0.16);
+    },
+    getBgmVolume: function () { return bgmVol; },
+    setBgmVolume: function (v) { DuoArena.Settings.set('bgmVol', v); },
+    isBgmEnabled: function () { return bgmEnabled; },
+    setBgmEnabled: function (on) { DuoArena.Settings.set('bgmEnabled', !!on); },
+    clawHit: function () {
+      tone(420, 0.06, 'triangle', 0.085, 210);
+      noise(0.04, 'bandpass', 2200, 900, 0.07, 0, 2.0);
+    },
+    heavyPull: function () {
+      tone(135, 0.11, 'sawtooth', 0.05, 110);
+      noise(0.07, 'lowpass', 520, 240, 0.045, 0);
+    },
+    buy: function () {
+      tone(880, 0.07, 'triangle', 0.08, 1175, 0);
+      tone(1175, 0.11, 'sine', 0.09, 1568, 0.06);
+      tone(1760, 0.16, 'sine', 0.06, 0, 0.12);
+    },
+    bombTick: function () {
+      tone(1040, 0.028, 'square', 0.038, 860);
+    },
+    brickBreak: function () {
+      noise(0.11, 'bandpass', 1300, 380, 0.11, 0, 1.3);
+      tone(180, 0.09, 'triangle', 0.08, 72);
+    },
+    doorOpen: function () {
+      tone(196, 0.18, 'triangle', 0.065, 294, 0);
+      tone(294, 0.22, 'sine', 0.065, 392, 0.09);
+    },
+    pour: function () {
+      noise(0.24, 'bandpass', 1800, 2900, 0.06, 0, 2.2);
+      tone(460, 0.18, 'sine', 0.03, 720, 0.02);
+    },
+    shake: function () {
+      noise(0.08, 'highpass', 3200, 5200, 0.065, 0);
+      noise(0.08, 'highpass', 3600, 5600, 0.065, 0.1);
+    },
+    lidSnap: function () {
+      tone(540, 0.04, 'triangle', 0.08, 880);
+      noise(0.03, 'highpass', 2800, 4600, 0.05, 0.01);
+    },
+    machineBreak: function () {
+      tone(260, 0.14, 'sawtooth', 0.08, 95, 0);
+      noise(0.22, 'bandpass', 950, 240, 0.11, 0.02, 1.4);
+      tone(140, 0.18, 'square', 0.05, 65, 0.09);
+    },
+    creak: function () {
+      tone(210, 0.24, 'sawtooth', 0.04, 148, 0);
+      tone(315, 0.2, 'triangle', 0.03, 240, 0.04);
+    },
+    trapSnap: function () {
+      noise(0.07, 'highpass', 2400, 900, 0.13, 0);
+      tone(320, 0.09, 'square', 0.09, 78);
+    },
+    countdown: function (isGo) {
+      if (isGo) {
+        tone(880, 0.22, 'triangle', 0.11, 1046.5, 0);
+        tone(1318.5, 0.26, 'sine', 0.08, 0, 0.04);
+      } else {
+        tone(523.25, 0.12, 'triangle', 0.085, 493.88, 0);
+      }
+    },
+    starEarn: function (idx) {
+      var notes = [659.25, 783.99, 1046.5];
+      var f = notes[Math.max(0, Math.min(2, (idx || 0)))] || 880;
+      tone(f, 0.16, 'triangle', 0.095, f * 1.04, 0);
+      tone(f * 1.5, 0.18, 'sine', 0.055, 0, 0.05);
     }
   };
+
+  /* Sync legacy SFX.setVolume with DuoArena.Settings */
+  var _origSetVol = DuoArena.SFX.setVolume;
+  DuoArena.SFX.setVolume = function (v) {
+    _origSetVol.call(DuoArena.SFX, v);
+    _settingsData.sfxVol = masterVol;
+    persistSettings();
+  };
+
+  /* =========================================================================
+     PROCEDURAL MULTI-THEME BGM ENGINE (Zero Overlap · Dedicated bgmBus)
+     ========================================================================= */
+  DuoArena.BGM = (function () {
+    var TRACKS = {
+      goldminer: {
+        bpm: 118, wave: 'triangle', bassWave: 'sine', vol: 0.16,
+        mel: [261.6, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7, 0, 293.7, 349.2, 440.0, 392.0, 329.6, 293.7, 261.6, 0],
+        bass: [130.8, 0, 196.0, 0, 130.8, 0, 196.0, 0, 146.8, 0, 220.0, 0, 196.0, 0, 130.8, 0]
+      },
+      bomberman: {
+        bpm: 136, wave: 'square', bassWave: 'triangle', vol: 0.12,
+        mel: [330.0, 392.0, 493.9, 523.3, 493.9, 392.0, 440.0, 392.0, 330.0, 293.7, 330.0, 392.0, 523.3, 493.9, 392.0, 0],
+        bass: [164.8, 164.8, 0, 196.0, 146.8, 146.8, 0, 196.0, 130.8, 130.8, 0, 164.8, 196.0, 0, 146.8, 0]
+      },
+      firewater: {
+        bpm: 94, wave: 'sine', bassWave: 'sine', vol: 0.16,
+        mel: [293.7, 0, 349.2, 440.0, 523.3, 0, 440.0, 392.0, 349.2, 0, 329.6, 293.7, 392.0, 0, 329.6, 0],
+        bass: [146.8, 0, 0, 0, 110.0, 0, 0, 0, 116.5, 0, 0, 0, 130.8, 0, 0, 0]
+      },
+      overcooked: {
+        bpm: 128, wave: 'triangle', bassWave: 'triangle', vol: 0.15,
+        mel: [392.0, 440.0, 493.9, 0, 523.3, 493.9, 440.0, 392.0, 349.2, 392.0, 440.0, 0, 392.0, 329.6, 293.7, 0],
+        bass: [196.0, 0, 146.8, 0, 130.8, 0, 196.0, 0, 174.6, 0, 130.8, 0, 196.0, 0, 146.8, 0]
+      },
+      feedcups: {
+        bpm: 104, wave: 'sine', bassWave: 'triangle', vol: 0.15,
+        mel: [523.3, 0, 659.3, 587.3, 523.3, 0, 440.0, 493.9, 523.3, 0, 587.3, 659.3, 784.0, 0, 659.3, 0],
+        bass: [130.8, 0, 164.8, 0, 174.6, 0, 130.8, 0, 146.8, 0, 196.0, 0, 130.8, 0, 196.0, 0]
+      },
+      granny: {
+        bpm: 64, wave: 'sine', bassWave: 'sine', vol: 0.14,
+        mel: [554.4, 0, 0, 523.3, 0, 0, 466.2, 0, 0, 0, 440.0, 0, 0, 415.3, 0, 0],
+        bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
+      },
+      neonkart: {
+        bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
+        mel: [330.0, 0, 392.0, 440.0, 493.9, 0, 440.0, 392.0, 523.3, 0, 493.9, 440.0, 392.0, 440.0, 493.9, 0],
+        bass: [110.0, 110.0, 130.8, 110.0, 146.8, 146.8, 164.8, 146.8, 130.8, 130.8, 146.8, 130.8, 164.8, 146.8, 130.8, 123.5]
+      },
+      default: {
+        bpm: 112, wave: 'triangle', bassWave: 'sine', vol: 0.13,
+        mel: [329.6, 0, 392.0, 440.0, 392.0, 0, 329.6, 293.7, 261.6, 0, 293.7, 329.6, 392.0, 0, 329.6, 0],
+        bass: [130.8, 0, 196.0, 0, 110.0, 0, 164.8, 0, 174.6, 0, 130.8, 0, 196.0, 0, 130.8, 0]
+      }
+    };
+
+    var timer = null;
+    var activeId = null;
+    var stepIdx = 0;
+    var token = 0;
+
+    function bgmNote(ctx, freq, dur, wave, vol) {
+      if (!freq || !bgmBus) return;
+      try {
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var flt = ctx.createBiquadFilter();
+        var gain = ctx.createGain();
+        osc.type = wave || 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(wave === 'sawtooth' || wave === 'square' ? 1350 : 2400, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(flt);
+        flt.connect(gain);
+        gain.connect(bgmBus);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      } catch (e) {}
+    }
+
+    function stop() {
+      token++;
+      if (timer) { clearInterval(timer); timer = null; }
+      activeId = null;
+      stepIdx = 0;
+    }
+
+    function play(themeId) {
+      var id = TRACKS[themeId] ? themeId : 'default';
+      if (activeId === id && timer) return;
+      stop();
+      activeId = id;
+      var myToken = token;
+      var tr = TRACKS[id];
+      var stepMs = Math.round((60000 / tr.bpm) / 2);
+
+      timer = setInterval(function () {
+        if (myToken !== token) return;
+        if (muted || !bgmEnabled || bgmVol <= 0.001 || document.hidden) return;
+        if (DuoArena.Pause && DuoArena.Pause.isPaused()) return;
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        ensureAudioNodes(audioCtx);
+        var i = stepIdx % tr.mel.length;
+        stepIdx++;
+        var durSec = (stepMs / 1000) * 0.85;
+        if (tr.mel[i]) bgmNote(audioCtx, tr.mel[i], durSec, tr.wave, tr.vol);
+        if (tr.bass[i]) bgmNote(audioCtx, tr.bass[i], durSec * 1.15, tr.bassWave, tr.vol * 0.85);
+      }, stepMs);
+      syncMuteUI();
+    }
+
+    document.addEventListener('visibilitychange', syncMuteUI);
+
+    return {
+      play: play,
+      stop: stop,
+      currentTrack: function () { return activeId; },
+      setDucked: function (on) { bgmDucked = !!on; syncMuteUI(); },
+      syncGain: syncMuteUI
+    };
+  })();
+
+  /* =========================================================================
+     UNIFIED PAUSE CONTROLLER (v31.0.0 Phase 0)
+     ========================================================================= */
+  DuoArena.Pause = (function () {
+    var paused = false;
+    var active = false;
+    var canFreeze = true;
+    var listeners = [];
+    var keyClearers = [];
+
+    function notify() {
+      if (paused) {
+        for (var k = 0; k < keyClearers.length; k++) {
+          try { keyClearers[k](); } catch (e) {}
+        }
+      }
+      if (DuoArena.BGM) DuoArena.BGM.setDucked(paused);
+      for (var i = 0; i < listeners.length; i++) {
+        try { listeners[i](paused, canFreeze); } catch (e) {}
+      }
+    }
+
+    return {
+      isPaused: function () { return active && canFreeze && paused; },
+      isMenuOpen: function () { return active && paused; },
+      canFreeze: function () { return canFreeze; },
+      setActive: function (isActive, mode) {
+        active = !!isActive;
+        canFreeze = mode !== 'online';
+        paused = false;
+        notify();
+      },
+      setPaused: function (val) {
+        if (!active) return false;
+        var next = !!val;
+        if (paused === next) return paused;
+        paused = next;
+        notify();
+        return paused;
+      },
+      toggle: function () {
+        return this.setPaused(!paused);
+      },
+      reset: function () {
+        paused = false;
+        active = false;
+        canFreeze = true;
+        notify();
+      },
+      onChange: function (fn) {
+        if (typeof fn === 'function') listeners.push(fn);
+      },
+      _registerKeyClear: function (fn) {
+        keyClearers.push(fn);
+        return function () {
+          var idx = keyClearers.indexOf(fn);
+          if (idx !== -1) keyClearers.splice(idx, 1);
+        };
+      }
+    };
+  })();
 
   /* =========================================================================
      UNIKEY / VIETNAMESE IME COMPATIBILITY LAYER (WASD & ROOM CODES)
@@ -1500,9 +1843,12 @@
       for (var p in pulseTimers) { clearTimeout(pulseTimers[p]); delete pulseTimers[p]; }
     }
 
+    var unregPauseClear = (DuoArena.Pause && DuoArena.Pause._registerKeyClear) ? DuoArena.Pause._registerKeyClear(clearAll) : null;
+
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (DuoArena.Pause && DuoArena.Pause.isMenuOpen()) return;
       var res = DuoArena.resolveKey(e);
       if (!res.code) return;
       if (preventList.indexOf(res.code) !== -1) e.preventDefault();
@@ -1533,6 +1879,7 @@
       clear: clearAll,
       destroy: function () {
         clearAll();
+        if (unregPauseClear) { unregPauseClear(); unregPauseClear = null; }
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('blur', clearAll);
@@ -2249,7 +2596,41 @@
     _dcPc: null, _dcFast: null, _dcRel: null, _dcReady: false, _dcPendingIce: [], _rxSeq: {}, _txSeq: {},
     _dcRetryTimer: null, _dcReadyTimer: null, _dcFallbackTimer: null, _dcUseTurn: false, _dcOfferVer: 0,
     _coalTimers: {}, _coalLastAt: {}, _coalPending: {},
+    _rxRates: {},
     _wakeLock: null, _lifecycleBound: false,
+
+    _isValidIncoming: function (data, rawLen) {
+      if (typeof rawLen === 'number' && rawLen > 65536) return false;
+      if (!data || typeof data !== 'object' || typeof data.type !== 'string') return false;
+      if (data.type.length < 2 || data.type.length > 36 || !/^[A-Za-z0-9_]+$/.test(data.type)) return false;
+      var now = Date.now();
+      var bucket = this._rxRates[data.type];
+      var limit = FAST_STATE_TYPES[data.type] ? 130 : 38;
+      if (!bucket || now - bucket.ts >= 1000) {
+        this._rxRates[data.type] = { ts: now, cnt: 1 };
+      } else {
+        bucket.cnt++;
+        if (bucket.cnt > limit) return false;
+      }
+      return true;
+    },
+
+    guardNum: function (val, min, max, fallback) {
+      var n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    },
+
+    createRateLimiter: function (maxPerSec) {
+      var limit = Math.max(1, maxPerSec || 15);
+      var winStart = 0, count = 0;
+      return function () {
+        var now = Date.now();
+        if (now - winStart >= 1000) { winStart = now; count = 1; return true; }
+        count++;
+        return count <= limit;
+      };
+    },
 
     onMessage: function (fn) { this._msgHandler = fn; },
     onSystemMessage: function (fn) { this._sysMsgHandler = fn; },
@@ -2338,9 +2719,11 @@
       };
       ch.onmessage = function (ev) {
         if (sess !== self._session || !self.connected) return;
+        var rawLen = typeof ev.data === 'string' ? ev.data.length : 0;
+        if (rawLen > 65536) return;
         var data;
         try { data = JSON.parse(ev.data); } catch (e) { return; }
-        if (!data || !data.type) return;
+        if (!self._isValidIncoming(data, rawLen)) return;
         self._lastPeerAt = Date.now();
         if (data.type === '__ping') {
           try {
@@ -2733,10 +3116,12 @@
 
     _onRoomRawMessage: function (topic, rawStr) {
       if (topic !== this._roomTopic) return;
+      if (typeof rawStr === 'string' && rawStr.length > 65536) return;
       var env;
       try { env = JSON.parse(rawStr); } catch (e) { return; }
       if (!env || env._s === this._sid || !env.d) return;
       var data = env.d;
+      if (!this._isValidIncoming(data, rawStr ? rawStr.length : 0)) return;
       this._lastPeerAt = Date.now();
 
       // Host waiting for Guest handshake
@@ -3861,4 +4246,281 @@
       }
     };
   })();
+
+  /* =========================================================================
+     UNIFIED PROGRESS, RECORDS, UNLOCKS & ACHIEVEMENTS (v31.0.0 Phase 0)
+     ========================================================================= */
+  DuoArena.Progress = (function () {
+    var STORAGE_KEY = 'duoarena_progress_v31';
+    var cache = null;
+
+    function emptyGame() {
+      return {
+        stages: {},
+        records: { bestScore: 0, bestTime: null, highStage: 0, wins: 0, losses: 0, draws: 0, played: 0 },
+        unlocks: {},
+        achievements: {}
+      };
+    }
+
+    function load() {
+      if (cache) return cache;
+      var data = { v: 31, games: {} };
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.games && typeof parsed.games === 'object') {
+            data = parsed;
+          }
+        }
+        // Seamless one-time migration of legacy Fire & Water completion flags
+        var oldFw = JSON.parse(localStorage.getItem('duoarena_fw_done') || '{}');
+        if (oldFw && typeof oldFw === 'object') {
+          var fwEntry = data.games.firewater || emptyGame();
+          var migrated = false;
+          for (var k in oldFw) {
+            if (oldFw[k] && !fwEntry.stages[k]) {
+              fwEntry.stages[k] = { cleared: true, stars: 1, bestTime: null, bestScore: 0, deaths: 0 };
+              migrated = true;
+            }
+          }
+          if (migrated) {
+            data.games.firewater = fwEntry;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          }
+        }
+      } catch (e) {}
+      cache = data;
+      return cache;
+    }
+
+    function save() {
+      if (!cache) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cache)); } catch (e) {}
+    }
+
+    function ensureGame(gameId) {
+      var db = load();
+      if (!db.games[gameId] || typeof db.games[gameId] !== 'object') {
+        db.games[gameId] = emptyGame();
+      }
+      var g = db.games[gameId];
+      if (!g.stages) g.stages = {};
+      if (!g.records) g.records = emptyGame().records;
+      if (!g.unlocks) g.unlocks = {};
+      if (!g.achievements) g.achievements = {};
+      return g;
+    }
+
+    return {
+      getAll: function () { return load(); },
+      getGame: function (gameId) { return ensureGame(gameId); },
+      saveStage: function (gameId, stageId, info) {
+        var g = ensureGame(gameId);
+        var key = String(stageId);
+        var prev = g.stages[key] || { cleared: false, stars: 0, bestTime: null, bestScore: 0, deaths: null };
+        var d = info || {};
+        var stars = Math.max(0, Math.min(3, Math.round(Number(d.stars) || 0)));
+        var cleared = prev.cleared || !!d.cleared || stars > 0;
+        var bestStars = Math.max(prev.stars || 0, stars);
+        var bestScore = Math.max(prev.bestScore || 0, Number(d.bestScore) || 0);
+        var bestTime = prev.bestTime;
+        if (typeof d.bestTime === 'number' && d.bestTime > 0) {
+          bestTime = (bestTime === null || d.bestTime < bestTime) ? Math.round(d.bestTime * 10) / 10 : bestTime;
+        }
+        var deaths = prev.deaths;
+        if (typeof d.deaths === 'number' && d.deaths >= 0) {
+          deaths = (deaths === null || d.deaths < deaths) ? d.deaths : deaths;
+        }
+        g.stages[key] = { cleared: cleared, stars: bestStars, bestTime: bestTime, bestScore: bestScore, deaths: deaths };
+        var numId = parseInt(stageId, 10);
+        if (cleared && Number.isFinite(numId) && (numId + 1) > (g.records.highStage || 0)) {
+          g.records.highStage = numId + 1;
+        }
+        if (bestScore > (g.records.bestScore || 0)) g.records.bestScore = bestScore;
+        save();
+        return g.stages[key];
+      },
+      recordMatch: function (gameId, info) {
+        var g = ensureGame(gameId);
+        var d = info || {};
+        g.records.played = (g.records.played || 0) + 1;
+        if (d.won) g.records.wins = (g.records.wins || 0) + 1;
+        else if (d.draw) g.records.draws = (g.records.draws || 0) + 1;
+        else if (d.lost) g.records.losses = (g.records.losses || 0) + 1;
+        if (typeof d.score === 'number' && d.score > (g.records.bestScore || 0)) {
+          g.records.bestScore = Math.round(d.score);
+        }
+        if (typeof d.timeSec === 'number' && d.timeSec > 0 && d.won) {
+          if (g.records.bestTime === null || d.timeSec < g.records.bestTime) {
+            g.records.bestTime = Math.round(d.timeSec * 10) / 10;
+          }
+        }
+        save();
+        return g.records;
+      },
+      unlock: function (gameId, cat, itemId) {
+        var g = ensureGame(gameId);
+        if (!Array.isArray(g.unlocks[cat])) g.unlocks[cat] = [];
+        if (g.unlocks[cat].indexOf(itemId) === -1) {
+          g.unlocks[cat].push(itemId);
+          save();
+          return true;
+        }
+        return false;
+      },
+      isUnlocked: function (gameId, cat, itemId) {
+        var g = ensureGame(gameId);
+        return Array.isArray(g.unlocks[cat]) && g.unlocks[cat].indexOf(itemId) !== -1;
+      },
+      awardAchievement: function (gameId, achId, title) {
+        var g = ensureGame(gameId);
+        if (g.achievements[achId]) return false;
+        g.achievements[achId] = { title: title || achId, at: Date.now() };
+        save();
+        DuoArena.SFX.starEarn(2);
+        DuoArena.toast('🏅 Thành tựu mới: ' + (title || achId));
+        return true;
+      },
+      getSummary: function (gameId) {
+        var db = load();
+        var g = db.games[gameId];
+        if (!g) return { stars: 0, cleared: 0, bestScore: 0, wins: 0, played: 0, achievements: 0 };
+        var stars = 0, cleared = 0;
+        for (var k in g.stages) {
+          if (g.stages[k] && g.stages[k].cleared) cleared++;
+          if (g.stages[k] && g.stages[k].stars) stars += g.stages[k].stars;
+        }
+        return {
+          stars: stars,
+          cleared: cleared,
+          bestScore: (g.records && g.records.bestScore) || 0,
+          wins: (g.records && g.records.wins) || 0,
+          played: (g.records && g.records.played) || 0,
+          achievements: g.achievements ? Object.keys(g.achievements).length : 0
+        };
+      },
+      resetGame: function (gameId) {
+        var db = load();
+        delete db.games[gameId];
+        save();
+      },
+      resetAll: function () {
+        cache = { v: 31, games: {} };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('duoarena_fw_done');
+        } catch (e) {}
+      }
+    };
+  })();
+
+  /* =========================================================================
+     PER-GAME CONTROLS, RULES & TIPS REGISTRY (7 Flagship Games · Phase 0)
+     ========================================================================= */
+  DuoArena.GAME_GUIDES = {
+    goldminer: {
+      goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
+      winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',
+      p1: 'S / Space / ↓ thả móc · W / ↑ ném mìn phá đá khi đang kéo',
+      p2: '↓ / Enter thả móc · ↑ ném mìn (chế độ Đua 1 máy)',
+      touch: 'Chạm trực tiếp vào khung mỏ để thả móc · Bấm nút 🧨 Ném mìn bên dưới',
+      tip: 'Chú ý món giảm giá 25% ở Cửa hàng! Nam Châm Vàng và Đồng Hồ Cát (+15s) cực hữu ích ở các mỏ sâu.'
+    },
+    bomberman: {
+      goal: 'Battle Mode: hạ đối thủ bằng 7 loại vật phẩm (gồm Bom Điều Khiển 📡, Đá Bom 👟, Xuyên Gạch 🟣). Adventure Mode: diệt sạch quái, mở 🚪 Cửa Thoát và hạ Trùm Màn 6.',
+      winRule: 'Battle: chạm 2 hiệp BO3 thắng (bo tường tử thần ở 80s). Adventure: có 3 mạng sống, qua 6 màn chấm 1–3★.',
+      p1: 'WASD di chuyển · Space / E đặt bom · Q / Shift kích nổ Bom Điều Khiển',
+      p2: 'Mũi tên di chuyển · Enter / / đặt bom · Shift phải kích nổ (1 máy)',
+      touch: 'Cụm nút hướng + 💣 Đặt Bom + 📡 Kích nổ (Q)',
+      tip: 'Đấu trường Băng có sàn trượt quán tính nhẹ; khi có Bom Điều Khiển 📡, đặt tối đa 2 quả rồi bấm Q đúng lúc kẻ địch đi ngang!'
+    },
+    firewater: {
+      goal: 'Chinh phục 32 màn qua 4 khu đền (kèm 4 màn Thử thách Đá quý): giải câu đố cần gạt, nút giữ, công tắc hẹn giờ, cửa liên động 2 nút & hộp đẩy xuyên cổng.',
+      winRule: 'Đưa cả Lửa & Nước vào đúng cửa thoát. Thu đủ 100% đá quý, 0 lần ngã và hoàn thành trong chuẩn thời gian để đạt 3★!',
+      p1: 'Lửa: ← → ↑ di chuyển & nhảy (Online Chủ phòng dùng cả WASD hoặc Mũi tên)',
+      p2: 'Nước: A D W di chuyển & nhảy (1 máy)',
+      touch: 'Hai cụm nút cảm ứng độc lập cho Nước (trái) và Lửa (phải)',
+      tip: 'Lửa đi được qua dung nham đỏ, Nước đi được qua hồ xanh, cả hai đều phải tránh hồ độc xanh lá.'
+    },
+    overcooked: {
+      goal: 'Chinh phục 9 màn chiến dịch (3 Thế giới: Phố Ẩm Thực, Sushi Băng Giá, Lò Pizza Vũ Trụ): làm Salad, Burger, Súp, Sushi & Pizza nướng lò.',
+      winRule: 'Đạt mốc doanh thu 1–3★ trước khi hết giờ. Dùng 🚰 rửa đĩa bẩn, 🧯 dập lửa, tận dụng băng chuyền (▶/◀), cổng dịch chuyển (🌀) & cầu động.',
+      p1: 'WASD · Space/E tương tác · Q ném · Shift trái lướt | P3 (4P phím): IJKL · U tương tác · O ném',
+      p2: 'Mũi tên · Enter tương tác · Ctrl phải ném · Shift phải lướt | P4 (4P phím): Num 8456 · Num0 tương tác',
+      touch: 'Cụm nút di chuyển + ✋ Tương tác + ☄️ Ném + 💨 Lướt',
+      tip: 'Pizza cần ghép Bột + Cà chua thái + Phô mai (+ Nấm/Thịt nếu đơn yêu cầu) lên đĩa rồi cho vào Lò Pizza (O) nướng vàng mới giao được!'
+    },
+    feedcups: {
+      goal: 'Vận hành quán trà sữa qua nhiều ngày kinh doanh: Lấy Ly (M/L) → Rót nền → Chỉnh Đường (50%/100%) → Thêm Topping → Ép nắp 🥫 → Giao khách.',
+      winRule: 'Đạt mục tiêu doanh thu mỗi ngày mà không để Áp lực chạm 5/5; cuối ngày cân đối lợi nhuận, nhập kho nguyên liệu & chọn 1 thẻ Roguelite!',
+      p1: 'WASD · Space/E pha/sửa máy/ép nắp/giao/lau · Shift lướt | P3 (4P phím): IJKL · U hành động',
+      p2: 'Mũi tên · Enter hành động · Shift phải lướt | P4 (4P phím): Num 8456 · Num0 hành động',
+      touch: 'Cụm phím di chuyển + ✋ Pha/Sửa/Ép nắp/Giao + 💨 Lướt',
+      tip: 'Theo dõi tồn kho (Ly/Trà/Top) và độ bền máy! Nếu cạn kho trong ca, chạy tới Tủ Kho 🧊 bên phải để nhập gấp; máy hỏng ⚡ bấm Space liên tục để sửa.'
+    },
+    granny: {
+      goal: 'Khám phá căn nhà 3 tầng (Tầng Hầm · Trệt & Gara · Gác Mái) để thoát bằng 1 trong 2 lối: Cửa Chính (4 khóa) hoặc Xe Hơi Gara (🔌 Bugi + 🔋 Ắc quy + 🚘 Chìa xe).',
+      winRule: 'Thoát khỏi căn nhà trong tối đa 5 ngày. Có chế độ Tập luyện (không có Bà Ngoại) và 3 độ khó (Dễ / Thường / Ác mộng).',
+      p1: 'W/S tiến lùi · A/D xoay · Q/C né ngang · E/Space tương tác, lên xuống cầu thang, mở rương, bắn nỏ · F dụ tiếng · Shift ngồi êm · V đổi 3D/2.5D',
+      p2: 'Chế độ 1 máy (2.5D): Mũi tên di chuyển · Enter tương tác · . đánh lạc hướng',
+      touch: 'Kéo ngang trên khung 3D để xoay góc nhìn (chỉnh độ nhạy trên thanh công cụ) · Dùng nút điều khiển & 💡 Manh mối bên dưới',
+      tip: 'Tìm Tua Vít 🪛 trước để mở Rương Gác Mái (giấu Chìa Chính 🔑) hoặc Két Tầng Hầm (giấu Chìa Xe 🚘)! Đeo tai nghe để nghe tiếng bước chân Bà Ngoại từ trái/phải.'
+    },
+    neonkart: {
+      goal: 'Đua Kart 3D Arcade 4 tay đua qua 3 chế độ: Đua Nhanh, Grand Prix 4 chặng (tích điểm mở khóa siêu xe) và Time Trial 3 vòng đấu Ghost.',
+      winRule: 'Hoàn thành 3 vòng ở vị trí cao nhất; vô địch Grand Prix để mở khóa siêu xe Cyber Apex và thắng 1 chặng mở Titan Nitro.',
+      p1: 'W/↑ Ga · S/↓ Phanh & Drift (cùng A/D) · Space Nitro · E / Q dùng Vật phẩm (🚀 Tên lửa, 🍌 Dầu, ⛈️ Sét, 🛡️ Khiên, ⚡ Turbo)',
+      p2: 'Mũi tên lái · Enter Nitro · / dùng Vật phẩm (1 máy chia đôi màn hình)',
+      touch: 'Cụm phím Trái / Phải / Ga / Drift / Nitro và nút 🎁 Vật phẩm (E)',
+      tip: 'Giữ Ga (W/↑) đúng giây cuối 1 → GO để kích hoạt Rocket Start! Tìm làn đường tắt màu vàng ở các khúc cua gắt để rút ngắn khoảng cách.'
+    }
+  };
+
+  /* =========================================================================
+     SHARED UI BUILDERS (Standardized Result Screen & Pre-Game Panels · Phase 0)
+     ========================================================================= */
+  DuoArena.UI = {
+    starsHTML: function (stars, max) {
+      var total = max || 3;
+      var earned = Math.max(0, Math.min(total, Math.round(stars || 0)));
+      var out = '<div class="result-stars" aria-label="' + earned + '/' + total + ' sao">';
+      for (var i = 1; i <= total; i++) {
+        out += '<span class="result-star' + (i <= earned ? ' lit' : '') + '">★</span>';
+      }
+      out += '</div>';
+      return out;
+    },
+    formatClock: function (sec) {
+      var s = Math.max(0, Math.floor(Number(sec) || 0));
+      var mm = String(Math.floor(s / 60)).padStart(2, '0');
+      var ss = String(s % 60).padStart(2, '0');
+      return mm + ':' + ss;
+    },
+    renderResultPanel: function (opts) {
+      var o = opts || {};
+      var statsHtml = '';
+      if (Array.isArray(o.stats) && o.stats.length) {
+        statsHtml = '<div class="result-stats-grid">' +
+          o.stats.map(function (st) {
+            return '<div class="result-stat"><span>' + st.label + '</span><strong>' + st.value + '</strong></div>';
+          }).join('') +
+        '</div>';
+      }
+      var actionsHtml = (o.actions || []).map(function (a) {
+        return '<button type="button" class="' + (a.cls || 'btn-secondary') + '" id="' + a.id + '">' + a.label + '</button>';
+      }).join('');
+      return (
+        '<div class="overlay-panel result-panel">' +
+          (typeof o.stars === 'number' ? this.starsHTML(o.stars, o.maxStars || 3) : '') +
+          '<h3>' + (o.title || 'Kết thúc!') + '</h3>' +
+          (o.subtitle ? '<p>' + o.subtitle + '</p>' : '') +
+          statsHtml +
+          '<div class="overlay-actions">' + actionsHtml + '</div>' +
+        '</div>'
+      );
+    }
+  };
+
 })();
