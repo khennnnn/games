@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=25.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=26.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '25.0.0';
+      var BAKED_VER = '26.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -195,6 +195,10 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="net-hud-pill hidden" id="btn-net-hud" title="Trạng thái kết nối 2 máy (Bấm để tối ưu lại đường truyền P2P trực tiếp)">
+          <span class="net-hud-dot" aria-hidden="true"></span>
+          <span id="net-hud-label">☁️ Relay</span>
+        </button>
         <button type="button" class="chat-toggle-btn hidden" id="btn-chat-toggle" title="Mở Chat &amp; Gọi thoại">
           <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5A2.5 2.5 0 0 1 13.5 13H8l-3.5 3v-3.2A2.5 2.5 0 0 1 4 10.5v-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           <span>Chat &amp; Gọi</span>
@@ -211,6 +215,10 @@
           <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4.5 14.5v1a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span id="btn-update-label">Cập nhật</span>
           <span class="update-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX 60fps cho máy yếu &amp; điện thoại)">
+          <span aria-hidden="true">⚡</span>
+          <span id="btn-perf-label">HD</span>
         </button>
         <button type="button" class="theme-btn" id="btn-theme" title="Đổi giao diện Web (Đêm · Hoàng hôn)">
           <span id="btn-theme-icon" aria-hidden="true">🌙</span>

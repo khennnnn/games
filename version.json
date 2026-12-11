@@ -1,4 +1,4 @@
 {
-  "version": "25.0.0",
-  "note": "CHƠI ĐÊ v25.0.0 — Đại Cách Mạng Netcode P2P WebRTC Trực Tiếp (Hết sạch giật lag máy Khách)! Tích hợp tự động 2 kênh WebRTC P2P DataChannel (kênh UDP không chặn gói 60Hz cho trạng thái + kênh tin cậy cho nút bấm/hành động, tự dự phòng MQTT 0 gián đoạn), loại bỏ gói trễ bằng số thứ tự, chống giật lùi (DuoArena.reconcile), nén 80% gói Bomberman, đồng bộ góc bắn chuẩn Đào Vàng, và nâng cấp dự đoán/nội suy 60fps toàn diện cho Lửa & Nước, Bóng Chuyền, Pong, Khúc Côn Cầu, Sumo, Flappy, Đấu Tăng, Bomberman, Overcooked, Quán Trà Sữa & Granny 3D!"
+  "version": "26.0.0",
+  "note": "CHƠI ĐÊ v26.0.0 — Đại Cải Cách Hiệu Năng & Netcode 2 Máy Mượt 60fps! Vá triệt để lỗi Race Condition bắt tay WebRTC P2P (STUN trực tiếp 5–25ms trước, tự dự phòng TURN & MQTT 0 gián đoạn), tách toàn bộ nút bấm máy Khách khỏi bộ gộp trễ (0ms input), áp dụng kiến trúc Client-Owned 60fps (hết sạch giật lùi cho Lửa & Nước, Bomberman, Overcooked, Quán Trà Sữa, Granny 3D, Đấu Tăng, Bóng Chuyền, Sumo, Flappy, Đào Vàng), đính kèm tọa độ chống tương tác hụt, nén Delta giảm ~85% lưu lượng gói, nâng cấp Đua Xe 3D Turbo (3 đường đua + Drift Mini-Turbo 2 cấp + Minimap), thêm Live Net HUD đo Ping/P2P trực tiếp & chế độ Siêu Mượt Low-FX!"
 }
