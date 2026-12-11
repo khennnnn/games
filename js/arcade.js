@@ -55,7 +55,7 @@
       '</div>';
 
     var canvas = container.querySelector('#hk-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#hk-overlay');
     var s1El = container.querySelector('#hk-s1');
     var s2El = container.querySelector('#hk-s2');
@@ -523,7 +523,7 @@
       '</div>';
 
     var canvas = container.querySelector('#tk-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#tk-overlay');
     var s1El = container.querySelector('#tk-s1');
     var s2El = container.querySelector('#tk-s2');
@@ -1054,7 +1054,7 @@
       '</div>';
 
     var canvas = container.querySelector('#tr-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#tr-overlay');
     var s1El = container.querySelector('#tr-s1');
     var s2El = container.querySelector('#tr-s2');
@@ -1484,7 +1484,7 @@
       '</div>';
 
     var canvas = container.querySelector('#vl-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#vl-overlay');
     var s1El = container.querySelector('#vl-s1');
     var s2El = container.querySelector('#vl-s2');
@@ -1775,7 +1775,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'vl_in') { remoteIn = msg; if (typeof msg.x === 'number') { p2.x = Math.max(NET_X + NET_W / 2 + PR + 4, Math.min(W - PR - 10, msg.x)); p2.y = Math.max(120, Math.min(FLOOR, msg.y)); if (typeof msg.vy === 'number') p2.vy = Math.max(-900, Math.min(900, msg.vy)); } }
+        if (isHost && msg.type === 'vl_in') { remoteIn = msg; if (serveDelay <= 0 && typeof msg.x === 'number') { p2.x = Math.max(NET_X + NET_W / 2 + PR + 4, Math.min(W - PR - 10, msg.x)); p2.y = Math.max(120, Math.min(FLOOR, msg.y)); if (typeof msg.vy === 'number') p2.vy = Math.max(-900, Math.min(900, msg.vy)); } }
         else if (isGuest && msg.type === 'vl_st') {
           var scored = msg.s1 !== s1 || msg.s2 !== s2;
           if (scored) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }

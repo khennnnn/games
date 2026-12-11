@@ -308,7 +308,7 @@
       '</div>';
 
     var canvas = container.querySelector('#oc-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#oc-overlay');
     var scoreEl = container.querySelector('#oc-score');
     var goalEl = container.querySelector('#oc-goal');
@@ -1209,7 +1209,8 @@
           var hb = step.ocDelta.tick();
           var pkt = {
             type: 'oc_st', sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo, tm: Math.round(timeLeft), bp: Math.round(bridgePhase * 10), fn: finished ? 1 : 0,
-            ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; })
+            ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; }),
+            th: thrownItems.length ? thrownItems.map(function (t) { return [Math.round(t.x), Math.round(t.y), Math.round(t.z), t.item]; }) : null
           };
           if (hb || step.ocDelta.changed('ct', counters)) pkt.ct = counters;
           var odSlim = orders.map(function (o) { return [o.id, o.need.join(','), Math.round(o.t)]; });
@@ -1273,8 +1274,7 @@
           if (hasBun) { ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(0, ly - 2, 13, 7.5, 0, Math.PI, 0); ctx.fill(); }
         }
       } else {
-        ctx.font = '23px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(ICONS[item.type] || '❓', 0, 1);
+        DuoArena.drawEmoji(ctx, ICONS[item.type] || '❓', 0, 1, 23);
       }
       ctx.restore();
     }
@@ -1410,9 +1410,8 @@
           }
 
           if (ST_LABELS[st]) {
-            ctx.globalAlpha = 0.88;
-            ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(ST_LABELS[st], x + TILE / 2, y + TILE / 2 - 4);
+            ctx.globalAlpha = 0.9;
+            DuoArena.drawEmoji(ctx, ST_LABELS[st], x + TILE / 2, y + TILE / 2 - 4, 24);
             ctx.globalAlpha = 1;
           }
 
@@ -1627,7 +1626,7 @@
           if (typeof msg.fx === 'number') { sChef.fx = msg.fx / 100; sChef.fy = msg.fy / 100; }
           doInteract(sChef);
         } else if (isHost && msg.type === 'oc_throw' && sChef) {
-          if (typeof msg.x === 'number' && Math.hypot(msg.x - sChef.x, msg.y - sChef.y) < 160) { sChef.x = msg.x; sChef.y = msg.y; }
+          if (typeof msg.x === 'number' && Math.hypot(msg.x - sChef.x, msg.y - sChef.y) < 160 && isWalkableCell(stationAt(Math.floor(msg.x / TILE), Math.floor((msg.y - TOP_Y) / TILE)))) { sChef.x = msg.x; sChef.y = msg.y; }
           if (typeof msg.fx === 'number') { sChef.fx = msg.fx / 100; sChef.fy = msg.fy / 100; }
           doThrow(sChef);
         } else if (isHost && msg.type === 'oc_dash' && sChef) triggerDash(sChef);
@@ -1650,6 +1649,11 @@
           }
           if (msg.ct) counters = msg.ct;
           if (msg.od) orders = msg.od;
+          if (Array.isArray(msg.th)) {
+            thrownItems = msg.th.map(function (t) { return { x: t[0], y: t[1], z: t[2], vx: 0, vy: 0, vz: 0, life: 0.4, item: t[3] }; });
+          } else if (msg.th === null) {
+            thrownItems = [];
+          }
           if (msg.fn && !finished) finishShift();
         }
       });
@@ -1810,6 +1814,43 @@
       sCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
       sCtx.beginPath(); sCtx.moveTo(TILE, TOP_Y + TILE); sCtx.lineTo(TILE * 3.5, TOP_Y + TILE); sCtx.lineTo(TILE * 2.2, H - TILE); sCtx.lineTo(TILE, H - TILE); sCtx.closePath(); sCtx.fill();
       sCtx.restore();
+
+      // Bake static Left Wall Stations: Cup M (0,1), Cup L (0,2), Sugar (0,3), Trash (0,4)
+      var leftSt = [
+        { r: 1, col: '#0284c7', ico: '🥤', sub: 'Size M' },
+        { r: 2, col: '#0369a1', ico: '🧋', sub: 'Size L' },
+        { r: 3, col: '#d97706', ico: '🍬', sub: 'Đường' },
+        { r: 4, col: '#334155', ico: '🗑️', sub: 'Bỏ' }
+      ];
+      leftSt.forEach(function (ls) {
+        var ly = TOP_Y + ls.r * TILE;
+        sCtx.fillStyle = ls.col; sCtx.beginPath(); sCtx.roundRect(5, ly + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
+        DuoArena.drawEmoji(sCtx, ls.ico, TILE / 2, ly + TILE / 2 - 9, 22);
+        sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+        sCtx.fillText(ls.sub, TILE / 2, ly + TILE - 16);
+      });
+
+      // Bake static Right Wall Stations: Fridge (9,1), Jelly (9,3), Spare Counter (9,4)
+      var rx9 = 9 * TILE;
+      sCtx.fillStyle = '#0ea5e9'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
+      DuoArena.drawEmoji(sCtx, '🧊', rx9 + TILE / 2, TOP_Y + 1.5 * TILE - 9, 22);
+      sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText('Tủ Kho', rx9 + TILE / 2, TOP_Y + 2 * TILE - 16);
+
+      sCtx.fillStyle = '#e11d48'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + 3 * TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
+      DuoArena.drawEmoji(sCtx, '🍮', rx9 + TILE / 2, TOP_Y + 3.5 * TILE - 8, 22);
+      sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif';
+      sCtx.fillText('Thạch', rx9 + TILE / 2, TOP_Y + 4 * TILE - 16);
+
+      sCtx.fillStyle = '#64748b'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + 4 * TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
+
+      // Bake static Bottom 3 Topping Jars (c = 6..8)
+      for (var t = 0; t < 3; t++) {
+        var tp = TOPS[t], tx = tp.c * TILE, ty = TOP_Y + tp.r * TILE;
+        sCtx.fillStyle = '#7c3aed'; sCtx.beginPath(); sCtx.roundRect(tx + 5, ty + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
+        sCtx.fillStyle = 'rgba(255,255,255,0.22)'; sCtx.beginPath(); sCtx.arc(tx + TILE / 2, ty + TILE / 2 - 4, 20, 0, Math.PI * 2); sCtx.fill();
+        DuoArena.drawEmoji(sCtx, tp.icon, tx + TILE / 2, ty + TILE / 2 - 4, 22);
+      }
     }
 
     function makeStaff(idx, c, r, isBot) {
@@ -1860,7 +1901,7 @@
       '</div>';
 
     var canvas = container.querySelector('#fc-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#fc-overlay');
     var dayEl = container.querySelector('#fc-day');
     var scoreEl = container.querySelector('#fc-score');
@@ -1995,33 +2036,41 @@
       for (var sp = 0; sp < spills.length; sp++) {
         if (Math.hypot(st.x - spills[sp].x, st.y - spills[sp].y) < 46) return { kind: 'spill', x: spills[sp].x, y: spills[sp].y, label: '[Space] Lau sàn!' };
       }
-      var cc = Math.floor(st.x / TILE), rr = Math.floor((st.y - TOP_Y) / TILE);
-      if (rr === 1 && st.fy <= 0.35) {
-        var bestSeat = -1, bestD = 999;
-        for (var i = 0; i < 4; i++) {
-          var d = Math.abs(st.x - (SEATS[i] + 0.5) * TILE);
-          if (d < TILE * 0.9 && d < bestD) { bestD = d; bestSeat = i; }
-        }
-        if (bestSeat >= 0) return { kind: 'seat', c: SEATS[bestSeat], r: 0, seat: bestSeat, label: customers[bestSeat] && st.hold ? (st.hold.sealed ? '[Space] Giao ly!' : '🥫 Cần đóng nắp!') : '' };
+      var cc = Math.max(1, Math.min(COLS - 2, Math.floor(st.x / TILE)));
+      var rr = Math.max(1, Math.min(ROWS - 2, Math.floor((st.y - TOP_Y) / TILE)));
+      var nearLeft = cc === 1 && st.x < TILE * 1.72;
+      var nearRight = cc === 8 && st.x > (COLS - 1.72) * TILE;
+      var faceHoriz = Math.abs(st.fx) >= Math.abs(st.fy);
+
+      function leftStation(row) {
+        if (row === 1) return { kind: 'cupM', c: 0, r: 1, label: !st.hold ? '[Space] Lấy Ly M' : '' };
+        if (row === 2) return { kind: 'cupL', c: 0, r: 2, label: !st.hold ? '[Space] Lấy Ly L' : '' };
+        if (row === 3) return { kind: 'sugar', c: 0, r: 3, label: st.hold && !st.hold.sealed ? ('[Space] Đường: ' + (st.hold.lessSugar ? '50%→100%' : '100%→50%')) : '' };
+        if (row === 4) return { kind: 'trash', c: 0, r: 4, label: st.hold ? '[Space] Đổ bỏ' : '' };
+        return null;
       }
-      if (cc === 1 && st.fx < -0.15) {
-        if (rr === 1) return { kind: 'cupM', c: 0, r: 1, label: !st.hold ? '[Space] Lấy Ly M' : '' };
-        if (rr === 2) return { kind: 'cupL', c: 0, r: 2, label: !st.hold ? '[Space] Lấy Ly L' : '' };
-        if (rr === 3) return { kind: 'sugar', c: 0, r: 3, label: st.hold && !st.hold.sealed ? ('[Space] Đường: ' + (st.hold.lessSugar ? '50%→100%' : '100%→50%')) : '' };
-        if (rr === 4) return { kind: 'trash', c: 0, r: 4, label: st.hold ? '[Space] Đổ bỏ' : '' };
-      }
-      if (cc === 8 && st.fx > 0.15) {
-        if (rr === 1) return { kind: 'fridge', c: 9, r: 1, label: '[Space] Nhập gấp (+8 · $35)' };
-        if (rr === 2) {
+      function rightStation(row) {
+        if (row === 1) return { kind: 'fridge', c: 9, r: 1, label: '[Space] Nhập gấp (+8 · $35)' };
+        if (row === 2) {
           var sBroken = machineDur.sealer <= 0;
           return { kind: 'sealer', c: 9, r: 2, label: sBroken ? '[Space] 🔧 Sửa máy ép nắp!' : (sealerSlot ? (!st.hold && sealerSlot.cup.sealed ? '[Space] Lấy ly đã ép!' : '') : (st.hold && st.hold.ready && !st.hold.sealed ? '[Space] 🥫 Ép nắp & Lắc!' : '')) };
         }
-        if (rr === 3) return { kind: 'top', c: 9, r: 3, top: TOPS[3], label: st.hold && !st.hold.sealed && st.hold.tops.indexOf('jelly') === -1 ? '[Space] +Thạch Đào' : '' };
-        if (rr === 4) return { kind: 'spare', c: 9, r: 4, label: st.hold && !spareCounter ? '[Space] Đặt ly tạm' : (!st.hold && spareCounter ? '[Space] Lấy ly' : '') };
+        if (row === 3) return { kind: 'top', c: 9, r: 3, top: TOPS[3], label: st.hold && !st.hold.sealed && st.hold.tops.indexOf('jelly') === -1 ? '[Space] +Thạch Đào' : '' };
+        if (row === 4) return { kind: 'spare', c: 9, r: 4, label: st.hold && !spareCounter ? '[Space] Đặt ly tạm' : (!st.hold && spareCounter ? '[Space] Lấy ly' : '') };
+        return null;
       }
-      if (rr === 4) {
+      function topSeat() {
+        var bestSeat = -1, bestD = 999;
+        for (var i = 0; i < 4; i++) {
+          var d = Math.abs(st.x - (SEATS[i] + 0.5) * TILE);
+          if (d < TILE * 0.85 && d < bestD) { bestD = d; bestSeat = i; }
+        }
+        if (bestSeat >= 0) return { kind: 'seat', c: SEATS[bestSeat], r: 0, seat: bestSeat, label: customers[bestSeat] && st.hold ? (st.hold.sealed ? '[Space] Giao ly!' : '🥫 Cần đóng nắp!') : '' };
+        return null;
+      }
+      function bottomStation(col) {
         for (var b = 0; b < BASES.length; b++) {
-          if (cc === BASES[b].c) {
+          if (col === BASES[b].c) {
             var bid = BASES[b].id;
             var broken = machineDur[bid] <= 0;
             var ms = machines[bid];
@@ -2029,9 +2078,24 @@
           }
         }
         for (var t = 0; t < 3; t++) {
-          if (cc === TOPS[t].c) return { kind: 'top', c: TOPS[t].c, r: 5, top: TOPS[t], label: st.hold && !st.hold.sealed && st.hold.tops.indexOf(TOPS[t].id) === -1 ? '[Space] +' + TOPS[t].name : '' };
+          if (col === TOPS[t].c) return { kind: 'top', c: TOPS[t].c, r: 5, top: TOPS[t], label: st.hold && !st.hold.sealed && st.hold.tops.indexOf(TOPS[t].id) === -1 ? '[Space] +' + TOPS[t].name : '' };
         }
+        return null;
       }
+
+      // 1. Explicit horizontal facing toward left or right wall ALWAYS wins (fixes corner collisions at (1,1) and (1,4)!)
+      if (nearLeft && st.fx < -0.2 && faceHoriz) return leftStation(rr);
+      if (nearRight && st.fx > 0.2 && faceHoriz) return rightStation(rr);
+      // 2. Explicit vertical facing toward top service bells or bottom drink machines
+      if (rr === 1 && st.fy < -0.2) { var ts1 = topSeat(); if (ts1) return ts1; }
+      if (rr === 4 && st.fy > 0.2) { var bs1 = bottomStation(cc); if (bs1) return bs1; }
+      // 3. Fallback when standing right against a wall regardless of facing direction
+      if (nearLeft && st.x < TILE + 30) return leftStation(rr);
+      if (nearRight && st.x > (COLS - 1) * TILE - 30) return rightStation(rr);
+      if (rr === 1) { var ts2 = topSeat(); if (ts2) return ts2; }
+      if (rr === 4) { var bs2 = bottomStation(cc); if (bs2) return bs2; }
+      if (nearLeft) return leftStation(rr);
+      if (nearRight) return rightStation(rr);
       return null;
     }
 
@@ -2279,7 +2343,7 @@
           '<div class="result-stat"><span>Vốn hiện có</span><strong style="color:#38bdf8">$' + cash + '</strong></div>' +
         '</div>';
 
-      if (passed) {
+      if (passed && !isGuest) {
         // Inventory restock bar
         html += '<div style="background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);border-radius:12px;padding:10px;margin-bottom:12px">' +
           '<div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:8px">📦 NHẬP KHO &amp; BẢO TRÌ CHO NGÀY ' + (dayNum + 1) + ' (Ly: ' + stock.cups + ' · Trà: ' + stock.base + ' · Topping: ' + stock.top + ')</div>' +
@@ -2371,7 +2435,7 @@
         DuoArena.Net.send({
           type: 'fc_st', d: dayNum, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(Math.max(0, timeLeft)), fn: 1, force: 1,
           ps: staff.map(function (st) { return [Math.round(st.x), Math.round(st.y), st.hold, Math.round(st.fx * 100), Math.round(st.fy * 100)]; }),
-          stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors, cu: customers, mc: machines, sp: spills
+          stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors, tcr: totalCareerRev, cu: customers, mc: machines, sp: spills
         });
       }
       renderDayManagementOverlay(overloaded ? 'Quán quá tải (Áp lực 5/5) — khách hàng bỏ đi hết!' : null);
@@ -2534,7 +2598,7 @@
           var pkt = {
             type: 'fc_st', d: dayNum, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(timeLeft), fn: inDaySummary ? 1 : 0,
             ps: staff.map(function (st) { return [Math.round(st.x), Math.round(st.y), st.hold, Math.round(st.fx * 100), Math.round(st.fy * 100)]; }),
-            stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors
+            stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors, tcr: totalCareerRev
           };
           var cuSlim = customers.map(function (c) { return c ? [c.size, c.base, c.lessSugar ? 1 : 0, c.tops.join(','), Math.round(c.t), c.vip ? 1 : 0] : null; });
           if (hb || step.fcDelta.changed('cu', cuSlim)) pkt.cu = customers;
@@ -2604,68 +2668,50 @@
     function draw() {
       ctx.drawImage(shopCache, 0, 0);
 
-      // Customers & detailed Order Bubbles (Size M/L + Sugar + Base + Toppings + Seal)
+      // Customers & crisp Order Bubbles (Zero text overflow + cached emoji sprites for 60fps!)
       for (var i = 0; i < 4; i++) {
         var sx = (SEATS[i] + 0.5) * TILE;
         var cust = customers[i];
         if (!cust) continue;
-        drawAnimalCustomer(sx - 38, 68, cust);
+        drawAnimalCustomer(sx - 40, 68, cust);
         var pct = Math.max(0, cust.t / cust.maxT);
         var bObj = BASES.find(function (b) { return b.id === cust.base; });
-        var tIcons = cust.tops.map(function (id) { return TOPS.find(function (z) { return z.id === id; }).icon; }).join('');
+        var bubX = sx - 20, bubW = 110;
         ctx.fillStyle = pct < 0.25 ? '#fef2f2' : '#ffffff';
-        ctx.beginPath(); ctx.roundRect(sx - 18, 20, 102, 72, 12); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bubX, 20, bubW, 72, 12); ctx.fill();
         ctx.strokeStyle = cust.vip ? '#f59e0b' : (pct > 0.3 ? '#ec4899' : '#ef4444');
         ctx.lineWidth = cust.vip ? 3 : 2; ctx.stroke();
-        drawCup(sx + 4, 54, { size: cust.size, base: cust.base, lessSugar: cust.lessSugar, ready: true, sealed: true, tops: cust.tops }, 0.74, 1);
+        drawCup(bubX + 20, 52, { size: cust.size, base: cust.base, lessSugar: cust.lessSugar, ready: true, sealed: true, tops: cust.tops }, 0.72, 1);
         ctx.fillStyle = '#0f172a'; ctx.font = '800 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText((cust.vip ? '👑$' : '$') + cust.pay + ' · ' + cust.size, sx + 22, 33);
-        ctx.font = '12.5px sans-serif';
-        ctx.fillText((bObj ? bObj.icon : '') + tIcons + '🥫', sx + 22, 50);
-        ctx.fillStyle = cust.lessSugar ? '#b45309' : '#64748b'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif';
-        ctx.fillText(cust.lessSugar ? '🍬50% đường' : '🍬100% đường', sx + 22, 65);
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(sx - 10, 79, 86, 6, 3); ctx.fill();
+        ctx.fillText((cust.vip ? '★$' : '$') + cust.pay + ' · ' + cust.size, bubX + 38, 32, 66);
+        var icoX = bubX + 44;
+        if (bObj) { DuoArena.drawEmoji(ctx, bObj.icon, icoX, 49, 13); icoX += 15; }
+        for (var ti = 0; ti < cust.tops.length; ti++) {
+          var tObj = TOPS.find(function (z) { return z.id === cust.tops[ti]; });
+          if (tObj) { DuoArena.drawEmoji(ctx, tObj.icon, icoX, 49, 13); icoX += 15; }
+        }
+        DuoArena.drawEmoji(ctx, '🥫', icoX, 49, 13);
+        DuoArena.drawEmoji(ctx, '🍬', bubX + 43, 64, 11);
+        ctx.fillStyle = cust.lessSugar ? '#b45309' : '#475569'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif';
+        ctx.fillText(cust.lessSugar ? '50% đường' : '100% đường', bubX + 51, 64, 54);
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(bubX + 8, 79, bubW - 16, 6, 3); ctx.fill();
         ctx.fillStyle = pct > 0.45 ? '#22c55e' : (pct > 0.22 ? '#f59e0b' : '#ef4444');
-        ctx.beginPath(); ctx.roundRect(sx - 10, 79, Math.max(4, 86 * pct), 6, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bubX + 8, 79, Math.max(4, (bubW - 16) * pct), 6, 3); ctx.fill();
       }
 
-      // Service Bells
+      // Service Bells (using cached emoji sprite)
       for (var s = 0; s < 4; s++) {
         ctx.fillStyle = customers[s] ? '#ec4899' : '#9d174d';
         ctx.beginPath(); ctx.roundRect(SEATS[s] * TILE + 5, TOP_Y + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('🛎️', (SEATS[s] + 0.5) * TILE, TOP_Y + TILE / 2 - 3);
+        DuoArena.drawEmoji(ctx, '🛎️', (SEATS[s] + 0.5) * TILE, TOP_Y + TILE / 2 - 3, 22);
       }
 
-      // Left Wall Stations: Cup M (0,1), Cup L (0,2), Sugar (0,3), Trash (0,4)
-      var leftSt = [
-        { r: 1, col: '#0284c7', ico: '🥤', sub: 'Size M' },
-        { r: 2, col: '#0369a1', ico: '🧋', sub: 'Size L' },
-        { r: 3, col: '#d97706', ico: '🍬', sub: 'Đường' },
-        { r: 4, col: '#334155', ico: '🗑️', sub: 'Bỏ' }
-      ];
-      leftSt.forEach(function (ls) {
-        var ly = TOP_Y + ls.r * TILE;
-        ctx.fillStyle = ls.col; ctx.beginPath(); ctx.roundRect(5, ly + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-        ctx.font = '21px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(ls.ico, TILE / 2, ly + TILE / 2 - 9);
-        ctx.fillStyle = '#fff'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif';
-        ctx.fillText(ls.sub, TILE / 2, ly + TILE - 16);
-      });
-
-      // Right Wall Stations: Fridge (9,1), Sealer (9,2), Jelly (9,3), Spare Counter (9,4)
+      // Dynamic Right Wall: Sealer (9,2) & Spare Cup (9,4) (static walls already baked in shopCache!)
       var rx9 = 9 * TILE;
-      // Fridge
-      ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.roundRect(rx9 + 5, TOP_Y + TILE + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-      ctx.font = '21px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('🧊', rx9 + TILE / 2, TOP_Y + 1.5 * TILE - 9);
-      ctx.fillStyle = '#fff'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('Tủ Kho', rx9 + TILE / 2, TOP_Y + 2 * TILE - 16);
-      // Sealer & Shaker
       var sBroken = machineDur.sealer <= 0;
       ctx.fillStyle = sBroken ? '#7f1d1d' : '#1e293b'; ctx.beginPath(); ctx.roundRect(rx9 + 5, TOP_Y + 2 * TILE + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-      ctx.font = '21px sans-serif'; ctx.fillText(sBroken ? '⚡' : '🥫', rx9 + TILE / 2, TOP_Y + 2.5 * TILE - 9);
-      ctx.fillStyle = sBroken ? '#fca5a5' : '#fde047'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif';
+      DuoArena.drawEmoji(ctx, sBroken ? '⚡' : '🥫', rx9 + TILE / 2, TOP_Y + 2.5 * TILE - 9, 21);
+      ctx.fillStyle = sBroken ? '#fca5a5' : '#fde047'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(sBroken ? 'HỎNG 🔧' : 'Ép Nắp', rx9 + TILE / 2, TOP_Y + 3 * TILE - 16);
       if (sealerSlot) {
         drawCup(rx9 + TILE / 2, TOP_Y + 2.5 * TILE + 2, sealerSlot.cup, 0.85, 1);
@@ -2673,23 +2719,15 @@
         ctx.fillStyle = sealerSlot.cup.sealed ? '#4ade80' : '#facc15';
         ctx.fillRect(rx9 + 8, TOP_Y + 2 * TILE + 2, (TILE - 16) * sealerSlot.prog, 6);
       }
-      // Jelly Topping Jar (9,3)
-      ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.roundRect(rx9 + 5, TOP_Y + 3 * TILE + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-      ctx.font = '21px sans-serif'; ctx.fillText('🍮', rx9 + TILE / 2, TOP_Y + 3.5 * TILE - 8);
-      ctx.fillStyle = '#fff'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('Thạch', rx9 + TILE / 2, TOP_Y + 4 * TILE - 16);
-      // Spare Counter (9,4)
-      ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(rx9 + 5, TOP_Y + 4 * TILE + 5, TILE - 10, TILE - 14, 7); ctx.fill();
       if (spareCounter) drawCup(rx9 + TILE / 2, TOP_Y + 4.5 * TILE - 2, spareCounter, 0.9, 1);
 
-      // 5 Drink Base Machines (r = 5, c = 1..5) with Durability Bar!
+      // 5 Drink Base Machines (r = 5, c = 1..5) with Durability Bar & cached emoji sprites
       for (var b = 0; b < BASES.length; b++) {
         var bm = BASES[b], bx = bm.c * TILE, by = TOP_Y + bm.r * TILE;
         var dur = machineDur[bm.id] || 0, broken = dur <= 0;
         ctx.fillStyle = broken ? '#7f1d1d' : '#1e293b'; ctx.beginPath(); ctx.roundRect(bx + 5, by + 5, TILE - 10, TILE - 14, 7); ctx.fill();
         ctx.fillStyle = broken ? '#ef4444' : bm.col; ctx.beginPath(); ctx.roundRect(bx + 9, by + 9, TILE - 18, 18, 5); ctx.fill();
-        ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(broken ? '⚡' : bm.icon, bx + TILE / 2, by + 18);
-        // Durability bar along bottom of machine
+        DuoArena.drawEmoji(ctx, broken ? '⚡' : bm.icon, bx + TILE / 2, by + 18, 15);
         ctx.fillStyle = '#0f172a'; ctx.fillRect(bx + 10, by + TILE - 16, TILE - 20, 4);
         ctx.fillStyle = dur > 40 ? '#22c55e' : (dur > 0 ? '#f59e0b' : '#ef4444');
         ctx.fillRect(bx + 10, by + TILE - 16, (TILE - 20) * (dur / 100), 4);
@@ -2704,14 +2742,6 @@
           ctx.fillStyle = ms.cup.ready ? (ms.spill > 0.6 && Math.sin(animT * 18) > 0 ? '#ef4444' : '#fde047') : '#38bdf8';
           ctx.fillRect(bx + 8, by + 2, (TILE - 16) * ms.prog, 6);
         }
-      }
-
-      // 3 Bottom Topping Jars (c = 6..8)
-      for (var t = 0; t < 3; t++) {
-        var tp = TOPS[t], tx = tp.c * TILE, ty = TOP_Y + tp.r * TILE;
-        ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.roundRect(tx + 5, ty + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(tx + TILE / 2, ty + TILE / 2 - 4, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '22px sans-serif'; ctx.fillText(tp.icon, tx + TILE / 2, ty + TILE / 2 - 4);
       }
 
       var mySt = staff[mode === 'online' ? mySeat : 0] || staff[0];
@@ -2875,6 +2905,7 @@
           if (typeof msg.dc === 'number') dayCost = msg.dc;
           if (typeof msg.dp === 'number') dayPenalties = msg.dp;
           if (typeof msg.de === 'number') dayErrors = msg.de;
+          if (typeof msg.tcr === 'number') totalCareerRev = msg.tcr;
           if (Array.isArray(msg.ps)) {
             for (var pi = 0; pi < msg.ps.length && pi < staff.length; pi++) {
               var pd = msg.ps[pi];

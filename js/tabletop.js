@@ -138,7 +138,7 @@
       '</div>';
 
     var canvas = container.querySelector('#bs-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#bs-overlay');
     var roundEl = container.querySelector('#bs-round');
     var scoreEl = container.querySelector('#bs-score');
@@ -496,103 +496,207 @@
       applyShot(1, probLive < 0.5);
     }
 
+    // Pre-bake Noir Underground Club Table (60fps zero-overhead static backdrop!)
+    var tableBgCache = document.createElement('canvas');
+    tableBgCache.width = W; tableBgCache.height = H;
+    (function bakeBuckshotTable() {
+      var bc = tableBgCache.getContext('2d');
+      var bg = bc.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 560);
+      bg.addColorStop(0, '#2e2119'); bg.addColorStop(0.55, '#140e0c'); bg.addColorStop(1, '#060507');
+      bc.fillStyle = bg; bc.fillRect(0, 0, W, H);
+
+      // Distressed oak outer table with bevel & steel corner brackets
+      var oak = bc.createLinearGradient(32, 24, W - 32, H - 24);
+      oak.addColorStop(0, '#5c3114'); oak.addColorStop(0.5, '#3b1d0b'); oak.addColorStop(1, '#261106');
+      bc.fillStyle = oak;
+      bc.beginPath(); bc.roundRect(30, 22, W - 60, H - 44, 28); bc.fill();
+      bc.strokeStyle = '#1a0b04'; bc.lineWidth = 4; bc.stroke();
+
+      // Deep emerald-obsidian tactical felt mat with subtle weave
+      var mat = bc.createRadialGradient(W / 2, H / 2, 24, W / 2, H / 2, 430);
+      mat.addColorStop(0, '#184031'); mat.addColorStop(0.65, '#0e261e'); mat.addColorStop(1, '#071410');
+      bc.fillStyle = mat;
+      bc.beginPath(); bc.roundRect(46, 38, W - 92, H - 76, 20); bc.fill();
+      bc.strokeStyle = 'rgba(250, 204, 21, 0.28)'; bc.lineWidth = 2;
+      bc.beginPath(); bc.roundRect(56, 48, W - 112, H - 96, 14); bc.stroke();
+
+      // Embossed center aiming ring & metallic rivets
+      bc.strokeStyle = 'rgba(250, 204, 21, 0.14)'; bc.lineWidth = 2;
+      bc.beginPath(); bc.arc(W / 2, H / 2, 98, 0, Math.PI * 2); bc.stroke();
+      bc.beginPath(); bc.arc(W / 2, H / 2, 132, 0, Math.PI * 2); bc.setLineDash([8, 8]); bc.stroke(); bc.setLineDash([]);
+      [[48, 40], [W - 48, 40], [48, H - 40], [W - 48, H - 40]].forEach(function (rv) {
+        bc.fillStyle = '#94a3b8'; bc.beginPath(); bc.arc(rv[0], rv[1], 5, 0, Math.PI * 2); bc.fill();
+        bc.fillStyle = '#1e293b'; bc.beginPath(); bc.arc(rv[0] + 1, rv[1] + 1, 2, 0, Math.PI * 2); bc.fill();
+      });
+
+      // Overhead warm spotlight cone
+      var spot = bc.createRadialGradient(W / 2, H / 2 - 20, 20, W / 2, H / 2, 340);
+      spot.addColorStop(0, 'rgba(254, 240, 138, 0.09)'); spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bc.fillStyle = spot; bc.fillRect(0, 0, W, H);
+    })();
+
     function drawTable() {
       ctx.save();
       var shk = (DuoArena.Settings && DuoArena.Settings.shakeScale) ? DuoArena.Settings.shakeScale() : 1;
       if (shakeMag > 0.2 && shk > 0) ctx.translate((Math.random() - 0.5) * shakeMag * shk, (Math.random() - 0.5) * shakeMag * shk);
 
-      // Moody underground tabletop spotlight
-      var bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 560);
-      bg.addColorStop(0, '#2a221c'); bg.addColorStop(0.55, '#16110e'); bg.addColorStop(1, '#070607');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(tableBgCache, 0, 0);
 
-      // Dark green felt tactical tabletop mat
-      var mat = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 420);
-      mat.addColorStop(0, '#17362a'); mat.addColorStop(1, '#0b1c16');
-      ctx.fillStyle = mat; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.roundRect(42, 34, W - 84, H - 68, 26); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(54, 46, W - 108, H - 92, 18); ctx.stroke();
+      // Menacing Dealer Silhouette & Glowing Eyes in top shadow
+      ctx.save();
+      var dBreath = Math.sin(animT * 2.2) * 2.5;
+      var dHit = (flashAlpha > 0.15 && targetGunAngle < 0);
+      ctx.fillStyle = 'rgba(7, 8, 12, 0.72)';
+      ctx.beginPath(); ctx.ellipse(W / 2, 54 + dBreath, 62, 24, 0, 0, Math.PI * 2); ctx.fill();
+      var eyeCol = dHit ? '#ffffff' : (turn === 1 ? '#ef4444' : '#f59e0b');
+      DuoArena.drawGlow(ctx, W / 2 - 14, 48 + dBreath, eyeCol, 14);
+      DuoArena.drawGlow(ctx, W / 2 + 14, 48 + dBreath, eyeCol, 14);
+      ctx.fillStyle = eyeCol;
+      ctx.beginPath(); ctx.ellipse(W / 2 - 14, 48 + dBreath, 5.5, 2.8, 0.12, 0, Math.PI * 2);
+      ctx.ellipse(W / 2 + 14, 48 + dBreath, 5.5, 2.8, -0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      // Draw Dealer / Opponent HUD Panel (Top) & Player HUD Panel (Bottom)
+      // Draw Dealer / Opponent CRT Panel (Top) & Player CRT Panel (Bottom)
       function drawSeat(idx, cy) {
         var isTurn = turn === idx && phase === 'play';
         ctx.save();
-        ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
-        ctx.strokeStyle = isTurn ? (idx === 0 ? '#f97316' : '#ef4444') : 'rgba(148,163,184,0.3)';
-        ctx.lineWidth = isTurn ? 3 : 1.5;
-        ctx.beginPath(); ctx.roundRect(W / 2 - 220, cy - 36, 440, 72, 14); ctx.fill(); ctx.stroke();
+        var panelG = ctx.createLinearGradient(W / 2 - 235, cy - 36, W / 2 - 235, cy + 36);
+        panelG.addColorStop(0, 'rgba(15, 23, 42, 0.94)'); panelG.addColorStop(1, 'rgba(7, 10, 18, 0.96)');
+        ctx.fillStyle = panelG;
+        ctx.strokeStyle = isTurn ? (idx === 0 ? '#f97316' : '#ef4444') : 'rgba(148,163,184,0.28)';
+        ctx.lineWidth = isTurn ? 2.8 : 1.5;
+        ctx.beginPath(); ctx.roundRect(W / 2 - 235, cy - 34, 470, 68, 14); ctx.fill(); ctx.stroke();
 
         // Name + Cuff indicator
         ctx.fillStyle = isTurn ? '#fde047' : '#e2e8f0';
-        ctx.font = '900 15px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText((idx === 1 ? '💀 ' : '🤠 ') + pLabel(idx) + (cuffed[idx] ? '  ⛓️ BỊ CÒNG' : ''), W / 2 - 200, cy - 14);
+        ctx.font = '900 14px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText((idx === 1 ? '💀 ' : '🤠 ') + pLabel(idx) + (cuffed[idx] ? '  ⛓️ BỊ CÒNG' : ''), W / 2 - 216, cy - 13);
 
-        // Retro CRT Green HP Charge Bars
+        // Retro CRT Defibrillator Screen + Glowing Green HP Bars
+        ctx.fillStyle = '#04120c'; ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(W / 2 - 218, cy + 1, maxHp * 32 + 10, 26, 6); ctx.fill(); ctx.stroke();
         for (var h = 0; h < maxHp; h++) {
-          var hx = W / 2 - 200 + h * 34;
+          var hx = W / 2 - 212 + h * 32;
           var lit = h < hp[idx];
-          ctx.fillStyle = lit ? '#22c55e' : '#1e293b';
-          ctx.strokeStyle = lit ? '#86efac' : '#475569'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.roundRect(hx, cy + 4, 26, 18, 4); ctx.fill(); ctx.stroke();
-          if (lit) { ctx.fillStyle = '#fef08a'; ctx.fillRect(hx + 10, cy + 8, 6, 10); }
+          ctx.fillStyle = lit ? '#22c55e' : '#0f261c';
+          ctx.strokeStyle = lit ? '#86efac' : '#1e3a2e'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(hx, cy + 5, 24, 18, 3); ctx.fill(); ctx.stroke();
+          if (lit) { ctx.fillStyle = '#fef08a'; ctx.fillRect(hx + 9, cy + 9, 6, 10); }
         }
 
-        // Opponent Item icons preview on right side of panel
-        ctx.textAlign = 'right'; ctx.font = '18px sans-serif';
-        var itemStr = (inv[idx] || []).map(function (id) { return ITEMS[id].icon; }).join(' ');
-        ctx.fillText(itemStr || '—', W / 2 + 204, cy + 4);
+        // Mini ECG pulse line on CRT right
+        var ecgX = W / 2 - 196 + maxHp * 32;
+        if (hp[idx] > 0) {
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (var ex = 0; ex < 34; ex += 2) {
+            var ph = ((ex + animT * 45) % 34) / 34;
+            var ey = cy + 14 + (ph > 0.42 && ph < 0.5 ? -8 : (ph >= 0.5 && ph < 0.56 ? 6 : 0));
+            if (ex === 0) ctx.moveTo(ecgX + ex, ey); else ctx.lineTo(ecgX + ex, ey);
+          }
+          ctx.stroke();
+        }
+
+        // Item icons tray on right side of panel (cached emojis!)
+        var itemsArr = inv[idx] || [];
+        if (itemsArr.length === 0) {
+          ctx.fillStyle = '#64748b'; ctx.font = '700 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText('Không có đồ', W / 2 + 216, cy + 12);
+        } else {
+          for (var ii = 0; ii < itemsArr.length; ii++) {
+            var ix = W / 2 + 206 - (itemsArr.length - 1 - ii) * 26;
+            DuoArena.drawEmoji(ctx, ITEMS[itemsArr[ii]].icon, ix, cy + 12, 18);
+          }
+        }
         ctx.restore();
       }
-      drawSeat(1, 96);
-      drawSeat(0, H - 96);
+      drawSeat(1, 102);
+      drawSeat(0, H - 92);
 
-      // Center Shotgun Display + Recoil + Sawed Barrel Visual
+      // Center 12-Gauge Pump Shotgun + Laser Sight + Recoil + Sawed Barrel Visual
       ctx.save();
       ctx.translate(W / 2, H / 2);
       ctx.rotate(gunAngle);
       ctx.translate(-recoil, 0);
-      // Drop shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.48)';
-      ctx.beginPath(); ctx.roundRect(-118, -10, sawed ? 196 : 244, 28, 6); ctx.fill();
-      // Wooden Buttstock
-      var woodG = ctx.createLinearGradient(-120, -14, -120, 14);
-      woodG.addColorStop(0, '#92400e'); woodG.addColorStop(1, '#451a03');
+      var bLen = sawed ? 82 : 136;
+
+      // Subtle tactical laser aim line during play/anim
+      if (phase === 'play' || phase === 'anim') {
+        ctx.strokeStyle = sawed ? 'rgba(239, 68, 68, 0.55)' : 'rgba(250, 204, 21, 0.28)';
+        ctx.lineWidth = sawed ? 2.5 : 1.8; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(24 + bLen, -3); ctx.lineTo(24 + bLen + 105, -3); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.beginPath(); ctx.roundRect(-124, -8, bLen + 148, 30, 8); ctx.fill();
+      // Walnut Wooden Buttstock with grain highlight
+      var woodG = ctx.createLinearGradient(-126, -15, -126, 17);
+      woodG.addColorStop(0, '#b45309'); woodG.addColorStop(0.45, '#78350f'); woodG.addColorStop(1, '#3b1806');
       ctx.fillStyle = woodG; ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(-120, -11); ctx.lineTo(-42, -9); ctx.lineTo(-42, 9); ctx.lineTo(-120, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Steel Receiver
-      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-46, -12, 68, 24, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(-16, -7, 24, 14); // ejection port
-      // Long or Sawed-Off Twin Steel Barrel
-      var bLen = sawed ? 76 : 124;
-      var barG = ctx.createLinearGradient(0, -10, 0, 10);
-      barG.addColorStop(0, '#94a3b8'); barG.addColorStop(0.5, '#475569'); barG.addColorStop(1, '#1e293b');
-      ctx.fillStyle = barG;
-      ctx.fillRect(22, -9, bLen, 10); ctx.strokeRect(22, -9, bLen, 10);
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(22, 1, bLen - 12, 7); ctx.strokeRect(22, 1, bLen - 12, 7);
-      // Wooden Forend Pump Grip
-      ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(34, 0, 44, 11, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-126, -11); ctx.lineTo(-42, -9); ctx.lineTo(-42, 10); ctx.lineTo(-126, 17); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#18181b'; ctx.fillRect(-128, -11, 7, 28); // rubber recoil pad
+      // Brushed Steel Receiver & Trigger Guard
+      var recG = ctx.createLinearGradient(0, -14, 0, 14);
+      recG.addColorStop(0, '#64748b'); recG.addColorStop(0.4, '#334155'); recG.addColorStop(1, '#0f172a');
+      ctx.fillStyle = recG; ctx.beginPath(); ctx.roundRect(-46, -13, 72, 26, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-26, 14, 8, 0, Math.PI); ctx.stroke(); // trigger guard
+      ctx.fillStyle = '#090d16'; ctx.fillRect(-14, -8, 26, 12); // ejection breech
+      if (recoil > 4) { ctx.fillStyle = '#facc15'; ctx.fillRect(-10, -6, 14, 8); }
+      // Twin Steel Barrels + Vented Rib + Brass Bead Sight
+      var barG = ctx.createLinearGradient(0, -11, 0, 11);
+      barG.addColorStop(0, '#cbd5e1'); barG.addColorStop(0.35, '#64748b'); barG.addColorStop(1, '#1e293b');
+      ctx.fillStyle = barG; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.fillRect(26, -10, bLen, 11); ctx.strokeRect(26, -10, bLen, 11);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(26, 1, bLen - 14, 8); ctx.strokeRect(26, 1, bLen - 14, 8);
+      if (!sawed) {
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(24 + bLen, -11, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Ribbed Wooden Pump Forend
+      ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(38, 0, 48, 13, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
+      for (var grv = 44; grv <= 80; grv += 6) { ctx.beginPath(); ctx.moveTo(grv, 2); ctx.lineTo(grv, 11); ctx.stroke(); }
       if (sawed) {
-        ctx.fillStyle = '#ef4444'; ctx.font = '900 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('x2 DMG', 58, -16);
+        ctx.fillStyle = '#ef4444'; ctx.font = '900 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⚡ x2 DMG', 62, -19);
       }
       ctx.restore();
 
-      // Shell Counter Tray on Left Side of Table
+      // Tactile Brass & Slate Shell Counter Tray on Left Side
       ctx.save();
-      ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.strokeStyle = 'rgba(250,204,21,0.45)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(74, H / 2 - 58, 128, 116, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.font = '800 11.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('BĂNG ĐẠN HIỆN TẠI', 138, H / 2 - 36);
-      ctx.fillStyle = '#f8fafc'; ctx.font = '900 22px JetBrains Mono, monospace';
-      ctx.fillText(shells.length + ' VIÊN', 138, H / 2 - 8);
-      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('Ban đầu: ' + initLive + '🔴  ' + initBlank + '🔵', 138, H / 2 + 20);
+      ctx.fillStyle = 'rgba(10, 15, 26, 0.9)'; ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(68, H / 2 - 64, 140, 128, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.font = '800 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('BĂNG ĐẠN HIỆN TẠI', 138, H / 2 - 44);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 24px JetBrains Mono, monospace';
+      ctx.fillText(shells.length + ' VIÊN', 138, H / 2 - 14);
+      // Draw mini shell dots for remaining count
+      var dotStep = 14, dStart = 138 - ((shells.length - 1) * dotStep) / 2;
+      for (var sd = 0; sd < shells.length; sd++) {
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(dStart + sd * dotStep - 4, H / 2 + 4, 8, 14, 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 11.5px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('Đầu đợt: ' + initLive + ' Đỏ · ' + initBlank + ' Xanh', 138, H / 2 + 32);
       if (peekInfo && (mode !== 'online' || peekInfo.viewer === mySide)) {
         ctx.fillStyle = peekInfo.live ? '#ef4444' : '#38bdf8';
         ctx.font = '900 11.5px Plus Jakarta Sans, sans-serif';
-        ctx.fillText('🔍 SOI: ' + (peekInfo.live ? 'THẬT 🔴' : 'GIẢ 🔵'), 138, H / 2 + 42);
+        ctx.fillText('SOI: ' + (peekInfo.live ? 'ĐẠN THẬT!' : 'ĐẠN GIẢ!'), 138, H / 2 + 52);
       }
+      ctx.restore();
+
+      // Right-Side Round & Rules Quick Plaque
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 15, 26, 0.85)'; ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(W - 208, H / 2 - 52, 140, 104, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '800 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('TỶ SỐ HIỆP', W - 138, H / 2 - 32);
+      ctx.fillStyle = '#fde047'; ctx.font = '900 26px JetBrains Mono, monospace';
+      ctx.fillText(roundWins[0] + ' – ' + roundWins[1], W - 138, H / 2 - 2);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('Tự bắn Giả = Giữ lượt', W - 138, H / 2 + 28);
       ctx.restore();
 
       // Ejected spinning shells
@@ -710,8 +814,11 @@
       var b = e.target.closest('[data-bsi]');
       if (!b || b.disabled || !canActLocally()) return;
       var idx = Number(b.dataset.bsi);
-      if (mode === 'online' && isGuest) DuoArena.Net.send({ type: 'bs_item', idx: idx, force: 1 });
-      else applyUseItem(turn, idx);
+      if (mode === 'online' && isGuest) {
+        bsNetLock = true; updateControlsUI();
+        schedule(function () { if (bsNetLock) { bsNetLock = false; updateControlsUI(); } }, 1200);
+        DuoArena.Net.send({ type: 'bs_item', idx: idx, force: 1 });
+      } else applyUseItem(turn, idx);
     });
 
     var bsKeys = {};
@@ -799,8 +906,31 @@
     var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var SEAT_COLS = ['#f97316', '#38bdf8', '#22c55e', '#a855f7'];
+    var SEAT_AVATARS = ['🦊', '🐂', '🐺', '🐗'];
     var CARD_LABELS = { A: 'Át (A)', K: 'Già (K)', Q: 'Đầm (Q)', J: 'Joker 🃏' };
     var CARD_ICONS = { A: 'A♠', K: 'K♦', Q: 'Q♥', J: '🃏' };
+    var CARD_META = {
+      A: { rank: 'A', suit: '♠', red: false, joker: false },
+      K: { rank: 'K', suit: '♦', red: true,  joker: false },
+      Q: { rank: 'Q', suit: '♥', red: true,  joker: false },
+      J: { rank: '★', suit: '🃏', red: false, joker: true }
+    };
+    function revolverCylinderSVG(firedCount, isSpinning) {
+      var pts = [[50, 20], [76, 35], [76, 65], [50, 80], [24, 65], [24, 35]];
+      var chHtml = pts.map(function (pt, idx) {
+        var isFired = idx < firedCount;
+        return '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="10.5" fill="' + (isFired ? '#dc2626' : '#0b0f19') + '" stroke="' + (isFired ? '#fca5a5' : '#64748b') + '" stroke-width="2.2"/>' +
+          (isFired ? '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="3.5" fill="#fde047"/>' : '');
+      }).join('');
+      return '<svg class="lb-revolver-svg' + (isSpinning ? ' spinning' : '') + '" viewBox="0 0 100 100" fill="none">' +
+        '<defs><radialGradient id="lbCylG" cx="38%" cy="32%" r="68%"><stop stop-color="#64748b"/><stop offset="0.55" stop-color="#1e293b"/><stop offset="1" stop-color="#090d16"/></radialGradient></defs>' +
+        '<circle cx="50" cy="50" r="45" fill="url(#lbCylG)" stroke="#d97706" stroke-width="3.5"/>' +
+        '<circle cx="50" cy="50" r="40" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.2"/>' +
+        chHtml +
+        '<circle cx="50" cy="50" r="9" fill="#0f172a" stroke="#f59e0b" stroke-width="2.2"/>' +
+        '<circle cx="50" cy="50" r="3" fill="#facc15"/>' +
+      '</svg>';
+    }
 
     var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 4;
     var tableCard = 'A';
@@ -838,8 +968,15 @@
         '<div class="lb-stage">' +
           '<div class="lb-seats" id="lb-seats"></div>' +
           '<div class="lb-center-table" id="lb-center">' +
-            '<div class="lb-pile-info" id="lb-pile-info">Bàn đang trống — Người đi đầu hãy úp 1–3 lá!</div>' +
-            '<div class="lb-reveal-cards" id="lb-reveal"></div>' +
+            '<div class="lb-liar-stamp hidden" id="lb-stamp">🚨 NÓI DỐI!</div>' +
+            '<div class="lb-table-row">' +
+              '<div class="lb-revolver-wrap" id="lb-rev-wrap"></div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;min-width:240px">' +
+                '<div class="lb-table-badge" id="lb-table-badge">🃏 LÁ BÀN: ÁT (A)</div>' +
+                '<div class="lb-pile-info" id="lb-pile-info">Bàn đang trống — Người đi đầu hãy úp 1–3 lá!</div>' +
+                '<div class="lb-reveal-cards" id="lb-reveal"></div>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
           '<div class="lb-controls" id="lb-controls">' +
             '<button type="button" class="btn-primary" id="lb-btn-play" disabled>🃏 Úp bài tuyên bố (0/3)</button>' +
@@ -863,6 +1000,9 @@
     var seatsEl = container.querySelector('#lb-seats');
     var pileInfoEl = container.querySelector('#lb-pile-info');
     var revealEl = container.querySelector('#lb-reveal');
+    var revWrapEl = container.querySelector('#lb-rev-wrap');
+    var stampEl = container.querySelector('#lb-stamp');
+    var tableBadgeEl = container.querySelector('#lb-table-badge');
     var playBtn = container.querySelector('#lb-btn-play');
     var liarBtn = container.querySelector('#lb-btn-liar');
     var handWrap = container.querySelector('#lb-hand-wrap');
@@ -1072,13 +1212,23 @@
       for (var p = 0; p < numPlayers; p++) {
         var chDots = '';
         for (var c = 0; c < 6; c++) chDots += '<span class="lb-ch-dot' + (c < shotsTaken[p] ? ' fired' : '') + '"></span>';
-        sHtml += '<div class="lb-seat' + (p === turn && phase === 'play' ? ' active' : '') + (!alive[p] ? ' dead' : '') + '">' +
-          '<div class="lb-seat-top"><span class="ludo-pdot" style="background:' + SEAT_COLS[p] + '"></span><strong>' + pName(p) + '</strong>' +
-          '<span>' + (!alive[p] ? '💀 Loại' : ('🃏 ' + (hands[p] ? hands[p].length : 0))) + '</span></div>' +
-          '<div class="lb-revolver-bar" title="Số lần bóp cò ổ quay 6 viên">🔫 ' + chDots + ' <small>' + shotsTaken[p] + '/6</small></div>' +
+        var isAccused = lastPlay && lastPlay.player === p && (phase === 'reveal' || phase === 'roulette');
+        sHtml += '<div class="lb-seat' + (p === turn && phase === 'play' ? ' active' : '') + (isAccused ? ' accused' : '') + (!alive[p] ? ' dead' : '') + '">' +
+          '<div class="lb-seat-top"><span class="lb-avatar" style="border-color:' + SEAT_COLS[p] + '">' + (alive[p] ? SEAT_AVATARS[p % 4] : '💀') + '</span><strong>' + pName(p) + '</strong>' +
+          '<span>' + (!alive[p] ? 'Đã loại' : ('🃏 ' + (hands[p] ? hands[p].length : 0))) + '</span></div>' +
+          '<div class="lb-revolver-bar" title="Ổ quay 6 viên">🔫 ' + chDots + ' <small>' + shotsTaken[p] + '/6</small></div>' +
         '</div>';
       }
       seatsEl.innerHTML = sHtml;
+
+      if (tableBadgeEl) tableBadgeEl.textContent = '🃏 LÁ BÀN HIỆN TẠI: ' + (CARD_LABELS[tableCard] || tableCard).toUpperCase();
+      if (stampEl) stampEl.classList.toggle('hidden', phase !== 'reveal' && phase !== 'roulette');
+      if (revWrapEl) {
+        var revTarget = (lastPlay && (phase === 'reveal' || phase === 'roulette')) ? lastPlay.player : turn;
+        var fCnt = shotsTaken[revTarget] || 0;
+        revWrapEl.innerHTML = revolverCylinderSVG(fCnt, phase === 'roulette') +
+          '<small style="color:#fde68a;font-size:11px;font-weight:800">Ổ quay ' + pName(revTarget) + ': ' + fCnt + '/6</small>';
+      }
 
       pileInfoEl.textContent = roundLog || 'Đang chờ lượt đánh...';
       if (lastPlay && (phase === 'reveal' || phase === 'roulette') && lastPlay.cards) {
@@ -1088,7 +1238,7 @@
         }).join('');
       } else if (lastPlay) {
         var backs = '';
-        for (var b = 0; b < (lastPlay.cards ? lastPlay.cards.length : 1); b++) backs += '<div class="lb-card-show back">?</div>';
+        for (var b = 0; b < (lastPlay.cards ? lastPlay.cards.length : 1); b++) backs += '<div class="lb-card-show back">✦</div>';
         revealEl.innerHTML = backs;
       } else {
         revealEl.innerHTML = '';
@@ -1111,9 +1261,14 @@
       handEl.innerHTML = myHand.map(function (c, idx) {
         var sel = selected.indexOf(idx) !== -1;
         var match = c === tableCard || c === 'J';
-        var bg = c === 'J' ? '#7e22ce' : (match ? '#15803d' : '#334155');
-        return '<button type="button" class="uno-card' + (ok ? ' playable' : '') + (sel ? ' lb-selected' : '') + '" data-lbci="' + idx + '" style="background:' + bg + '"' + (ok ? '' : ' disabled') + '>' +
-          '<span>' + CARD_ICONS[c] + '</span></button>';
+        var cm = CARD_META[c] || CARD_META.A;
+        var cls = 'lb-card' + (cm.red ? ' is-red' : '') + (cm.joker ? ' is-joker' : '') + (match ? ' is-match' : '') + (sel ? ' lb-selected' : '');
+        return '<button type="button" class="' + cls + '" data-lbci="' + idx + '"' + (ok ? '' : ' disabled') + '>' +
+          '<span class="lb-card-corner">' + cm.rank + '</span>' +
+          '<span class="lb-card-center">' + cm.suit + '</span>' +
+          '<span class="lb-card-corner bot">' + cm.rank + '</span>' +
+          (match ? '<span class="lb-card-match-dot">' + (cm.joker ? 'JOKER' : 'THẬT') + '</span>' : '') +
+        '</button>';
       }).join('');
     }
 

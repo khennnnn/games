@@ -690,7 +690,7 @@
       netHudBtn.classList.toggle('is-relay', !isP2P);
       var ms = ping > 0 ? (' ' + ping + 'ms') : '';
       var pcTag = DuoArena.Net.playerCount > 2 ? (' · ' + DuoArena.Net.playerCount + 'P') : '';
-      netHudLbl.textContent = (isP2P ? '⚡ P2P' : '☁️ Phòng') + pcTag + ms;
+      netHudLbl.textContent = (isP2P ? 'P2P' : 'Relay') + pcTag + ms;
     }
     if (mode === 'online') {
       if (DuoArena.Comms) DuoArena.Comms.openSession(netMeta ? netMeta.code : DuoArena.Net.code, netMeta ? netMeta.role : DuoArena.Net.role);
@@ -1582,7 +1582,7 @@
     if (!btnPerf || !DuoArena.Perf) return;
     var low = !!DuoArena.Perf.lowFx;
     btnPerf.classList.toggle('active', low);
-    if (btnPerfLabel) btnPerfLabel.textContent = low ? 'Siêu mượt' : 'HD';
+    if (btnPerfLabel) btnPerfLabel.textContent = low ? '60fps' : 'HD';
   }
   syncPerfBtn();
   if (btnPerf && DuoArena.Perf) {
@@ -1711,6 +1711,11 @@
       else closePauseModal(false);
       return;
     }
+    if (code === 'KeyT' && trophiesModal && !trophiesModal.classList.contains('hidden')) {
+      e.preventDefault();
+      closeTrophiesModal();
+      return;
+    }
     if (!onlineModal.classList.contains('hidden') || !keysModal.classList.contains('hidden') || (mmModal && !mmModal.classList.contains('hidden')) || (settingsModal && !settingsModal.classList.contains('hidden')) || (pauseModal && !pauseModal.classList.contains('hidden')) || (trophiesModal && !trophiesModal.classList.contains('hidden'))) return;
 
     if (e.key === '/' && !currentGameId && hubSearchInput) {
@@ -1719,7 +1724,7 @@
       hubSearchInput.select();
       return;
     }
-    if (code === 'KeyT') { if (trophiesModal && trophiesModal.classList.contains('hidden')) openTrophiesModal(); else closeTrophiesModal(); return; }
+    if (code === 'KeyT') { openTrophiesModal(); return; }
     if (code === 'KeyM') { DuoArena.SFX.toggleMute(); return; }
     if (code === 'KeyF') { document.getElementById('btn-fullscreen').click(); return; }
   });
@@ -2014,11 +2019,18 @@
       if (!DuoArena.VoiceRoom) return;
       micBusy = true;
       if (btnVoiceLabel) btnVoiceLabel.textContent = 'Đang mở...';
+      var startRoom = activeRoom;
       DuoArena.VoiceRoom.startMic(function (b64) {
         if (!micOn || !DuoArena.Net.isInRoom()) return;
         DuoArena.Net.send({ type: '__sys_voice_pcm', b: b64, seat: DuoArena.Net.seatIndex });
       }).then(function () {
         micBusy = false;
+        if (!activeRoom || activeRoom !== startRoom || !DuoArena.Net.isInRoom()) {
+          DuoArena.VoiceRoom.stopMic();
+          micOn = false;
+          updateMicButtonUI();
+          return;
+        }
         micOn = true;
         updateMicButtonUI();
         DuoArena.Net.send({ type: '__sys_mic_state', on: 1, seat: DuoArena.Net.seatIndex });

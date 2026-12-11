@@ -234,7 +234,7 @@
       '</div>';
 
     var canvas = container.querySelector('#gm-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#gm-overlay');
     var s1El = container.querySelector('#gm-s1');
     var s2El = container.querySelector('#gm-s2');
@@ -1616,7 +1616,7 @@
       '</div>';
 
     var canvas = container.querySelector('#bm-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#bm-overlay');
     var statsEl = container.querySelector('#bm-stats');
     var clockEl = container.querySelector('#bm-clock');
@@ -3044,8 +3044,6 @@
               pl.speed = nSpd; pl.invuln = nInv;
             }
           }
-          var p1c = players[1] ? Math.floor(players[1].x / TILE) : -1;
-          var p1r = players[1] ? Math.floor(players[1].y / TILE) : -1;
           bombs = (msg.bm || []).map(function (a) {
             var bc = Math.floor(a[0] / TILE), br = Math.floor(a[1] / TILE);
             var pass = {};
@@ -3391,7 +3389,7 @@
       '</div>';
 
     var canvas = container.querySelector('#gr-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#gr-overlay');
     var dayEl = container.querySelector('#gr-day');
     var floorEl = container.querySelector('#gr-floor');
@@ -4624,7 +4622,7 @@
       '</div>';
 
     var canvas = container.querySelector('#bb-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#bb-overlay');
     var s1El = container.querySelector('#bb-s1');
     var s2El = container.querySelector('#bb-s2');

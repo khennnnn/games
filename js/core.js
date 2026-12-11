@@ -925,6 +925,38 @@
     var spr = DuoArena.getGlowSprite(color, radius);
     ctx.drawImage(spr, x - spr.width * 0.5, y - spr.height * 0.5);
   };
+  /* High-speed Offscreen Emoji/Glyph Sprite Cache (eliminates macOS/Windows per-frame fillText emoji lag!) */
+  var _emojiCache = {};
+  var _emojiCacheCount = 0;
+  DuoArena.getEmojiSprite = function (glyph, px) {
+    var sz = Math.max(10, Math.round(px || 20));
+    var key = glyph + '_' + sz;
+    if (_emojiCache[key]) return _emojiCache[key];
+    if (_emojiCacheCount > 180) { _emojiCache = {}; _emojiCacheCount = 0; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pad = Math.ceil(sz * 0.45);
+    var dim = sz + pad * 2;
+    var c = document.createElement('canvas');
+    c.width = Math.round(dim * dpr);
+    c.height = Math.round(dim * dpr);
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = sz + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(glyph, dim * 0.5, dim * 0.52);
+    c._dim = dim;
+    _emojiCache[key] = c;
+    _emojiCacheCount++;
+    return c;
+  };
+  DuoArena.drawEmoji = function (ctx, glyph, x, y, px) {
+    if (!glyph) return;
+    var spr = DuoArena.getEmojiSprite(glyph, px);
+    var d = spr._dim;
+    ctx.drawImage(spr, x - d * 0.5, y - d * 0.5, d, d);
+  };
+
 
   /* =========================================================================
      v30.0.0 AAA ENGINE TOOLKIT: Managed Timers, Anti-Stick Touch, FX & FPS
@@ -1057,8 +1089,8 @@
     },
     maxDpr: function (is3D) {
       var raw = window.devicePixelRatio || 1;
-      if (this.lowFx) return Math.min(raw, is3D ? 1.0 : 1.25);
-      return Math.min(raw, is3D ? 1.65 : 2.0);
+      if (this.lowFx) return Math.min(raw, is3D ? 1.25 : 1.5);
+      return Math.min(raw, is3D ? 1.75 : 2.0);
     },
     vibrate: function (ms) {
       try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {}
@@ -1073,21 +1105,30 @@
     if (!canvas || !ctx || !wrap) return;
     var cfg = opts || {};
     var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    // Desktop PC Edition: touch controls are removed, giving full spacious widescreen viewport
     var reserve = isFs
-      ? (cfg.desktopReserve ? Math.min(120, cfg.desktopReserve - 50) : 56)
-      : (cfg.desktopReserve || 118);
+      ? (cfg.desktopReserve ? Math.min(110, cfg.desktopReserve - 48) : 52)
+      : (cfg.desktopReserve || 106);
     var maxW = Math.max(360, wrap.clientWidth || W);
     var maxH = Math.max(260, window.innerHeight - reserve);
     var baseMax = Math.max(cfg.maxScale || 1.45, 1.55);
     var maxScale = isFs ? Math.max(baseMax, 2.4) : baseMax;
     var scale = Math.min(maxW / W, maxH / H, maxScale);
+    var cssW = Math.floor(W * scale);
+    var cssH = Math.floor(H * scale);
     var dpr = DuoArena.Perf.maxDpr(!!cfg.is3D);
-    canvas.style.width = Math.floor(W * scale) + 'px';
-    canvas.style.height = Math.floor(H * scale) + 'px';
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Match backing store directly to CSS display pixels * DPR (capped to prevent excessive GPU fillrate)
+    var effScale = Math.min(scale * dpr, cfg.is3D ? 2.0 : 2.5);
+    var bw = Math.round(W * effScale);
+    var bh = Math.round(H * effScale);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
   };
 
   /* TOAST */

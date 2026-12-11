@@ -285,7 +285,7 @@
       '</div>';
 
     var canvas = container.querySelector('#nk-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#nk-overlay');
     var posEl = container.querySelector('#nk-pos');
     var l1El = container.querySelector('#nk-l1');
@@ -742,8 +742,7 @@
         var u = !!(keys['KeyW'] || keys['ArrowUp']), d = !!(keys['KeyS'] || keys['ArrowDown']);
         var l = !!(keys['KeyA'] || keys['ArrowLeft']), r = !!(keys['KeyD'] || keys['ArrowRight']);
         var n = !!(keys['Space'] || keys['ShiftLeft'] || keys['ShiftRight'] || keys['Enter']);
-        var ui = !!(keys['KeyE'] || keys['KeyQ']);
-        stepCar(me, u, d, l, r, n, ui, dt);
+        stepCar(me, u, d, l, r, n, false, dt);
 
         opp.x = DuoArena.smooth(opp.x, opp.tx, dt, 22);
         var predZ = (opp.z + (opp.spd || 0) * dt) % TRACK_LEN;
@@ -759,15 +758,14 @@
           DuoArena.Net.send({ type: 'nk_st', x: Math.round(me.x * 100), z: Math.round(me.z), lp: me.lap, b: me.boostT > 0 ? 1 : 0, sh: me.shieldT > 0 ? 1 : 0, sp: me.spinT > 0 ? 1 : 0, sl: me.slowT > 0 ? 1 : 0, s: Math.round(me.spd) });
         }
       } else if (mode === 'local') {
-        stepCar(cars[0], !!keys['KeyW'], !!keys['KeyS'], !!keys['KeyA'], !!keys['KeyD'], !!(keys['Space'] || keys['ShiftLeft']), !!(keys['KeyE'] || keys['KeyQ']), dt);
-        if (cars[1] && !cars[1].isBot) stepCar(cars[1], !!keys['ArrowUp'], !!keys['ArrowDown'], !!keys['ArrowLeft'], !!keys['ArrowRight'], !!(keys['Enter'] || keys['ShiftRight']), !!keys['Slash'], dt);
+        stepCar(cars[0], !!keys['KeyW'], !!keys['KeyS'], !!keys['KeyA'], !!keys['KeyD'], !!(keys['Space'] || keys['ShiftLeft']), false, dt);
+        if (cars[1] && !cars[1].isBot) stepCar(cars[1], !!keys['ArrowUp'], !!keys['ArrowDown'], !!keys['ArrowLeft'], !!keys['ArrowRight'], !!(keys['Enter'] || keys['ShiftRight']), false, dt);
         for (var bi = 1; bi < cars.length; bi++) if (cars[bi].isBot) stepAI(cars[bi], dt);
       } else {
         var u1 = !!(keys['KeyW'] || keys['ArrowUp']), d1 = !!(keys['KeyS'] || keys['ArrowDown']);
         var l1 = !!(keys['KeyA'] || keys['ArrowLeft']), r1 = !!(keys['KeyD'] || keys['ArrowRight']);
         var n1 = !!(keys['Space'] || keys['ShiftLeft'] || keys['ShiftRight']);
-        var ui1 = !!(keys['KeyE'] || keys['KeyQ']);
-        stepCar(cars[0], u1, d1, l1, r1, n1, ui1, dt);
+        stepCar(cars[0], u1, d1, l1, r1, n1, false, dt);
         for (var ai = 1; ai < cars.length; ai++) {
           if (cars[ai].isGhost) stepCar(cars[ai], true, false, false, false, false, false, dt);
           else stepAI(cars[ai], dt);

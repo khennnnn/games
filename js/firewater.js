@@ -145,7 +145,7 @@
       '</div>';
 
     var canvas = container.querySelector('#fw-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#fw-overlay');
     var lvLabelEl = container.querySelector('#fw-lv-label');
     var gemsEl = container.querySelector('#fw-gems');
@@ -513,8 +513,11 @@
           var ba = lv.boxes[bi1], bb = lv.boxes[bi2];
           if (aabb(ba, bb)) {
             var mid = (ba.x + bb.x) * 0.5;
+            var oldA = ba.x, oldB = bb.x;
             if (ba.x <= bb.x) { ba.x = mid - ba.w * 0.5; bb.x = mid + ba.w * 0.5; }
             else { bb.x = mid - bb.w * 0.5; ba.x = mid + ba.w * 0.5; }
+            if (solids.some(function (s) { return aabb(ba, s); })) ba.x = oldA;
+            if (solids.some(function (s) { return aabb(bb, s); })) bb.x = oldB;
             ba.vx = 0; bb.vx = 0;
           }
         }

@@ -134,7 +134,9 @@
     }
 
     function playCol(col, fromNet) {
+      if (!Number.isInteger(col) || col < 0 || col >= COLS) return;
       if (winner || rollingTurn) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
       var r = dropRow(grid, col);
@@ -388,6 +390,8 @@
     }
 
     function executeMove(from, to, fromNet) {
+      if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= 25 || to < 0 || to >= 25) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (winner || rollingTurn || board[from] !== turn || board[to] !== 0 || ADJ[from].indexOf(to) === -1) return;
       board[from] = 0; board[to] = turn;
       var flipped = applyCaptures(board, to, turn);
@@ -607,7 +611,7 @@
       '</div>';
 
     var canvas = container.querySelector('#sm-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#sm-overlay');
     var s1El = container.querySelector('#sm-s1');
     var s2El = container.querySelector('#sm-s2');
@@ -938,7 +942,7 @@
       '</div>';
 
     var canvas = container.querySelector('#pg-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#pg-overlay');
     var s1El = container.querySelector('#pg-s1');
     var s2El = container.querySelector('#pg-s2');
@@ -1368,6 +1372,8 @@
     }
 
     function revealCell(idx, fromNet) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= N * N) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (winner || rollingTurn || opened[idx] !== 0) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
@@ -2051,6 +2057,8 @@
     }
 
     function playMove(s, c, fromNet) {
+      if (!Number.isInteger(s) || !Number.isInteger(c) || s < 0 || s >= 9 || c < 0 || c >= 9) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (winner || rollingTurn || !isSubPlayable(s) || subs[s][c] !== 0) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
@@ -2300,6 +2308,8 @@
     }
 
     function playTile(idx, fromNet) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= N * N) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (winner || rollingTurn || board[idx] !== 0) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;

@@ -988,6 +988,8 @@
       var ci = pendingWildIdx;
       pendingWildIdx = -1;
       if (mode === 'online' && !isHost) {
+        netLock = true; render();
+        schedule(function () { if (netLock) { netLock = false; render(); } }, 1200);
         DuoArena.Net.send({ type: 'un_play', ci: ci, col: chosen });
       } else {
         applyPlay(turn, ci, chosen);
@@ -997,15 +999,21 @@
     drawBtn.onclick = function () {
       drawBtn.blur();
       if (!canLocalPlay() || drawnPlayableIdx >= 0) return;
-      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_draw' });
-      else applyDraw(turn);
+      if (mode === 'online' && !isHost) {
+        netLock = true; render();
+        schedule(function () { if (netLock) { netLock = false; render(); } }, 1200);
+        DuoArena.Net.send({ type: 'un_draw' });
+      } else applyDraw(turn);
     };
 
     passDrawnBtn.onclick = function () {
       passDrawnBtn.blur();
       if (!canLocalPlay() || drawnPlayableIdx < 0) return;
-      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_pass_drawn' });
-      else applyPassDrawn(turn);
+      if (mode === 'online' && !isHost) {
+        netLock = true; render();
+        schedule(function () { if (netLock) { netLock = false; render(); } }, 1200);
+        DuoArena.Net.send({ type: 'un_pass_drawn' });
+      } else applyPassDrawn(turn);
     };
 
     callUnoBtn.onclick = function () {
