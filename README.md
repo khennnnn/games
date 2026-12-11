@@ -1,6 +1,22 @@
-# CHƠI ĐÊ — Chơi game đê (v26.0.0)
+# CHƠI ĐÊ — Chơi game đê (v27.0.0)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v27.0.0 (Vá Sạch Lỗi Bomberman · Đua Xe 3D Siêu Rõ Nét · Nâng Cấp Đồ Họa & 100% Unikey/Chat Safe)
+- **Đua Xe 3D Turbo (`js/race3d.js`) — Tái thiết động cơ Pseudo-3D siêu rõ nét:** Sửa triệt để lỗi giật ngang/dọc theo đốt (`basePct` interpolation), áp dụng **render 2 lượt chuẩn OutRun** có cắt dốc thật (`maxY` hill clipping — hết sạch lỗ đen/vỡ đường), nâng độ tương phản 3 đường đua (*Hoàng Hôn Ven Biển*, *Thành Phố Neon*, *Đèo Tuyết Rực Rỡ*), thêm **Cổng Xuất Phát/Về Đích 3D**, **vạch đích ca-rô**, **biển báo cua gắt `<<< / >>>`**, **chóp nón cảnh báo nổi 3D**, **mũi tên gắn khoảng cách đối thủ**, **vạch tốc độ Nitro** và đồng hồ **km/h** sắc nét.
+- **Bomberman 2.5D Deluxe (`js/supergames.js`) — Vá toàn bộ 8 lỗi nghiêm trọng:**
+  1. Hết kẹt cứng trên bom của chính mình ở máy Khách (đồng bộ `pass` mask & tự mở khóa ô đang đứng).
+  2. Chuyển hiệp Online mượt chuẩn 100% (thêm mã hiệp `rd`, reset tọa độ cũ mỗi hiệp, tiếp tục gửi trạng thái khi nghỉ hiệp, tự snap khi sang hiệp mới).
+  3. Chống sập/crash khi nổ chuỗi nhiều bom cùng lúc (`_detonated` guard).
+  4. Đồng bộ đầy đủ tốc độ (`speed`) & trạng thái bất tử (`invuln`) sang máy Khách.
+  5. Bổ sung đủ tiếng nổ, rung màn hình, sóng xung kích, mảnh gỗ bay và thông báo nâng cấp cho máy Khách.
+  6. Nâng cấp **AI Bot kiểm tra đường thoát BFS** trước khi đặt bom (hết tự sát trong ngõ cụt).
+  7. Thêm **vạch cảnh báo phạm vi nổ trên sàn** khi bom sắp nổ (`fuse < 0.75s`), nhãn nhận diện `BẠN / ĐỐI THỦ / BOT` trên đầu và thay `shadowBlur` bằng `DuoArena.drawGlow`.
+- **Hoàn thiện các tựa game khác & 100% an toàn Chat/Unikey:**
+  - **Bắn Bóng (`bubbleshooter`):** Vá lỗi gửi hàng phạt Online (`bb_atk`), sửa lỗi lệch hàng chẵn/lẻ khi hạ trần, bổ sung **vòng tròn dự đoán điểm rơi chính xác** & chữ nổi điểm/combo.
+  - **Cờ Tướng (`xiangqi`):** Bổ sung nút **↩ Đi lại (Undo)** khi chơi AI/1 máy & vòng đỏ cảnh báo **CHIẾU TƯỚNG!** quanh Tướng.
+  - **Rắn Săn Mồi & Flappy (`js/extragames.js`):** Nền cache Offscreen 60fps, rắn nối thân mượt có lưỡi đỏ, táo bóng 3D & kim cương tán sắc; Flappy thêm thành phố & đồi parallax, thảm cỏ cuộn, cánh chim vỗ theo vận tốc và ống nước 3D.
+  - **100% 54/54 trò chơi** nay đều dùng `DuoArena.createKeyInput` / `DuoArena.resolveKey` (không xung đột khung Chat và gõ tiếng Việt Unikey/Telex không bị lỗi phím WASD).
 
 ## Điểm mới nổi bật ở bản v26.0.0 (Đại Cải Cách Hiệu Năng, Netcode 0ms Máy Khách & Gameplay Sát Game Gốc)
 - **Vá triệt để Race Condition WebRTC P2P (`js/core.js`):** Máy Khách gửi `__dc_ready` ngay khi vào phòng để Chủ phòng tạo SDP Offer đúng nhịp, bảo toàn toàn bộ ICE candidate đến sớm (`_dcPendingIce`), ưu tiên **STUN trực tiếp 5–25ms** (`P2P_DIRECT_ICE`) và tự động kích hoạt dự phòng **TURN** sau 3.8s nếu gặp mạng 4G/NAT nghiêm ngặt.
