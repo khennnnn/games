@@ -1,4 +1,4 @@
 {
-  "version": "1.0.0",
-  "note": "CHƠI ĐÊ PC v1.0.0 — Bỏ hoàn toàn phím tắt R reset ngoài ý muốn; vá đồng bộ ghế Matchmaking (seatIndex), tối ưu Chat/Voice không giật DOM khi bấm Mute, vá XSS danh sách phòng chờ, sửa AI & đồng bộ Online cho 15+ trò chơi và tinh gọn giao diện PC."
+  "version": "2.0.0",
+  "note": "CHƠI ĐÊ PC v2.0.0 — Gọn thanh điều hướng 1 hàng duy nhất; sửa lỗi lấy đồ tường trái & tràn chữ 100% đường ở Quán Trà Sữa; tối ưu 60fps bằng Emoji Sprite Cache & Canvas nét chuẩn Retina; nâng cấp đồ họa Cò Quay Nga & Quán Rượu Nói Dối; vá đồng bộ Online và phím tắt T."
 }

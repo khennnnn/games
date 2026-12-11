@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=1.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '1.0.0';
+      var BAKED_VER = '2.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -408,7 +408,7 @@
 
       <div class="online-error hidden" id="online-error"></div>
       <div class="online-tip" id="online-modal-tip">
-        Lưu ý: Phòng Online hiện hỗ trợ tối đa <strong>2 người chơi (1 Chủ phòng + 1 Khách)</strong> kết nối P2P trực tiếp. Với các game hỗ trợ <strong>3–4 người</strong>, hãy chọn chế độ <strong>Chơi với AI</strong> hoặc <strong>Chung 1 máy</strong>!
+        Lưu ý: Phòng Online hỗ trợ <strong>2–4 người chơi</strong> (có Chat chung &amp; Mic phòng tự do; phòng 2 người tự nâng cấp P2P trực tiếp độ trễ thấp).
       </div>
     </div>
   </div>
@@ -493,7 +493,7 @@
     <div class="modal-card settings-card">
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v1.0</span>
+          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v2.0</span>
           <h2 id="settings-modal-title">Âm thanh &amp; Trải nghiệm</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-settings" aria-label="Đóng">✕</button>
@@ -568,12 +568,12 @@
         <div class="keys-row"><span>Tạm dừng / Menu trong trận</span><kbd>P</kbd></div>
         <div class="keys-row"><span>Đóng hộp thoại / Mở Tạm dừng</span><kbd>Esc</kbd></div>
         <div class="keys-row"><span>Tìm kiếm nhanh ở Trang chủ</span><kbd>/</kbd></div>
-        <div class="keys-row"><span>Âm thanh / Toàn màn hình</span><span><kbd>M</kbd> · <kbd>F</kbd></span></div>
+        <div class="keys-row"><span>Âm thanh / Toàn màn hình / Phòng Cúp</span><span><kbd>M</kbd> · <kbd>F</kbd> · <kbd>T</kbd></span></div>
         <div class="keys-row"><span>Hải Chiến — Đặt &amp; Xoay tàu</span><span><strong>Click trái</strong> đặt · <strong>Chuột phải / Nút Xoay</strong> xoay</span></div>
         <div class="keys-row"><span>Lửa &amp; Nước (Chung 1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
         <div class="keys-row"><span>Đấu Tăng &amp; Rắn Ánh Sáng (Chung 1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
         <div class="keys-row"><span>Bóng Chuyền, Sumo &amp; Bóng Bàn</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co (Chung 1 máy)</span><span>Người chơi 1: <kbd>A</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm 2 bên)</span></div>
+        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co (Chung 1 máy)</span><span>Người chơi 1: <kbd>A</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>L</kbd>/<kbd>Enter</kbd></span></div>
         <div class="keys-row"><span>Rắn Săn Mồi &amp; Bay Vượt Cột (Chung 1 máy)</span><span>Người chơi 1: <kbd>WASD</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>Mũi tên</kbd>/<kbd>Enter</kbd></span></div>
       </div>
     </div>
