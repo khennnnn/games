@@ -14,139 +14,132 @@
     var P = DuoArena.Players;
 
     var W = 1040, H = 620;
-    var SURFACE_Y = 128;
+    var SURFACE_Y = 142;
     var ROUND_TIME = 75;
     var TOTAL_ROUNDS = 3;
-    var ROUND_GOALS = [0, 950, 2300, 3900];
+    var ROUND_GOALS = [0, 950, 2350, 4100];
+
+    var MINE_THEMES = [
+      {
+        name: 'Hẻm Núi Hoàng Hôn',
+        sky: ['#1e3a8a', '#7c2d12', '#ea580c', '#fbbf24'],
+        earth: ['#8b5224', '#6b3b18', '#4a260e', '#2d1507', '#1a0b04'],
+        strata: ['rgba(0,0,0,0.16)', 'rgba(255,215,150,0.05)'],
+        fleck: 'rgba(253,224,71,0.1)'
+      },
+      {
+        name: 'Hang Đá Quý Lam Ngọc',
+        sky: ['#0f172a', '#1e1b4b', '#312e81', '#0284c7'],
+        earth: ['#475569', '#334155', '#1e293b', '#0f172a', '#020617'],
+        strata: ['rgba(15,23,42,0.28)', 'rgba(56,189,248,0.06)'],
+        fleck: 'rgba(125,211,252,0.14)'
+      },
+      {
+        name: 'Lõi Nham Thạch Vàng Ròng',
+        sky: ['#1c0a0a', '#7f1d1d', '#dc2626', '#f97316'],
+        earth: ['#572216', '#431407', '#2f0e06', '#1c0804', '#0f0402'],
+        strata: ['rgba(0,0,0,0.22)', 'rgba(251,146,60,0.07)'],
+        fleck: 'rgba(251,191,36,0.14)'
+      }
+    ];
 
     var aiLevel = 'medium';
     var round = 1, timeLeft = ROUND_TIME, winner = 0, roundPause = 0;
-    var inShop = false, shakeMag = 0, animT = 0;
+    var inShop = false, stageSplashT = 1.6, shakeMag = 0, animT = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
-    var items = [], particles = [], rings = [], floats = [];
+    var items = [], particles = [], rings = [], floats = [], thrownTnts = [];
     var clouds = [
-      { x: 110, y: 34, s: 1.0, spd: 8 },
-      { x: 420, y: 24, s: 0.78, spd: 5.5 },
-      { x: 760, y: 40, s: 1.12, spd: 7 }
+      { x: 120, y: 54, s: 1.0, spd: 8 },
+      { x: 460, y: 44, s: 0.78, spd: 5.5 },
+      { x: 820, y: 58, s: 1.12, spd: 7 }
     ];
 
-    // Static offscreen cache for rich sunset canyon + geological strata + mine timbers (60fps)
     var bgCache = document.createElement('canvas');
     bgCache.width = W; bgCache.height = H;
     var bgCtx = bgCache.getContext('2d');
 
-    function bakeMineBg() {
-      // Golden desert sunset sky
+    function bakeMineBg(themeIdx) {
+      var th = MINE_THEMES[(themeIdx || 0) % MINE_THEMES.length];
       var sky = bgCtx.createLinearGradient(0, 0, 0, SURFACE_Y);
-      sky.addColorStop(0, '#172554');
-      sky.addColorStop(0.45, '#4c1d95');
-      sky.addColorStop(0.78, '#c2410c');
-      sky.addColorStop(1, '#f59e0b');
-      bgCtx.fillStyle = sky;
-      bgCtx.fillRect(0, 0, W, SURFACE_Y);
+      sky.addColorStop(0, th.sky[0]); sky.addColorStop(0.45, th.sky[1]);
+      sky.addColorStop(0.78, th.sky[2]); sky.addColorStop(1, th.sky[3]);
+      bgCtx.fillStyle = sky; bgCtx.fillRect(0, 0, W, SURFACE_Y);
 
-      // Glowing setting sun
-      var sun = bgCtx.createRadialGradient(W * 0.5, SURFACE_Y - 10, 12, W * 0.5, SURFACE_Y - 10, 190);
+      var sun = bgCtx.createRadialGradient(W * 0.5, SURFACE_Y - 10, 12, W * 0.5, SURFACE_Y - 10, 195);
       sun.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
-      sun.addColorStop(0.32, 'rgba(251, 191, 36, 0.45)');
+      sun.addColorStop(0.35, 'rgba(251, 191, 36, 0.35)');
       sun.addColorStop(1, 'rgba(234, 88, 12, 0)');
-      bgCtx.fillStyle = sun;
-      bgCtx.fillRect(0, 0, W, SURFACE_Y);
+      bgCtx.fillStyle = sun; bgCtx.fillRect(0, 0, W, SURFACE_Y);
       bgCtx.fillStyle = 'rgba(254, 240, 138, 0.72)';
       bgCtx.beginPath(); bgCtx.arc(W * 0.5, SURFACE_Y - 8, 28, Math.PI, 0); bgCtx.fill();
 
-      // Distant canyon mesa silhouettes (2 parallax layers)
-      bgCtx.fillStyle = 'rgba(49, 24, 58, 0.55)';
-      bgCtx.beginPath();
-      bgCtx.moveTo(0, SURFACE_Y);
-      bgCtx.lineTo(70, 74); bgCtx.lineTo(155, 74); bgCtx.lineTo(205, 102);
-      bgCtx.lineTo(350, 62); bgCtx.lineTo(430, 62); bgCtx.lineTo(485, 98);
-      bgCtx.lineTo(620, 66); bgCtx.lineTo(715, 66); bgCtx.lineTo(775, 96);
-      bgCtx.lineTo(900, 56); bgCtx.lineTo(985, 56); bgCtx.lineTo(W, 84);
+      // Canyon / mountain silhouettes
+      bgCtx.fillStyle = 'rgba(24, 15, 38, 0.45)';
+      bgCtx.beginPath(); bgCtx.moveTo(0, SURFACE_Y);
+      bgCtx.lineTo(75, 86); bgCtx.lineTo(160, 86); bgCtx.lineTo(210, 114);
+      bgCtx.lineTo(355, 74); bgCtx.lineTo(435, 74); bgCtx.lineTo(490, 108);
+      bgCtx.lineTo(625, 78); bgCtx.lineTo(720, 78); bgCtx.lineTo(780, 108);
+      bgCtx.lineTo(905, 68); bgCtx.lineTo(985, 68); bgCtx.lineTo(W, 96);
       bgCtx.lineTo(W, SURFACE_Y); bgCtx.closePath(); bgCtx.fill();
 
-      bgCtx.fillStyle = 'rgba(67, 20, 7, 0.72)';
-      bgCtx.beginPath();
-      bgCtx.moveTo(0, SURFACE_Y);
-      bgCtx.lineTo(120, 96); bgCtx.lineTo(250, 114); bgCtx.lineTo(390, 92);
-      bgCtx.lineTo(540, 112); bgCtx.lineTo(690, 88); bgCtx.lineTo(860, 108); bgCtx.lineTo(W, 96);
-      bgCtx.lineTo(W, SURFACE_Y); bgCtx.closePath(); bgCtx.fill();
-
-      // Underground geological strata (topsoil -> red clay -> deep granite)
+      // Underground geological strata
       var earth = bgCtx.createLinearGradient(0, SURFACE_Y, 0, H);
-      earth.addColorStop(0, '#7c4720');
-      earth.addColorStop(0.22, '#5c3418');
-      earth.addColorStop(0.58, '#3f2210');
-      earth.addColorStop(0.85, '#29150a');
-      earth.addColorStop(1, '#190c05');
-      bgCtx.fillStyle = earth;
-      bgCtx.fillRect(0, SURFACE_Y, W, H - SURFACE_Y);
+      earth.addColorStop(0, th.earth[0]); earth.addColorStop(0.22, th.earth[1]);
+      earth.addColorStop(0.56, th.earth[2]); earth.addColorStop(0.84, th.earth[3]);
+      earth.addColorStop(1, th.earth[4]);
+      bgCtx.fillStyle = earth; bgCtx.fillRect(0, SURFACE_Y, W, H - SURFACE_Y);
 
-      // Wavy geological soil layers
-      var strataY = [SURFACE_Y + 78, SURFACE_Y + 195, SURFACE_Y + 325, SURFACE_Y + 425];
+      var strataY = [SURFACE_Y + 72, SURFACE_Y + 188, SURFACE_Y + 315, SURFACE_Y + 412];
       strataY.forEach(function (sy, idx) {
-        bgCtx.fillStyle = idx % 2 === 0 ? 'rgba(0,0,0,0.16)' : 'rgba(255,215,150,0.04)';
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, sy);
-        for (var x = 0; x <= W; x += 52) {
-          bgCtx.lineTo(x, sy + Math.sin(x * 0.014 + idx * 1.9) * 11);
-        }
+        bgCtx.fillStyle = th.strata[idx % 2];
+        bgCtx.beginPath(); bgCtx.moveTo(0, sy);
+        for (var x = 0; x <= W; x += 52) bgCtx.lineTo(x, sy + Math.sin(x * 0.014 + idx * 1.9) * 11);
         bgCtx.lineTo(W, H); bgCtx.lineTo(0, H); bgCtx.closePath(); bgCtx.fill();
       });
 
-      // Subtle mineral flecks & embedded pebbles
-      for (var k = 0; k < 190; k++) {
+      for (var k = 0; k < 210; k++) {
         var px = (k * 97 + 31) % W;
         var py = SURFACE_Y + 16 + ((k * 131 + 17) % (H - SURFACE_Y - 24));
-        bgCtx.fillStyle = k % 5 === 0 ? 'rgba(253,224,71,0.08)' : (k % 3 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.22)');
+        bgCtx.fillStyle = k % 5 === 0 ? th.fleck : (k % 3 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.22)');
         bgCtx.beginPath();
         bgCtx.ellipse(px, py, 2.5 + (k % 5), 1.8 + (k % 3), (k % 6) * 0.5, 0, Math.PI * 2);
         bgCtx.fill();
       }
 
-      // Wooden mine shaft side pillars + diagonal cross-braces
+      // Wooden mine shaft side pillars & hanging lanterns
       bgCtx.fillStyle = '#3b1604';
       bgCtx.fillRect(0, SURFACE_Y, 18, H - SURFACE_Y);
       bgCtx.fillRect(W - 18, SURFACE_Y, 18, H - SURFACE_Y);
       bgCtx.fillStyle = '#78350f';
       bgCtx.fillRect(4, SURFACE_Y, 6, H - SURFACE_Y);
       bgCtx.fillRect(W - 12, SURFACE_Y, 6, H - SURFACE_Y);
-      for (var by = SURFACE_Y + 80; by < H; by += 110) {
+      for (var by = SURFACE_Y + 76; by < H; by += 110) {
         bgCtx.fillStyle = '#451a03';
-        bgCtx.fillRect(0, by, 22, 10);
-        bgCtx.fillRect(W - 22, by, 22, 10);
+        bgCtx.fillRect(0, by, 22, 10); bgCtx.fillRect(W - 22, by, 22, 10);
       }
 
-      // Steel mine rail track & timber sleepers across SURFACE_Y
-      bgCtx.fillStyle = '#451a03';
-      bgCtx.fillRect(0, SURFACE_Y - 10, W, 20);
-      bgCtx.fillStyle = '#92400e';
-      bgCtx.fillRect(0, SURFACE_Y - 10, W, 5);
-      // Steel rail top
-      bgCtx.fillStyle = '#cbd5e1';
-      bgCtx.fillRect(0, SURFACE_Y - 12, W, 3);
-      bgCtx.fillStyle = '#475569';
-      bgCtx.fillRect(0, SURFACE_Y - 9, W, 2);
-      // Timber rivets & wooden cross-ties
+      // Classic wooden surface beam + iron mine rail
+      bgCtx.fillStyle = '#451a03'; bgCtx.fillRect(0, SURFACE_Y - 10, W, 20);
+      bgCtx.fillStyle = '#92400e'; bgCtx.fillRect(0, SURFACE_Y - 10, W, 5);
+      bgCtx.fillStyle = '#e2e8f0'; bgCtx.fillRect(0, SURFACE_Y - 12, W, 3);
+      bgCtx.fillStyle = '#475569'; bgCtx.fillRect(0, SURFACE_Y - 9, W, 2);
       for (var rx = 18; rx < W; rx += 48) {
-        bgCtx.fillStyle = '#290f02';
-        bgCtx.fillRect(rx - 3, SURFACE_Y - 4, 6, 12);
-        bgCtx.fillStyle = '#d97706';
+        bgCtx.fillStyle = '#290f02'; bgCtx.fillRect(rx - 3, SURFACE_Y - 4, 6, 12);
+        bgCtx.fillStyle = '#f59e0b';
         bgCtx.beginPath(); bgCtx.arc(rx, SURFACE_Y + 1, 2.2, 0, Math.PI * 2); bgCtx.fill();
       }
     }
-    bakeMineBg();
+    bakeMineBg(0);
 
     function makeMiner(id, x, col, accent) {
       return {
         id: id, x: x, y: SURFACE_Y - 10, col: col, accent: accent,
-        angle: Math.PI / 2, angDir: id === 1 ? 1 : -1, angSpd: 1.15,
-        state: 'swing', // swing | extend | retract
-        len: 48, maxLen: 565,
-        grabbed: null,
+        angle: Math.PI / 2, angDir: id === 1 ? 1 : -1, angSpd: 1.18,
+        state: 'swing', len: 48, maxLen: 560,
+        grabbed: null, haulCount: 0,
         score: 0, roundScore: 0, dynamite: 2,
         strengthTimer: 0, permStrength: false, clover: false, diamondPolish: false, rockBook: false, laserAim: false,
-        streak: 0, crankAng: 0, cheerT: 0,
+        streak: 0, crankAng: 0, cheerT: 0, sweatT: 0, localDropLock: 0,
         aiCooldown: 0.4
       };
     }
@@ -158,8 +151,8 @@
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.65)">' + P.name(mode, 1, 'Cam') + ': <strong id="gm-s1">$0</strong> · 🧨<strong id="gm-d1">2</strong></span>' +
-            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.65)">' + P.name(mode, 2, 'Xanh') + ': <strong id="gm-s2">$0</strong> · 🧨<strong id="gm-d2">2</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.65)">🤠 ' + P.name(mode, 1, 'Cam') + ': <strong id="gm-s1">$0</strong> · 🧨<strong id="gm-d1">2</strong></span>' +
+            '<span class="pill-stat" style="border-color:rgba(56,189,248,0.65)">🤠 ' + P.name(mode, 2, 'Xanh') + ': <strong id="gm-s2">$0</strong> · 🧨<strong id="gm-d2">2</strong></span>' +
             '<span class="pill-stat" id="gm-goal-pill">Mỏ <strong id="gm-rnd">1/3</strong> · 🎯 <strong id="gm-goal">$950</strong> · ⏱ <strong id="gm-time">75s</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
@@ -169,8 +162,8 @@
                 '<button type="button" class="btn-sm" data-gmai="hard">Khó</button>'
               : mode === 'online'
                 ? '<span class="status-banner ' + (isHost ? 'p1' : 'p2') + '">' +
-                    (isHost ? 'Bạn: Trái (S/Space thả · W nổ mìn)' : 'Bạn: Phải (↓/Space thả · ↑ nổ mìn)') + '</span>'
-                : '<span class="status-banner">P1: S thả / W mìn · P2: ↓ thả / ↑ mìn</span>') +
+                    (isHost ? 'Bạn: Trái (S/Space thả · W ném mìn)' : 'Bạn: Phải (↓/Space thả · ↑ ném mìn)') + '</span>'
+                : '<span class="status-banner">P1: S thả / W ném mìn · P2: ↓ thả / ↑ ném mìn</span>') +
           '</div>' +
         '</div>' +
         '<div class="canvas-wrap" id="gm-wrap">' +
@@ -179,10 +172,10 @@
         '</div>' +
         '<div class="touch-controls-bar" id="gm-touch" style="display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap">' +
           '<button type="button" class="btn-sm btn-go" id="gm-btn-p1-drop">⛏️ ' + (mode === 'local' ? 'P1 Thả móc (S)' : 'Thả móc (Space)') + '</button>' +
-          '<button type="button" class="btn-sm" id="gm-btn-p1-tnt">🧨 Nổ mìn (' + (mode === 'local' ? 'W' : 'W/↑') + ')</button>' +
+          '<button type="button" class="btn-sm" id="gm-btn-p1-tnt">🧨 Ném mìn phá đá (' + (mode === 'local' ? 'W' : 'W/↑') + ')</button>' +
           (mode === 'local'
             ? '<button type="button" class="btn-sm btn-go" id="gm-btn-p2-drop">⛏️ P2 Thả móc (↓)</button>' +
-              '<button type="button" class="btn-sm" id="gm-btn-p2-tnt">🧨 P2 Nổ mìn (↑)</button>'
+              '<button type="button" class="btn-sm" id="gm-btn-p2-tnt">🧨 P2 Ném mìn (↑)</button>'
             : '') +
         '</div>' +
       '</div>';
@@ -205,7 +198,7 @@
     }
 
     function addFloat(x, y, text, col) {
-      floats.push({ x: x, y: y, text: text, col: col || '#fde047', life: 1.25, max: 1.25 });
+      floats.push({ x: x, y: y, text: text, col: col || '#fde047', life: 1.3, max: 1.3 });
     }
 
     function burst(x, y, col, n, ringR) {
@@ -221,8 +214,8 @@
       var idSeq = 1;
       function place(type, r, val, weight, vx) {
         for (var tries = 0; tries < 95; tries++) {
-          var minY = SURFACE_Y + 64 + (weight > 4.5 ? 74 : 0);
-          var maxY = H - 36 - r;
+          var minY = SURFACE_Y + 62 + (weight > 4.5 ? 74 : 0);
+          var maxY = H - 34 - r;
           var x = 48 + r + Math.random() * (W - 96 - r * 2);
           var y = minY + Math.random() * Math.max(40, maxY - minY);
           var ok = true;
@@ -237,15 +230,16 @@
         }
       }
       var i;
-      for (i = 0; i < 3 + rnd; i++) place('gold_big', 32, 500, 6.2, 0);
+      for (i = 0; i < 3 + rnd; i++) place('gold_big', 33, 500, 6.2, 0);
       for (i = 0; i < 5; i++) place('gold_med', 21, 250, 3.4, 0);
       for (i = 0; i < 6; i++) place('gold_sm', 13, 100, 1.55, 0);
       for (i = 0; i < 2 + rnd; i++) place('diamond', 12, 650, 1.25, 0);
       for (i = 0; i < 5 + rnd; i++) place('rock', 22 + Math.random() * 8, 25, 7.4, 0);
       for (i = 0; i < 3; i++) place('bag', 18, 0, 2.4, 0);
       for (i = 0; i < 1 + rnd; i++) place('tnt', 20, 5, 2.0, 0);
-      for (i = 0; i < rnd; i++) place('mole', 16, 720, 1.45, (i % 2 === 0 ? 1 : -1) * (48 + rnd * 10));
-      for (i = 0; i < 2; i++) place('bone', 15, 45, 2.0, 0);
+      for (i = 0; i < rnd; i++) place('mole', 16, 720, 1.45, (i % 2 === 0 ? 1 : -1) * (50 + rnd * 10));
+      for (i = 0; i < 1; i++) place('skull', 15, 35, 2.2, 0);
+      for (i = 0; i < 2; i++) place('bone', 14, 20, 1.8, 0);
     }
 
     function resetMinerForRound(m) {
@@ -258,6 +252,7 @@
       m.strengthTimer = 0;
       m.streak = 0;
       m.cheerT = 0;
+      m.localDropLock = 0;
     }
 
     function startRound(rnd) {
@@ -265,17 +260,20 @@
       timeLeft = ROUND_TIME;
       roundPause = 0;
       inShop = false;
+      stageSplashT = 1.65;
+      thrownTnts = [];
+      bakeMineBg(rnd - 1);
       resetMinerForRound(p1);
       resetMinerForRound(p2);
       if (!isGuest) spawnMine(rnd);
       rndEl.textContent = round + '/' + TOTAL_ROUNDS;
-      if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 3900);
+      if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 4100);
       overlay.classList.add('hidden');
       syncHUD(true);
     }
 
     function awardGoalBonuses() {
-      var goal = ROUND_GOALS[round] || 3900;
+      var goal = ROUND_GOALS[round] || 4100;
       var msg = [];
       [p1, p2].forEach(function (m) {
         if (m.score >= goal) {
@@ -286,89 +284,139 @@
       return msg;
     }
 
-    function openBetweenRoundShop() {
-      var bonuses = awardGoalBonuses();
+    var SHOP_CATALOG = [
+      { id: 'tnt', icon: '🧨', name: 'Mìn Phá Đá (+2)', price: 180, desc: 'Ném nổ tan đá tảng tức thì (tối đa 6)' },
+      { id: 'str', icon: '🧪', name: 'Nước Tăng Lực', price: 320, desc: 'Kéo vàng đại & đá nhanh +65% suốt trận' },
+      { id: 'dia', icon: '💎', name: 'Đánh Bóng Kim Cương', price: 340, desc: 'Kim cương & Chuột chũi +45% tiền' },
+      { id: 'las', icon: '🎯', name: 'Kính Ngắm Laser', price: 240, desc: 'Hiện đường ngắm chuẩn từng milimet' },
+      { id: 'clv', icon: '🍀', name: 'Cỏ 4 Lá May Mắn', price: 200, desc: 'Túi ? luôn mở ra kho báu giá trị cao' },
+      { id: 'rck', icon: '📘', name: 'Sách Sưu Tầm Đá', price: 150, desc: 'Đá thường bán được giá gấp 4 lần!' }
+    ];
+
+    function applyShopBuy(m, id) {
+      var item = SHOP_CATALOG.find(function (c) { return c.id === id; });
+      if (!item || m.score < item.price) return false;
+      var owned = (id === 'str' && m.permStrength) || (id === 'dia' && m.diamondPolish) || (id === 'clv' && m.clover) || (id === 'rck' && m.rockBook) || (id === 'las' && m.laserAim) || (id === 'tnt' && m.dynamite >= 6);
+      if (owned) return false;
+      m.score -= item.price;
+      if (id === 'tnt') m.dynamite = Math.min(6, m.dynamite + 2);
+      else if (id === 'str') m.permStrength = true;
+      else if (id === 'dia') m.diamondPolish = true;
+      else if (id === 'las') m.laserAim = true;
+      else if (id === 'clv') m.clover = true;
+      else if (id === 'rck') m.rockBook = true;
+      DuoArena.SFX.gem();
       syncHUD(true);
-      if (mode === 'online') {
-        roundPause = 2.2;
-        DuoArena.SFX.portal();
-        addFloat(W / 2, H / 2 - 20, '⛏️ HẾT MỎ ' + round + '! SANG MỎ ' + (round + 1) + '...', '#fde047');
-        return;
+      return true;
+    }
+
+    var shopBonusesCache = [];
+    function renderShopOverlay() {
+      var myMiner = isGuest ? p2 : p1;
+      var shopQuotes = [
+        'Mua thêm Nước Tăng Lực kéo vàng đại cực sướng nhé!',
+        'Mỏ tiếp theo đầy Kim Cương & Chuột Chũi — sắm Đánh Bóng ngay!',
+        'Kính Laser giúp thả móc bách phát bách trúng!'
+      ];
+      var quote = shopQuotes[(round - 1) % shopQuotes.length];
+      var html = '<div class="overlay-panel" style="max-width:720px;background:linear-gradient(180deg,#29160a,#1a0d06);border:2px solid #d97706">' +
+        '<div style="display:flex;align-items:center;gap:12px;background:rgba(120,53,15,0.45);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:10px 14px;margin-bottom:10px;text-align:left">' +
+          '<div style="font-size:40px;line-height:1">🧔‍♂️</div>' +
+          '<div><div style="font-weight:900;color:#fde047;font-size:15px">TIỆM TẠP HÓA ÔNG CHỦ MỎ — XONG MỎ ' + round + '</div>' +
+          '<div style="font-size:12.5px;color:#fed7aa">"' + quote + '"</div></div>' +
+        '</div>' +
+        (shopBonusesCache.length ? '<div style="font-size:12.5px;color:#34d399;font-weight:800;margin-bottom:6px">🏆 ' + shopBonusesCache.join(' · ') + '</div>' : '') +
+        '<p style="margin:0 0 10px">Ngân sách: <strong style="color:#fb923c">' + P.name(mode, 1, 'Cam') + ': $' + p1.score + '</strong>' +
+        ' · <strong style="color:#38bdf8">' + P.name(mode, 2, 'Xanh') + ': $' + p2.score + '</strong></p>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;text-align:left;margin-bottom:14px">';
+
+      SHOP_CATALOG.forEach(function (it) {
+        var checkOwned = function (m) {
+          return (it.id === 'str' && m.permStrength) || (it.id === 'dia' && m.diamondPolish) || (it.id === 'clv' && m.clover) || (it.id === 'rck' && m.rockBook) || (it.id === 'las' && m.laserAim) || (it.id === 'tnt' && m.dynamite >= 6);
+        };
+        var ownedM = checkOwned(myMiner);
+        var canM = !ownedM && myMiner.score >= it.price;
+        html += '<div style="background:rgba(15,23,42,0.88);border:1.5px solid ' + (canM ? 'rgba(250,204,21,0.6)' : 'rgba(148,163,184,0.22)') + ';border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="font-weight:800;font-size:13px;color:#fef3c7">' + it.icon + ' ' + it.name + '</span>' +
+            '<span style="font-weight:900;font-size:12px;color:#fde047">$' + it.price + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#cbd5e1;flex:1">' + it.desc + '</div>' +
+          '<button type="button" class="btn-sm' + (canM ? ' btn-go' : '') + '" data-gmshop1="' + it.id + '"' + (canM ? '' : ' disabled') + '>' +
+          (ownedM ? '✅ Đã trang bị' : ('Mua ngay ($' + it.price + ')' + (mode === 'local' ? ' · P1' : ''))) + '</button>' +
+          (mode === 'local'
+            ? (function () {
+                var o2 = checkOwned(p2), c2 = !o2 && p2.score >= it.price;
+                return '<button type="button" class="btn-sm' + (c2 ? ' active' : '') + '" data-gmshop2="' + it.id + '"' + (c2 ? '' : ' disabled') + '>' +
+                  (o2 ? '✅ P2 đã có' : ('P2 Mua $' + it.price)) + '</button>';
+              })()
+            : '') +
+        '</div>';
+      });
+      html += '</div><div class="overlay-actions">' +
+        (isGuest
+          ? '<span style="color:#7dd3fc;font-weight:700;font-size:13px">Bạn có thể mua đồ thoải mái — Chủ phòng sẽ bấm xuống Mỏ ' + (round + 1) + '!</span>'
+          : '<button type="button" class="btn-primary" id="gm-next-mine">⛏️ Xuống Mỏ ' + (round + 1) + ': ' + MINE_THEMES[round % MINE_THEMES.length].name + ' ▶</button>') +
+        '</div></div>';
+      overlay.innerHTML = html;
+      overlay.classList.remove('hidden');
+
+      overlay.querySelectorAll('[data-gmshop1]').forEach(function (b) {
+        b.onclick = function () {
+          var id = b.dataset.gmshop1;
+          if (isGuest) {
+            DuoArena.Net.send({ type: 'gm_shop_buy', id: id, force: 1 });
+          } else {
+            if (applyShopBuy(p1, id)) {
+              if (isHost) DuoArena.Net.send({ type: 'gm_shop_sync', s1: p1.score, s2: p2.score, d1: p1.dynamite, d2: p2.dynamite, b1: packBuffs(p1), b2: packBuffs(p2), force: 1 });
+              renderShopOverlay();
+            }
+          }
+        };
+      });
+      overlay.querySelectorAll('[data-gmshop2]').forEach(function (b) {
+        b.onclick = function () { if (applyShopBuy(p2, b.dataset.gmshop2)) renderShopOverlay(); };
+      });
+      var nextBtn = overlay.querySelector('#gm-next-mine');
+      if (nextBtn) {
+        nextBtn.onclick = function () {
+          startRound(round + 1);
+          if (isHost) DuoArena.Net.send({ type: 'gm_next', r: round, force: 1 });
+        };
       }
+    }
+
+    function packBuffs(m) {
+      return (m.permStrength ? 1 : 0) | (m.diamondPolish ? 2 : 0) | (m.clover ? 4 : 0) | (m.rockBook ? 8 : 0) | (m.laserAim ? 16 : 0);
+    }
+    function applyBuffs(m, mask) {
+      m.permStrength = !!(mask & 1); m.diamondPolish = !!(mask & 2);
+      m.clover = !!(mask & 4); m.rockBook = !!(mask & 8); m.laserAim = !!(mask & 16);
+    }
+
+    function openBetweenRoundShop() {
+      shopBonusesCache = awardGoalBonuses();
+      syncHUD(true);
       inShop = true;
       DuoArena.SFX.portal();
       if (mode === 'ai') {
-        if (p2.score >= 320 && !p2.permStrength) { p2.score -= 320; p2.permStrength = true; }
-        else if (p2.score >= 340 && !p2.diamondPolish) { p2.score -= 340; p2.diamondPolish = true; }
-        else if (p2.score >= 180 && p2.dynamite < 4) { p2.score -= 180; p2.dynamite += 2; }
+        if (p2.score >= 320 && !p2.permStrength) applyShopBuy(p2, 'str');
+        else if (p2.score >= 340 && !p2.diamondPolish) applyShopBuy(p2, 'dia');
+        else if (p2.score >= 180 && p2.dynamite < 4) applyShopBuy(p2, 'tnt');
       }
-      var catalog = [
-        { id: 'tnt', icon: '🧨', name: 'Mìn Phá Đá (+2)', price: 180, desc: 'Nổ tan đá nặng tức thì (tối đa 6)' },
-        { id: 'str', icon: '💪', name: 'Thuốc Tăng Lực', price: 320, desc: 'Kéo vật nặng nhanh +65% suốt trận' },
-        { id: 'dia', icon: '💎', name: 'Đánh Bóng Kim Cương', price: 340, desc: 'Kim cương & Chuột chũi +45% giá' },
-        { id: 'las', icon: '🎯', name: 'Kính Ngắm Laser', price: 240, desc: 'Hiện tia ngắm chuẩn xác từng milimet' },
-        { id: 'clv', icon: '🍀', name: 'Cỏ 4 Lá May Mắn', price: 200, desc: 'Túi bí ẩn luôn ra kho báu lớn' },
-        { id: 'rck', icon: '📘', name: 'Sách Đá Quý', price: 150, desc: 'Đá thường tăng giá gấp 4 lần' }
-      ];
-      function renderShop() {
-        var html = '<div class="overlay-panel" style="max-width:680px">' +
-          '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">' +
-            '<span style="font-size:32px">🤠</span><h3 style="margin:0">CỬA HÀNG THỢ MỎ — XONG MỎ ' + round + '</h3>' +
-          '</div>' +
-          (bonuses.length ? '<div style="font-size:12.5px;color:#34d399;font-weight:700;margin-bottom:6px">🏆 ' + bonuses.join(' · ') + '</div>' : '') +
-          '<p style="margin-bottom:12px">Ngân sách: <strong style="color:#fb923c">' + P.name(mode, 1, 'Cam') + ': $' + p1.score + '</strong>' +
-          (mode === 'local' ? ' · <strong style="color:#38bdf8">' + P.name(mode, 2, 'Xanh') + ': $' + p2.score + '</strong>' : '') + '</p>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;text-align:left;margin-bottom:16px">';
-        catalog.forEach(function (it) {
-          var owned1 = (it.id === 'str' && p1.permStrength) || (it.id === 'dia' && p1.diamondPolish) || (it.id === 'clv' && p1.clover) || (it.id === 'rck' && p1.rockBook) || (it.id === 'las' && p1.laserAim) || (it.id === 'tnt' && p1.dynamite >= 6);
-          var can1 = !owned1 && p1.score >= it.price;
-          html += '<div style="background:rgba(15,23,42,0.92);border:1px solid ' + (can1 ? 'rgba(250,204,21,0.45)' : 'rgba(148,163,184,0.22)') + ';border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px">' +
-            '<div style="font-weight:800;font-size:13.5px">' + it.icon + ' ' + it.name + '</div>' +
-            '<div style="font-size:11.5px;color:#94a3b8;flex:1">' + it.desc + '</div>' +
-            '<button type="button" class="btn-sm' + (can1 ? ' btn-go' : '') + '" data-gmshop1="' + it.id + '"' + (can1 ? '' : ' disabled') + '>' +
-            (owned1 ? '✅ Đã có' : ('Mua $' + it.price + (mode === 'local' ? ' (P1)' : ''))) + '</button>' +
-            (mode === 'local'
-              ? (function () {
-                  var owned2 = (it.id === 'str' && p2.permStrength) || (it.id === 'dia' && p2.diamondPolish) || (it.id === 'clv' && p2.clover) || (it.id === 'rck' && p2.rockBook) || (it.id === 'las' && p2.laserAim) || (it.id === 'tnt' && p2.dynamite >= 6);
-                  var can2 = !owned2 && p2.score >= it.price;
-                  return '<button type="button" class="btn-sm' + (can2 ? ' active' : '') + '" data-gmshop2="' + it.id + '"' + (can2 ? '' : ' disabled') + '>' +
-                    (owned2 ? '✅ P2 đã có' : ('P2 Mua $' + it.price)) + '</button>';
-                })()
-              : '') +
-          '</div>';
-        });
-        html += '</div><div class="overlay-actions"><button type="button" class="btn-primary" id="gm-next-mine">⛏️ Xuống Mỏ ' + (round + 1) + ' ▶</button></div></div>';
-        overlay.innerHTML = html;
-        overlay.classList.remove('hidden');
-
-        function buyFor(m, id) {
-          var item = catalog.find(function (c) { return c.id === id; });
-          if (!item || m.score < item.price) return;
-          m.score -= item.price;
-          if (id === 'tnt') m.dynamite = Math.min(6, m.dynamite + 2);
-          else if (id === 'str') m.permStrength = true;
-          else if (id === 'dia') m.diamondPolish = true;
-          else if (id === 'las') m.laserAim = true;
-          else if (id === 'clv') m.clover = true;
-          else if (id === 'rck') m.rockBook = true;
-          DuoArena.SFX.gem();
-          syncHUD(true);
-          renderShop();
-        }
-        overlay.querySelectorAll('[data-gmshop1]').forEach(function (b) { b.onclick = function () { buyFor(p1, b.dataset.gmshop1); }; });
-        overlay.querySelectorAll('[data-gmshop2]').forEach(function (b) { b.onclick = function () { buyFor(p2, b.dataset.gmshop2); }; });
-        overlay.querySelector('#gm-next-mine').onclick = function () { startRound(round + 1); };
+      if (isHost) {
+        DuoArena.Net.send({ type: 'gm_shop_open', r: round, bn: shopBonusesCache, s1: p1.score, s2: p2.score, d1: p1.dynamite, d2: p2.dynamite, b1: packBuffs(p1), b2: packBuffs(p2), force: 1 });
       }
-      renderShop();
+      renderShopOverlay();
     }
 
     function restartMatch(broadcast) {
       p1 = makeMiner(1, W * 0.28, '#f97316', '#fde047');
       p2 = makeMiner(2, W * 0.72, '#38bdf8', '#7dd3fc');
       p1.dynamite = 1; p2.dynamite = 1;
-      winner = 0; inShop = false; shakeMag = 0; particles = []; rings = []; floats = [];
+      winner = 0; inShop = false; shakeMag = 0; particles = []; rings = []; floats = []; thrownTnts = [];
       startRound(1);
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'gm_restart' });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'gm_restart', force: 1 });
     }
 
     function syncHUD(force) {
@@ -379,7 +427,7 @@
       if (force || p1.dynamite !== lastD1) { lastD1 = p1.dynamite; d1El.textContent = String(p1.dynamite); }
       if (force || p2.dynamite !== lastD2) { lastD2 = p2.dynamite; d2El.textContent = String(p2.dynamite); }
       if (goalPill) {
-        var g = ROUND_GOALS[round] || 3900;
+        var g = ROUND_GOALS[round] || 4100;
         var hitGoal = p1.score >= g || p2.score >= g;
         goalPill.style.borderColor = hitGoal ? 'rgba(34,197,94,0.85)' : '';
       }
@@ -397,22 +445,23 @@
       if (winner || roundPause > 0 || inShop) return;
       if (m.state === 'retract' && m.grabbed && m.dynamite > 0) {
         m.dynamite--;
-        var it = m.grabbed;
-        it.alive = false;
-        it.grabbedBy = 0;
-        m.grabbed = null;
         var hx = m.x + Math.cos(m.angle) * m.len;
         var hy = m.y + Math.sin(m.angle) * m.len;
-        shakeMag = Math.max(shakeMag, 10);
-        burst(hx, hy, '#fb923c', 28, 82);
-        burst(hx, hy, '#fef08a', 14, 48);
-        addFloat(hx, hy - 12, '💥 PHÁ ĐÁ!', '#fb923c');
+        // Authentic Gold Miner TNT sliding down the chain visually!
+        thrownTnts.push({ sx: m.x, sy: m.y, tx: hx, ty: hy, t: 0, dur: 0.16 });
+        var it = m.grabbed;
+        it.alive = false; it.grabbedBy = 0; m.grabbed = null;
+        shakeMag = Math.max(shakeMag, 11);
+        burst(hx, hy, '#fb923c', 28, 86);
+        burst(hx, hy, '#fef08a', 14, 52);
+        addFloat(hx, hy - 14, '💥 NỔ MÌN!', '#fb923c');
         DuoArena.SFX.explode();
         syncHUD(true);
       }
     }
 
     function detonateTNT(tntItem) {
+      if (!tntItem || !tntItem.alive) return;
       tntItem.alive = false;
       shakeMag = Math.max(shakeMag, 16);
       burst(tntItem.x, tntItem.y, '#ef4444', 38, 130);
@@ -422,7 +471,7 @@
       for (var i = 0; i < items.length; i++) {
         var o = items[i];
         if (!o.alive || o === tntItem) continue;
-        if (Math.hypot(o.x - tntItem.x, o.y - tntItem.y) < 125) {
+        if (Math.hypot(o.x - tntItem.x, o.y - tntItem.y) < 128) {
           if (o.grabbedBy) {
             if (p1.grabbed === o) p1.grabbed = null;
             if (p2.grabbed === o) p2.grabbed = null;
@@ -442,7 +491,7 @@
         if (m.angle > Math.PI - 0.2) { m.angle = Math.PI - 0.2; m.angDir = -1; }
         if (m.angle < 0.2) { m.angle = 0.2; m.angDir = 1; }
       } else if (m.state === 'extend') {
-        m.len += 565 * dt;
+        m.len += 570 * dt;
         m.crankAng += 13 * dt;
         var hx = m.x + Math.cos(m.angle) * m.len;
         var hy = m.y + Math.sin(m.angle) * m.len;
@@ -469,10 +518,17 @@
           }
         }
       } else if (m.state === 'retract') {
-        var spd = 590;
+        var spd = 600;
         if (m.grabbed) {
           var boost = (m.strengthTimer > 0 ? 1.85 : 1) * (m.permStrength ? 1.65 : 1);
           spd = Math.max(78, (485 / m.grabbed.weight) * boost);
+          if (m.grabbed.weight >= 3.4) {
+            m.sweatT += dt;
+            if (m.sweatT >= 0.28) {
+              m.sweatT = 0;
+              particles.push({ x: m.x + (Math.random() - 0.5) * 18, y: SURFACE_Y - 72, vx: (Math.random() - 0.5) * 60, vy: -70 - Math.random() * 40, life: 0.42, max: 0.42, col: '#bae6fd', r: 3 });
+            }
+          }
         }
         m.len -= spd * dt;
         m.crankAng -= (spd / 42) * dt;
@@ -485,34 +541,29 @@
           m.state = 'swing';
           if (m.grabbed) {
             var got = m.grabbed;
-            got.alive = false;
-            got.grabbedBy = 0;
-            m.grabbed = null;
+            got.alive = false; got.grabbedBy = 0; m.grabbed = null;
             var earned = got.val;
             if (got.type === 'bag') {
               var roll = Math.random();
               if (m.clover || roll < 0.48) {
-                earned = (m.clover ? 540 : 340) + Math.floor(Math.random() * 440);
+                earned = (m.clover ? 550 : 350) + Math.floor(Math.random() * 440);
                 addFloat(m.x, m.y + 24, '🎁 +$' + earned + '!', '#fde047');
               } else if (roll < 0.78) {
-                m.strengthTimer = 15;
-                earned = 140;
+                m.strengthTimer = 16; earned = 140;
                 addFloat(m.x, m.y + 24, '💪 SIÊU SỨC MẠNH!', '#34d399');
               } else {
-                m.dynamite = Math.min(6, m.dynamite + 1);
-                earned = 150;
+                m.dynamite = Math.min(6, m.dynamite + 1); earned = 150;
                 addFloat(m.x, m.y + 24, '🧨 +1 MÌN & +$150!', '#fb923c');
               }
             } else {
-              if ((got.type === 'diamond' || got.type === 'mole') && m.diamondPolish) {
-                earned = Math.round(earned * 1.45);
-              }
+              if ((got.type === 'diamond' || got.type === 'mole') && m.diamondPolish) earned = Math.round(earned * 1.45);
               if (got.type === 'rock' && m.rockBook) earned *= 4;
-              if (got.type !== 'rock' && got.type !== 'bone') {
+              if (got.type !== 'rock' && got.type !== 'bone' && got.type !== 'skull') {
                 m.streak++;
+                m.haulCount++;
                 var bonus = m.streak >= 3 ? Math.round(earned * 0.2) : 0;
                 earned += bonus;
-                m.cheerT = 0.7;
+                m.cheerT = 0.75;
                 addFloat(m.x, m.y + 24, '+$' + earned + (bonus ? ' 🔥' : ''), got.type === 'diamond' || got.type === 'mole' ? '#38bdf8' : '#fde047');
               } else {
                 m.streak = 0;
@@ -543,7 +594,7 @@
       var bestVal = 0;
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        if (!it.alive || it.grabbedBy || it.type === 'rock' || it.type === 'tnt' || it.type === 'bone') continue;
+        if (!it.alive || it.grabbedBy || it.type === 'rock' || it.type === 'tnt' || it.type === 'bone' || it.type === 'skull') continue;
         var rx = it.x - p2.x, ry = it.y - p2.y;
         var dist = Math.hypot(rx, ry);
         if (dist > p2.maxLen - 10) continue;
@@ -592,11 +643,16 @@
 
     function step(dt) {
       animT += dt;
+      if (stageSplashT > 0) stageSplashT = Math.max(0, stageSplashT - dt);
       for (var cl = 0; cl < clouds.length; cl++) {
         clouds[cl].x += clouds[cl].spd * dt;
         if (clouds[cl].x > W + 80) clouds[cl].x = -80;
       }
       if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 28);
+      for (var tt = thrownTnts.length - 1; tt >= 0; tt--) {
+        thrownTnts[tt].t += dt;
+        if (thrownTnts[tt].t >= thrownTnts[tt].dur) thrownTnts.splice(tt, 1);
+      }
       for (var i = particles.length - 1; i >= 0; i--) {
         var pt = particles[i];
         pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 290 * dt; pt.life -= dt;
@@ -623,18 +679,16 @@
             m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 28);
           }
           var prevL = m.len;
-          if (m.state === 'extend') m.len += 430 * dt;
-          if (!isLocalExt && typeof m.tLen === 'number') {
-            m.len = DuoArena.smooth(m.len, m.tLen, dt, 24);
-          }
+          if (m.state === 'extend') m.len += 480 * dt;
+          if (!isLocalExt && typeof m.tLen === 'number') m.len = DuoArena.smooth(m.len, m.tLen, dt, 24);
           m.crankAng += (m.len - prevL) * 0.1;
         });
         for (var gi = 0; gi < items.length; gi++) {
           var git = items[gi];
           if (typeof git.tx === 'number') {
             if (git.type === 'mole' && git.vx) git.x += git.vx * 55 * dt;
-            git.x = DuoArena.smooth(git.x, git.tx, dt, 20);
-            git.y = DuoArena.smooth(git.y, git.ty, dt, 20);
+            git.x = DuoArena.smooth(git.x, git.tx, dt, 22);
+            git.y = DuoArena.smooth(git.y, git.ty, dt, 22);
           }
         }
         return;
@@ -668,15 +722,12 @@
       timeLeft -= dt;
       var anyValuable = false;
       for (var v = 0; v < items.length; v++) {
-        if (items[v].alive && items[v].type !== 'rock' && items[v].type !== 'tnt' && items[v].type !== 'bone') { anyValuable = true; break; }
+        if (items[v].alive && items[v].type !== 'rock' && items[v].type !== 'tnt' && items[v].type !== 'bone' && items[v].type !== 'skull') { anyValuable = true; break; }
       }
       if (timeLeft <= 0 || !anyValuable) {
         timeLeft = Math.max(0, timeLeft);
-        if (round < TOTAL_ROUNDS) {
-          openBetweenRoundShop();
-        } else {
-          finishMatch();
-        }
+        if (round < TOTAL_ROUNDS) openBetweenRoundShop();
+        else finishMatch();
       }
       syncHUD(false);
 
@@ -687,8 +738,8 @@
           DuoArena.Net.send({
             type: 'gm_st',
             r: round, t: Math.round(timeLeft * 10) / 10, w: winner,
-            p1: [Math.round(p1.angle * 100), Math.round(p1.len), p1.score, p1.dynamite, (p1.strengthTimer > 0 || p1.permStrength) ? 1 : 0, p1.grabbed ? 1 : 0, p1.state],
-            p2: [Math.round(p2.angle * 100), Math.round(p2.len), p2.score, p2.dynamite, (p2.strengthTimer > 0 || p2.permStrength) ? 1 : 0, p2.grabbed ? 1 : 0, p2.state],
+            p1: [Math.round(p1.angle * 100), Math.round(p1.len), p1.score, p1.dynamite, (p1.strengthTimer > 0 || p1.permStrength) ? 1 : 0, p1.grabbed ? 1 : 0, p1.state, packBuffs(p1)],
+            p2: [Math.round(p2.angle * 100), Math.round(p2.len), p2.score, p2.dynamite, (p2.strengthTimer > 0 || p2.permStrength) ? 1 : 0, p2.grabbed ? 1 : 0, p2.state, packBuffs(p2)],
             it: items.filter(function (o) { return o.alive; }).map(function (o) {
               return [o.id, o.type, Math.round(o.x), Math.round(o.y), Math.round(o.r), o.vx > 0 ? 1 : (o.vx < 0 ? -1 : 0)];
             })
@@ -716,17 +767,11 @@
         }
         ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.stroke();
-        // Metallic facet highlights
-        ctx.fillStyle = 'rgba(255,255,255,0.48)';
+        ctx.fillStyle = 'rgba(255,255,255,0.52)';
         ctx.beginPath();
         ctx.moveTo(-it.r * 0.46, -it.r * 0.14); ctx.lineTo(-it.r * 0.14, -it.r * 0.56);
         ctx.lineTo(it.r * 0.28, -it.r * 0.28); ctx.lineTo(-it.r * 0.06, 0.06 * it.r);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(120,53,15,0.32)';
-        ctx.beginPath();
-        ctx.moveTo(-it.r * 0.2, it.r * 0.2); ctx.lineTo(it.r * 0.45, it.r * 0.08);
-        ctx.lineTo(it.r * 0.15, it.r * 0.58); ctx.closePath(); ctx.fill();
-        // Animated 4-point glint star
         var glint = Math.max(0, Math.sin(animT * 3.8 + (it.phase || 0)) - 0.55) * 2.2;
         if (glint > 0.05) {
           ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, glint).toFixed(2) + ')';
@@ -738,10 +783,7 @@
           ctx.lineTo(sx - sz * 0.24, sy - sz * 0.24); ctx.closePath(); ctx.fill();
         }
       } else if (it.type === 'diamond') {
-        // Glowing prism aura
-        var aura = ctx.createRadialGradient(0, 0, 2, 0, 0, it.r * 1.9);
-        aura.addColorStop(0, 'rgba(56,189,248,0.45)'); aura.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, it.r * 1.9, 0, Math.PI * 2); ctx.fill();
+        DuoArena.drawGlow(ctx, 0, 0, '#38bdf8', it.r * 2.1);
         var dg = ctx.createLinearGradient(-it.r, -it.r, it.r, it.r);
         dg.addColorStop(0, '#ffffff'); dg.addColorStop(0.32, '#bae6fd'); dg.addColorStop(0.66, '#0284c7'); dg.addColorStop(1, '#082f49');
         ctx.fillStyle = dg;
@@ -750,13 +792,11 @@
         ctx.lineTo(it.r * 1.18, -it.r * 0.14); ctx.lineTo(0, it.r * 1.16); ctx.lineTo(-it.r * 1.18, -it.r * 0.14);
         ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#f0f9ff'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(-it.r * 1.18, -it.r * 0.14); ctx.lineTo(it.r * 1.18, -it.r * 0.14);
         ctx.moveTo(-it.r * 0.5, -it.r * 0.14); ctx.lineTo(0, it.r * 1.16);
         ctx.moveTo(it.r * 0.5, -it.r * 0.14); ctx.lineTo(0, it.r * 1.16);
-        ctx.moveTo(-it.r * 0.5, -it.r * 0.14); ctx.lineTo(-it.r * 0.22, -it.r * 0.86);
-        ctx.moveTo(it.r * 0.5, -it.r * 0.14); ctx.lineTo(it.r * 0.22, -it.r * 0.86);
         ctx.stroke();
       } else if (it.type === 'rock') {
         var rg = ctx.createRadialGradient(-it.r * 0.3, -it.r * 0.35, 3, 0, 0, it.r * 1.12);
@@ -771,11 +811,16 @@
         }
         ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-        // Moss patch & crack
         ctx.fillStyle = 'rgba(74,222,128,0.22)';
         ctx.beginPath(); ctx.ellipse(-it.r * 0.28, -it.r * 0.32, it.r * 0.35, it.r * 0.18, -0.4, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(-it.r * 0.32, -it.r * 0.18); ctx.lineTo(0, 0.12 * it.r); ctx.lineTo(it.r * 0.32, -it.r * 0.08); ctx.stroke();
+      } else if (it.type === 'skull') {
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, -2, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-7, 6, 14, 7); ctx.strokeRect(-7, 6, 14, 7);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-4.5, -2, 3, 0, Math.PI * 2); ctx.arc(4.5, -2, 3, 0, Math.PI * 2); ctx.fill();
       } else if (it.type === 'bone') {
         ctx.rotate(-0.35);
         ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
@@ -838,23 +883,33 @@
     function drawMiner(m) {
       ctx.save();
       var straining = m.state === 'retract' && m.grabbed && m.grabbed.weight >= 3.4;
-      var strainShake = straining ? Math.sin(animT * 36) * 1.6 : 0;
+      var strainShake = straining ? Math.sin(animT * 36) * 1.8 : 0;
 
-      // Wooden mine cart with metallic trim & perspective shadow
+      // Iconic sticks of Dynamite lined up beside cart!
+      for (var d = 0; d < Math.min(6, m.dynamite); d++) {
+        var dxT = m.x + 56 + d * 9, dyT = SURFACE_Y - 26;
+        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1;
+        ctx.fillRect(dxT, dyT, 6, 18); ctx.strokeRect(dxT, dyT, 6, 18);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(dxT, dyT + 7, 6, 4);
+        ctx.strokeStyle = '#fde68a'; ctx.beginPath(); ctx.moveTo(dxT + 3, dyT); ctx.lineTo(dxT + 5, dyT - 4); ctx.stroke();
+      }
+
+      // Mine cart
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath(); ctx.ellipse(m.x, SURFACE_Y - 1, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
       var cartG = ctx.createLinearGradient(m.x - 48, SURFACE_Y - 52, m.x - 48, SURFACE_Y - 2);
-      cartG.addColorStop(0, '#78350f'); cartG.addColorStop(1, '#3b1604');
+      cartG.addColorStop(0, '#854d0e'); cartG.addColorStop(1, '#3b1604');
       ctx.fillStyle = cartG;
       ctx.beginPath(); ctx.roundRect(m.x - 48, SURFACE_Y - 52, 96, 46, 8); ctx.fill();
       ctx.strokeStyle = m.col; ctx.lineWidth = 3; ctx.stroke();
-      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(m.x - 46, SURFACE_Y - 36); ctx.lineTo(m.x + 46, SURFACE_Y - 36);
-      ctx.moveTo(m.x - 46, SURFACE_Y - 21); ctx.lineTo(m.x + 46, SURFACE_Y - 21);
-      ctx.stroke();
 
-      // Iron spoked cart wheels on rail
+      // Gold mound growing inside the cart as player scores!
+      var goldPiles = Math.min(5, Math.floor(m.score / 280));
+      for (var gp = 0; gp < goldPiles; gp++) {
+        ctx.fillStyle = gp % 2 === 0 ? '#facc15' : '#eab308';
+        ctx.beginPath(); ctx.arc(m.x - 28 + gp * 13, SURFACE_Y - 52, 7.5, Math.PI, 0); ctx.fill();
+      }
+
       [m.x - 28, m.x + 28].forEach(function (wx) {
         ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(wx, SURFACE_Y - 6, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -863,28 +918,20 @@
 
       // Classic Bearded Prospector Character
       var mx = m.x + strainShake, my = SURFACE_Y - 64 - (m.cheerT > 0 ? Math.abs(Math.sin(animT * 16)) * 6 : 0);
-      // Shoulders / flannel shirt
       ctx.fillStyle = m.id === 1 ? '#dc2626' : '#0284c7';
       ctx.beginPath(); ctx.roundRect(mx - 15, my + 8, 30, 14, 6); ctx.fill();
-      // Animated cranking arm
       ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(mx + 12, my + 12);
-      ctx.lineTo(m.x + Math.cos(m.crankAng) * 11, m.y + Math.sin(m.crankAng) * 11);
-      ctx.stroke();
-      // Face & fluffy white beard
-      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.moveTo(mx + 12, my + 12); ctx.lineTo(m.x + Math.cos(m.crankAng) * 11, m.y + Math.sin(m.crankAng) * 11); ctx.stroke();
+      ctx.fillStyle = straining ? '#fca5a5' : '#fed7aa';
       ctx.beginPath(); ctx.arc(mx, my, 12.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#f1f5f9';
       ctx.beginPath(); ctx.arc(mx, my + 6, 11, 0.08, Math.PI - 0.08); ctx.fill();
-      // Eyes (squinting if straining!)
       ctx.fillStyle = '#0f172a';
       if (straining) {
         ctx.fillRect(mx - 6, my - 3, 4.5, 1.8); ctx.fillRect(mx + 1.5, my - 3, 4.5, 1.8);
       } else {
         ctx.beginPath(); ctx.arc(mx - 4, my - 2, 1.9, 0, Math.PI * 2); ctx.arc(mx + 4, my - 2, 1.9, 0, Math.PI * 2); ctx.fill();
       }
-      // Hardhat + glowing headlamp beam
       ctx.fillStyle = m.col;
       ctx.beginPath(); ctx.arc(mx, my - 5, 15, Math.PI, 0); ctx.fill();
       ctx.fillRect(mx - 17, my - 6, 34, 4);
@@ -892,15 +939,12 @@
       ctx.beginPath(); ctx.arc(mx, my - 13, 4.8, 0, Math.PI * 2); ctx.fill();
 
       // Rotating Winch Pulley Drum
-      ctx.save();
-      ctx.translate(m.x, m.y);
-      ctx.rotate(m.crankAng);
+      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.crankAng);
       ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke();
       ctx.restore();
 
-      // Player label & active shop buffs on cart
       ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Plus Jakarta Sans, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(m.id === 1 ? 'P1' : (mode === 'ai' ? 'AI' : 'P2'), m.x - 26, SURFACE_Y - 25);
@@ -909,25 +953,16 @@
       if (m.diamondPolish) buffs += '💎';
       if (m.clover) buffs += '🍀';
       if (m.laserAim) buffs += '🎯';
-      if (buffs) {
-        ctx.font = '12px sans-serif';
-        ctx.fillText(buffs, m.x + 22, SURFACE_Y - 24);
-      }
+      if (buffs) { ctx.font = '12px sans-serif'; ctx.fillText(buffs, m.x + 22, SURFACE_Y - 24); }
 
-      // Optional Laser Sightline (from Shop!)
       if (m.laserAim && m.state === 'swing') {
         ctx.save();
-        ctx.strokeStyle = m.id === 1 ? 'rgba(251,146,60,0.45)' : 'rgba(56,189,248,0.45)';
+        ctx.strokeStyle = m.id === 1 ? 'rgba(251,146,60,0.5)' : 'rgba(56,189,248,0.5)';
         ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
-        ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(m.x + Math.cos(m.angle) * 440, m.y + Math.sin(m.angle) * 440);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + Math.cos(m.angle) * 460, m.y + Math.sin(m.angle) * 460); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
       }
 
-      // Metallic chain rope
       var hx = m.x + Math.cos(m.angle) * m.len;
       var hy = m.y + Math.sin(m.angle) * m.len;
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5.5;
@@ -936,30 +971,43 @@
       ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(hx, hy); ctx.stroke();
       ctx.setLineDash([]);
 
-      // Articulated 3-prong mechanical claw
       var openAng = m.grabbed ? 0.24 : (m.state === 'extend' ? 0.64 : 0.45);
-      ctx.translate(hx, hy);
-      ctx.rotate(m.angle - Math.PI / 2);
+      ctx.translate(hx, hy); ctx.rotate(m.angle - Math.PI / 2);
       ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.save(); ctx.rotate(openAng);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11, 10); ctx.lineTo(-3, 19); ctx.stroke();
-      ctx.restore();
-      ctx.save(); ctx.rotate(-openAng);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, 10); ctx.lineTo(3, 19); ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.rotate(openAng); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11, 10); ctx.lineTo(-3, 19); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.rotate(-openAng); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, 10); ctx.lineTo(3, 19); ctx.stroke(); ctx.restore();
       ctx.fillStyle = m.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(0, -2, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
+    function drawClassicWoodHud() {
+      // Classic Gold Miner Wooden Scoreboard Bar across top!
+      ctx.save();
+      ctx.fillStyle = 'rgba(41, 17, 5, 0.84)';
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(14, 8, W - 28, 36, 10); ctx.fill(); ctx.stroke();
+
+      var goal = ROUND_GOALS[round] || 4100;
+      var sec = Math.ceil(Math.max(0, timeLeft));
+      ctx.font = '800 14px Plus Jakarta Sans, sans-serif'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fb923c'; ctx.fillText('P1: $' + p1.score, 28, 26);
+      ctx.fillStyle = '#fde047'; ctx.fillText('🎯 MỤC TIÊU: $' + goal, 170, 26);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fed7aa'; ctx.fillText('⛏️ MỎ ' + round + '/' + TOTAL_ROUNDS + ' · ' + MINE_THEMES[(round - 1) % MINE_THEMES.length].name.toUpperCase(), W / 2, 26);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = sec <= 10 && Math.sin(animT * 14) > 0 ? '#ef4444' : '#4ade80';
+      ctx.fillText('⏱ ' + sec + 's', W - 175, 26);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText((mode === 'ai' ? 'AI' : 'P2') + ': $' + p2.score, W - 28, 26);
+      ctx.restore();
+    }
+
     function draw() {
       ctx.save();
-      if (shakeMag > 0.2) {
-        ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
-      }
+      if (shakeMag > 0.2) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
       ctx.drawImage(bgCache, 0, 0);
 
-      // Drifting sunset clouds
       ctx.fillStyle = 'rgba(255, 237, 213, 0.22)';
       for (var cl = 0; cl < clouds.length; cl++) {
         var c = clouds[cl];
@@ -969,22 +1017,29 @@
         ctx.fill();
       }
 
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].alive) drawItem(items[i]);
-      }
+      for (var i = 0; i < items.length; i++) if (items[i].alive) drawItem(items[i]);
 
       drawMiner(p1);
       drawMiner(p2);
 
+      // Flying thrown Dynamite sticks
+      for (var tt = 0; tt < thrownTnts.length; tt++) {
+        var tn = thrownTnts[tt];
+        var f = Math.min(1, tn.t / tn.dur);
+        var tx = tn.sx + (tn.tx - tn.sx) * f, ty = tn.sy + (tn.ty - tn.sy) * f;
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(f * 10);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -10, 10, 20);
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -12, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
       for (var r = 0; r < rings.length; r++) {
-        var rg = rings[r];
-        var frac = 1 - rg.life / rg.max;
+        var rg = rings[r], frac = 1 - rg.life / rg.max;
         ctx.save(); ctx.globalAlpha = (1 - frac) * 0.8;
         ctx.strokeStyle = rg.col; ctx.lineWidth = 4.5;
         ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * frac, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
-
       for (var p = 0; p < particles.length; p++) {
         var pt = particles[p];
         ctx.globalAlpha = Math.max(0, pt.life / pt.max);
@@ -992,16 +1047,30 @@
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-
       for (var f = 0; f < floats.length; f++) {
         var fl = floats[f];
         ctx.globalAlpha = Math.max(0, fl.life / fl.max);
-        ctx.font = '800 18px Plus Jakarta Sans, sans-serif';
-        ctx.textAlign = 'center';
+        ctx.font = '800 18px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = '#0f172a'; ctx.fillText(fl.text, fl.x + 1.5, fl.y + 1.5);
         ctx.fillStyle = fl.col; ctx.fillText(fl.text, fl.x, fl.y);
       }
       ctx.globalAlpha = 1;
+
+      drawClassicWoodHud();
+
+      // Classic Gold Miner Stage Splash Banner
+      if (stageSplashT > 0 && !inShop && !winner) {
+        var aSp = Math.min(1, stageSplashT * 2);
+        ctx.save(); ctx.globalAlpha = aSp;
+        ctx.fillStyle = 'rgba(28, 12, 4, 0.86)';
+        ctx.beginPath(); ctx.roundRect(W / 2 - 220, H / 2 - 52, 440, 104, 18); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.font = '900 26px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⛏️ MỎ ' + round + ': ' + MINE_THEMES[(round - 1) % MINE_THEMES.length].name.toUpperCase(), W / 2, H / 2 - 12);
+        ctx.fillStyle = '#fed7aa'; ctx.font = '800 18px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('MỤC TIÊU THƯỞNG: $' + (ROUND_GOALS[round] || 4100) + ' (+$250)', W / 2, H / 2 + 24);
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -1022,9 +1091,9 @@
           p2.localDropLock = 0.22;
           DuoArena.SFX.click();
           DuoArena.Perf.vibrate(12);
-          DuoArena.Net.send({ type: 'gm_in', act: act, ang: Math.round(p2.angle * 100) });
+          DuoArena.Net.send({ type: 'gm_in', act: act, ang: Math.round(p2.angle * 100), force: 1 });
         } else {
-          DuoArena.Net.send({ type: 'gm_in', act: act });
+          DuoArena.Net.send({ type: 'gm_in', act: act, force: 1 });
         }
       }
     }
@@ -1090,13 +1159,37 @@
             }
             triggerDrop(p2);
           } else if (msg.act === 'tnt') triggerDynamite(p2);
+        } else if (isHost && msg.type === 'gm_shop_buy' && inShop) {
+          if (applyShopBuy(p2, msg.id)) {
+            DuoArena.Net.send({ type: 'gm_shop_sync', s1: p1.score, s2: p2.score, d1: p1.dynamite, d2: p2.dynamite, b1: packBuffs(p1), b2: packBuffs(p2), force: 1 });
+            renderShopOverlay();
+          }
+        } else if (isGuest && msg.type === 'gm_shop_open') {
+          round = msg.r || round; inShop = true; shopBonusesCache = msg.bn || [];
+          p1.score = msg.s1 || 0; p2.score = msg.s2 || 0;
+          p1.dynamite = msg.d1 || 0; p2.dynamite = msg.d2 || 0;
+          if (typeof msg.b1 === 'number') applyBuffs(p1, msg.b1);
+          if (typeof msg.b2 === 'number') applyBuffs(p2, msg.b2);
+          syncHUD(true); renderShopOverlay();
+        } else if (isGuest && msg.type === 'gm_shop_sync') {
+          p1.score = msg.s1 || 0; p2.score = msg.s2 || 0;
+          p1.dynamite = msg.d1 || 0; p2.dynamite = msg.d2 || 0;
+          if (typeof msg.b1 === 'number') applyBuffs(p1, msg.b1);
+          if (typeof msg.b2 === 'number') applyBuffs(p2, msg.b2);
+          syncHUD(true); if (inShop) renderShopOverlay();
+        } else if (isGuest && msg.type === 'gm_next') {
+          startRound(msg.r || (round + 1));
         } else if (msg.type === 'gm_restart') {
           restartMatch(false);
         } else if (isGuest && msg.type === 'gm_st') {
           if (round !== (msg.r || 1)) {
             round = msg.r || 1;
+            inShop = false;
+            stageSplashT = 1.6;
+            overlay.classList.add('hidden');
+            bakeMineBg(round - 1);
             rndEl.textContent = round + '/' + TOTAL_ROUNDS;
-            if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 3900);
+            if (goalEl) goalEl.textContent = '$' + (ROUND_GOALS[round] || 4100);
           }
           timeLeft = msg.t || 0;
           if (msg.p1) {
@@ -1104,6 +1197,7 @@
             p1.tAngle = msg.p1[0] / 100; p1.tLen = msg.p1[1];
             if (Math.abs(p1.len - p1.tLen) > 120) p1.len = p1.tLen;
             p1.score = msg.p1[2]; p1.dynamite = msg.p1[3]; p1.strengthTimer = msg.p1[4] ? 1 : 0; p1.grabbed = msg.p1[5] ? { weight: 4 } : null; p1.state = msg.p1[6] || 'swing';
+            if (typeof msg.p1[7] === 'number') applyBuffs(p1, msg.p1[7]);
           }
           if (msg.p2) {
             if (msg.p2[2] > p2.score) { burst(p2.x, p2.y + 18, p2.accent, 12, 28); addFloat(p2.x, p2.y + 24, '+$' + (msg.p2[2] - p2.score), '#7dd3fc'); }
@@ -1115,6 +1209,7 @@
               if (Math.abs(p2.len - p2.tLen) > 120) p2.len = p2.tLen;
             }
             p2.score = msg.p2[2]; p2.dynamite = msg.p2[3]; p2.strengthTimer = msg.p2[4] ? 1 : 0; p2.grabbed = msg.p2[5] ? { weight: 4 } : null;
+            if (typeof msg.p2[7] === 'number') applyBuffs(p2, msg.p2[7]);
           }
           if (msg.it) {
             var byId = {};
@@ -1126,7 +1221,7 @@
             });
           }
           syncHUD(false);
-          if (msg.w && !winner) { winner = msg.w; finishMatch(); }
+          if (msg.w && !winner) finishMatch();
         }
       });
     }
@@ -1134,7 +1229,7 @@
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', resize);
     resize();
-    startRound(1);
+    restartMatch(false);
     rafId = requestAnimationFrame(loop);
 
     return {
