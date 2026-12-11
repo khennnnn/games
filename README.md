@@ -1,6 +1,18 @@
-# CHƠI ĐÊ — Chơi game đê (v28.0.0)
+# CHƠI ĐÊ — Chơi game đê (v29.0.0)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v29.0.0 (Âm Thanh Foley Studio · 0% shadowBlur · Dây Đào Vàng Full Màn Hình · Đại Tu 54 Game)
+- **Động cơ âm thanh Web Audio Foley Studio (`js/core.js` — `DuoArena.SFX`):**
+  - Tích hợp **DynamicsCompressorNode + Master Gain Bus** chống rè/clipping khi nhiều hiệu ứng nổ cùng lúc, hỗ trợ **lưu mức âm lượng & chuột phải đổi mức âm lượng** (88% / 50% / 22%).
+  - Bổ sung bộ đệm **Nhiễu trắng lọc băng tần (`noise()`) + Hòa âm đa tầng**, tạo mới và nâng cấp **26 hiệu ứng Foley sống động**: `explode` (siêu trầm + tiếng gầm + mảnh vỡ), `gold` (tiếng ka-ching kho báu), `chop` (tiếng dao chặt thớt gỗ), `sizzle` (tiếng bọt bình chữa cháy / rót nước), `boost` (động cơ Nitro tăng tốc), `dash` (tiếng lướt gió), `puck` (tiếng bóng bàn/hockey giòn), `move` (tiếng gõ quân cờ gỗ), `tick` (đếm ngược 5 giây cuối), `goal` & `win` (hòa âm chiến thắng).
+- **Vá dứt điểm dây móc Đào Vàng & nâng cấp Laser (`js/supergames.js`):**
+  - Tăng chiều dài dây móc từ `560px` lên **`1080px`** (dài hơn cả đường chéo mỏ vàng), giúp móc luôn vươn tới mọi ngóc ngách góc dưới đối diện cho đến khi chạm biên hoặc gắp kho báu; đồng bộ tốc độ phóng dây máy Khách lên `610px/s` khớp Chủ phòng.
+  - Nâng cấp **Kính Ngắm Laser** tính giao điểm chuẩn biên mỏ và **tự động vẽ vòng vàng khóa mục tiêu** lên vật phẩm đang ngắm trúng.
+- **Dọn sạch 100% `ctx.shadowBlur` trên toàn bộ 54 game + Offscreen Cache toàn diện:**
+  - Thay thế toàn bộ 25 lệnh `shadowBlur` cuối cùng còn sót lại trong `arcade.js`, `moregames.js`, `firewater.js`, `extragames.js`, `mastergames.js`, `progames.js` bằng **`DuoArena.drawGlow` + bóng đổ tiếp xúc (Contact Shadow)**.
+  - Bổ sung **Offscreen Cache** cho mặt sân băng *Air Hockey*, lưới neon *Tron* và bàn bóng bàn *Pong*; thêm **chống kẹt puck trong góc** (*Air Hockey*), **bóng đổ định vị điểm rơi** (*Bóng Chuyền Slime*), và sửa dính nút cảm ứng (`pointercancel`) ở *Bomberman, Granny 3D, Overcooked, Feed the Cups*.
+- **Trải nghiệm Web mượt mà (`index.html`, `styles.css`, `js/app.js`):** Thêm nút **▲ Lên đầu trang** nổi khi duyệt 54 game, hiệu ứng chuyển cảnh mượt vào bàn chơi và tối ưu giao diện hộp thoại.
 
 ## Điểm mới nổi bật ở bản v28.0.0 (Bộ 3 Siêu Phẩm Sát Game Gốc: Đào Vàng · Overcooked! 2 · Feed the Cups)
 - **Đào Vàng Classic Deluxe (`goldminer` — `js/supergames.js`):**

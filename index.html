@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=28.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=29.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '28.0.0';
+      var BAKED_VER = '29.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -305,6 +305,7 @@
 
     <section class="games-grid" id="games-grid" aria-label="Danh sách trò chơi"></section>
     <div class="hub-more-wrap hidden" id="hub-more-wrap"></div>
+    <button type="button" class="scroll-top-btn hidden" id="btn-scroll-top" title="Lên đầu trang" aria-label="Lên đầu trang">▲</button>
   </main>
 
   <!-- ACTIVE GAME STAGE -->
