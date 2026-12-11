@@ -1,6 +1,71 @@
-# CHƠI ĐÊ — Chơi game đê (v30.0.0)
+# CHƠI ĐÊ — Chơi game đê (v31.3.0 · Hoàn Tất Toàn Diện Giai Đoạn 0–3 · 7 Game Chủ Lực)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v31.3.0 — Giai đoạn 3 (P3: Thoát Khỏi Bà Ngoại 3D · Đua Xe 3D Turbo)
+- **6. Thoát Khỏi Bà Ngoại 3D (`granny` — `js/supergames.js`):**
+  - **Căn nhà 3 tầng liên thông rõ ràng qua cầu thang:** **Tầng Hầm** (bê tông hầm, Két Tầng Hầm), **Tầng Trệt & Gara** (Sảnh Cửa Chính, Nhà Bếp, Gara Xe Hơi) và **Tầng 2 · Gác Mái** (tường ván gỗ cũ, Rương Gác Mái) với 6 vân tường/chất liệu riêng biệt và minimap theo tầng.
+  - **2 Lối thoát & Chuỗi câu đố kết hợp vật phẩm:** Tìm **Tua Vít (`🪛`)** mở khóa **Rương Gác Mái** (lộ *Chìa Chính 🔑*) hoặc **Két Tầng Hầm** (lộ *Chìa Xe 🚘*) để lựa chọn thoát qua **Cửa Chính** (4 khóa: Búa, Kìm, Chìa Ổ Khóa, Chìa Chính) hoặc **Xe Hơi Gara** (Bugi + Ắc quy + Chìa Xe).
+  - **AI Bà Ngoại 6 trạng thái thực thụ:** `patrol → alert → investigate → search → chase → return` (+ `stunned` khi trúng Nỏ Thuốc Mê `🏹`), tự di chuyển qua cầu thang giữa 3 tầng, kiểm tra tầm nhìn `hasFineLOS` không xuyên tường và không truy đuổi vô hạn.
+  - **Không khí, Âm thanh định hướng & Tùy chọn linh hoạt:** Tiếng bước chân Bà Ngoại định hướng **Stereo trái/phải** theo khoảng cách & tầng (`StereoPannerNode`), đèn pin chập chờn theo mức nguy hiểm, **Practice Mode** (không có Bà Ngoại) + **3 độ khó (Dễ / Thường / Ác mộng)**, thanh chỉnh **độ nhạy xoay 3D**, nút **💡 Manh mối** có hồi chiêu và màn tổng kết thời gian thoát + 1–3★ lưu vào `DuoArena.Progress`.
+- **7. Đua Xe 3D Turbo (`neonkart` — `js/race3d.js`):**
+  - **Kart Racing Arcade 4 tay đua:** Chạy 4 xe đồng thời (Đấu máy: `1P + 3 AI`; 1 máy: `2P chia đôi màn hình + 2 AI`; Online: `2P đối kháng`).
+  - **4 Mẫu Xe Kart chỉ số thực & Mở khóa:** *Blaze Striker* (cân bằng), *Volt Drift* (siêu ôm cua), *Titan Nitro* (mở khóa khi thắng 1 chặng), *Cyber Apex* (mở khóa khi vô địch Grand Prix).
+  - **4 Cung đường chủ đề đặc trưng:** *Hoàng Hôn Ven Biển*, *Thành Phố Neon*, *Đèo Tuyết Rực Rỡ* (độ bám băng trơn nhẹ) và *Đại Lộ Cầu Vồng* — tích hợp **khán đài 3D**, **cổng xuất phát/đích**, **làn đường tắt (`shortcut`)** và minimap trực tiếp hiển thị toàn bộ 4 tay đua.
+  - **5 Vật phẩm Tấn công & Phòng thủ (`E`/`Q`):** ⚡ *Nấm Turbo*, 🛡️ *Khiên 8s*, 🍌 *Bẫy Dầu thả sau*, 🚀 *Tên Lửa Truy Đuổi 3D*, ⛈️ *Sét Làm Chậm* với cơ chế cân bằng hộp vật phẩm theo thứ hạng.
+  - **3 Chế độ chơi & Cảm giác lái:** **Đua Nhanh**, **Grand Prix 4 Chặng** (tích điểm 10/6/4/2 & trao cúp), **Time Trial** (đua 3 vòng với **Ghost** kỷ lục & lưu Best Lap), kèm **Rocket Start**, **Drift 3 cấp Ultra-Turbo**, va chạm nảy giữa xe, camera FOV động, thông báo vượt mặt và tiếng động cơ biến thiên mượt theo tốc độ.
+
+---
+
+## Điểm mới nổi bật ở bản v31.2.0 — Giai đoạn 2 (P2: Bếp Loạn Đôi · Quán Trà Sữa)
+- **4. Bếp Loạn Đôi (`overcooked` — `js/kitchenparty.js`):**
+  - **Chiến dịch 3 Thế giới × 3 Màn (9 màn · 1–3★):** *Thế giới 1: Phố Ẩm Thực*, *Thế giới 2: Sushi Băng Giá*, *Thế giới 3: Lò Pizza Vũ Trụ* với bản đồ chọn màn, tiến độ tổng sao `★/27` và thành tựu lưu vào `DuoArena.Progress`.
+  - **13 công thức với chuỗi chế biến khác biệt:** Bổ sung **Súp Cà Chua / Súp Nấm** (cắt → ninh bếp), **Sashimi & Sushi Cá Hồi / Rau Củ** (nấu cơm + cắt cá + rong biển) và **Pizza Phô Mai / Nấm / Thịt Bò** (ghép bột + sốt + phô mai lên đĩa → nướng chín vàng tại **Lò Pizza `O`**).
+  - **Bếp động đa cơ chế:** **Băng chuyền (`>`/`<`)** tự đẩy nguyên liệu/đĩa, **Sàn băng trượt (`I`)** có quán tính, **Cổng chuyển đồ (`1`↔`2` `🌀`)** truyền vật thể xuyên phòng tách biệt và **Cầu di chuyển (`V`)** đóng/mở theo nhịp kèm cảnh báo sớm.
+  - **Hỗ trợ thực sự 2–4 Đầu bếp (`chefs[]`):** Chọn 2 hoặc 4 đầu bếp (Đấu máy: 1P + 1–3 AI phân vai thông minh; 1 máy: hỗ trợ cả `2P + 2 AI` hoặc `4P chung bàn phím`; Online: 2P đồng bộ mượt), màn kết quả thống kê Doanh thu, Món hoàn thành, Đơn lỗi/trễ, Combo tối đa & số sao.
+- **5. Quán Trà Sữa (`feedcups` — `js/kitchenparty.js`):**
+  - **Công thức pha chế có chiều sâu:** Mở rộng lên **5 nền đồ uống** (*Trà Đen, Trà Trái Cây, Matcha, Cà Phê, Đá Xay*), **Size ly M / L**, **Mức đường 50% / 100%**, **4 Topping** (*Trân Châu, Đá Viên, Kem Cheese, Thạch Đào*) và **Máy Ép Nắp & Lắc (`🥫`)**.
+  - **Vòng lặp Quản lý Quán & Roguelite theo ngày:** Chiến dịch **5 Ngày kinh doanh + chế độ Vô tận** với **sự kiện ngày riêng** (Khai trương, Cao điểm trưa, Phố Đá Xay & VIP, Nhà Phê Bình Ẩm Thực, Lễ Hội Trà Sữa).
+  - **Tồn kho thực, Tài chính & Độ bền máy móc:** Mỗi ly pha tiêu hao kho thực (`Ly`, `Trà/Nền`, `Topping`) kèm **Tủ Kho (`🧊`)** nhập gấp trong ca; máy pha và máy ép nắp bị hao mòn theo lượt dùng và có thể hỏng (`⚡`) cần đứng sửa (`🔧`); cuối ngày hiển thị **Báo cáo Tài chính** (Doanh thu + Tip − Nhập hàng − Phạt = **Lợi nhuận ròng**), quầy nhập sỉ nguyên liệu, bảo trì máy và chọn **1 trong 3 thẻ nâng cấp Roguelite** (8 thẻ độc đáo).
+  - **Hỗ trợ thực sự 2–4 Nhân viên (`staff[]`):** Phân vai tự động cho AI (nhập kho, sửa máy, lau sàn, pha máy, topping & ép nắp, giao khách) và hỗ trợ Local 2P/4P, Online 2P.
+
+---
+
+## Điểm mới nổi bật ở bản v31.1.0 — Giai đoạn 1 (P1: Đào Vàng Đua · Đặt Bom Kinh Điển · Lửa & Nước)
+- **1. Đào Vàng Đua (`goldminer` — `js/supergames.js`):**
+  - **Tách rõ 3 chế độ chơi:** **Chiến dịch 6 khu mỏ 2.5D** (*Hẻm Núi Hoàng Hôn, Hang Đá Quý Lam Ngọc, Lõi Nham Thạch Vàng Ròng, Động Băng Tinh Pha Lê, Cổ Tự Ngọc Bích, Mỏ Thiên Thạch Vũ Trụ*), **Cổ điển 60s vô tận** và **Đua 2P (AI / 1 máy / Online)**.
+  - **Vật thể & Vật lý móc mới:** Thêm **Rương Kho Báu Cổ** ($480 + tăng chuỗi streak) và **Vàng Thiên Thạch** ($900 rủi ro cao), bổ sung rung dây đàn hồi + âm thanh `heavyPull` khi kéo vật nặng, bụi đá văng và phản hồi `"Hụt rồi!"` khi móc trượt.
+  - **Cửa hàng chiến thuật xoay vòng 8 món:** Bổ sung **⏳ Đồng Hồ Cát (+15s)** và **🧲 Nam Châm Vàng (+40% tầm bắt)**; mỗi vòng xoay 5 vật phẩm kèm 1 món **🔥 Giảm giá 25%** và hiển thị rõ trạng thái Đủ tiền / Thiếu tiền / Đã có.
+  - **Tiến trình & Kết quả:** Màn kết quả chuẩn 1–3 sao, lưu màn đã vượt, kỷ lục tổng tiền và thành tựu vào `DuoArena.Progress`.
+- **2. Đặt Bom Kinh Điển (`bomberman` — `js/supergames.js`):**
+  - **Tách biệt hoàn toàn Battle Mode & Adventure Mode:**
+    - **Battle Mode (BO3 · 2–4P Local/AI · 2P Online):** Bổ sung **3 cấp độ AI (Dễ / Vừa / Khó)**, chọn **4 ngoại hình Bomber** (*Phi công, Mũ băng, Pháp sư, Ninja*), đặc tính đấu trường riêng (**Đấu Trường Băng** có sàn trượt quán tính & tuyết rơi; **Pháo Đài Nham Thạch** có tàn lửa bay) và thống kê thắng/thua lưu vào `DuoArena.Progress`.
+    - **Adventure Mode (6 màn chiến dịch · 1P hoặc 2P Co-op):** 3 loại quái (*Slime, Ma xuyên bom, Kỵ sĩ truy đuổi*), gạch ẩn **🚪 Cửa Thoát** (mở khóa khi diệt sạch quái), 3 mạng sống, giữ vật phẩm qua màn và **Màn 6 Trùm Rồng Bom** (6 HP + thả loạt bom hẹn giờ) kèm chấm 1–3 sao từng màn & bảng chọn màn Adventure.
+  - **Mở rộng 7 vật phẩm cân bằng:** Thêm **📡 Bom Điều Khiển Từ Xa** (bấm `Q` / `Shift` hoặc nút `📡 Kích nổ` để nổ ngay; tối đa 2 bom chờ, tự nổ sau 5.5s), mảnh gạch vỡ có trọng lực, tiếng `bombTick` và `brickBreak`.
+- **3. Lửa & Nước (`firewater` — `js/firewater.js`):**
+  - **Mở rộng từ 16 lên 32 màn chiến dịch** chia đều 4 khu đền (8 màn/đền), gồm **4 màn Thử Thách Đá Quý** (`💎`), đã kiểm chứng toàn bộ hình học & khả năng giải.
+  - **Cơ chế giải đố mới:** **Công tắc hẹn giờ (`timedButtons`)** có vòng đếm ngược trực tiếp trên công tắc và **Cửa liên động 2 nút đồng thời (`andGate`)** có đèn báo trạng thái `0/2 → 2/2`, cùng hộp đẩy xuyên cổng dịch chuyển.
+  - **Đồ họa, Hoạt ảnh & Bản đồ hành trình:** Nền đền thờ nhiều lớp (trụ đá, vòm đền, đèn đuốc/tuyết rơi), hoạt ảnh nhân vật chạy nghiêng + vung chân + kéo giãn khi nhảy + nén nảy & bụi khi tiếp đất, bộ đếm số lần ngã (`💀`), **Bản đồ hành trình 32 màn** theo 4 khu đền (tổng sao `★/96`) và chấm **1–3 sao** chuẩn lưu vào `DuoArena.Progress`.
+
+---
+
+## Điểm mới nổi bật ở bản v31.0.0 — Giai đoạn 0 (Chuẩn hóa Nền tảng 7 Game Chủ Lực)
+- **Âm thanh 2 kênh độc lập & Nhạc nền theo từng game (`js/core.js` — `DuoArena.SFX`, `DuoArena.BGM`):**
+  - Tách riêng kênh **Hiệu ứng (SFX)** và **Nhạc nền (BGM)** đi qua `DynamicsCompressor` chống clipping/rè, có thanh trượt âm lượng riêng và bật/tắt độc lập.
+  - Bổ sung bộ phát nhạc nền WebAudio không phụ thuộc tệp ngoài cho **7 game chủ lực** (*Đào Vàng Đua, Đặt Bom Kinh Điển, Lửa & Nước, Bếp Loạn Đôi, Quán Trà Sữa, Thoát Khỏi Bà Ngoại, Đua Xe 3D Turbo*), tự động dừng sạch khi đổi game/thoát trận và giảm âm khi tạm dừng (tuyệt đối không phát chồng).
+  - Bổ sung 14 hiệu ứng Foley mới (`clawHit`, `heavyPull`, `buy`, `bombTick`, `brickBreak`, `doorOpen`, `pour`, `shake`, `lidSnap`, `machineBreak`, `creak`, `trapSnap`, `countdown`, `starEarn`).
+- **Hệ thống Tạm dừng chuẩn & Cài đặt nhanh (`index.html`, `styles.css`, `js/app.js`, `js/core.js`):**
+  - Thêm nút **Tạm dừng (`⏸`, phím `P` / `Esc`)** trong trận và **tự tạm dừng khi chuyển tab** ở chế độ Đấu máy / 1 máy, đóng băng mượt vòng lặp `requestAnimationFrame` & giải phóng phím giữ (không dính phím, không nhảy `dt` khi tiếp tục) trên cả 7 game chủ lực.
+  - Thêm hộp thoại **Cài đặt nhanh (`⚙️`)**: chỉnh âm lượng SFX/BGM, bật/tắt nhạc nền, **Giảm rung màn hình**, **Siêu mượt 60fps (Low-FX)**, tự tạm dừng khi đổi tab và đặt lại dữ liệu lưu an toàn (2 bước xác nhận).
+- **Hướng dẫn động theo từng game & Tiến trình thống nhất (`DuoArena.GAME_GUIDES`, `DuoArena.Progress`, `DuoArena.UI`):**
+  - Nút **Hướng dẫn (`?`)** tự động hiển thị mục tiêu, luật thắng/thua, phím P1/P2, điều khiển cảm ứng và mẹo nhanh cho đúng trò đang chơi.
+  - Bổ sung kho lưu tiến trình chuẩn **`DuoArena.Progress`** (`duoarena_progress_v31`) hỗ trợ sao từng màn, kỷ lục, mở khóa, thành tựu, tự động chuyển đổi dữ liệu cũ từ `duoarena_fw_done` và hiển thị huy hiệu sao/màn trên thẻ game ở Trang chủ.
+  - Bổ sung bộ dựng giao diện dùng chung **`DuoArena.UI`** (`renderResultPanel`, `starsHTML`, `formatClock`) sẵn sàng cho Giai đoạn 1–3.
+- **An toàn Online & Minh bạch công bố (`js/core.js`):**
+  - Bổ sung kiểm tra định dạng gói tin, giới hạn kích thước (64KB) và giới hạn tần suất nhận gói (`rate limit`) trên cả WebRTC DataChannel lẫn MQTT Relay, cùng tiện ích `DuoArena.Net.guardNum` / `createRateLimiter`.
+  - Cập nhật bộ lọc **⭐ Chủ lực** về đúng **7 game chủ lực** theo kế hoạch và hiển thị chính xác nhãn số người chơi (`1–2P` cho Bếp Loạn Đôi & Quán Trà Sữa ở phiên bản hiện tại, `1–4P` cho Đặt Bom Kinh Điển).
+
+---
 
 ## Điểm mới nổi bật ở bản v30.0.0 (Đại Tu Toàn Diện 54 Game · Đồ Họa Chủ Lực Sát Game Gốc · Lõi Engine Hoàn Hảo)
 - **Chuẩn hóa 100% Lõi Engine, Phím Unikey/Chat & Chống Dính Cảm Ứng (`js/core.js` + toàn bộ 54 game):**
