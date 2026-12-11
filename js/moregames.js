@@ -862,12 +862,10 @@
 
     var keyCtrl = DuoArena.createKeyInput(keys);
 
+    var smTouchCleanups = [];
     container.querySelectorAll('[data-smbtn]').forEach(function (btn) {
       var kc = btn.dataset.smbtn;
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[kc] = true; });
-      btn.addEventListener('pointerup', function () { keys[kc] = false; });
-      btn.addEventListener('pointerleave', function () { keys[kc] = false; });
-      btn.addEventListener('pointercancel', function () { keys[kc] = false; });
+      smTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[kc] = true; }, function () { keys[kc] = false; }));
     });
 
     window.addEventListener('resize', resize);
@@ -901,6 +899,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
+        smTouchCleanups.forEach(function (fn) { fn(); });
         keyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
@@ -1662,26 +1661,25 @@
       startRound(null, false);
     };
 
-    function onKeyDown(e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      var code = DuoArena.resolveKey(e).code;
-      if (!code) return;
-      if (code === 'Space') e.preventDefault();
-      if (phase === 'wait' || phase === 'go') {
-        if (mode === 'local') {
-          if (code === 'KeyA' || code === 'Space') triggerPress(1, null, false);
-          if (code === 'KeyL' || code === 'Enter') triggerPress(2, null, false);
-        } else {
-          if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
-            triggerPress(isGuest ? 2 : 1, null, false);
+    var rxKeys = {};
+    var rxKeyCtrl = DuoArena.createKeyInput(rxKeys, {
+      prevent: ['Space'],
+      onDown: function (code, e) {
+        if (e && e.repeat) return;
+        if (phase === 'wait' || phase === 'go') {
+          if (mode === 'local') {
+            if (code === 'KeyA' || code === 'Space') triggerPress(1, null, false);
+            if (code === 'KeyL' || code === 'Enter') triggerPress(2, null, false);
+          } else {
+            if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
+              triggerPress(isGuest ? 2 : 1, null, false);
+            }
           }
+        } else if (code === 'Space' && (!isGuest || mode !== 'online')) {
+          startRound(null, false);
         }
-      } else if (code === 'Space' && (!isGuest || mode !== 'online')) {
-        startRound(null, false);
       }
-    }
-    window.addEventListener('keydown', onKeyDown);
+    });
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -1716,7 +1714,7 @@
     setVisualState('idle', mode === 'online' && isGuest ? 'Đang chờ chủ phòng bắt đầu...' : 'Nhấn Bắt đầu hiệp');
     return {
       restart: restart,
-      destroy: function () { clearTimers(); window.removeEventListener('keydown', onKeyDown); }
+      destroy: function () { clearTimers(); rxKeyCtrl.destroy(); }
     };
   };
 
@@ -1737,6 +1735,7 @@
     var ch1 = 0, ch2 = 0; // 0..100 overdrive charge
     var roundLock = 0.55;
     var destroyed = false, rafId = 0, lastT = 0, aiAcc = 0, netAcc = 0;
+    var tgTimers = DuoArena.createTimerBag();
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -1817,12 +1816,12 @@
       var power = 20;
       if (side === 1) {
         ch1 = Math.min(100, ch1 + 14);
-        if (ch1 >= 100) { power = 48; ch1 = 0; DuoArena.SFX.gem(); pad1.classList.add('surge'); setTimeout(function () { if (!destroyed) pad1.classList.remove('surge'); }, 220); }
+        if (ch1 >= 100) { power = 48; ch1 = 0; DuoArena.SFX.gem(); pad1.classList.add('surge'); tgTimers.after(function () { pad1.classList.remove('surge'); }, 220); }
         else DuoArena.SFX.click();
         vel -= power;
       } else {
         ch2 = Math.min(100, ch2 + 14);
-        if (ch2 >= 100) { power = 48; ch2 = 0; DuoArena.SFX.gem(); pad2.classList.add('surge'); setTimeout(function () { if (!destroyed) pad2.classList.remove('surge'); }, 220); }
+        if (ch2 >= 100) { power = 48; ch2 = 0; DuoArena.SFX.gem(); pad2.classList.add('surge'); tgTimers.after(function () { pad2.classList.remove('surge'); }, 220); }
         else DuoArena.SFX.click();
         vel += power;
       }
@@ -1887,22 +1886,21 @@
       };
     });
 
-    function onKeyDown(e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
-      var code = DuoArena.resolveKey(e).code;
-      if (!code) return;
-      if (code === 'Space') e.preventDefault();
-      if (mode === 'local') {
-        if (code === 'KeyA' || code === 'Space') applyPull(1, false);
-        if (code === 'KeyL' || code === 'Enter') applyPull(2, false);
-      } else {
-        if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
-          applyPull(isGuest ? 2 : 1, false);
+    var tgKeys = {};
+    var tgKeyCtrl = DuoArena.createKeyInput(tgKeys, {
+      prevent: ['Space'],
+      onDown: function (code, e) {
+        if (e && e.repeat) return;
+        if (mode === 'local') {
+          if (code === 'KeyA' || code === 'Space') applyPull(1, false);
+          if (code === 'KeyL' || code === 'Enter') applyPull(2, false);
+        } else {
+          if (code === 'KeyA' || code === 'KeyL' || code === 'Space' || code === 'Enter') {
+            applyPull(isGuest ? 2 : 1, false);
+          }
         }
       }
-    }
-    window.addEventListener('keydown', onKeyDown);
+    });
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -1915,7 +1913,7 @@
           if (prevCh2 >= 80 && ch2 === 0 && !msg.lk) {
             DuoArena.SFX.gem();
             pad2.classList.add('surge');
-            setTimeout(function () { if (!destroyed) pad2.classList.remove('surge'); }, 220);
+            tgTimers.after(function () { pad2.classList.remove('surge'); }, 220);
           }
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); rematchBtn.classList.remove('hidden'); DuoArena.toast(DuoArena.Players.win(mode, winner, 2)); }
@@ -1937,7 +1935,7 @@
     rafId = requestAnimationFrame(loop);
     return {
       restart: function () { restart(true); },
-      destroy: function () { destroyed = true; cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKeyDown); }
+      destroy: function () { destroyed = true; cancelAnimationFrame(rafId); tgTimers.destroy(); tgKeyCtrl.destroy(); }
     };
   };
 
@@ -2449,7 +2447,7 @@
   };
 
   /* =========================================================================
-     10. ĐẬP MỤC TIÊU NHANH / WHACK-A-TARGET (35s PHẢN XẠ CHẠM · AI · 1 MÁY · 2 MÁY)
+     10. ĐẬP MỤC TIÊU NHANH / WHACK-A-TARGET (60s PHẢN XẠ CHẠM · AI · 1 MÁY · 2 MÁY)
      ========================================================================= */
   DuoArena.createWhackGame = function (container, options) {
     var mode = options.mode || 'ai';
@@ -2470,6 +2468,7 @@
     var ttl2 = new Array(CELLS).fill(0);
     var spawnAcc = 0, aiAcc = 0, netAcc = 0;
     var destroyed = false, rafId = 0, lastT = 0;
+    var whTimers = DuoArena.createTimerBag();
 
     function buildGridHTML(side) {
       var html = '<div class="wh-grid' + (isTwin ? ' grid-3' : '') + '" id="wh-grid-' + side + '">';
@@ -2494,7 +2493,7 @@
                 '<button type="button" class="btn-sm active" data-whai="medium">Vừa</button>' +
                 '<button type="button" class="btn-sm" data-whai="hard">Khó</button>'
               : '<span class="status-banner" id="wh-status">⚡ +1 · 💎 +3 · 💣 -2</span>') +
-            '<button type="button" class="btn-sm btn-go" id="wh-start">Bắt đầu 35s ▶</button>' +
+            '<button type="button" class="btn-sm btn-go" id="wh-start">Bắt đầu ' + DURATION + 's ▶</button>' +
           '</div>' +
         '</div>' +
         '<div class="wh-arena' + (isTwin ? '' : ' single') + '">' +
@@ -2531,7 +2530,7 @@
     function flashBtn(btn, ok) {
       if (!btn) return;
       btn.classList.add(ok ? 'hit-ok' : 'hit-bad');
-      setTimeout(function () { if (!destroyed) btn.classList.remove('hit-ok', 'hit-bad'); }, 150);
+      whTimers.after(function () { btn.classList.remove('hit-ok', 'hit-bad'); }, 150);
     }
 
     function rollTargetType() {
@@ -2567,7 +2566,7 @@
       paintHoles(btns1, holes1);
       if (isTwin) paintHoles(btns2, holes2);
       startBtn.classList.remove('hidden');
-      startBtn.textContent = 'Đấu lại 35s ▶';
+      startBtn.textContent = 'Đấu lại ' + DURATION + 's ▶';
       if (mode === 'online' && isGuest) startBtn.classList.add('hidden');
       DuoArena.SFX.win();
       var wWh = s1 > s2 ? 1 : (s2 > s1 ? 2 : 3);
@@ -2676,7 +2675,8 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'wh_start') startMatch(false);
+        if (isHost && msg.type === 'wh_req_restart') { startMatch(true); DuoArena.toast('🔄 Khách đề nghị đấu lại!'); }
+        else if (msg.type === 'wh_start') startMatch(false);
         else if (isHost && msg.type === 'wh_hit') handleHit(2, msg.idx, true);
         else if (isGuest && msg.type === 'wh_st') {
           if (!running && !finished) running = true;
@@ -2703,8 +2703,11 @@
 
     rafId = requestAnimationFrame(loop);
     return {
-      restart: function () { if (mode !== 'online' || isHost) startMatch(true); },
-      destroy: function () { destroyed = true; cancelAnimationFrame(rafId); }
+      restart: function () {
+        if (mode !== 'online' || isHost) startMatch(true);
+        else { DuoArena.Net.send({ type: 'wh_req_restart', force: 1 }); DuoArena.toast('🔄 Đã gửi yêu cầu đấu lại tới chủ phòng!'); }
+      },
+      destroy: function () { destroyed = true; cancelAnimationFrame(rafId); whTimers.destroy(); }
     };
   };
 })();

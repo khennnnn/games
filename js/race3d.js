@@ -27,9 +27,14 @@
     var CAM_D = 0.86;
 
     var aiLevel = 'medium';
-    var winner = 0, countdown = 2.6, animT = 0;
+    var winner = 0, countdown = 2.6, animT = 0, finalLapT = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
-    var keys = {};
+    var keys = {}, touchCleanups = [];
+    var skyClouds = [
+      { x: 0.12, y: 0.14, s: 1.0, spd: 0.012 },
+      { x: 0.48, y: 0.10, s: 0.8, spd: 0.008 },
+      { x: 0.82, y: 0.18, s: 1.15, spd: 0.015 }
+    ];
 
     // 3 High-Contrast Arcade 3D Circuits with distinct daylight/sunset/night palettes!
     var TRACKS = [
@@ -96,7 +101,8 @@
         var g = tr.gen(i);
         var boost = (i > 14 && i % 30 === 15) ? ((i % 2 === 0) ? -0.44 : 0.44) : null;
         var hazard = (i > 22 && i % 44 === 22) ? ((i % 3 === 0) ? 0 : ((i % 2 === 0) ? 0.48 : -0.48)) : null;
-        segments.push({ idx: i, curve: g.curve, y: g.y, boost: boost, hazard: hazard });
+        var item = (i > 28 && i % 56 === 28) ? ((i % 2 === 0) ? -0.35 : 0.35) : null;
+        segments.push({ idx: i, curve: g.curve, y: g.y, boost: boost, hazard: hazard, item: item, itemCd: 0 });
         ma += g.curve * 0.014;
         mx += Math.cos(ma); my += Math.sin(ma);
         minimapPts.push({ x: mx, y: my });
@@ -124,6 +130,7 @@
         spd: 0, maxSpd: 5300, steer: 0,
         lap: 1, totalZ: 0,
         nitro: 100, boostT: 0, spinT: 0, driftCharge: 0, drifting: 0,
+        shieldT: 0, braking: false, bank: 0, itemMsg: '', itemMsgT: 0,
         finished: false, finishT: 0
       };
     }
@@ -228,31 +235,38 @@
         car.spd = Math.max(0, Math.min(topSpd, car.spd));
       }
       if (car.boostT > 0) car.boostT = Math.max(0, car.boostT - dt);
+      if (car.shieldT > 0) car.shieldT = Math.max(0, car.shieldT - dt);
+      if (car.itemMsgT > 0) car.itemMsgT = Math.max(0, car.itemMsgT - dt);
+      car.braking = !!brake && !car.drifting;
 
       var segIdx = Math.floor(car.z / SEG_LEN) % TRACK_SEGS;
       var seg = segments[segIdx];
       var spdPct = car.spd / car.maxSpd;
       var steerDir = (right ? 1 : 0) - (left ? 1 : 0);
 
-      // 2-Stage Arcade Drift Mini-Turbo (hold Brake while steering fast!)
-      if (brake && steerDir !== 0 && spdPct > 0.50 && car.spinT <= 0) {
+      // 3-Stage Arcade Drift Ultra-Turbo (Blue -> Orange -> Purple ULTRA!)
+      if (brake && steerDir !== 0 && spdPct > 0.48 && car.spinT <= 0) {
         car.drifting = steerDir;
-        car.driftCharge = Math.min(2.0, (car.driftCharge || 0) + dt * 1.5);
-        car.spd = Math.max(car.spd, car.maxSpd * 0.74);
+        car.driftCharge = Math.min(2.6, (car.driftCharge || 0) + dt * 1.55);
+        car.spd = Math.max(car.spd, car.maxSpd * 0.76);
       } else {
-        if ((car.driftCharge || 0) >= 0.7) {
-          var tier2 = car.driftCharge >= 1.5;
-          car.boostT = Math.max(car.boostT, tier2 ? 1.4 : 0.8);
-          car.nitro = Math.min(100, car.nitro + (tier2 ? 30 : 16));
-          car.spd = Math.max(car.spd, car.maxSpd * (tier2 ? 1.32 : 1.20));
+        if ((car.driftCharge || 0) >= 0.65) {
+          var tier3 = car.driftCharge >= 2.2;
+          var tier2 = car.driftCharge >= 1.4;
+          car.boostT = Math.max(car.boostT, tier3 ? 1.85 : (tier2 ? 1.35 : 0.8));
+          car.nitro = Math.min(100, car.nitro + (tier3 ? 42 : (tier2 ? 28 : 16)));
+          car.spd = Math.max(car.spd, car.maxSpd * (tier3 ? 1.40 : (tier2 ? 1.30 : 1.20)));
+          if (tier3) { car.itemMsg = '🟣 ULTRA DRIFT TURBO!'; car.itemMsgT = 1.1; DuoArena.SFX.combo(4); }
           DuoArena.SFX.boost();
         }
         car.driftCharge = 0;
         car.drifting = 0;
       }
 
-      var turnRate = car.drifting ? 2.45 : 1.95;
+      var turnRate = car.drifting ? 2.5 : 1.98;
       car.steer += (steerDir - car.steer) * Math.min(1, dt * 13);
+      var targetBank = steerDir * 0.22 + (car.drifting ? car.drifting * 0.14 : 0) - seg.curve * 0.025 * spdPct;
+      car.bank += (targetBank - car.bank) * Math.min(1, dt * 10);
       car.x += steerDir * turnRate * Math.max(0.35, spdPct) * dt;
       car.x -= seg.curve * 0.25 * spdPct * spdPct * dt;
       car.x = Math.max(-1.45, Math.min(1.45, car.x));
@@ -260,13 +274,35 @@
       if (seg.boost !== null && Math.abs(car.x - seg.boost) < 0.34 && car.boostT < 0.45) {
         car.boostT = 1.25;
         car.nitro = Math.min(100, car.nitro + 24);
-        car.spd = Math.max(car.spd, car.maxSpd * 1.26);
+        car.spd = Math.max(car.spd, car.maxSpd * 1.28);
         DuoArena.SFX.boost();
       }
+      if (seg.item !== null && seg.itemCd <= 0 && Math.abs(car.x - seg.item) < 0.30) {
+        seg.itemCd = 4.5;
+        if (Math.random() < 0.5) {
+          car.shieldT = 8.0;
+          car.itemMsg = '🛡️ KHIÊN BẢO VỆ (8s)!';
+          car.itemMsgT = 1.3;
+          DuoArena.SFX.gem();
+        } else {
+          car.nitro = 100; car.boostT = Math.max(car.boostT, 1.35);
+          car.spd = Math.max(car.spd, car.maxSpd * 1.34);
+          car.itemMsg = '⚡ FULL NITRO SURGE!';
+          car.itemMsgT = 1.3;
+          DuoArena.SFX.boost();
+        }
+      }
       if (seg.hazard !== null && Math.abs(car.x - seg.hazard) < 0.22 && car.spinT <= 0 && car.boostT <= 0) {
-        car.spinT = 0.6;
-        DuoArena.SFX.hit();
-        DuoArena.Perf.vibrate(20);
+        if (car.shieldT > 0) {
+          car.shieldT = 0;
+          car.itemMsg = '🛡️ Đỡ bẫy thành công!';
+          car.itemMsgT = 1.1;
+          DuoArena.SFX.bounce();
+        } else {
+          car.spinT = 0.6;
+          DuoArena.SFX.hit();
+          DuoArena.Perf.vibrate(20);
+        }
       }
 
       var dz = car.spd * dt;
@@ -283,7 +319,12 @@
             finishRace(car.id);
           }
         } else {
-          DuoArena.SFX.portal();
+          if (car.lap === TOTAL_LAPS && (mode === 'local' || car.id === (isGuest ? 2 : 1))) {
+            finalLapT = 2.0;
+            DuoArena.SFX.combo(3);
+          } else {
+            DuoArena.SFX.portal();
+          }
         }
       }
     }
@@ -305,6 +346,13 @@
 
     function step(dt) {
       animT += dt;
+      if (finalLapT > 0) finalLapT = Math.max(0, finalLapT - dt);
+      for (var ci = 0; ci < skyClouds.length; ci++) {
+        skyClouds[ci].x = (skyClouds[ci].x + skyClouds[ci].spd * dt) % 1.25;
+      }
+      for (var si = 0; si < segments.length; si++) {
+        if (segments[si].itemCd > 0) segments[si].itemCd = Math.max(0, segments[si].itemCd - dt);
+      }
       if (winner) return;
       if (countdown > 0) {
         var prevC = Math.ceil(countdown);
@@ -364,12 +412,18 @@
       if (p2.lap !== lastL2) { lastL2 = p2.lap; l2El.textContent = 'Vòng ' + p2.lap + '/' + TOTAL_LAPS; }
     }
 
-    function drawKartSprite(cx, cy, scale, col, accent, steer, boosting, spinning, tagText) {
+    function drawKartSprite(cx, cy, scale, col, accent, steer, boosting, spinning, tagText, opts) {
+      var ko = opts || {};
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
       if (spinning) ctx.rotate(animT * 18);
-      else ctx.rotate(steer * 0.14);
+      else ctx.rotate(typeof ko.bank === 'number' ? ko.bank : steer * 0.16);
+      if (ko.shield) {
+        DuoArena.drawGlow(ctx, 0, -4, '#38bdf8', 56);
+        ctx.strokeStyle = 'rgba(125,211,252,0.85)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, -4, 52, 34, 0, 0, Math.PI * 2); ctx.stroke();
+      }
 
       // Ground contact shadow
       ctx.fillStyle = 'rgba(0,0,0,0.48)';
@@ -393,8 +447,12 @@
       ctx.moveTo(-32, 12); ctx.lineTo(-24, -15); ctx.lineTo(24, -15); ctx.lineTo(32, 12); ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Glowing brake / tail lights
-      ctx.fillStyle = '#ef4444';
+      // Glowing brake / tail lights (intensify on braking!)
+      if (ko.braking) {
+        DuoArena.drawGlow(ctx, -20, 4, '#ef4444', 18);
+        DuoArena.drawGlow(ctx, 20, 4, '#ef4444', 18);
+      }
+      ctx.fillStyle = ko.braking ? '#fef08a' : '#ef4444';
       ctx.fillRect(-25, 2, 10, 5); ctx.fillRect(15, 2, 10, 5);
 
       // Driver helmet + visor
@@ -493,12 +551,24 @@
       sky.addColorStop(1, trTheme.sky[3]);
       ctx.fillStyle = sky; ctx.fillRect(vx, 0, vw, horizonY + 4);
 
-      // Sun / Moon disc with soft halo
+      // Sun / Moon disc with soft halo & drifting parallax clouds
       var sunX = vx + vw * 0.5 - car.x * 32;
+      DuoArena.drawGlow(ctx, sunX, horizonY - 12, trTheme.sun[1], 110);
       var sunG = ctx.createLinearGradient(0, horizonY - 86, 0, horizonY);
       sunG.addColorStop(0, trTheme.sun[0]); sunG.addColorStop(1, trTheme.sun[1]);
       ctx.fillStyle = sunG;
       ctx.beginPath(); ctx.arc(sunX, horizonY - 10, 56, Math.PI, 0); ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (var ci = 0; ci < skyClouds.length; ci++) {
+        var cl = skyClouds[ci];
+        var clX = vx + ((cl.x * vw - car.x * 24) % (vw + 120) + (vw + 120)) % (vw + 120) - 60;
+        var clY = horizonY * cl.y + 18;
+        ctx.beginPath();
+        ctx.ellipse(clX, clY, 40 * cl.s, 12 * cl.s, 0, 0, Math.PI * 2);
+        ctx.ellipse(clX + 20 * cl.s, clY - 6 * cl.s, 26 * cl.s, 10 * cl.s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Parallax Dual-Layer Mountains
       ctx.fillStyle = trTheme.mtnHi;
@@ -677,6 +747,39 @@
           drawCurveSign(pt.sx + signSide * pt.rw * 1.28, pt.sy, pt.rw, sg.curve);
         }
 
+        // 3D Trackside Sponsor Billboards
+        if (sg.idx > 12 && sg.idx % 36 === 18 && pt.rw > 26) {
+          var bSide = (sg.idx % 72 === 18) ? -1 : 1;
+          var bbx = pt.sx + bSide * pt.rw * 1.44;
+          var bbw = pt.rw * 0.56, bbh = pt.rw * 0.28;
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(bbx - bbw * 0.35, pt.sy - bbh * 1.25, Math.max(2, pt.rw * 0.03), bbh * 1.25);
+          ctx.fillRect(bbx + bbw * 0.32, pt.sy - bbh * 1.25, Math.max(2, pt.rw * 0.03), bbh * 1.25);
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = bSide < 0 ? '#38bdf8' : '#f97316'; ctx.lineWidth = Math.max(1.5, pt.rw * 0.015);
+          ctx.beginPath(); ctx.roundRect(bbx - bbw * 0.5, pt.sy - bbh * 1.75, bbw, bbh, 4); ctx.fill(); ctx.stroke();
+          if (bbw > 34) {
+            ctx.fillStyle = '#fde047'; ctx.font = '900 ' + Math.max(7, Math.round(bbh * 0.42)) + 'px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(bSide < 0 ? 'TURBO 3D' : 'CHƠI ĐÊ', bbx, pt.sy - bbh * 1.25);
+          }
+        }
+
+        // Floating Golden Mystery Item Box (?)
+        if (sg.item !== null && sg.itemCd <= 0 && pt.rw > 22) {
+          var ix = pt.sx + sg.item * pt.rw;
+          var isz = Math.max(8, pt.rw * 0.14);
+          var ibob = Math.sin(animT * 7 + sg.idx) * isz * 0.22;
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(ix, pt.sy + 1, isz * 0.7, isz * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, isz * 0.12);
+          ctx.beginPath(); ctx.roundRect(ix - isz * 0.55, pt.sy - isz * 1.25 + ibob, isz * 1.1, isz * 1.1, 3); ctx.fill(); ctx.stroke();
+          if (isz > 12) {
+            ctx.fillStyle = '#78350f'; ctx.font = '900 ' + Math.round(isz * 0.75) + 'px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('?', ix, pt.sy - isz * 0.68 + ibob);
+          }
+        }
+
         // High-Contrast Warning Cone / Hazard on road
         if (sg.hazard !== null && pt.rw > 24) {
           var hx = pt.sx + sg.hazard * pt.rw;
@@ -720,42 +823,76 @@
         ctx.restore();
       }
 
-      // Player's own Kart in crisp foreground!
+      // Asphalt tire skid marks during sharp Drift!
+      if (car.drifting && car.spd > 1500) {
+        var skX = vx + vw * 0.5;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(skX - 38, H - 52); ctx.lineTo(skX - 38 - car.drifting * 18, H - 22);
+        ctx.moveTo(skX + 38, H - 52); ctx.lineTo(skX + 38 - car.drifting * 18, H - 22);
+        ctx.stroke();
+      }
+
+      // Player's own Kart in crisp foreground with dynamic banking & shield!
       var kartScale = mode === 'local' ? 0.94 : 1.24;
       drawKartSprite(
         vx + vw * 0.5,
-        H - 72 + Math.sin(animT * 32) * (car.spd > 800 ? 1.6 : 0),
-        kartScale, car.col, car.accent, car.steer, car.boostT > 0, car.spinT > 0, null
+        H - 72 + Math.sin(animT * 32) * (car.spd > 800 ? 1.8 : 0),
+        kartScale, car.col, car.accent, car.steer, car.boostT > 0, car.spinT > 0, null,
+        { bank: car.bank, braking: car.braking, shield: car.shieldT > 0 }
       );
 
-      // Drift Mini-Turbo Sparks
+      // 3-Stage Drift Mini-Turbo Sparks (Blue -> Orange -> Purple ULTRA!)
       if ((car.driftCharge || 0) > 0.2) {
-        var sparkCol = car.driftCharge >= 1.5 ? '#f97316' : (car.driftCharge >= 0.7 ? '#38bdf8' : '#f8fafc');
+        var sparkCol = car.driftCharge >= 2.2 ? '#c084fc' : (car.driftCharge >= 1.4 ? '#f97316' : (car.driftCharge >= 0.65 ? '#38bdf8' : '#f8fafc'));
         ctx.fillStyle = sparkCol;
         var kx = vx + vw * 0.5, ky = H - 56;
-        for (var sp = 0; sp < 6; sp++) {
-          var sxp = kx + (car.drifting > 0 ? -38 : 38) + (Math.random() - 0.5) * 20;
-          var syp = ky + (Math.random() - 0.5) * 14;
-          ctx.beginPath(); ctx.arc(sxp, syp, 3.2 + Math.random() * 2.5, 0, Math.PI * 2); ctx.fill();
+        for (var sp = 0; sp < 8; sp++) {
+          var sxp = kx + (car.drifting > 0 ? -42 : 42) + (Math.random() - 0.5) * 24;
+          var syp = ky + (Math.random() - 0.5) * 16;
+          ctx.beginPath(); ctx.arc(sxp, syp, 3.2 + Math.random() * 2.8, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // Sharp Top-Left HUD (Position, Speed, Nitro & Drift bar)
+      // Floating Item / Ultra-Turbo Toast inside Viewport
+      if (car.itemMsgT > 0 && car.itemMsg) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, car.itemMsgT * 1.5);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.beginPath(); ctx.roundRect(vx + vw * 0.5 - 110, H - 156, 220, 30, 15); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.font = '900 13px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(car.itemMsg, vx + vw * 0.5, H - 141);
+        ctx.restore();
+      }
+
+      // Sharp Top-Left HUD (Position, Arc RPM Speedometer, Nitro & Lap Progress)
       var pos = car.totalZ >= rival.totalZ ? '#1' : '#2';
       var kmhV = Math.round(car.spd * 0.052);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-      ctx.beginPath(); ctx.roundRect(vx + 14, 14, 178, 66, 12); ctx.fill();
+      var rpmFrac = Math.min(1, car.spd / (car.maxSpd * 1.35));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.beginPath(); ctx.roundRect(vx + 14, 14, 198, 76, 14); ctx.fill();
       ctx.strokeStyle = car.col; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = pos === '#1' ? '#fde047' : '#cbd5e1';
-      ctx.font = '900 26px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(pos, vx + 24, 44);
+      ctx.font = '900 24px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(pos, vx + 24, 42);
+      // Mini Arc RPM Gauge
+      var gCx = vx + 42, gCy = 66, gR = 16;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(gCx, gCy, gR, Math.PI, 0); ctx.stroke();
+      ctx.strokeStyle = rpmFrac > 0.82 ? '#ef4444' : (rpmFrac > 0.55 ? '#f59e0b' : '#38bdf8');
+      ctx.beginPath(); ctx.arc(gCx, gCy, gR, Math.PI, Math.PI + Math.PI * rpmFrac); ctx.stroke();
       ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px JetBrains Mono, monospace';
-      ctx.fillText(kmhV + ' km/h', vx + 70, 34);
-      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('NITRO', vx + 70, 48);
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(vx + 70, 53, 108, 10);
+      ctx.fillText(kmhV + ' km/h', vx + 74, 34);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 9.5px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('NITRO' + (car.shieldT > 0 ? ' · 🛡️' : ''), vx + 74, 48);
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(vx + 74, 52, 124, 9, 4); ctx.fill();
       ctx.fillStyle = car.boostT > 0 ? '#38bdf8' : '#f59e0b';
-      ctx.fillRect(vx + 70, 53, 108 * (car.nitro / 100), 10);
+      ctx.beginPath(); ctx.roundRect(vx + 74, 52, Math.max(4, 124 * (car.nitro / 100)), 9, 4); ctx.fill();
+      // Lap progress bar
+      var lapFrac = Math.min(1, car.z / TRACK_LEN);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(vx + 74, 68, 124, 5);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(vx + 74, 68, 124 * lapFrac, 5);
 
       // Upcoming sharp turn warning pill at top-center!
       var aheadSeg = segments[(baseIdx + 14) % TRACK_SEGS];
@@ -814,6 +951,15 @@
         ctx.font = '900 96px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(num), W / 2, H / 2);
       }
+      if (finalLapT > 0 && !winner) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, finalLapT * 1.4);
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.88)';
+        ctx.beginPath(); ctx.roundRect(W / 2 - 150, 92, 300, 48, 14); ctx.fill();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 24px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🏁 VÒNG CUỐI CÙNG!', W / 2, 116);
+        ctx.restore();
+      }
     }
 
     function loop(now) {
@@ -831,10 +977,7 @@
     container.querySelectorAll('[data-nkk]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', n: 'Space' };
       var code = kmap[btn.dataset.nkk];
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
-      btn.addEventListener('pointerup', function () { keys[code] = false; });
-      btn.addEventListener('pointerleave', function () { keys[code] = false; });
-      btn.addEventListener('pointercancel', function () { keys[code] = false; });
+      touchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
     });
 
     container.querySelectorAll('[data-nkai]').forEach(function (b) {
@@ -881,6 +1024,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
+        touchCleanups.forEach(function (fn) { fn(); });
         keyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }

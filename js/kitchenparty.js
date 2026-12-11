@@ -334,7 +334,8 @@
             ch.hold = null;
             dirtyPending++;
             if (dirtyReturnTimer <= 0) dirtyReturnTimer = 3.2;
-            DuoArena.SFX.gold();
+            if (combo >= 2 && DuoArena.SFX.combo) DuoArena.SFX.combo(combo);
+            else DuoArena.SFX.gold();
             for (var p = 0; p < 14; p++) {
               spawnParticle((ft.c + 0.5) * TILE, TOP_Y + (ft.r + 0.5) * TILE, p % 2 ? '#fde047' : '#34d399', (Math.random() - 0.5) * 190, -45 - Math.random() * 120, 4.5, 0.7);
             }
@@ -926,7 +927,12 @@
               ctx.fillStyle = '#22c55e'; ctx.fillRect(x + 8, y + 5, (TILE - 16) * sl.prog, 7);
             }
             if (sl.burn > 0.25 && sl.item.type === 'meat_k') {
-              ctx.fillStyle = Math.sin(animT * 18) > 0 ? '#ef4444' : '#fde047';
+              var pulseB = Math.sin(animT * 18) > 0;
+              if (sl.burn > 0.6) {
+                ctx.strokeStyle = pulseB ? '#ef4444' : '#fde047'; ctx.lineWidth = 3;
+                ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+              }
+              ctx.fillStyle = pulseB ? '#ef4444' : '#fde047';
               ctx.font = '900 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
               ctx.fillText('⚠️ SẮP CHÁY!', x + TILE / 2, y + 13);
             }
@@ -981,8 +987,25 @@
         drawItemBadge(th.x, th.y - th.z, th.item);
       }
 
-      // Context action hint above active player's highlighted station
+      // Authentic Overcooked! 2 Dotted Throw Aim Arc when holding a throwable raw ingredient!
       var myChef = isGuest ? p2 : p1;
+      if (myChef && myChef.hold && myChef.hold.kind === 'ing' && THROWABLE[myChef.hold.type]) {
+        var tdx = myChef.fx || 0, tdy = myChef.fy || 1;
+        var tmag = Math.hypot(tdx, tdy) || 1;
+        tdx /= tmag; tdy /= tmag;
+        ctx.save();
+        for (var ts = 1; ts <= 5; ts++) {
+          var tf = ts * 0.088;
+          var ax = myChef.x + tdx * (20 + 390 * tf);
+          var ay = myChef.y + tdy * (20 + 390 * tf);
+          var az = Math.max(0, 18 + 155 * tf - 260 * tf * tf);
+          if (ax < 10 || ax > W - 10 || ay < TOP_Y + 10 || ay > H - 10) break;
+          ctx.fillStyle = 'rgba(254, 240, 138, ' + (0.8 - ts * 0.1).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(ax, ay - az, 3.6 - ts * 0.35, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Context action hint above active player's highlighted station
       var myHl = isGuest ? hl2 : hl1;
       var pHint = getSmartPrompt(myChef, myHl);
       if (pHint && myHl) {
@@ -1065,13 +1088,11 @@
       }
     });
 
+    var ocTouchCleanups = [];
     container.querySelectorAll('[data-ock]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
       var code = kmap[btn.dataset.ock];
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
-      btn.addEventListener('pointerup', function () { keys[code] = false; });
-      btn.addEventListener('pointerleave', function () { keys[code] = false; });
-      btn.addEventListener('pointercancel', function () { keys[code] = false; });
+      ocTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
     });
     var actBtn = container.querySelector('#oc-btn-act');
     var throwBtn = container.querySelector('#oc-btn-throw');
@@ -1128,6 +1149,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
+        ocTouchCleanups.forEach(function (fn) { fn(); });
         ocKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
@@ -1719,6 +1741,12 @@
         ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(-10, -24); ctx.lineTo(-4, -19); ctx.lineTo(0, -26); ctx.lineTo(4, -19); ctx.lineTo(10, -24); ctx.lineTo(9, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
+      if (pct < 0.28) {
+        ctx.fillStyle = '#ef4444'; ctx.font = '800 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('💢', 16, -12 - Math.abs(Math.sin(animT * 10)) * 4);
+      } else if (cust.vip && Math.sin(animT * 4 + sx) > 0.3 && DuoArena.FX) {
+        DuoArena.FX.drawSparkle(ctx, -16, -20, 5.5, '#fde047', 0.9);
+      }
       ctx.restore();
     }
 
@@ -1802,11 +1830,14 @@
         ctx.strokeRect(tgt.c * TILE + 4, TOP_Y + tgt.r * TILE + 4, TILE - 8, TILE - 8);
       }
 
-      // Glossy Spill Puddles
+      // Glossy Spill Puddles with animated attention ripple
       for (var sp = 0; sp < spills.length; sp++) {
+        var rip = (animT * 1.4 + sp * 0.4) % 1;
         ctx.fillStyle = 'rgba(14,165,233,0.48)';
         ctx.beginPath(); ctx.ellipse(spills[sp].x, spills[sp].y, 26, 16, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.48)';
+        ctx.strokeStyle = 'rgba(186,230,253,' + (0.65 * (1 - rip)).toFixed(2) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(spills[sp].x, spills[sp].y, 12 + rip * 18, 7 + rip * 11, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.52)';
         ctx.beginPath(); ctx.ellipse(spills[sp].x - 7, spills[sp].y - 4, 8, 4, -0.3, 0, Math.PI * 2); ctx.fill();
       }
 
@@ -1888,13 +1919,11 @@
       }
     });
 
+    var fcTouchCleanups = [];
     container.querySelectorAll('[data-fck]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
       var code = kmap[btn.dataset.fck];
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
-      btn.addEventListener('pointerup', function () { keys[code] = false; });
-      btn.addEventListener('pointerleave', function () { keys[code] = false; });
-      btn.addEventListener('pointercancel', function () { keys[code] = false; });
+      fcTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
     });
     var actBtn = container.querySelector('#fc-btn-act');
     var fcDashBtn = container.querySelector('#fc-btn-dash');
@@ -1944,6 +1973,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
+        fcTouchCleanups.forEach(function (fn) { fn(); });
         fcKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }

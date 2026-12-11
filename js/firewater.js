@@ -836,13 +836,27 @@
         grad.addColorStop(1, '#0284c7');
       }
 
+      var sway = Math.sin(now * 0.018 + (isFire ? 0 : 1.7)) * 2.4 - (p.vx || 0) * 0.012;
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(cx, p.y - 4 + bob);
-      ctx.quadraticCurveTo(p.x + p.w + 3, p.y + 16, p.x + p.w, p.y + p.h - 4);
+      ctx.moveTo(cx + sway, p.y - (isFire ? 8 : 5) + bob);
+      ctx.quadraticCurveTo(p.x + p.w + 4, p.y + 15, p.x + p.w, p.y + p.h - 4);
       ctx.quadraticCurveTo(cx, p.y + p.h + 3, p.x, p.y + p.h - 4);
-      ctx.quadraticCurveTo(p.x - 3, p.y + 16, cx, p.y - 4 + bob);
+      ctx.quadraticCurveTo(p.x - 4, p.y + 15, cx + sway, p.y - (isFire ? 8 : 5) + bob);
       ctx.fill();
+      if (isFire) {
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(cx + sway * 1.1, p.y - 2 + bob);
+        ctx.quadraticCurveTo(cx + 6, p.y + 12, cx, p.y + 22);
+        ctx.quadraticCurveTo(cx - 6, p.y + 12, cx + sway * 1.1, p.y - 2 + bob);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(224,242,254,0.55)';
+        ctx.beginPath();
+        ctx.ellipse(cx - 4, p.y + 10 + bob * 0.5, 3.2, 6, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Eyes
       var ex = cx + p.facing * 2.5;
@@ -951,15 +965,24 @@
         ctx.strokeRect(br.x, br.y, br.w, br.h);
       });
 
-      // Pools (animated liquid surface)
+      // Pools (dynamic wavy liquid surface + glowing bubbles)
       lv.pools.forEach(function (pl) {
         var col = pl.kind === 'fire' ? '#f97316' : (pl.kind === 'water' ? '#0ea5e9' : '#22c55e');
         var hi  = pl.kind === 'fire' ? '#fde047' : (pl.kind === 'water' ? '#bae6fd' : '#bbf7d0');
         ctx.fillStyle = col;
-        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-        ctx.fillStyle = hi;
-        var waveOffset = Math.sin(now * 0.006 + pl.x * 0.05) * 2;
-        ctx.fillRect(pl.x + 2, pl.y + 1 + waveOffset * 0.4, pl.w - 4, 3);
+        ctx.fillRect(pl.x, pl.y + 2, pl.w, pl.h - 2);
+        ctx.strokeStyle = hi; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (var wx = 0; wx <= pl.w; wx += 10) {
+          var wy = pl.y + 2 + Math.sin(now * 0.007 + (pl.x + wx) * 0.09) * 2.2;
+          if (wx === 0) ctx.moveTo(pl.x + wx, wy); else ctx.lineTo(pl.x + wx, wy);
+        }
+        ctx.stroke();
+        var bx = pl.x + ((now * 0.02 + pl.x) % Math.max(16, pl.w - 12)) + 6;
+        var bLift = (Math.sin(now * 0.005 + pl.x) * 0.5 + 0.5) * 7;
+        ctx.fillStyle = hi; ctx.globalAlpha = 0.7;
+        ctx.beginPath(); ctx.arc(bx, pl.y - bLift, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
       });
 
       // Bounce pads
@@ -1045,6 +1068,10 @@
         ctx.moveTo(0, -11); ctx.lineTo(9, 0); ctx.lineTo(0, 11); ctx.lineTo(-9, 0);
         ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.48)';
+        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5, -2); ctx.lineTo(0, 2); ctx.lineTo(-5, -2); ctx.closePath(); ctx.fill();
+        var spk = Math.max(0, Math.sin(now * 0.006 + gm.x) - 0.45) * 1.8;
+        if (spk > 0.1 && DuoArena.FX) DuoArena.FX.drawSparkle(ctx, -4, -6, 6 * spk, '#ffffff', spk);
         ctx.restore();
       });
 
@@ -1119,7 +1146,10 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'fw_input') {
+        if (isHost && msg.type === 'fw_req_restart') {
+          loadLevel(lvIdx, true);
+          DuoArena.toast('🔄 Khách đã yêu cầu chơi lại màn ' + (lvIdx + 1) + '!');
+        } else if (isHost && msg.type === 'fw_input') {
           remoteInput = {
             l: !!msg.l, r: !!msg.r, u: !!msg.u, d: !!msg.d,
             x: typeof msg.x === 'number' ? msg.x : remoteInput.x,
@@ -1171,13 +1201,11 @@
     container.querySelector('#fw-btn-prev').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx - 1, true); };
     container.querySelector('#fw-btn-next').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx + 1, true); };
 
-    // Touch buttons
+    // Touch buttons (anti-stick)
+    var fwTouchCleanups = [];
     container.querySelectorAll('[data-tk]').forEach(function (btn) {
       var k = btn.dataset.tk;
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); touchState[k] = true; });
-      btn.addEventListener('pointerup', function () { touchState[k] = false; });
-      btn.addEventListener('pointerleave', function () { touchState[k] = false; });
-      btn.addEventListener('pointercancel', function () { touchState[k] = false; });
+      fwTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { touchState[k] = true; }, function () { touchState[k] = false; }));
     });
 
     function loop(now) {
@@ -1204,11 +1232,15 @@
     return {
       restart: function () {
         if (!isGuest) loadLevel(lvIdx, true);
-        else DuoArena.toast('Chủ phòng sẽ khởi động lại màn chơi.');
+        else {
+          DuoArena.Net.send({ type: 'fw_req_restart', force: 1 });
+          DuoArena.toast('🔄 Đã gửi yêu cầu chơi lại màn tới chủ phòng!');
+        }
       },
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
+        fwTouchCleanups.forEach(function (fn) { fn(); });
         keyCtrl.destroy();
         window.removeEventListener('resize', resizeCanvas);
       }

@@ -1552,7 +1552,7 @@
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner" id="r2-status">' + (mode === 'local' ? 'Người chơi 1: WASD (Vuốt trái) · Người chơi 2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên') + '</span>' +
-            '<button type="button" class="btn-sm btn-go hidden" id="r2-rematch">Đấu lại 90s ▶</button>' +
+            '<button type="button" class="btn-sm btn-go hidden" id="r2-rematch">Đấu lại ' + DURATION + 's ▶</button>' +
           '</div>' +
         '</div>' +
         '<div class="r2-arena">' +

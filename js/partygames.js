@@ -1671,6 +1671,7 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'hb_sync_req') sendNet();
+        else if (isHost && msg.type === 'hb_req_restart') { restart(true); DuoArena.toast('🔄 Khách đề nghị chơi lại!'); }
         else if (isHost && msg.type === 'hb_ans') handlePick(msg.val, true);
         else if (isGuest && msg.type === 'hb_wrong') {
           DuoArena.SFX.die();
@@ -1741,7 +1742,10 @@
     if (isGuest) DuoArena.Net.send({ type: 'hb_sync_req' });
     rafId = requestAnimationFrame(loop);
     return {
-      restart: function () { if (!isGuest) restart(true); },
+      restart: function () {
+        if (!isGuest) restart(true);
+        else { DuoArena.Net.send({ type: 'hb_req_restart', force: 1 }); DuoArena.toast('🔄 Đã gửi yêu cầu chơi lại tới chủ phòng!'); }
+      },
       destroy: function () { destroyed = true; cancelAnimationFrame(rafId); if (pauseTimer) clearTimeout(pauseTimer); }
     };
   };

@@ -102,7 +102,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đường đua 3D góc nhìn sau phong cách Mario Kart / OutRun: khúc cua nghiêng, dải tăng tốc Nitro, vỏ chuối bẫy đối thủ, đua 3 vòng siêu mượt 60fps.'
+      desc: 'Đường đua 3D OutRun / Mario Kart đỉnh cao: 3 cung đường, Drift 3 cấp Ultra-Turbo, hộp vật phẩm (Khiên/Nitro), đồng hồ vòng tua RPM & đua 3 vòng 60fps.'
     },
     {
       id: 'goldminer',
@@ -421,7 +421,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Chạm siêu tốc mục tiêu bật sáng trong 35 giây: ăn ⚡ (+1), săn 💎 (+3), tránh 💣 (-2) — cực cuốn khi chơi điện thoại.'
+      desc: 'Chạm siêu tốc mục tiêu bật sáng trong 60 giây: ăn ⚡ (+1), săn 💎 (+3), tránh 💣 (-2) — cực cuốn khi chơi điện thoại.'
     },
     {
       id: 'snake',
@@ -432,7 +432,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: '2 chú rắn trên bãi cỏ tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 60 giây, né tường & cắt đầu đối thủ cực cuốn.'
+      desc: '2 chú rắn trên bãi cỏ tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 90 giây, né tường & cắt đầu đối thủ cực cuốn.'
     },
     {
       id: 'penalty',
@@ -619,7 +619,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đua ghép ô 2048 trực tiếp trong 90 giây: vuốt chạm hoặc phím WASD vs Mũi tên, ai đạt điểm cao hơn thắng!'
+      desc: 'Đua ghép ô 2048 trực tiếp trong 150 giây: vuốt chạm hoặc phím WASD vs Mũi tên, ai đạt điểm cao hơn thắng!'
     },
     {
       id: 'chess',
@@ -762,12 +762,26 @@
       if (list.length > 6) list = list.slice(0, 6);
       try { localStorage.setItem('duoarena_recent', JSON.stringify(list)); } catch (e) {}
       return list;
+    },
+    getPlayCount: function () {
+      try { return Math.max(0, parseInt(localStorage.getItem('duoarena_plays') || '0', 10) || 0); }
+      catch (e) { return 0; }
+    },
+    incPlayCount: function () {
+      var n = this.getPlayCount() + 1;
+      try { localStorage.setItem('duoarena_plays', String(n)); } catch (e) {}
+      return n;
     }
   };
 
+  DuoArena.FEATURED_IDS = {
+    neonkart: 1, goldminer: 1, overcooked: 1, bomberman: 1,
+    granny: 1, feedcups: 1, bubbleshooter: 1, firewater: 1
+  };
   DuoArena.GAMES.forEach(function (g) {
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
     g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
+    g.featured = !!DuoArena.FEATURED_IDS[g.id];
   });
 
   DuoArena.findGameMeta = function (id) {
@@ -852,6 +866,106 @@
     if (DuoArena.Perf && DuoArena.Perf.lowFx) return;
     var spr = DuoArena.getGlowSprite(color, radius);
     ctx.drawImage(spr, x - spr.width * 0.5, y - spr.height * 0.5);
+  };
+
+  /* =========================================================================
+     v30.0.0 AAA ENGINE TOOLKIT: Managed Timers, Anti-Stick Touch, FX & FPS
+     ========================================================================= */
+  DuoArena.createTimerBag = function () {
+    var tos = [], ivs = [], dead = false;
+    return {
+      after: function (fn, ms) {
+        if (dead) return 0;
+        var id = setTimeout(function () {
+          var i = tos.indexOf(id);
+          if (i !== -1) tos.splice(i, 1);
+          if (!dead) fn();
+        }, ms);
+        tos.push(id);
+        return id;
+      },
+      every: function (fn, ms) {
+        if (dead) return 0;
+        var id = setInterval(function () { if (!dead) fn(); }, ms);
+        ivs.push(id);
+        return id;
+      },
+      clear: function () {
+        tos.forEach(clearTimeout); tos.length = 0;
+        ivs.forEach(clearInterval); ivs.length = 0;
+      },
+      destroy: function () {
+        dead = true;
+        this.clear();
+      }
+    };
+  };
+
+  DuoArena.bindHoldButton = function (el, onPress, onRelease) {
+    if (!el) return function () {};
+    var down = false;
+    function press(e) {
+      if (e && e.cancelable) e.preventDefault();
+      if (down) return;
+      down = true;
+      try { if (e && typeof e.pointerId === 'number') el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (typeof onPress === 'function') onPress(e);
+    }
+    function release(e) {
+      if (!down) return;
+      down = false;
+      if (typeof onRelease === 'function') onRelease(e);
+    }
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+    window.addEventListener('blur', release);
+    return function () {
+      release();
+      el.removeEventListener('pointerdown', press);
+      el.removeEventListener('pointerup', release);
+      el.removeEventListener('pointerleave', release);
+      el.removeEventListener('pointercancel', release);
+      el.removeEventListener('lostpointercapture', release);
+      window.removeEventListener('blur', release);
+    };
+  };
+
+  DuoArena.FX = {
+    drawSparkle: function (ctx, x, y, size, color, alpha) {
+      if (size <= 0.5) return;
+      ctx.save();
+      if (typeof alpha === 'number') ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color || '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x + size * 0.24, y - size * 0.24);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size * 0.24, y + size * 0.24);
+      ctx.lineTo(x, y + size);
+      ctx.lineTo(x - size * 0.24, y + size * 0.24);
+      ctx.lineTo(x - size, y);
+      ctx.lineTo(x - size * 0.24, y - size * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    },
+    createShaker: function () {
+      var mag = 0, x = 0, y = 0;
+      return {
+        kick: function (amount) { mag = Math.min(24, Math.max(mag, amount || 8)); },
+        step: function (dt) {
+          if (mag > 0.15) {
+            mag = Math.max(0, mag - dt * 28);
+            x = (Math.random() - 0.5) * 2 * mag;
+            y = (Math.random() - 0.5) * 2 * mag;
+          } else { mag = 0; x = 0; y = 0; }
+        },
+        apply: function (ctx) { if (mag > 0.15) ctx.translate(x, y); }
+      };
+    }
   };
 
   DuoArena.Perf = {
@@ -1273,6 +1387,25 @@
       tone(587, 0.11, 'triangle', 0.09, 0, 0);
       tone(880, 0.14, 'triangle', 0.095, 0, 0.085);
       tone(1175, 0.24, 'sine', 0.1, 0, 0.175);
+    },
+    combo: function (level) {
+      var step = Math.max(0, Math.min(8, (level || 1) - 1));
+      var base = 523.25 * Math.pow(1.12246, step);
+      tone(base, 0.1, 'triangle', 0.085, base * 1.18, 0);
+      tone(base * 1.5, 0.14, 'sine', 0.065, base * 1.68, 0.045);
+    },
+    warning: function () {
+      tone(740, 0.075, 'square', 0.045, 620, 0);
+      tone(740, 0.075, 'square', 0.045, 620, 0.11);
+    },
+    splash: function () {
+      noise(0.18, 'bandpass', 1400, 520, 0.085, 0, 1.3);
+      tone(420, 0.11, 'sine', 0.045, 220, 0.01);
+    },
+    heartbeat: function (intensity) {
+      var v = 0.06 + Math.max(0, Math.min(1, intensity || 0.5)) * 0.08;
+      tone(68, 0.11, 'sine', v, 42, 0);
+      tone(58, 0.13, 'sine', v * 0.8, 36, 0.16);
     }
   };
 
