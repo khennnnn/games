@@ -94,7 +94,7 @@
 
   /* 12 Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
   DuoArena.ONLINE_4P_GAMES = {
-    liarsbar: 4, uno: 4, ludo: 4, chain: 4, greedy: 4, hotbomb: 4,
+    uno: 4, ludo: 4, chain: 4, greedy: 4, hotbomb: 4,
     blackjack: 4, snakes: 4, darts: 4, bomberman: 4, overcooked: 4, feedcups: 4
   };
   DuoArena.getOnlineMaxPlayers = function (gameId) {
@@ -763,6 +763,14 @@
     { id: 'neon',     name: 'Arcade 3D',    icon: '✨', short: 'Arcade 3D', bg: '#070b18' }
   ];
 
+  function readStoredGameIds(key) {
+    try {
+      var list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(list)) return [];
+      return Array.from(new Set(list.filter(function (id) { return gamesById.has(id); })));
+    } catch (e) { return []; }
+  }
+
   DuoArena.Store = {
     getTheme: function () {
       try {
@@ -777,10 +785,7 @@
       try { localStorage.setItem('duoarena_hub_theme', id); } catch (e) {}
     },
     getFavs: function () {
-      try {
-        var arr = JSON.parse(localStorage.getItem('duoarena_favs') || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
+      return readStoredGameIds('duoarena_favs');
     },
     toggleFav: function (gameId) {
       var list = this.getFavs();
@@ -792,10 +797,7 @@
       return added;
     },
     getRecent: function () {
-      try {
-        var arr = JSON.parse(localStorage.getItem('duoarena_recent') || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
+      return readStoredGameIds('duoarena_recent');
     },
     pushRecent: function (gameId) {
       var list = this.getRecent().filter(function (id) { return id !== gameId; });
@@ -819,7 +821,7 @@
   };
 
   DuoArena.PAUSABLE_GAMES = {
-    buckshot: 1,
+    buckshot: 1, liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
     hockey: 1, tank: 1, tron: 1, volley: 1,
@@ -834,10 +836,12 @@
     g.featured = false;
   });
 
+  var gamesById = new Map(DuoArena.GAMES.map(function (g) { return [g.id, g]; }));
+
   DuoArena.findGameMeta = function (id) {
     var norm = String(id || '').trim().toLowerCase();
     if (!norm) return null;
-    return DuoArena.GAMES.find(function (g) { return g.id === norm; }) || null;
+    return gamesById.get(norm) || null;
   };
 
   DuoArena.getGameMeta = function (id) {
@@ -1052,17 +1056,21 @@
 
   DuoArena.bindHoldButton = function (el, onPress, onRelease) {
     if (!el) return function () {};
-    var down = false;
+    var activePointer = null;
     function press(e) {
+      if (e && e.button !== 0) return;
+      if (DuoArena.Pause && DuoArena.Pause.isMenuOpen()) return;
       if (e && e.cancelable) e.preventDefault();
-      if (down) return;
-      down = true;
-      try { if (e && typeof e.pointerId === 'number') el.setPointerCapture(e.pointerId); } catch (err) {}
+      if (activePointer !== null) return;
+      activePointer = e.pointerId;
+      try { el.setPointerCapture(activePointer); } catch (err) {}
       if (typeof onPress === 'function') onPress(e);
     }
     function release(e) {
-      if (!down) return;
-      down = false;
+      if (activePointer === null || (e && typeof e.pointerId === 'number' && e.pointerId !== activePointer)) return;
+      var releasedPointer = activePointer;
+      activePointer = null;
+      if (el.hasPointerCapture(releasedPointer)) el.releasePointerCapture(releasedPointer);
       if (typeof onRelease === 'function') onRelease(e);
     }
     el.addEventListener('pointerdown', press);
@@ -1071,6 +1079,8 @@
     el.addEventListener('pointercancel', release);
     el.addEventListener('lostpointercapture', release);
     window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', release);
+    var unregister = DuoArena.Pause && DuoArena.Pause._registerKeyClear(release);
     return function () {
       release();
       el.removeEventListener('pointerdown', press);
@@ -1079,6 +1089,8 @@
       el.removeEventListener('pointercancel', release);
       el.removeEventListener('lostpointercapture', release);
       window.removeEventListener('blur', release);
+      document.removeEventListener('visibilitychange', release);
+      if (unregister) unregister();
     };
   };
 
@@ -1167,9 +1179,9 @@
     var reserve = isFs
       ? (cfg.desktopReserve ? Math.min(110, cfg.desktopReserve - 48) : 52)
       : (cfg.desktopReserve || 106);
-    var maxW = Math.max(360, wrap.clientWidth || W);
+    var maxW = wrap.clientWidth || W;
     var maxH = Math.max(260, window.innerHeight - reserve);
-    var baseMax = Math.max(cfg.maxScale || 1.45, 1.55);
+    var baseMax = cfg.maxScale || 1.55;
     var maxScale = isFs ? Math.max(baseMax, 2.4) : baseMax;
     var scale = Math.min(maxW / W, maxH / H, maxScale);
     var cssW = Math.floor(W * scale);
@@ -1992,7 +2004,11 @@
         notify();
       },
       onChange: function (fn) {
-        if (typeof fn === 'function') listeners.push(fn);
+        listeners.push(fn);
+        return function () {
+          var idx = listeners.indexOf(fn);
+          if (idx !== -1) listeners.splice(idx, 1);
+        };
       },
       _registerKeyClear: function (fn) {
         keyClearers.push(fn);
@@ -2099,10 +2115,10 @@
 
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
-      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
       if (DuoArena.Pause && DuoArena.Pause.isMenuOpen()) return;
       var res = DuoArena.resolveKey(e);
-      if (!res.code) return;
+      if (!res.code || (tag === 'BUTTON' && (res.code === 'Space' || res.code === 'Enter'))) return;
       if (preventList.indexOf(res.code) !== -1) e.preventDefault();
       keysObj[res.code] = true;
       if (res.synthesized) {
@@ -4314,6 +4330,8 @@
     latestNote: '',
     hasUpdate: false,
     _onUpdateFound: null,
+    _checkInFlight: null,
+    _lastCheckAt: 0,
 
     cleanUrlBar: function () {
       try {
@@ -4332,8 +4350,10 @@
       if (window.location.protocol === 'file:') {
         return Promise.resolve({ updated: false, localFile: true, version: DuoArena.APP_VERSION });
       }
+      if (self._checkInFlight) return self._checkInFlight;
+      self._lastCheckAt = Date.now();
       var bustUrl = 'version.json?_=' + Date.now() + '&r=' + Math.random().toString(36).slice(2, 7);
-      return fetch(bustUrl, {
+      self._checkInFlight = fetch(bustUrl, {
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
       }).then(function (res) {
@@ -4352,38 +4372,22 @@
         return { updated: false, version: DuoArena.APP_VERSION };
       }).catch(function () {
         return { updated: false, error: true, version: DuoArena.APP_VERSION };
+      }).finally(function () {
+        self._checkInFlight = null;
       });
+      return self._checkInFlight;
     },
 
     applyUpdate: function (targetVer) {
-      var tasks = [];
-      // Clear Cache Storage API entries (Safari/Chrome PWA caches)
-      if (window.caches && typeof window.caches.keys === 'function') {
-        tasks.push(
-          window.caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
-          }).catch(function () {})
-        );
+      var ver = targetVer || DuoArena.Updater.latestVersion || DuoArena.APP_VERSION;
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.set('v', ver);
+        url.searchParams.set('_', String(Date.now()));
+        window.location.replace(url.toString());
+      } catch (e) {
+        window.location.reload();
       }
-      // Unregister any old Service Workers
-      if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
-        tasks.push(
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            return Promise.all(regs.map(function (r) { return r.unregister(); }));
-          }).catch(function () {})
-        );
-      }
-      Promise.all(tasks).finally(function () {
-        var ver = targetVer || DuoArena.Updater.latestVersion || DuoArena.APP_VERSION;
-        try {
-          var url = new URL(window.location.href);
-          url.searchParams.set('v', ver);
-          url.searchParams.set('_', String(Date.now()));
-          window.location.replace(url.toString());
-        } catch (e) {
-          window.location.reload();
-        }
-      });
     },
 
     startAutoCheck: function (onFound) {
@@ -4391,7 +4395,7 @@
       self._onUpdateFound = onFound;
       self.cleanUrlBar();
       function pollIfNeeded() {
-        if (!document.hidden && !self.hasUpdate) self.check(false);
+        if (!document.hidden && !self.hasUpdate && Date.now() - self._lastCheckAt >= 15000) self.check(false);
       }
       // Silent background checks: after boot, every 60s, on tab return, window focus, and mobile bfcache restore
       setTimeout(pollIfNeeded, 2000);
@@ -4442,7 +4446,7 @@
       var subEl = document.getElementById('rand-sub');
       var barEl = document.getElementById('rand-progress-bar');
 
-      if (!modal || !coin || !nameEl) {
+      if (!modal || !coin || !nameEl || DuoArena.Perf.lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         self._busy = false;
         if (typeof opts.onDone === 'function') opts.onDone(winner);
         return;
@@ -4797,33 +4801,47 @@
   (function () {
     var pending = {};
     var loaded = {};
+    var attempts = {};
 
     function resolveSrc(path) {
       if (window.location.protocol === 'file:') return path;
       var ver = DuoArena.APP_VERSION || window.__BAKED_VERSION || '';
-      return ver && ver !== 'local' ? (path + '?v=' + encodeURIComponent(ver)) : path;
+      var query = new URLSearchParams();
+      if (ver && ver !== 'local') query.set('v', ver);
+      if (attempts[path]) query.set('retry', attempts[path]);
+      var suffix = query.toString();
+      return suffix ? path + '?' + suffix : path;
     }
 
     function loadFile(path) {
-      if (!path) return Promise.resolve();
-      if (loaded[path]) return Promise.resolve();
+      if (!path || loaded[path]) return Promise.resolve();
       if (pending[path]) return pending[path];
 
       pending[path] = new Promise(function (resolve, reject) {
-        var s = document.createElement('script');
-        s.src = resolveSrc(path);
-        s.async = true;
-        s.onload = function () {
-          loaded[path] = true;
+        var script = document.createElement('script');
+        script.src = resolveSrc(path);
+        script.async = true;
+        var timer = setTimeout(fail, 12000);
+
+        function finish() {
+          clearTimeout(timer);
+          script.onload = script.onerror = null;
           delete pending[path];
+        }
+        function fail() {
+          finish();
+          script.remove();
+          attempts[path] = (attempts[path] || 0) + 1;
+          reject(new Error('Không tải được mô-đun ' + path));
+        }
+
+        script.onload = function () {
+          finish();
+          loaded[path] = true;
           resolve();
         };
-        s.onerror = function () {
-          delete pending[path];
-          try { s.remove(); } catch (e) {}
-          reject(new Error('Không tải được mô-đun ' + path));
-        };
-        document.body.appendChild(s);
+        script.onerror = fail;
+        document.body.appendChild(script);
       });
       return pending[path];
     }
@@ -4838,6 +4856,12 @@
         if (!path || loaded[path] || pending[path]) return;
         loadFile(path).catch(function () {});
       },
+      invalidate: function (gameId) {
+        var path = DuoArena.GAME_MODULES[gameId];
+        if (!path) return;
+        delete loaded[path];
+        attempts[path] = (attempts[path] || 0) + 1;
+      },
       load: function (gameId) {
         return loadFile(DuoArena.GAME_MODULES[gameId]);
       }
@@ -4849,72 +4873,82 @@
      ========================================================================= */
   DuoArena.Progress = (function () {
     var STORAGE_KEY = 'duoarena_progress_v31';
+    var LEGACY_FW_KEY = 'duoarena_fw_done';
     var cache = null;
+    var source = null;
 
-    function emptyGame() {
-      return {
-        stages: {},
-        records: { bestScore: 0, bestTime: null, highStage: 0, wins: 0, losses: 0, draws: 0, played: 0 },
-        unlocks: {},
-        achievements: {}
-      };
+    function isRecord(value) {
+      return !!value && typeof value === 'object' && !Array.isArray(value);
     }
 
-    function load() {
-      if (cache) return cache;
+    function emptyRecords() {
+      return { bestScore: 0, bestTime: null, highStage: 0, wins: 0, losses: 0, draws: 0, played: 0 };
+    }
+
+    function load(refresh) {
+      if (cache && !refresh) return cache;
+      var raw;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {
+        return cache || (cache = { v: 31, games: {} });
+      }
+      if (cache && raw === source) return cache;
       var data = { v: 31, games: {} };
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object' && parsed.games && typeof parsed.games === 'object') {
-            data = parsed;
-          }
-        }
-        // Seamless one-time migration of legacy Fire & Water completion flags
-        var oldFw = JSON.parse(localStorage.getItem('duoarena_fw_done') || '{}');
-        if (oldFw && typeof oldFw === 'object') {
-          var fwEntry = data.games.firewater || emptyGame();
-          var migrated = false;
-          for (var k in oldFw) {
-            if (oldFw[k] && !fwEntry.stages[k]) {
-              fwEntry.stages[k] = { cleared: true, stars: 1, bestTime: null, bestScore: 0, deaths: 0 };
-              migrated = true;
-            }
-          }
-          if (migrated) {
-            data.games.firewater = fwEntry;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-          }
-        }
+        var parsed = JSON.parse(raw);
+        if (isRecord(parsed) && isRecord(parsed.games)) data = parsed;
       } catch (e) {}
       cache = data;
+      source = raw;
+      try {
+        var oldFw = JSON.parse(localStorage.getItem(LEGACY_FW_KEY) || '{}');
+        if (!isRecord(oldFw)) return cache;
+        var keys = Object.keys(oldFw).filter(function (key) { return /^(?:[0-9]|[12][0-9]|3[01])$/.test(key) && oldFw[key]; });
+        if (!keys.length) return cache;
+        var fwEntry = normalizeGame(cache, 'firewater');
+        var migrated = false;
+        keys.forEach(function (key) {
+          if (!fwEntry.stages[key]) {
+            fwEntry.stages[key] = { cleared: true, stars: 1, bestTime: null, bestScore: 0, deaths: null };
+            migrated = true;
+          }
+        });
+        if (migrated) save();
+      } catch (e) {}
       return cache;
     }
 
     function save() {
       if (!cache) return;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cache)); } catch (e) {}
+      try {
+        var raw = JSON.stringify(cache);
+        localStorage.setItem(STORAGE_KEY, raw);
+        source = raw;
+      } catch (e) {}
     }
 
-    function ensureGame(gameId) {
-      var db = load();
-      if (!db.games[gameId] || typeof db.games[gameId] !== 'object') {
-        db.games[gameId] = emptyGame();
-      }
+    function normalizeGame(db, gameId) {
       var g = db.games[gameId];
-      if (!g.stages) g.stages = {};
-      if (!g.records) g.records = emptyGame().records;
-      if (!g.unlocks) g.unlocks = {};
-      if (!g.achievements) g.achievements = {};
+      if (!Object.prototype.hasOwnProperty.call(db.games, gameId) || !isRecord(g)) g = db.games[gameId] = {};
+      if (!isRecord(g.stages)) g.stages = {};
+      if (!isRecord(g.records)) g.records = emptyRecords();
+      if (!isRecord(g.unlocks)) g.unlocks = {};
+      if (!isRecord(g.achievements)) g.achievements = {};
       return g;
     }
+
+    function ensureGame(gameId, refresh) {
+      return normalizeGame(load(refresh), gameId);
+    }
+
+    window.addEventListener('storage', function (event) {
+      if (event.key === STORAGE_KEY || event.key === LEGACY_FW_KEY || event.key === null) cache = null;
+    });
 
     return {
       getAll: function () { return load(); },
       getGame: function (gameId) { return ensureGame(gameId); },
       saveStage: function (gameId, stageId, info) {
-        var g = ensureGame(gameId);
+        var g = ensureGame(gameId, true);
         var key = String(stageId);
         var prev = g.stages[key] || { cleared: false, stars: 0, bestTime: null, bestScore: 0, deaths: null };
         var d = info || {};
@@ -4922,12 +4956,12 @@
         var cleared = prev.cleared || !!d.cleared || stars > 0;
         var bestStars = Math.max(prev.stars || 0, stars);
         var bestScore = Math.max(prev.bestScore || 0, Number(d.bestScore) || 0);
-        var bestTime = prev.bestTime;
-        if (typeof d.bestTime === 'number' && d.bestTime > 0) {
+        var bestTime = Number.isFinite(prev.bestTime) && prev.bestTime > 0 ? prev.bestTime : null;
+        if (Number.isFinite(d.bestTime) && d.bestTime > 0) {
           bestTime = (bestTime === null || d.bestTime < bestTime) ? Math.round(d.bestTime * 10) / 10 : bestTime;
         }
-        var deaths = prev.deaths;
-        if (typeof d.deaths === 'number' && d.deaths >= 0) {
+        var deaths = Number.isFinite(prev.deaths) && prev.deaths >= 0 ? prev.deaths : null;
+        if (Number.isFinite(d.deaths) && d.deaths >= 0) {
           deaths = (deaths === null || d.deaths < deaths) ? d.deaths : deaths;
         }
         g.stages[key] = { cleared: cleared, stars: bestStars, bestTime: bestTime, bestScore: bestScore, deaths: deaths };
@@ -4940,7 +4974,7 @@
         return g.stages[key];
       },
       recordMatch: function (gameId, info) {
-        var g = ensureGame(gameId);
+        var g = ensureGame(gameId, true);
         var d = info || {};
         g.records.played = (g.records.played || 0) + 1;
         if (d.won) g.records.wins = (g.records.wins || 0) + 1;
@@ -4950,7 +4984,7 @@
           g.records.bestScore = Math.round(d.score);
         }
         if (typeof d.timeSec === 'number' && d.timeSec > 0 && d.won) {
-          if (g.records.bestTime === null || d.timeSec < g.records.bestTime) {
+          if (!Number.isFinite(g.records.bestTime) || d.timeSec < g.records.bestTime) {
             g.records.bestTime = Math.round(d.timeSec * 10) / 10;
           }
         }
@@ -4958,7 +4992,7 @@
         return g.records;
       },
       unlock: function (gameId, cat, itemId) {
-        var g = ensureGame(gameId);
+        var g = ensureGame(gameId, true);
         if (!Array.isArray(g.unlocks[cat])) g.unlocks[cat] = [];
         if (g.unlocks[cat].indexOf(itemId) === -1) {
           g.unlocks[cat].push(itemId);
@@ -4972,7 +5006,7 @@
         return Array.isArray(g.unlocks[cat]) && g.unlocks[cat].indexOf(itemId) !== -1;
       },
       awardAchievement: function (gameId, achId, title) {
-        var g = ensureGame(gameId);
+        var g = ensureGame(gameId, true);
         if (g.achievements[achId]) return false;
         g.achievements[achId] = { title: title || achId, at: Date.now() };
         save();
@@ -4987,7 +5021,7 @@
         var stars = 0, cleared = 0;
         for (var k in g.stages) {
           if (g.stages[k] && g.stages[k].cleared) cleared++;
-          if (g.stages[k] && g.stages[k].stars) stars += g.stages[k].stars;
+          if (g.stages[k] && Number.isFinite(g.stages[k].stars)) stars += Math.max(0, Math.min(3, g.stages[k].stars));
         }
         return {
           stars: stars,
@@ -4999,15 +5033,19 @@
         };
       },
       resetGame: function (gameId) {
-        var db = load();
+        var db = load(true);
         delete db.games[gameId];
+        if (gameId === 'firewater') {
+          try { localStorage.removeItem(LEGACY_FW_KEY); } catch (e) {}
+        }
         save();
       },
       resetAll: function () {
         cache = { v: 31, games: {} };
         try {
           localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem('duoarena_fw_done');
+          localStorage.removeItem(LEGACY_FW_KEY);
+          source = null;
         } catch (e) {}
       }
     };

@@ -22,7 +22,7 @@
     var foods = [];
     var particles = [];
     var guestDir = -1;
-    var destroyed = false, rafId = 0, lastT = 0, stepAcc = 0, netAcc = 0;
+    var destroyed = false, rafId = 0, lastT = 0, stepAcc = 0;
 
     container.innerHTML =
       '<div class="game-shell">' +

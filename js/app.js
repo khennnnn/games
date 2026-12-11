@@ -135,6 +135,10 @@
       .trim();
   }
 
+  var gameSearchText = new Map(DuoArena.GAMES.map(function (g) {
+    return [g.id, normalizeVi(g.title + ' ' + g.desc + ' ' + g.categoryLabel + ' ' + g.id)];
+  }));
+
   function filteredGames() {
     var base;
     if (activeCategory === 'all') {
@@ -148,8 +152,7 @@
     var q = normalizeVi(searchQuery);
     if (!q) return base;
     return base.filter(function (g) {
-      var hay = normalizeVi(g.title + ' ' + g.desc + ' ' + g.categoryLabel + ' ' + g.id);
-      return hay.indexOf(q) !== -1;
+      return gameSearchText.get(g.id).includes(q);
     });
   }
 
@@ -400,6 +403,7 @@
   function syncCardDynamicState(entry, g, isFav) {
     if (entry.favBtn) {
       entry.favBtn.classList.toggle('active', isFav);
+      entry.favBtn.setAttribute('aria-pressed', String(isFav));
       entry.favBtn.title = isFav ? 'Bỏ yêu thích' : 'Thêm vào Yêu thích';
       entry.favBtn.textContent = isFav ? '♥' : '♡';
     }
@@ -429,7 +433,7 @@
     var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
     var miniIcon = DuoArena.ICONS[g.id] || '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4.5" width="13" height="9" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7.5v3M5 9h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.8" cy="8.3" r="0.9" fill="currentColor"/><circle cx="13.2" cy="9.8" r="0.9" fill="currentColor"/></svg>';
     var worldMeta = DuoArena.WORLDS[g.world] || { icon: '🕹️', label: 'Arcade' };
-    var maxOnline = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(g.id) : 2;
+    var maxOnline = g.modes.includes('online') ? DuoArena.getOnlineMaxPlayers(g.id) : 0;
     var isFourP = String(g.players || '').indexOf('4') !== -1;
 
     var modesHtml = g.modes.map(function (mId) {
@@ -469,15 +473,20 @@
     hubCardCache[g.id] = entry;
     syncCardDynamicState(entry, g, isFav);
 
-    card.addEventListener('pointerenter', function () {
-      if (DuoArena.Modules) DuoArena.Modules.prefetch(g.id);
-    }, { once: true });
+    var prefetchTimer;
+    card.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'touch' || !DuoArena.Modules || DuoArena.Modules.isLoaded(g.id)) return;
+      prefetchTimer = setTimeout(function () { DuoArena.Modules.prefetch(g.id); }, 180);
+    });
+    card.addEventListener('pointerleave', function () { clearTimeout(prefetchTimer); });
     card.addEventListener('click', function () {
       DuoArena.SFX.click();
       openMatchmaking(g.id);
     });
     card.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); DuoArena.SFX.click(); openMatchmaking(g.id); }
+      if (e.target !== card || e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      card.click();
     });
 
     if (favBtn) {
@@ -620,12 +629,13 @@
   function startFpsMeter() {
     stopFpsMeter();
     var el = document.getElementById('fps-badge');
-    if (!el) return;
-    el.classList.remove('hidden');
+    if (!el || document.hidden) return;
     fpsFrames = 0; fpsLast = performance.now();
     function tickFps(now) {
-      if (!currentGameId) { stopFpsMeter(); return; }
-      if (document.hidden) { fpsFrames = 0; fpsLast = now; fpsRaf = requestAnimationFrame(tickFps); return; }
+      if (!currentGameId || document.hidden || (DuoArena.Pause && DuoArena.Pause.isPaused())) {
+        stopFpsMeter();
+        return;
+      }
       fpsFrames++;
       var diff = now - fpsLast;
       if (diff >= 600) {
@@ -642,7 +652,6 @@
   function destroyCurrentGame(keepNet) {
     stopFpsMeter();
     if (DuoArena.BGM) DuoArena.BGM.stop();
-    if (DuoArena.Pause) DuoArena.Pause.reset();
     if (pauseModal) pauseModal.classList.add('hidden');
     mountToken++;
     if (DuoArena.TurnRandomizer && typeof DuoArena.TurnRandomizer.cancel === 'function') {
@@ -652,6 +661,7 @@
       try { currentInstance.destroy(); } catch (e) {}
     }
     currentInstance = null;
+    if (DuoArena.Pause) DuoArena.Pause.reset();
     stageContainer.innerHTML = '';
     if (!keepNet) {
       DuoArena.Net.onMessage(null); DuoArena.Net.onClose(null); DuoArena.Net.onStatus(null); DuoArena.Net.disconnect(true);
@@ -729,7 +739,6 @@
       document.body.setAttribute('data-world', meta.world || 'cyber');
       document.body.setAttribute('data-game', meta.id);
     });
-    if (DuoArena.Store) DuoArena.Store.pushRecent(meta.id);
     if (ingameWorldBadge) {
       var wm = DuoArena.WORLDS[meta.world] || { icon: '🕹️', label: 'Arcade' };
       ingameWorldBadge.textContent = wm.icon + ' ' + wm.label;
@@ -740,7 +749,8 @@
     quickJoinBox.classList.add('hidden');
     ingameBar.classList.remove('hidden');
     if (btnIngameShare) btnIngameShare.classList.remove('hidden');
-    btnIngameRestart.classList.remove('hidden');
+    if (btnIngamePause) btnIngamePause.classList.add('hidden');
+    btnIngameRestart.classList.add('hidden');
 
     ingameDot.style.background = meta.accent;
     ingameDot.style.color = meta.accent;
@@ -795,47 +805,61 @@
     var fnName = FACTORY_NAMES[meta.id];
     var myToken = mountToken;
 
+    function showMountError(message) {
+      if (myToken !== mountToken) return;
+      if (DuoArena.BGM) DuoArena.BGM.stop();
+      if (DuoArena.Pause) DuoArena.Pause.reset();
+      stageContainer.innerHTML =
+        '<div class="stage-loading" role="status">' +
+          '<strong>Không mở được ' + meta.title + '</strong>' +
+          '<span>' + message + '</span>' +
+          '<button type="button" class="btn-primary" id="btn-retry-module">Thử lại</button>' +
+        '</div>';
+      stageContainer.querySelector('#btn-retry-module').onclick = function () {
+        if (mode === 'online' && !DuoArena.Net.connected) openOnlineModal(meta.id, '');
+        else startMountedGame(meta.id, mode, netMeta, { replaceHistory: true });
+      };
+    }
+
     function mountNow() {
       if (myToken !== mountToken) return;
+      var fn = DuoArena[fnName];
+      if (typeof fn !== 'function') {
+        if (DuoArena.Modules) DuoArena.Modules.invalidate(meta.id);
+        showMountError('Mô-đun đã tải nhưng trò chơi chưa sẵn sàng.');
+        return;
+      }
+      stageContainer.replaceChildren();
+      if (DuoArena.Pause) DuoArena.Pause.setActive(true, mode, meta.id);
+      try {
+        currentInstance = fn(stageContainer, opts);
+      } catch (error) {
+        console.error('Không khởi tạo được ' + meta.id, error);
+        showMountError('Trò chơi gặp lỗi khi khởi tạo.');
+        return;
+      }
       if (btnIngamePause) btnIngamePause.classList.remove('hidden');
       btnIngameRestart.classList.remove('hidden');
-      var fn = fnName && DuoArena[fnName];
-      if (typeof fn === 'function') {
-        stageContainer.innerHTML = '';
-        if (DuoArena.Pause) DuoArena.Pause.setActive(true, mode, meta.id);
-        if (DuoArena.BGM) DuoArena.BGM.play(meta.id);
-        currentInstance = fn(stageContainer, opts);
-        if (DuoArena.Store) DuoArena.Store.incPlayCount();
-        startFpsMeter();
+      if (DuoArena.BGM) DuoArena.BGM.play(meta.id);
+      if (DuoArena.Store) {
+        DuoArena.Store.pushRecent(meta.id);
+        DuoArena.Store.incPlayCount();
       }
+      startFpsMeter();
     }
 
-    function proceedToMount() {
-      if (myToken !== mountToken) return;
-      if (typeof DuoArena[fnName] === 'function' || !DuoArena.Modules) {
-        mountNow();
-      } else {
-        stageContainer.innerHTML =
-          '<div class="stage-loading">' +
-            '<div class="stage-loading-spinner" aria-hidden="true"></div>' +
-            '<strong>Đang mở ' + meta.title + '...</strong>' +
-            '<span>Tải gọn mô-đun trò chơi trong chớp mắt</span>' +
-          '</div>';
-        DuoArena.Modules.load(meta.id).then(mountNow).catch(function () {
-          if (myToken !== mountToken) return;
-          stageContainer.innerHTML =
-            '<div class="stage-loading">' +
-              '<strong>Không tải được ' + meta.title + '</strong>' +
-              '<span>Kiểm tra kết nối mạng rồi bấm Thử lại.</span>' +
-              '<button type="button" class="btn-primary" id="btn-retry-module">Thử lại</button>' +
-            '</div>';
-          var rb = stageContainer.querySelector('#btn-retry-module');
-          if (rb) rb.onclick = function () { startMountedGame(meta.id, mode, netMeta, { replaceHistory: true }); };
-        });
-      }
+    if (typeof DuoArena[fnName] === 'function' || !DuoArena.Modules) {
+      mountNow();
+    } else {
+      stageContainer.innerHTML =
+        '<div class="stage-loading" role="status">' +
+          '<div class="stage-loading-spinner" aria-hidden="true"></div>' +
+          '<strong>Đang mở ' + meta.title + '…</strong>' +
+        '</div>';
+      DuoArena.Modules.load(meta.id).then(mountNow, function () {
+        showMountError('Hãy kiểm tra kết nối rồi bấm Thử lại.');
+      });
     }
-
-    proceedToMount();
   }
 
   function launchGame(gameId, mode) {
@@ -972,7 +996,7 @@
         '<div class="game-guide-row"><strong>🏆 Thắng / Thua:</strong> ' + guide.winRule + '</div>' +
         '<div class="game-guide-row"><strong>⌨️ Người chơi 1:</strong> ' + guide.p1 + '</div>' +
         (guide.p2 ? '<div class="game-guide-row"><strong>👥 Người chơi 2:</strong> ' + guide.p2 + '</div>' : '') +
-        '<div class="game-guide-row"><strong>💡 Mẹo PC:</strong> ' + guide.tip + '</div>';
+        (guide.tip ? '<div class="game-guide-row"><strong>💡 Mẹo PC:</strong> ' + guide.tip + '</div>' : '');
     } else {
       keysGameSection.innerHTML =
         '<h3>📖 ' + meta.title + '</h3>' +
@@ -1064,13 +1088,13 @@
     if (!trophiesBody || !DuoArena.Progress) return;
     var db = DuoArena.Progress.getAll();
     var gamesObj = (db && db.games) || {};
-    var totStars = 0, totCleared = 0, totWins = 0, totPlayed = 0, achs = [];
+    var totStars = 0, totWins = 0, totPlayed = 0, achs = [];
     var campaignRows = [];
     var CAMP_MAX = { firewater: 96, overcooked: 27, goldminer: 18, bomberman: 18, feedcups: 15, granny: 9, neonkart: 12 };
 
     DuoArena.GAMES.forEach(function (g) {
       var sm = DuoArena.Progress.getSummary(g.id);
-      totStars += sm.stars; totCleared += sm.cleared; totWins += sm.wins; totPlayed += sm.played;
+      totStars += sm.stars; totWins += sm.wins; totPlayed += sm.played;
       var entry = gamesObj[g.id];
       if (entry && entry.achievements) {
         for (var ak in entry.achievements) {
@@ -1108,7 +1132,7 @@
 
     html += '<div class="trophy-sec-title" style="margin-top:12px">Huy hiệu đã mở khóa</div>';
     if (achs.length === 0) {
-      html += '<p class="trophy-empty">Chưa có huy hiệu nào — hãy thắng các màn chiến dịch, vô địch Grand Prix, hoặc sống sót ở Cò Quay Nga để mở khóa!</p>';
+      html += '<p class="trophy-empty">Thắng các màn chiến dịch hoặc vô địch Grand Prix để mở khóa huy hiệu.</p>';
     } else {
       html += '<div class="trophy-ach-list">' + achs.map(function (a) {
         return '<div class="trophy-ach-item"><span>🏅</span><div><strong>' + a.title + '</strong><small>' + a.game + '</small></div></div>';
@@ -1139,6 +1163,10 @@
 
   function openMatchmaking(gameId) {
     var meta = gameId ? DuoArena.findGameMeta(gameId) : null;
+    if (meta && !meta.modes.includes('online')) {
+      launchGame(meta.id, meta.defaultMode);
+      return;
+    }
     mmTargetGameId = meta ? meta.id : null;
     var alreadyOpen = !mmModal.classList.contains('hidden');
 
@@ -1444,6 +1472,7 @@
   }
   if (hubSearchClear) {
     hubSearchClear.onclick = function () {
+      clearTimeout(searchDebounceTimer);
       searchQuery = '';
       if (hubSearchInput) { hubSearchInput.value = ''; hubSearchInput.focus(); }
       hubSearchClear.classList.add('hidden');
@@ -1589,15 +1618,16 @@
     });
   }
   if (btnResetProgress) {
-    var resetArmed = false;
+    var resetArmed = false, resetProgressTimer;
     btnResetProgress.onclick = function () {
       btnResetProgress.blur();
       if (!resetArmed) {
         resetArmed = true;
         btnResetProgress.textContent = 'Bấm lại để xác nhận xóa';
-        setTimeout(function () { resetArmed = false; btnResetProgress.textContent = 'Xóa dữ liệu lưu'; }, 3500);
+        resetProgressTimer = setTimeout(function () { resetArmed = false; btnResetProgress.textContent = 'Xóa dữ liệu lưu'; }, 3500);
         return;
       }
+      clearTimeout(resetProgressTimer);
       resetArmed = false;
       btnResetProgress.textContent = 'Xóa dữ liệu lưu';
       if (DuoArena.Progress) DuoArena.Progress.resetAll();
@@ -1609,8 +1639,16 @@
     };
   }
 
+  if (DuoArena.Pause) DuoArena.Pause.onChange(function (open, canFreeze) {
+    if (!currentInstance) return;
+    if (open && canFreeze) stopFpsMeter();
+    else if (!fpsRaf) startFpsMeter();
+  });
+
   // Auto-pause offline games cleanly when switching browser tabs
   document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopFpsMeter();
+    else if (currentInstance && (!DuoArena.Pause || !DuoArena.Pause.isPaused())) startFpsMeter();
     if (document.hidden && currentGameId && currentInstance && DuoArena.Pause && DuoArena.Pause.canFreeze()) {
       if (DuoArena.Settings && DuoArena.Settings.get('autoPauseOnBlur')) {
         if (pauseModal && pauseModal.classList.contains('hidden')) {
@@ -1662,6 +1700,7 @@
     if (!btnPerf || !DuoArena.Perf) return;
     var low = !!DuoArena.Perf.lowFx;
     btnPerf.classList.toggle('active', low);
+    if (btnPerf) btnPerf.setAttribute('aria-pressed', String(low));
     if (btnPerfLabel) btnPerfLabel.textContent = low ? 'MƯỢT' : 'HD';
   }
   syncPerfBtn();
@@ -1771,8 +1810,10 @@
 
   window.addEventListener('keydown', function (e) {
     var tag = document.activeElement && document.activeElement.tagName;
-    var typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+      (document.activeElement && document.activeElement.isContentEditable);
 
+    if (e.defaultPrevented || e.repeat || e.isComposing) return;
     if (e.key === 'Escape') {
       if (trophiesModal && !trophiesModal.classList.contains('hidden')) { closeTrophiesModal(); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { closeSettingsModal(); return; }
@@ -1895,7 +1936,7 @@
 
   function runUpdateReload() {
     DuoArena.SFX.click();
-    DuoArena.toast('Đang xóa bộ nhớ đệm & tải phiên bản mới...');
+    DuoArena.toast('Đang tải phiên bản mới…');
     setTimeout(function () { DuoArena.Updater.applyUpdate(); }, 220);
   }
 

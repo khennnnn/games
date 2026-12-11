@@ -5,7 +5,6 @@
   var P = DuoArena.Players;
 
   var P4_COL = ['#ea580c', '#0284c7', '#16a34a', '#9333ea'];
-  var P4_RIM = ['#fed7aa', '#bae6fd', '#bbf7d0', '#e9d5ff'];
 
   /* =========================================================================
      1. CỜ VUA 8×8 / CHESS (NHẬP THÀNH · PHONG HẬU · CHIẾU BÍ · AI MINIMAX)
@@ -69,10 +68,6 @@
     }
     boardEl.appendChild(frag);
 
-    function cloneB(b) {
-      return b.map(function (p) { return p ? { s: p.s, t: p.t, m: p.m } : null; });
-    }
-
     function initBoard() {
       board = new Array(64).fill(null);
       var back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
@@ -88,7 +83,7 @@
       posCounts[initKey] = 1;
     }
 
-    function positionKey(b, nextSide, epSq) {
+    function positionKey(b, nextSide, legalEnPassantSquare) {
       var s = String(nextSide) + '|';
       for (var i = 0; i < 64; i++) {
         var p = b[i];
@@ -96,15 +91,15 @@
       }
       // Castling rights signature
       var cr = '';
-      if (b[60] && b[60].t === 'K' && !b[60].m) {
-        if (b[63] && b[63].t === 'R' && !b[63].m) cr += 'K';
-        if (b[56] && b[56].t === 'R' && !b[56].m) cr += 'Q';
+      if (b[60] && b[60].s === 1 && b[60].t === 'K' && !b[60].m) {
+        if (b[63] && b[63].s === 1 && b[63].t === 'R' && !b[63].m) cr += 'K';
+        if (b[56] && b[56].s === 1 && b[56].t === 'R' && !b[56].m) cr += 'Q';
       }
-      if (b[4] && b[4].t === 'K' && !b[4].m) {
-        if (b[7] && b[7].t === 'R' && !b[7].m) cr += 'k';
-        if (b[0] && b[0].t === 'R' && !b[0].m) cr += 'q';
+      if (b[4] && b[4].s === 2 && b[4].t === 'K' && !b[4].m) {
+        if (b[7] && b[7].s === 2 && b[7].t === 'R' && !b[7].m) cr += 'k';
+        if (b[0] && b[0].s === 2 && b[0].t === 'R' && !b[0].m) cr += 'q';
       }
-      return s + '|' + cr + '|' + (typeof epSq === 'number' ? epSq : -1);
+      return s + '|' + cr + '|' + legalEnPassantSquare;
     }
 
     function isSquareAttacked(b, targetIdx, bySide) {
@@ -177,10 +172,10 @@
     }
 
     function applyMoveSim(b, mv) {
-      var nb = cloneB(b);
-      var pc = nb[mv.from];
+      // Simulations share untouched pieces. Copy only the pieces being moved.
+      var nb = b.slice();
+      var pc = { s: b[mv.from].s, t: b[mv.from].t, m: true };
       nb[mv.from] = null;
-      pc.m = true;
       // En passant capture removes bypassed pawn
       if (mv.epCap >= 0) nb[mv.epCap] = null;
       // Pawn promotion (supports Q / R / B / N)
@@ -192,10 +187,10 @@
       nb[mv.to] = pc;
       if (mv.castle === 'K') {
         var rk = nb[mv.from + 3]; nb[mv.from + 3] = null;
-        if (rk) { rk.m = true; nb[mv.from + 1] = rk; }
+        if (rk) nb[mv.from + 1] = { s: rk.s, t: rk.t, m: true };
       } else if (mv.castle === 'Q') {
         var rq = nb[mv.from - 4]; nb[mv.from - 4] = null;
-        if (rq) { rq.m = true; nb[mv.from - 1] = rq; }
+        if (rq) nb[mv.from - 1] = { s: rq.s, t: rq.t, m: true };
       }
       return nb;
     }
@@ -383,9 +378,11 @@
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ch8_mv', mv: moveObj });
 
       var next = turn === 1 ? 2 : 1;
-      var pKey = positionKey(board, next, epTarget);
-      posCounts[pKey] = (posCounts[pKey] || 0) + 1;
       var nextMoves = legalMovesForSide(board, next, epTarget);
+      // An en passant square changes repetition only when that capture is legal.
+      var legalEp = epTarget >= 0 && nextMoves.some(function (m) { return m.epCap >= 0; }) ? epTarget : -1;
+      var pKey = positionKey(board, next, legalEp);
+      posCounts[pKey] = (posCounts[pKey] || 0) + 1;
       inCheckSide = isInCheck(board, next) ? next : 0;
 
       if (nextMoves.length === 0) {
@@ -554,7 +551,6 @@
   DuoArena.createTetrisGame = function (container, options) {
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
-    var isHost = mode === 'online' && netRole === 'host';
     var isGuest = mode === 'online' && netRole === 'guest';
 
     var COLS = 10, ROWS = 20, CELL = 24;

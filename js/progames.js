@@ -1077,8 +1077,6 @@
      ========================================================================= */
   DuoArena.createMastermindGame = function (container, options) {
     var mode = options.mode || 'ai';
-    var netRole = options.netRole || null;
-    var isHost = mode === 'online' && netRole === 'host';
 
     var PALETTE = [
       { id: 0, name: 'Đỏ',   hex: '#f43f5e' },
@@ -1588,25 +1586,53 @@
     var g1El = container.querySelector('#r2-g1');
     var g2El = container.querySelector('#r2-g2');
 
-    function paintGrid(el, st) {
-      el.innerHTML = st.grid.map(function (v) {
-        var c = TILE_COLORS[v] || ['#fde047', '#0f172a'];
-        var fs = v >= 1024 ? '18px' : (v >= 128 ? '22px' : '26px');
-        return '<div class="r2-tile" style="background:' + c[0] + ';color:' + c[1] + ';font-size:' + fs + '">' + (v || '') + '</div>';
-      }).join('');
+    function makeTiles(el) {
+      var tiles = [];
+      var fragment = document.createDocumentFragment();
+      for (var i = 0; i < 16; i++) {
+        var tile = document.createElement('div');
+        tile.className = 'r2-tile';
+        tiles.push(tile);
+        fragment.appendChild(tile);
+      }
+      el.appendChild(fragment);
+      return tiles;
+    }
+
+    var tiles1 = makeTiles(g1El), tiles2 = makeTiles(g2El);
+
+    function paintGrid(tiles, st) {
+      for (var i = 0; i < tiles.length; i++) {
+        var value = st.grid[i];
+        var label = value ? String(value) : '';
+        var tile = tiles[i];
+        if (tile.textContent === label && tile.style.background) continue;
+        var color = TILE_COLORS[value] || ['#fde047', '#0f172a'];
+        tile.textContent = label;
+        tile.style.background = color[0];
+        tile.style.color = color[1];
+        tile.style.fontSize = value >= 1024 ? '18px' : (value >= 128 ? '22px' : '26px');
+      }
     }
 
     function render() {
-      s1El.textContent = String(b1.score); s2El.textContent = String(b2.score);
-      m1El.textContent = 'Max: ' + Math.max.apply(null, b1.grid) + (b1.dead ? ' (Hết nước)' : '');
-      m2El.textContent = 'Max: ' + Math.max.apply(null, b2.grid) + (b2.dead ? ' (Hết nước)' : '');
-      paintGrid(g1El, b1);
-      paintGrid(g2El, b2);
+      var score1 = String(b1.score), score2 = String(b2.score);
+      var max1 = 'Max: ' + Math.max.apply(null, b1.grid) + (b1.dead ? ' (Hết nước)' : '');
+      var max2 = 'Max: ' + Math.max.apply(null, b2.grid) + (b2.dead ? ' (Hết nước)' : '');
+      if (s1El.textContent !== score1) s1El.textContent = score1;
+      if (s2El.textContent !== score2) s2El.textContent = score2;
+      if (m1El.textContent !== max1) m1El.textContent = max1;
+      if (m2El.textContent !== max2) m2El.textContent = max2;
+      paintGrid(tiles1, b1);
+      paintGrid(tiles2, b2);
       rematchBtn.classList.toggle('hidden', !winner);
     }
 
     function finishMatch() {
       running = false;
+      timeLeft = 0;
+      lastTimeShown = 0;
+      timeEl.textContent = '0s';
       winner = b1.score > b2.score ? 1 : (b2.score > b1.score ? 2 : 3);
       DuoArena.SFX.win();
       statusEl.textContent = DuoArena.Players.win(mode, winner, isGuest ? 2 : 1, null, b1.score + ' - ' + b2.score);
@@ -1615,38 +1641,44 @@
     }
 
     function bindSwipe(el, who) {
-      var sx = 0, sy = 0, active = false;
+      var sx = 0, sy = 0, pointer = null;
       el.addEventListener('pointerdown', function (e) {
+        if (pointer !== null || e.button !== 0 || DuoArena.Pause.isMenuOpen()) return;
         e.preventDefault();
         try { el.setPointerCapture(e.pointerId); } catch (err) {}
-        sx = e.clientX; sy = e.clientY; active = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        pointer = e.pointerId;
       });
-      function finishSwipe(e) {
-        if (!active) return;
-        active = false;
+      el.addEventListener('pointerup', function (e) {
+        if (pointer !== e.pointerId) return;
+        pointer = null;
         var dx = e.clientX - sx, dy = e.clientY - sy;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
         var dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 1) : (dy < 0 ? 2 : 3);
         handleLocalMove(who, dir);
-      }
-      el.addEventListener('pointerup', finishSwipe);
-      el.addEventListener('pointercancel', function () { active = false; });
+      });
+      function cancel(e) { if (pointer === e.pointerId) pointer = null; }
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('lostpointercapture', cancel);
+    }
+
+    function syncOwnBoard(reliable, askPeer) {
+      var board = isHost ? b1 : b2;
+      var packet = { type: 'r2_sync', g: board.grid, sc: board.score, dead: board.dead ? 1 : 0 };
+      if (reliable) packet.force = 1;
+      if (askPeer) packet.ask = 1;
+      DuoArena.Net.send(packet);
     }
 
     function handleLocalMove(who, dir) {
-      if (!running) return;
-      if (mode === 'online') {
-        var myBoard = isHost ? b1 : b2;
-        if ((isHost && who !== 1) || (isGuest && who !== 2)) return;
-        if (moveBoard(myBoard, dir, true)) {
-          render();
-          DuoArena.Net.send({ type: 'r2_sync', g: myBoard.grid, sc: myBoard.score, dead: myBoard.dead ? 1 : 0 });
-        }
-        return;
-      }
+      if (!running || DuoArena.Pause.isMenuOpen()) return;
+      if (mode === 'online' && who !== (isHost ? 1 : 2)) return;
       if (mode === 'ai' && who !== 1) return;
       var target = who === 2 ? b2 : b1;
-      if (moveBoard(target, dir, true)) render();
+      if (!moveBoard(target, dir, true)) return;
+      render();
+      if (mode === 'online') syncOwnBoard(false, false);
     }
 
     bindSwipe(g1El, 1);
@@ -1669,12 +1701,16 @@
 
     function restart(broadcast) {
       b1 = makeBoard(); b2 = makeBoard();
-      timeLeft = DURATION; running = true; winner = 0; aiAcc = 0;
+      timeLeft = DURATION; running = true; winner = 0; aiAcc = 0; netAcc = 0;
+      lastTimeShown = DURATION;
       timeEl.textContent = DURATION + 's';
       statusEl.className = 'status-banner';
       statusEl.textContent = mode === 'local' ? 'Người chơi 1: WASD (Vuốt trái) · Người chơi 2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên';
       render();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'r2_restart' });
+      if (mode === 'online') {
+        if (broadcast) DuoArena.Net.send({ type: 'r2_restart', force: 1 });
+        syncOwnBoard(true, true);
+      }
     }
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
@@ -1684,8 +1720,12 @@
         if (!msg) return;
         if (msg.type === 'r2_sync') {
           var opp = isHost ? b2 : b1;
-          opp.grid = msg.g || opp.grid; opp.score = msg.sc || 0; opp.dead = !!msg.dead;
+          if (!Array.isArray(msg.g) || msg.g.length !== 16) return;
+          opp.grid = msg.g;
+          opp.score = msg.sc || 0;
+          opp.dead = !!msg.dead;
           render();
+          if (msg.ask === 1) syncOwnBoard(true, false);
         } else if (isGuest && msg.type === 'r2_t') {
           timeLeft = msg.t;
           if (lastTimeShown !== Math.ceil(timeLeft)) { lastTimeShown = Math.ceil(timeLeft); timeEl.textContent = lastTimeShown + 's'; }

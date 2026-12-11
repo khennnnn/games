@@ -24,6 +24,7 @@
     var TRACK_LEN = TRACK_SEGS * SEG_LEN;
     var TOTAL_LAPS = 3;
     var DRAW_DIST = 92;
+    var roadProjection = Array.from({ length: DRAW_DIST + 1 }, function () { return {}; });
     var ROAD_W = 1120;
     var CAM_H = 880;
     var CAM_D = 0.86;
@@ -124,7 +125,7 @@
     var winner = 0, countdown = 3.0, animT = 0, raceClock = 0, finalLapT = 0, shakeMag = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
     var keys = {}, touchCleanups = [];
-    var segments = [], minimapPts = [], cars = [], oilTraps = [], missiles = [], sparks = [];
+    var segments = [], minimapPts = [], cars = [], oilTraps = [], missiles = [];
     var skyClouds = [
       { x: 0.12, y: 0.14, s: 1.0, spd: 0.012 },
       { x: 0.48, y: 0.10, s: 0.8, spd: 0.008 },
@@ -298,7 +299,8 @@
     var lastSpdDisp = -1, lastLapDisp = '', lastPosDisp = '', lastItemDisp = '';
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#nk-wrap'), W, H, { hasControls: true, maxScale: 1.38, is3D: true });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#nk-wrap'), W, H, { maxScale: 1.38, is3D: true });
+      if (DuoArena.Pause.isPaused()) draw();
     }
 
     function showSetupOverlay() {
@@ -358,9 +360,11 @@
 
     function restart(broadcast) {
       winner = 0; countdown = 3.0; raceClock = 0; finalLapT = 0; shakeMag = 0;
-      oilTraps = []; missiles = []; sparks = [];
+      oilTraps = []; missiles = [];
       buildCars();
       lastLapDisp = ''; lastSpdDisp = -1; lastPosDisp = ''; lastItemDisp = '';
+      lastClockTick = 0;
+      timeEl.textContent = '00:00.0';
       if (trackBtn) trackBtn.textContent = '🛣️ ' + (trackIdx + 1) + '/' + TRACKS.length + ' · ' + TRACKS[trackIdx].name;
       if (!inSetup) overlay.classList.add('hidden');
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'nk_restart', tr: trackIdx });
@@ -678,6 +682,7 @@
       stepCar(car, true, false, l, r, useN, fireItem, dt);
     }
 
+    var lastClockTick = -1;
     function step(dt) {
       animT += dt;
       if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 26);
@@ -806,9 +811,13 @@
         if (posStr !== lastPosDisp) { lastPosDisp = posStr; posEl.textContent = posStr; }
         var itStr = myCar.heldItem ? (ITEMS_META[myCar.heldItem].icon + ' ' + ITEMS_META[myCar.heldItem].name) : 'Trống';
         if (itStr !== lastItemDisp) { lastItemDisp = itStr; itemEl.textContent = itStr; }
-        var mm = String(Math.floor(raceClock / 60)).padStart(2, '0');
-        var ss = (raceClock % 60).toFixed(1).padStart(4, '0');
-        timeEl.textContent = mm + ':' + ss;
+        var tenths = Math.floor(raceClock * 10);
+        if (tenths !== lastClockTick) {
+          lastClockTick = tenths;
+          var mm = String(Math.floor(tenths / 600)).padStart(2, '0');
+          var ss = ((tenths % 600) / 10).toFixed(1).padStart(4, '0');
+          timeEl.textContent = mm + ':' + ss;
+        }
       }
     }
 
@@ -982,7 +991,7 @@
       ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(sunX, horizonY - 10, 56, Math.PI, 0); ctx.fill();
 
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      for (var ci = 0; ci < skyClouds.length; ci++) {
+      for (var ci = 0; !DuoArena.Perf.lowFx && ci < skyClouds.length; ci++) {
         var cl = skyClouds[ci];
         var clX = vx + ((cl.x * vw - car.x * 24) % (vw + 120) + (vw + 120)) % (vw + 120) - 60;
         var clY = horizonY * cl.y + 18;
@@ -1009,7 +1018,7 @@
       var camX = car.x * ROAD_W;
       var camY = baseY + CAM_H;
 
-      var xOff = 0, dx = -(baseSeg.curve * basePct) * 14, pts = [], viewScaleX = vw / 640;
+      var xOff = 0, dx = -(baseSeg.curve * basePct) * 14, pts = roadProjection, viewScaleX = vw / 640;
       for (var n = 0; n <= DRAW_DIST; n++) {
         var s = segments[(baseIdx + n) % TRACK_SEGS];
         var dz = Math.max(45, (n + 1 - basePct) * SEG_LEN);
@@ -1017,7 +1026,9 @@
         var sx = vx + vw * 0.5 + (xOff - camX) * scale * viewScaleX;
         var sy = horizonY + (camY - s.y) * scale * 0.42;
         var rw = ROAD_W * scale * viewScaleX;
-        pts.push({ sx: sx, sy: sy, rw: rw, scale: scale, seg: s, clipY: H });
+        var point = pts[n];
+        point.sx = sx; point.sy = sy; point.rw = rw;
+        point.scale = scale; point.seg = s; point.clipY = H;
         dx += s.curve * 14; xOff += dx;
       }
 
@@ -1117,7 +1128,7 @@
           });
         }
 
-        if (sg.idx % 6 === 0) {
+        if (sg.idx % (DuoArena.Perf.lowFx ? 12 : 6) === 0) {
           drawProp(pt.sx - pt.rw * 1.48, pt.sy, pt.rw, trTheme.prop, -1, sg.idx);
           drawProp(pt.sx + pt.rw * 1.48, pt.sy, pt.rw, trTheme.prop, 1, sg.idx);
         }

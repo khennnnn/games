@@ -92,8 +92,12 @@
     var bgCache = _gmOff.canvas;
     var bgCtx = _gmOff.ctx;
 
+    var mineBgTheme = -1;
     function bakeMineBg(themeIdx) {
-      var th = MINE_THEMES[(themeIdx || 0) % MINE_THEMES.length];
+      var theme = themeIdx % MINE_THEMES.length;
+      if (theme === mineBgTheme) return;
+      mineBgTheme = theme;
+      var th = MINE_THEMES[theme];
       var sky = bgCtx.createLinearGradient(0, 0, 0, SURFACE_Y);
       sky.addColorStop(0, th.sky[0]); sky.addColorStop(0.45, th.sky[1]);
       sky.addColorStop(0.78, th.sky[2]); sky.addColorStop(1, th.sky[3]);
@@ -181,7 +185,6 @@
         bgCtx.beginPath(); bgCtx.arc(rx, SURFACE_Y + 1, 2.2, 0, Math.PI * 2); bgCtx.fill();
       }
     }
-    bakeMineBg(0);
 
     function makeMiner(id, x, col, accent) {
       return {
@@ -251,10 +254,20 @@
     var goalEl = container.querySelector('#gm-goal');
     var goalPill = container.querySelector('#gm-goal-pill');
     var timeEl = container.querySelector('#gm-time');
-    var lastHudSec = -1, lastS1 = -1, lastS2 = -1, lastD1 = -1, lastD2 = -1;
+    var lastHudSec = -1, lastS1 = -1, lastS2 = -1, lastD1 = -1, lastD2 = -1, lastHitGoal = false;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#gm-wrap'), W, H, { hasControls: true, maxScale: 1.38 });
+      var wrap = container.querySelector('#gm-wrap');
+      DuoArena.fitCanvas(canvas, ctx, wrap, W, H, { maxScale: 1.38, desktopReserve: 210 });
+      var dpr = Math.min(2, canvas.width / W);
+      if (Math.round(W * dpr) !== bgCache.width) {
+        var layer = DuoArena.createOffscreen(W, H, { alpha: false, dpr: dpr });
+        bgCache = layer.canvas;
+        bgCtx = layer.ctx;
+        mineBgTheme = -1;
+        bakeMineBg(round - 1);
+      }
+      if (DuoArena.Pause.isPaused()) draw();
     }
 
     function addFloat(x, y, text, col) {
@@ -262,11 +275,12 @@
     }
 
     function burst(x, y, col, n, ringR) {
-      for (var i = 0; i < (n || 14); i++) {
+      var count = DuoArena.Perf.lowFx ? Math.min(n || 14, 5) : (n || 14);
+      for (var i = 0; i < count; i++) {
         var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 250;
         particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.3, max: 0.75, col: col, r: 2.5 + Math.random() * 4 });
       }
-      if (ringR) rings.push({ x: x, y: y, r: 10, maxR: ringR, col: col, life: 0.4, max: 0.4 });
+      if (ringR && !DuoArena.Perf.lowFx) rings.push({ x: x, y: y, r: 10, maxR: ringR, col: col, life: 0.4, max: 0.4 });
     }
 
     function spawnMine(rnd) {
@@ -555,7 +569,10 @@
       if (goalPill) {
         var g = goalForRound(round);
         var hitGoal = isSolo() ? (p1.score >= g) : (p1.score >= g || p2.score >= g);
-        goalPill.style.borderColor = hitGoal ? 'rgba(34,197,94,0.85)' : '';
+        if (force || hitGoal !== lastHitGoal) {
+          lastHitGoal = hitGoal;
+          goalPill.style.borderColor = hitGoal ? 'rgba(34,197,94,0.85)' : '';
+        }
       }
     }
 
@@ -1285,7 +1302,7 @@
       ctx.drawImage(bgCache, 0, 0, W, H);
 
       ctx.fillStyle = 'rgba(255, 237, 213, 0.22)';
-      for (var cl = 0; cl < clouds.length; cl++) {
+      for (var cl = 0; !DuoArena.Perf.lowFx && cl < clouds.length; cl++) {
         var c = clouds[cl];
         ctx.beginPath();
         ctx.ellipse(c.x, c.y, 34 * c.s, 11 * c.s, 0, 0, Math.PI * 2);
@@ -2651,24 +2668,6 @@
           netAccum = 0;
           sendHostState(false);
         }
-      }
-    }
-
-    function drawHat(pl) {
-      if (pl.hat === 'wizard') {
-        ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(0, -32); ctx.lineTo(14, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else if (pl.hat === 'beanie') {
-        ctx.fillStyle = '#0369a1';
-        ctx.beginPath(); ctx.arc(0, -13, 13, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -26, 4.5, 0, Math.PI * 2); ctx.fill();
-      } else if (pl.hat === 'headband') {
-        ctx.fillStyle = '#15803d'; ctx.fillRect(-15, -13, 30, 5);
-        ctx.fillStyle = '#fde047'; ctx.fillRect(-4, -13, 8, 5);
-      } else {
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -23); ctx.stroke();
-        ctx.fillStyle = pl.col; ctx.beginPath(); ctx.arc(0, -24, 4.5, 0, Math.PI * 2); ctx.fill();
       }
     }
 
@@ -4610,7 +4609,6 @@
   DuoArena.createBubbleShooterGame = function (container, options) {
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
-    var isHost = mode === 'online' && netRole === 'host';
     var isGuest = mode === 'online' && netRole === 'guest';
     var P = DuoArena.Players;
 

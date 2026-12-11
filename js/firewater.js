@@ -75,6 +75,7 @@
 
     var lvIdx = 0;
     var lv = null;
+    var collisionSolids;
     var fire = null, water = null;
     var particles = [];
     var timer = 0;
@@ -91,8 +92,10 @@
     var _fwOff = DuoArena.createOffscreen(W, H, { alpha: false });
     var bgCache = _fwOff.canvas;
     var bgCtx = _fwOff.ctx;
+    var bakedLevel = null;
 
     var keys = {};
+    var jumpPress = { fire: false, water: false };
     var remoteInput = { l: false, r: false, u: false, d: false, x: null, y: null, f: 1 };
     var fwDelta = DuoArena.createDeltaTracker(35);
     var touchState = { fl: false, fr: false, fu: false, wl: false, wr: false, wu: false };
@@ -152,7 +155,18 @@
     var deathsEl = container.querySelector('#fw-deaths');
 
     function resizeCanvas() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fw-canvas-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fw-canvas-wrap'), W, H, { maxScale: 1.35, desktopReserve: 132 });
+      var dpr = Math.min(2, canvas.width / W);
+      if (Math.round(W * dpr) !== bgCache.width) {
+        var layer = DuoArena.createOffscreen(W, H, { alpha: false, dpr: dpr });
+        bgCache = layer.canvas;
+        bgCtx = layer.ctx;
+        bakedLevel = null;
+      }
+      if (lv) {
+        bakeStaticBg();
+        render(performance.now());
+      }
     }
 
     function makePlayer(sp, kind) {
@@ -168,6 +182,8 @@
     }
 
     function bakeStaticBg() {
+      if (bakedLevel === lvIdx) return;
+      bakedLevel = lvIdx;
       var th = THEMES[lv.theme] || THEMES[0];
       var g = bgCtx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, th.bg1);
@@ -269,6 +285,7 @@
       lv.boxes.forEach(function (b) {
         b.vx = 0; b.vy = 0; b.portalCd = 0;
       });
+      collisionSolids = makeCollisionSolids();
       lv.gems.forEach(function (gm) { gm.taken = false; });
 
       fire = makePlayer(lv.fire, 'fire');
@@ -284,7 +301,9 @@
       bakeStaticBg();
       updateHUD(true);
 
+      remoteInput.l = false; remoteInput.r = false; remoteInput.u = false; remoteInput.d = false;
       remoteInput.x = null; remoteInput.y = null;
+      jumpPress.fire = false; jumpPress.water = false;
       fwDelta.reset();
       if (broadcast && isHost) {
         DuoArena.Net.send({ type: 'fw_level', idx: lvIdx, keepD: keepDeaths ? 1 : 0, d: deaths });
@@ -316,7 +335,8 @@
     }
 
     function spawnBurst(x, y, color, count) {
-      for (var i = 0; i < (count || 14); i++) {
+      var limit = DuoArena.Perf.lowFx ? Math.min(count || 14, 4) : (count || 14);
+      for (var i = 0; i < limit; i++) {
         var ang = Math.random() * Math.PI * 2;
         var spd = 60 + Math.random() * 190;
         particles.push({
@@ -331,29 +351,15 @@
       }
     }
 
-    function getAllSolids(forKind) {
-      var list = [];
-      for (var i = 0; i < lv.solids.length; i++) {
-        var s = lv.solids[i];
-        list.push({ x: s[0], y: s[1], w: s[2], h: s[3], dx: 0, dy: 0 });
-      }
-      for (var j = 0; j < lv.gates.length; j++) {
-        var g = lv.gates[j];
-        list.push({ x: g.x, y: g.y, w: g.w, h: g.h, dx: g.dx || 0, dy: g.dy || 0, isGate: true });
-      }
-      for (var k = 0; k < lv.movers.length; k++) {
-        var m = lv.movers[k];
-        list.push({ x: m.x, y: m.y, w: m.w, h: m.h, dx: m.dx || 0, dy: m.dy || 0, isMover: true });
-      }
-      if (forKind) {
-        for (var b = 0; b < lv.barriers.length; b++) {
-          var br = lv.barriers[b];
-          if (br.kind !== forKind) {
-            list.push({ x: br.x, y: br.y, w: br.w, h: br.h, dx: 0, dy: 0 });
-          }
-        }
-      }
-      return list;
+    function makeCollisionSolids() {
+      var shared = lv.solids.map(function (s) {
+        return { x: s[0], y: s[1], w: s[2], h: s[3], dx: 0, dy: 0 };
+      }).concat(lv.gates, lv.movers);
+      return {
+        shared: shared,
+        fire: shared.concat(lv.barriers.filter(function (b) { return b.kind !== 'fire'; })),
+        water: shared.concat(lv.barriers.filter(function (b) { return b.kind !== 'water'; }))
+      };
     }
 
     function isInsideStaticWall(rect) {
@@ -478,7 +484,8 @@
     }
 
     function updateBoxes(dt) {
-      var solids = getAllSolids(null);
+      if (!lv.boxes.length) return;
+      var solids = collisionSolids.shared;
       lv.boxes.forEach(function (b) {
         if (b.portalCd > 0) b.portalCd -= dt;
         lv.fans.forEach(function (f) {
@@ -558,7 +565,7 @@
       if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 5.2);
       if (p.interactFlash > 0) p.interactFlash = Math.max(0, p.interactFlash - dt * 3);
 
-      var solids = getAllSolids(p.kind);
+      var solids = collisionSolids[p.kind];
       p.wasGround = p.onGround;
 
       p.onIce = false;
@@ -584,7 +591,9 @@
         else p.vx -= Math.sign(p.vx) * decel * dt;
       }
 
-      if (inp.u && !p.jumpHeld) p.jumpBuf = 0.13;
+      var tappedJump = jumpPress[p.kind];
+      jumpPress[p.kind] = false;
+      if (tappedJump || (inp.u && !p.jumpHeld)) p.jumpBuf = 0.13;
       else if (p.jumpBuf > 0) p.jumpBuf -= dt;
 
       p.jumpHeld = !!inp.u;
@@ -858,12 +867,22 @@
       if (isGuest) {
         if (!stepPhysics.sendPose) stepPhysics.sendPose = DuoArena.createPoseSender('fw_input');
         var inp = readInputs().w;
-        if (state === 'playing' && water.alive) updatePlayer(water, inp, dt);
+        var pressedJump = state === 'playing' && water.alive && jumpPress.water;
+        if (state === 'playing' && water.alive) {
+          if (pressedJump) inp.u = true;
+          updatePlayer(water, inp, dt);
+        }
         var kSig = (inp.l ? 1 : 0) + '' + (inp.r ? 1 : 0) + '' + (inp.u ? 1 : 0) + '' + (inp.d ? 1 : 0);
-        stepPhysics.sendPose({
+        var pose = {
           l: inp.l ? 1 : 0, r: inp.r ? 1 : 0, u: inp.u ? 1 : 0, d: inp.d ? 1 : 0,
           x: Math.round(water.x), y: Math.round(water.y), f: water.facing
-        }, kSig, water.x, water.y);
+        };
+        if (pressedJump) {
+          // Send the pressed edge on the reliable channel even for a one-tick tap.
+          pose.jump = 1;
+          pose.force = 1;
+        }
+        stepPhysics.sendPose(pose, kSig, water.x, water.y, pressedJump);
         if (typeof fire.tx === 'number') {
           if (Math.hypot(fire.tx - fire.x, fire.ty - fire.y) > 180) { fire.x = fire.tx; fire.y = fire.ty; }
           else {
@@ -1066,6 +1085,11 @@
         ctx.fillStyle = col;
         ctx.fillRect(pl.x, pl.y + 2, pl.w, pl.h - 2);
         ctx.strokeStyle = hi; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        if (DuoArena.Perf.lowFx) {
+          ctx.fillStyle = hi;
+          ctx.fillRect(pl.x, pl.y + 2, pl.w, 2);
+          return;
+        }
         ctx.beginPath();
         for (var wx = 0; wx <= pl.w; wx += 10) {
           var wy = pl.y + 2 + Math.sin(now * 0.007 + (pl.x + wx) * 0.09) * 2.2;
@@ -1235,7 +1259,16 @@
     }
 
     function showLevelPicker() {
+      if (state === 'levels' || state === 'dead') return;
+      var previousState = state;
+      var previousPanel = previousState === 'won' ? Array.from(overlay.childNodes) : [];
       state = 'levels';
+      clearJumpPress();
+      function closePicker() {
+        state = previousState;
+        overlay.replaceChildren(...previousPanel);
+        overlay.classList.toggle('hidden', previousPanel.length === 0);
+      }
       var stMap = loadStageMap();
       var totalStars = 0, totalCleared = 0;
       for (var s = 0; s < LEVELS.length; s++) {
@@ -1281,17 +1314,13 @@
         btn.onclick = function () {
           if (isGuest) {
             DuoArena.toast('Chủ phòng là người chọn màn chơi.');
-            overlay.classList.add('hidden');
-            state = 'playing';
+            closePicker();
             return;
           }
           loadLevel(Number(btn.dataset.lv), true, false);
         };
       });
-      overlay.querySelector('#fw-ov-close').onclick = function () {
-        overlay.classList.add('hidden');
-        state = 'playing';
-      };
+      overlay.querySelector('#fw-ov-close').onclick = closePicker;
     }
 
     if (mode === 'online') {
@@ -1301,6 +1330,7 @@
           loadLevel(lvIdx, true, false);
           DuoArena.toast('🔄 Khách đã yêu cầu chơi lại màn ' + (lvIdx + 1) + '!');
         } else if (isHost && msg.type === 'fw_input') {
+          if (msg.jump === 1 || (msg.u && !remoteInput.u)) jumpPress.water = true;
           remoteInput = {
             l: !!msg.l, r: !!msg.r, u: !!msg.u, d: !!msg.d,
             x: typeof msg.x === 'number' ? msg.x : remoteInput.x,
@@ -1355,12 +1385,21 @@
     }
 
     var keyCtrl = DuoArena.createKeyInput(keys, {
-      onDown: function (code) {
+      onDown: function (code, event) {
+        if (event.repeat) return;
+        if (state === 'playing') {
+          if (code === 'ArrowUp' || (mode !== 'local' && code === 'KeyW')) jumpPress[isGuest ? 'water' : 'fire'] = true;
+          if (code === 'KeyW' && mode === 'local') jumpPress.water = true;
+        }
         if (code === 'BracketLeft' && !isGuest) loadLevel(lvIdx - 1, true, false);
         if (code === 'BracketRight' && !isGuest) loadLevel(lvIdx + 1, true, false);
       }
     });
     window.addEventListener('resize', resizeCanvas);
+    function clearJumpPress() { jumpPress.fire = false; jumpPress.water = false; }
+    var unregisterPause = DuoArena.Pause._registerKeyClear(clearJumpPress);
+    window.addEventListener('blur', clearJumpPress);
+    document.addEventListener('visibilitychange', clearJumpPress);
 
     container.querySelector('#fw-btn-levels').onclick = function (e) { e.currentTarget.blur(); showLevelPicker(); };
     container.querySelector('#fw-btn-prev').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx - 1, true, false); };
@@ -1369,7 +1408,11 @@
     var fwTouchCleanups = [];
     container.querySelectorAll('[data-tk]').forEach(function (btn) {
       var k = btn.dataset.tk;
-      fwTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { touchState[k] = true; }, function () { touchState[k] = false; }));
+      fwTouchCleanups.push(DuoArena.bindHoldButton(btn, function () {
+        touchState[k] = true;
+        if (state === 'playing' && k === 'fu') jumpPress.fire = true;
+        if (state === 'playing' && k === 'wu') jumpPress.water = true;
+      }, function () { touchState[k] = false; }));
     });
 
     function loop(now) {
@@ -1411,6 +1454,9 @@
         cancelAnimationFrame(rafId);
         fwTouchCleanups.forEach(function (fn) { fn(); });
         keyCtrl.destroy();
+        unregisterPause();
+        window.removeEventListener('blur', clearJumpPress);
+        document.removeEventListener('visibilitychange', clearJumpPress);
         window.removeEventListener('resize', resizeCanvas);
       }
     };

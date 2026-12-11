@@ -51,79 +51,90 @@
       return -1;
     }
 
-    function findWin(b, p) {
-      var dirs = [[0,1],[1,0],[1,1],[1,-1]];
-      for (var r = 0; r < ROWS; r++) {
-        for (var c = 0; c < COLS; c++) {
-          if (b[r * COLS + c] !== p) continue;
-          for (var d = 0; d < 4; d++) {
-            var dr = dirs[d][0], dc = dirs[d][1], line = [r * COLS + c];
-            for (var k = 1; k < 4; k++) {
-              var rr = r + dr * k, cc = c + dc * k;
-              if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && b[rr * COLS + cc] === p) line.push(rr * COLS + cc);
-              else break;
-            }
-            if (line.length === 4) return line;
+    var directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    var moveOrder = [3, 2, 4, 1, 5, 0, 6];
+    var windows = [];
+    for (var row = 0; row < ROWS; row++) {
+      for (var col = 0; col < COLS; col++) {
+        directions.forEach(function (direction) {
+          var dr = direction[0], dc = direction[1];
+          var endRow = row + 3 * dr, endCol = col + 3 * dc;
+          if (endRow < 0 || endRow >= ROWS || endCol < 0 || endCol >= COLS) return;
+          var first = row * COLS + col, step = dr * COLS + dc;
+          windows.push([first, first + step, first + step * 2, first + step * 3]);
+        });
+      }
+    }
+
+    function findWin(b, index, side, collect) {
+      var row = Math.floor(index / COLS), col = index % COLS;
+      for (var d = 0; d < directions.length; d++) {
+        var dr = directions[d][0], dc = directions[d][1];
+        var forward = 0, backward = 0;
+        for (var sign = -1; sign <= 1; sign += 2) {
+          for (var distance = 1; distance < 4; distance++) {
+            var r = row + sign * dr * distance, c = col + sign * dc * distance;
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS || b[r * COLS + c] !== side) break;
+            if (sign < 0) backward++;
+            else forward++;
           }
         }
+        if (forward + backward < 3) continue;
+        if (!collect) return true;
+        var delta = dr * COLS + dc, start = index - backward * delta;
+        return [start, start + delta, start + delta * 2, start + delta * 3];
       }
       return null;
     }
 
-    function scoreWindow(w, p) {
-      var opp = p === 1 ? 2 : 1, pc = 0, oc = 0, ec = 0;
-      for (var i = 0; i < 4; i++) {
-        if (w[i] === p) pc++; else if (w[i] === opp) oc++; else ec++;
-      }
-      if (pc === 4) return 10000;
-      if (pc === 3 && ec === 1) return 18;
-      if (pc === 2 && ec === 2) return 4;
-      if (oc === 3 && ec === 1) return -22;
-      if (oc === 2 && ec === 2) return -4;
-      return 0;
-    }
-
     function evalBoard(b) {
-      var sc = 0;
+      var score = 0;
       for (var r = 0; r < ROWS; r++) {
-        if (b[r * COLS + 3] === 2) sc += 7;
-        else if (b[r * COLS + 3] === 1) sc -= 7;
+        if (b[r * COLS + 3] === 2) score += 7;
+        else if (b[r * COLS + 3] === 1) score -= 7;
       }
-      var dirs = [[0,1],[1,0],[1,1],[1,-1]];
-      for (var rr = 0; rr < ROWS; rr++) {
-        for (var cc = 0; cc < COLS; cc++) {
-          for (var d = 0; d < 4; d++) {
-            var dr = dirs[d][0], dc = dirs[d][1];
-            var er = rr + dr * 3, ec = cc + dc * 3;
-            if (er < 0 || er >= ROWS || ec < 0 || ec >= COLS) continue;
-            sc += scoreWindow([b[rr*COLS+cc], b[(rr+dr)*COLS+(cc+dc)], b[(rr+dr*2)*COLS+(cc+dc*2)], b[er*COLS+ec]], 2);
-          }
+      for (var i = 0; i < windows.length; i++) {
+        var points = windows[i], red = 0, yellow = 0;
+        for (var j = 0; j < points.length; j++) {
+          if (b[points[j]] === 1) red++;
+          else if (b[points[j]] === 2) yellow++;
+        }
+        if (red === 0) {
+          if (yellow === 4) score += 10000;
+          else if (yellow === 3) score += 18;
+          else if (yellow === 2) score += 4;
+        } else if (yellow === 0) {
+          if (red === 3) score -= 22;
+          else if (red === 2) score -= 4;
         }
       }
-      return sc;
+      return score;
     }
 
-    function minimax(b, depth, alpha, beta, maxing) {
-      if (findWin(b, 2)) return { col: -1, score: 100000 + depth };
-      if (findWin(b, 1)) return { col: -1, score: -100000 - depth };
-      var order = [3, 2, 4, 1, 5, 0, 6];
-      var valid = order.filter(function (c) { return b[c] === 0; });
-      if (valid.length === 0) return { col: -1, score: 0 };
-      if (depth === 0) return { col: valid[0], score: evalBoard(b) };
+    function minimax(b, depth, alpha, beta, maxing, lastIndex) {
+      var side = maxing ? 2 : 1;
+      var lastSide = 3 - side;
+      if (lastIndex >= 0 && findWin(b, lastIndex, lastSide, false)) {
+        return { col: -1, score: lastSide === 2 ? 100000 + depth : -100000 - depth };
+      }
+      var firstValid = moveOrder.find(function (c) { return b[c] === 0; });
+      if (firstValid === undefined) return { col: -1, score: 0 };
+      if (depth === 0) return { col: firstValid, score: evalBoard(b) };
 
-      var best = { col: valid[0], score: maxing ? -Infinity : Infinity };
-      for (var i = 0; i < valid.length; i++) {
-        var c = valid[i], r = dropRow(b, c);
-        b[r * COLS + c] = maxing ? 2 : 1;
-        var res = minimax(b, depth - 1, alpha, beta, !maxing);
-        b[r * COLS + c] = 0;
-        if (maxing) {
-          if (res.score > best.score) best = { col: c, score: res.score };
-          alpha = Math.max(alpha, best.score);
-        } else {
-          if (res.score < best.score) best = { col: c, score: res.score };
-          beta = Math.min(beta, best.score);
+      var best = { col: firstValid, score: maxing ? -Infinity : Infinity };
+      for (var i = 0; i < moveOrder.length; i++) {
+        var c = moveOrder[i];
+        if (b[c] !== 0) continue;
+        var index = dropRow(b, c) * COLS + c;
+        b[index] = side;
+        var score = minimax(b, depth - 1, alpha, beta, !maxing, index).score;
+        b[index] = 0;
+        if ((maxing && score > best.score) || (!maxing && score < best.score)) {
+          best.col = c;
+          best.score = score;
         }
+        if (maxing) alpha = Math.max(alpha, best.score);
+        else beta = Math.min(beta, best.score);
         if (alpha >= beta) break;
       }
       return best;
@@ -146,7 +157,7 @@
       DuoArena.SFX.move();
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'c4_move', col: col });
 
-      var wl = findWin(grid, turn);
+      var wl = findWin(grid, r * COLS + col, turn, true);
       if (wl) { winner = turn; winCells = wl; DuoArena.SFX.win(); }
       else if (grid.every(function (v) { return v !== 0; })) { winner = 3; }
       else { turn = turn === 1 ? 2 : 1; }
@@ -154,7 +165,7 @@
 
       if (!winner && mode === 'ai' && turn === 2) {
         if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
-          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
+          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true, -1).col;
           if (pick >= 0) playCol(pick, true);
         }, 260);
       }
@@ -177,7 +188,7 @@
       for (var i = 0; i < COLS * ROWS; i++) {
         var v = grid[i], c = i % COLS, cell = cells[i];
         cell.className = 'c4-cell' + (winSet[i] ? ' win' : '') + (ok && c === hoverCol ? ' col-hover' : '');
-        cell.disabled = !ok || dropRow(grid, c) < 0;
+        cell.disabled = !ok || grid[c] !== 0;
         if (cell.dataset.v !== String(v)) {
           cell.innerHTML = v ? '<span class="c4-disc p' + v + '"></span>' : '';
           cell.dataset.v = String(v);
@@ -193,7 +204,7 @@
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'c4_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
         if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
-          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
+          var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true, -1).col;
           if (pick >= 0) playCol(pick, true);
         }, 280);
       }
@@ -212,15 +223,23 @@
       }
     });
 
+    function highlightColumn(nextCol) {
+      if (hoverCol === nextCol) return;
+      var previousCol = hoverCol;
+      hoverCol = nextCol;
+      var show = canInteract();
+      for (var row = 0; row < ROWS; row++) {
+        if (previousCol >= 0) cells[row * COLS + previousCol].classList.remove('col-hover');
+        if (nextCol >= 0 && show) cells[row * COLS + nextCol].classList.add('col-hover');
+      }
+    }
+
     boardEl.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       var b = e.target.closest('.c4-cell');
-      var nc = b ? Number(b.dataset.col) : -1;
-      if (nc !== hoverCol) { hoverCol = nc; render(); }
+      highlightColumn(b ? Number(b.dataset.col) : -1);
     });
-    boardEl.addEventListener('pointerleave', function () {
-      if (hoverCol !== -1) { hoverCol = -1; render(); }
-    });
+    boardEl.addEventListener('pointerleave', function () { highlightColumn(-1); });
     boardEl.addEventListener('click', function (e) {
       var b = e.target.closest('.c4-cell');
       if (!b || b.disabled) return;
