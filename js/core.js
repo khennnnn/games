@@ -1321,11 +1321,12 @@
     if (!compNode) {
       try {
         var comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -10;
-        comp.knee.value = 12;
-        comp.ratio.value = 4.5;
-        comp.attack.value = 0.002;
-        comp.release.value = 0.14;
+        // Smooth peaks without flattening transient foley; keep SFX and BGM on their own buses.
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 5.2;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.22;
         comp.connect(ctx.destination);
         compNode = comp;
       } catch (e) {
@@ -1369,7 +1370,8 @@
     if (!audioCtx) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      try { audioCtx = new Ctx(); } catch (e) { return null; }
+      try { audioCtx = new Ctx({ latencyHint: 'interactive' }); }
+      catch (e) { try { audioCtx = new Ctx(); } catch (e2) { return null; } }
     }
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(function () {});
@@ -1600,6 +1602,26 @@
       tone(540, 0.095, 'sawtooth', 0.07, 130);
       noise(0.075, 'bandpass', 1900, 520, 0.075, 0, 1.5);
     },
+    // Gold Miner-specific foley: a springy cable launch, ore impact and a short cash-register pickup.
+    hookLaunch: function () {
+      tone(185, 0.11, 'sawtooth', 0.052, 520, 0);
+      tone(620, 0.055, 'triangle', 0.035, 260, 0.035);
+      noise(0.065, 'bandpass', 2200, 760, 0.055, 0, 1.5);
+    },
+    stoneClink: function () {
+      tone(245, 0.095, 'triangle', 0.065, 118, 0);
+      tone(510, 0.06, 'sine', 0.028, 330, 0.018);
+      noise(0.045, 'bandpass', 1450, 520, 0.045, 0, 2.0);
+    },
+    cashPickup: function () {
+      tone(784, 0.075, 'triangle', 0.065, 1046, 0);
+      tone(1174.7, 0.11, 'sine', 0.055, 1568, 0.045);
+      tone(1760, 0.15, 'sine', 0.03, 0, 0.085);
+    },
+    heavyOre: function () {
+      tone(92, 0.18, 'sine', 0.095, 48, 0);
+      noise(0.11, 'lowpass', 760, 170, 0.075, 0.015);
+    },
     explode: function () {
       // Cinema-grade layered explosion: Sub-bass punch + mid roar + crisp debris crackle!
       tone(110, 0.34, 'sine', 0.16, 28, 0);
@@ -1821,11 +1843,16 @@
     var activeId = null;
     var stepIdx = 0;
     var token = 0;
+    var nextNoteTime = 0;
+    var stepSeconds = 0;
+    var LOOKAHEAD_SECONDS = 0.14;
+    var SCHEDULER_MS = 25;
 
-    function bgmNote(ctx, freq, dur, wave, vol) {
+    function bgmNote(ctx, freq, dur, wave, vol, when) {
       if (!freq || !bgmBus) return;
       try {
-        var now = ctx.currentTime;
+        // Schedule against the audio clock, not the (jitter-prone) browser timer clock.
+        var now = Math.max(ctx.currentTime + 0.004, typeof when === 'number' ? when : ctx.currentTime + 0.004);
         var osc = ctx.createOscillator();
         var flt = ctx.createBiquadFilter();
         var gain = ctx.createGain();
@@ -1849,6 +1876,27 @@
       if (timer) { clearInterval(timer); timer = null; }
       activeId = null;
       stepIdx = 0;
+      nextNoteTime = 0;
+      stepSeconds = 0;
+    }
+
+    function scheduleAhead(myToken, tr) {
+      if (myToken !== token || !audioCtx || audioCtx.state !== 'running') return;
+      var ctx = audioCtx;
+      if (muted || !bgmEnabled || bgmVol <= 0.001 || document.hidden || (DuoArena.Pause && DuoArena.Pause.isPaused())) {
+        // Do not dump a backlog when the tab/game resumes; restart the musical clock cleanly.
+        nextNoteTime = ctx.currentTime + 0.045;
+        return;
+      }
+      ensureAudioNodes(ctx);
+      while (nextNoteTime < ctx.currentTime + LOOKAHEAD_SECONDS) {
+        var i = stepIdx % tr.mel.length;
+        var durSec = stepSeconds * 0.84;
+        if (tr.mel[i]) bgmNote(ctx, tr.mel[i], durSec, tr.wave, tr.vol, nextNoteTime);
+        if (tr.bass[i]) bgmNote(ctx, tr.bass[i], durSec * 1.12, tr.bassWave, tr.vol * 0.78, nextNoteTime);
+        stepIdx++;
+        nextNoteTime += stepSeconds;
+      }
     }
 
     function play(themeId) {
@@ -1858,20 +1906,17 @@
       activeId = id;
       var myToken = token;
       var tr = TRACKS[id];
-      var stepMs = Math.round((60000 / tr.bpm) / 2);
+      stepSeconds = (60000 / tr.bpm / 2) / 1000;
+      nextNoteTime = audioCtx ? audioCtx.currentTime + 0.055 : 0;
 
+      // A short look-ahead queue keeps the melody in sync even when rendering or room traffic spikes.
       timer = setInterval(function () {
         if (myToken !== token) return;
-        if (muted || !bgmEnabled || bgmVol <= 0.001 || document.hidden) return;
-        if (DuoArena.Pause && DuoArena.Pause.isPaused()) return;
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        ensureAudioNodes(audioCtx);
-        var i = stepIdx % tr.mel.length;
-        stepIdx++;
-        var durSec = (stepMs / 1000) * 0.85;
-        if (tr.mel[i]) bgmNote(audioCtx, tr.mel[i], durSec, tr.wave, tr.vol);
-        if (tr.bass[i]) bgmNote(audioCtx, tr.bass[i], durSec * 1.15, tr.bassWave, tr.vol * 0.85);
-      }, stepMs);
+        if (!audioCtx && (muted || !bgmEnabled || bgmVol <= 0.001)) return;
+        if (!audioCtx) return; // Audio is created/unlocked by the first real user gesture.
+        if (!nextNoteTime || nextNoteTime < audioCtx.currentTime - 0.05) nextNoteTime = audioCtx.currentTime + 0.045;
+        scheduleAhead(myToken, tr);
+      }, SCHEDULER_MS);
       syncMuteUI();
     }
 
@@ -2149,6 +2194,7 @@
   };
   // 3-4P Guest -> Host-only messages: routed directly over Star WebRTC P2P (zero MQTT relay hop!)
   var HOST_ONLY_TYPES = {
+    gm_in: 1, gm_shop_buy: 1,
     oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
     fc_in: 1, fc_act: 1, fc_dash: 1,
     bm_in: 1, bm_bomb: 1, bm_det: 1,
@@ -2158,6 +2204,25 @@
     bj_hit: 1, bj_stand: 1, bj_sync_req: 1, bj_req_next: 1, bj_req_restart: 1,
     bs_shoot: 1, bs_item: 1, bs_sync_req: 1, bs_req_restart: 1
   };
+
+  function hasFastP2PBackpressure(net) {
+    if (!net) return false;
+    if (net.role === 'host' && net.playerCount > 2 && net._dcPeers) {
+      var openFast = 0;
+      var allCongested = true;
+      for (var seat in net._dcPeers) {
+        if (!Object.prototype.hasOwnProperty.call(net._dcPeers, seat)) continue;
+        var slot = net._dcPeers[seat];
+        var ch = slot && slot.fast;
+        if (!ch || ch.readyState !== 'open') continue;
+        openFast++;
+        if (ch.bufferedAmount <= 8192) allCongested = false;
+      }
+      // One slow guest must not stall the healthy seats; only defer the shared snapshot if every fast peer is backed up.
+      return openFast > 0 && allCongested;
+    }
+    return !!(net._dcFast && net._dcFast.readyState === 'open' && net._dcFast.bufferedAmount > 8192);
+  }
 
   function genCodeForBroker(brokerIdx) {
     var b = RELAY_BROKERS[brokerIdx] || RELAY_BROKERS[0];
@@ -3677,6 +3742,11 @@
             delete self._coalTimers[t];
             if (sess !== self._session || !self.connected) return;
             var latest = self._coalPending[t];
+            if (latest && FAST_STATE_TYPES[t] && self.isP2P && self.isP2P() && hasFastP2PBackpressure(self)) {
+              // Keep the newest snapshot queued until the P2P buffers drain; do not strand the final frame.
+              scheduleCoalFlush(24);
+              return;
+            }
             delete self._coalPending[t];
             if (latest) {
               self._coalLastAt[t] = Date.now();
@@ -3685,7 +3755,7 @@
           }, Math.max(4, delayMs));
         }
         // Backpressure protection: ALWAYS schedule flush so the latest state is NEVER stranded when player stops!
-        if (preferFast && hasFast && this._dcFast && this._dcFast.bufferedAmount > 8192) {
+        if (preferFast && hasFast && hasFastP2PBackpressure(this)) {
           this._coalPending[t] = this._coalPending[t] ? Object.assign({}, this._coalPending[t], payload) : payload;
           scheduleCoalFlush(20);
           return true;

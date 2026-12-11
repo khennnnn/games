@@ -196,12 +196,13 @@
     var p2 = makeMiner(2, W * 0.72, '#38bdf8', '#7dd3fc');
 
     container.innerHTML =
-      '<div class="game-shell">' +
-        '<div class="game-subbar">' +
-          '<div class="subbar-group">' +
-            '<span class="pill-stat" style="border-color:rgba(249,115,22,0.65)">🤠 ' + P.name(mode, 1, 'Cam') + ': <strong id="gm-s1">$0</strong> · 🧨<strong id="gm-d1">2</strong></span>' +
-            '<span class="pill-stat" id="gm-p2-pill" style="border-color:rgba(56,189,248,0.65)">🤠 ' + P.name(mode, 2, 'Xanh') + ': <strong id="gm-s2">$0</strong> · 🧨<strong id="gm-d2">2</strong></span>' +
-            '<span class="pill-stat" id="gm-goal-pill">Mỏ <strong id="gm-rnd">1/3</strong> · 🎯 <strong id="gm-goal">$850</strong> · ⏱ <strong id="gm-time">60s</strong></span>' +
+      '<div class="game-shell gm-classic-shell">' +
+        '<div class="gm-brandbar"><span class="gm-brand-mark">⛏️ GOLD MINER</span><span class="gm-brand-note">WESTERN MINE · CLASSIC EDITION</span><span class="gm-brand-season">ĐÀO VÀNG</span></div>' +
+        '<div class="game-subbar gm-subbar">' +
+          '<div class="subbar-group gm-score-group">' +
+            '<span class="pill-stat gm-score-pill gm-p1-score" style="border-color:rgba(249,115,22,0.65)">🤠 ' + P.name(mode, 1, 'Cam') + ': <strong id="gm-s1">$0</strong> · 🧨<strong id="gm-d1">2</strong></span>' +
+            '<span class="pill-stat gm-score-pill gm-p2-score" id="gm-p2-pill" style="border-color:rgba(56,189,248,0.65)">🤠 ' + P.name(mode, 2, 'Xanh') + ': <strong id="gm-s2">$0</strong> · 🧨<strong id="gm-d2">2</strong></span>' +
+            '<span class="pill-stat gm-goal-pill" id="gm-goal-pill">Mỏ <strong id="gm-rnd">1/3</strong> · 🎯 <strong id="gm-goal">$850</strong> · ⏱ <strong id="gm-time">60s</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
             (mode !== 'online'
@@ -219,18 +220,19 @@
                 : '<span class="status-banner" id="gm-local-hint">P1: S/W · P2: ↓/↑</span>') +
           '</div>' +
         '</div>' +
-        '<div class="canvas-wrap" id="gm-wrap">' +
-          '<canvas id="gm-canvas"></canvas>' +
+        '<div class="canvas-wrap gm-cave-frame" id="gm-wrap">' +
+          '<canvas id="gm-canvas" aria-label="Màn chơi Đào Vàng"></canvas>' +
           '<div class="canvas-overlay hidden" id="gm-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls-bar" id="gm-touch" style="display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap">' +
-          '<button type="button" class="btn-sm btn-go" id="gm-btn-p1-drop">⛏️ ' + (mode === 'local' ? 'P1 Thả móc (S)' : 'Thả móc (Space)') + '</button>' +
-          '<button type="button" class="btn-sm" id="gm-btn-p1-tnt">🧨 Ném mìn phá đá (' + (mode === 'local' ? 'W' : 'W/↑') + ')</button>' +
+        '<div class="touch-controls-bar gm-action-dock" id="gm-touch" style="display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn-sm btn-go gm-action-primary" id="gm-btn-p1-drop" title="Thả móc câu (S hoặc Space)">⛏️ ' + (mode === 'local' ? 'P1 THẢ MÓC · S' : 'THẢ MÓC · SPACE') + '</button>' +
+          '<button type="button" class="btn-sm gm-action-tnt" id="gm-btn-p1-tnt" title="Dùng thuốc nổ (W)">🧨 NÉM MÌN · ' + (mode === 'local' ? 'W' : 'W/↑') + '</button>' +
           (mode === 'local'
-            ? '<button type="button" class="btn-sm btn-go" id="gm-btn-p2-drop">⛏️ P2 Thả móc (↓)</button>' +
-              '<button type="button" class="btn-sm" id="gm-btn-p2-tnt">🧨 P2 Ném mìn (↑)</button>'
+            ? '<button type="button" class="btn-sm btn-go" id="gm-btn-p2-drop" title="P2 thả móc (mũi tên xuống)">⛏️ P2 THẢ MÓC · ↓</button>' +
+              '<button type="button" class="btn-sm gm-action-tnt" id="gm-btn-p2-tnt" title="P2 dùng thuốc nổ (mũi tên lên)">🧨 P2 NÉM MÌN · ↑</button>'
             : '') +
         '</div>' +
+        '<div class="gm-footer-tip"><span>↘ Canh góc móc để kéo kho báu về xe</span><span>💎 Kim cương · 🪨 Đá nặng · 🧨 Thuốc nổ</span></div>' +
       '</div>';
 
     var canvas = container.querySelector('#gm-canvas');
@@ -557,7 +559,8 @@
       if (winner || roundPause > 0 || inShop) return;
       if (m.state === 'swing') {
         m.state = 'extend';
-        DuoArena.SFX.shoot();
+        if (DuoArena.SFX.hookLaunch) DuoArena.SFX.hookLaunch();
+        else DuoArena.SFX.shoot();
       }
     }
 
@@ -638,7 +641,9 @@
                 m.state = 'retract';
                 burst(it.x, it.y, it.type === 'diamond' ? '#38bdf8' : (it.type === 'meteor' ? '#e879f9' : '#fde68a'), 12, 28);
                 if (it.type === 'diamond' || it.type === 'mole' || it.type === 'meteor') DuoArena.SFX.gem();
-                else if (DuoArena.SFX.clawHit) DuoArena.SFX.clawHit();
+                else if (it.type === 'rock' || it.type === 'bone' || it.type === 'skull') {
+                  if (DuoArena.SFX.stoneClink) DuoArena.SFX.stoneClink(); else DuoArena.SFX.hit();
+                } else if (DuoArena.SFX.clawHit) DuoArena.SFX.clawHit();
                 else DuoArena.SFX.hit();
               }
               break;
@@ -710,7 +715,9 @@
             m.score += earned;
             m.roundScore += earned;
             burst(m.x, m.y + 18, m.accent, 18, 38);
-            if (got.type === 'rock' || got.type === 'bone' || got.type === 'skull') DuoArena.SFX.move();
+            if (got.type === 'rock' || got.type === 'bone' || got.type === 'skull') {
+              if (DuoArena.SFX.heavyOre) DuoArena.SFX.heavyOre(); else DuoArena.SFX.move();
+            } else if (DuoArena.SFX.cashPickup) DuoArena.SFX.cashPickup();
             else DuoArena.SFX.gold();
             syncHUD(true);
           }
