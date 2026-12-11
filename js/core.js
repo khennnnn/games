@@ -1321,11 +1321,11 @@
     if (!compNode) {
       try {
         var comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -14;
-        comp.knee.value = 18;
-        comp.ratio.value = 6;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.12;
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 4.5;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.14;
         comp.connect(ctx.destination);
         compNode = comp;
       } catch (e) {
@@ -1405,6 +1405,7 @@
   })();
 
   DuoArena.getAudioContext = function () { return getAudioContext(true); };
+  DuoArena.getAudioMasterBus = function () { var c = getAudioContext(true); return c ? ensureAudioNodes(c) : null; };
   DuoArena.unlockAudio = unlockAudio;
 
   function tone(freq, dur, type, vol, slideTo, delaySec, detuneCents) {
@@ -2133,16 +2134,29 @@
 
   // Continuous world-state snapshots & continuous movement axes: sent over WebRTC P2P Unordered UDP (0 HoL blocking!)
   var FAST_STATE_TYPES = {
-    hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, vl_st: 1, vl_in: 1,
+    hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
     fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1, sm_st: 1, sm_in: 1,
-    sn_st: 1, fl_st: 1, tt_sync: 1, gm_st: 1, bm_st: 1, bm_in: 1,
-    gr_st: 1, gr_in: 1, oc_st: 1, oc_in: 1, fc_st: 1, fc_in: 1, nk_st: 1, bb_st: 1
+    sn_st: 1, sn_in: 1, fl_st: 1, tt_sync: 1, gm_st: 1, gm_in: 1, bm_st: 1, bm_in: 1,
+    gr_st: 1, gr_in: 1, oc_st: 1, oc_in: 1, fc_st: 1, fc_in: 1, nk_st: 1, bb_st: 1,
+    tg_st: 1, wh_st: 1, r2_sync: 1
   };
   // ONLY host world-state snapshots coalesce (14ms on P2P, 30ms on MQTT); ALL Guest inputs & actions send in 0ms!
   var COALESCE_TYPES = {
     hk_st: 1, tk_st: 1, tr_st: 1, vl_st: 1, fw_state: 1, pg_st: 1,
     sm_st: 1, sn_st: 1, fl_st: 1, tt_sync: 1, gm_st: 1, bm_st: 1,
-    gr_st: 1, oc_st: 1, fc_st: 1, nk_st: 1, bb_st: 1
+    gr_st: 1, oc_st: 1, fc_st: 1, nk_st: 1, bb_st: 1,
+    tg_st: 1, wh_st: 1, r2_sync: 1
+  };
+  // 3-4P Guest -> Host-only messages: routed directly over Star WebRTC P2P (zero MQTT relay hop!)
+  var HOST_ONLY_TYPES = {
+    oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
+    fc_in: 1, fc_act: 1, fc_dash: 1,
+    bm_in: 1, bm_bomb: 1, bm_det: 1,
+    lb_play: 1, lb_liar: 1, lb_sync_req: 1, lb_req_restart: 1,
+    un_play: 1, un_draw: 1, un_pass_drawn: 1, un_call_uno: 1, un_catch_uno: 1, un_w4_resp: 1, un_sync_req: 1, un_req_restart: 1,
+    hb_ans: 1, hb_wrong: 1, hb_sync_req: 1, hb_req_restart: 1,
+    bj_hit: 1, bj_stand: 1, bj_sync_req: 1, bj_req_next: 1, bj_req_restart: 1,
+    bs_shoot: 1, bs_item: 1, bs_sync_req: 1, bs_req_restart: 1
   };
 
   function genCodeForBroker(brokerIdx) {
@@ -2283,6 +2297,7 @@
         rxBuf = merged;
       }
 
+      var pubBatch = null;
       while (rxBuf.length >= 2) {
         var mult = 1, remLen = 0, pos = 1, doneLen = false;
         while (pos < rxBuf.length && pos <= 4) {
@@ -2293,10 +2308,10 @@
         }
         if (!doneLen) {
           if (rxBuf.length >= 5) { rxBuf = EMPTY_U8; } // Corrupt frame guard
-          return;
+          break;
         }
         var total = pos + remLen;
-        if (rxBuf.length < total) return;
+        if (rxBuf.length < total) break;
 
         var hdr = rxBuf[0];
         var type = hdr >> 4;
@@ -2326,7 +2341,7 @@
             if (typeof h.onError === 'function') h.onError('connack-' + (body[1] || 'err'));
           }
         } else if (type === 3) {
-          // PUBLISH
+          // PUBLISH — collect within current TCP burst so stale state snapshots can coalesce!
           if (body.length >= 2) {
             var qos = (hdr >> 1) & 0x03;
             var tLen = (body[0] << 8) | body[1];
@@ -2334,7 +2349,12 @@
             if (pStart <= body.length) {
               var topic = fromUtf8(body.subarray(2, 2 + tLen));
               var payload = fromUtf8(body.subarray(pStart));
-              if (typeof h.onMessage === 'function') h.onMessage(topic, payload);
+              if (typeof h.onBatch === 'function') {
+                if (!pubBatch) pubBatch = [];
+                pubBatch.push([topic, payload]);
+              } else if (typeof h.onMessage === 'function') {
+                h.onMessage(topic, payload);
+              }
             }
           }
         } else if (type === 9) {
@@ -2347,6 +2367,13 @@
               fn(body[2] !== 0x80);
             }
           }
+        }
+      }
+      if (pubBatch && pubBatch.length) {
+        if (pubBatch.length === 1 && typeof h.onMessage === 'function') {
+          h.onMessage(pubBatch[0][0], pubBatch[0][1]);
+        } else if (typeof h.onBatch === 'function') {
+          h.onBatch(pubBatch);
         }
       }
     }
@@ -2639,7 +2666,7 @@
     _mmSession: 0, _mmClient: null, _mmTimers: [], _mmResumeFn: null,
     _voiceCall: null,
     _dcPc: null, _dcFast: null, _dcRel: null, _dcReady: false, _dcPendingIce: [], _rxSeq: {}, _txSeq: {},
-    _dcRetryTimer: null, _dcReadyTimer: null, _dcFallbackTimer: null, _dcUseTurn: false, _dcOfferVer: 0,
+    _dcPeers: {}, _dcRetryTimer: null, _dcReadyTimer: null, _dcFallbackTimer: null, _dcUseTurn: false, _dcOfferVer: 0,
     _coalTimers: {}, _coalLastAt: {}, _coalPending: {},
     _rxRates: {},
     _wakeLock: null, _lifecycleBound: false,
@@ -2690,12 +2717,32 @@
     _publicPeers: function () {
       return (this.peers || []).map(function (p) { return { seat: p.seat, sid: p.sid, name: p.name }; });
     },
-    isP2P: function () { return !!(this._dcReady && this._dcFast && this._dcFast.readyState === 'open'); },
+    isP2P: function () {
+      if (this.role === 'host' && this.playerCount > 2) {
+        for (var k in this._dcPeers) {
+          var p = this._dcPeers[k];
+          if (p && p.ready && p.fast && p.fast.readyState === 'open') return true;
+        }
+        return false;
+      }
+      return !!(this._dcReady && this._dcFast && this._dcFast.readyState === 'open');
+    },
 
     _emitTransport: function () {
       if (typeof this._transportHandler === 'function') {
         try { this._transportHandler(this.transport, this.pingMs); } catch (e) {}
       }
+    },
+
+    _refreshHostTransport: function () {
+      var anyOpen = false;
+      for (var k in this._dcPeers) {
+        var p = this._dcPeers[k];
+        if (p && p.ready && p.fast && p.fast.readyState === 'open') { anyOpen = true; break; }
+      }
+      this._dcReady = anyOpen;
+      this.transport = anyOpen ? 'p2p' : 'relay';
+      this._emitTransport();
     },
 
     _clearP2PTimers: function () {
@@ -2704,8 +2751,26 @@
       if (this._dcFallbackTimer) { clearTimeout(this._dcFallbackTimer); this._dcFallbackTimer = null; }
     },
 
+    _cleanupPeerSlot: function (seat, keepPendingIce) {
+      var p = this._dcPeers && this._dcPeers[seat];
+      if (!p) return;
+      if (p.retryTimer) { clearTimeout(p.retryTimer); p.retryTimer = null; }
+      if (p.fast) { try { p.fast.onopen = p.fast.onmessage = p.fast.onclose = p.fast.onerror = null; p.fast.close(); } catch (e) {} p.fast = null; }
+      if (p.rel) { try { p.rel.onopen = p.rel.onmessage = p.rel.onclose = p.rel.onerror = null; p.rel.close(); } catch (e) {} p.rel = null; }
+      if (p.pc) { try { p.pc.onicecandidate = p.pc.ondatachannel = p.pc.oniceconnectionstatechange = null; p.pc.close(); } catch (e) {} p.pc = null; }
+      p.ready = false;
+      if (!keepPendingIce) p.pendingIce = [];
+      if (seat === 1 && this.role === 'host') {
+        this._dcPc = null; this._dcFast = null; this._dcRel = null;
+      }
+    },
+
     _cleanupP2P: function (keepPendingIce) {
       this._clearP2PTimers();
+      if (this._dcPeers) {
+        for (var k in this._dcPeers) this._cleanupPeerSlot(Number(k), false);
+        this._dcPeers = {};
+      }
       if (this._dcFast) { try { this._dcFast.onopen = this._dcFast.onmessage = this._dcFast.onclose = this._dcFast.onerror = null; this._dcFast.close(); } catch (e) {} this._dcFast = null; }
       if (this._dcRel) { try { this._dcRel.onopen = this._dcRel.onmessage = this._dcRel.onclose = this._dcRel.onerror = null; this._dcRel.close(); } catch (e) {} this._dcRel = null; }
       if (this._dcPc) { try { this._dcPc.onicecandidate = this._dcPc.ondatachannel = this._dcPc.oniceconnectionstatechange = null; this._dcPc.close(); } catch (e) {} this._dcPc = null; }
@@ -2729,39 +2794,67 @@
           return;
         }
         tries++;
-        self._publishRaw(self._roomTopic, { type: '__dc_ready', v: 26 });
+        self._publishRaw(self._roomTopic, { type: '__dc_ready', v: 27, fs: self.seatIndex });
       }
       pingReady();
-      self._dcReadyTimer = setInterval(pingReady, 1300);
+      self._dcReadyTimer = setInterval(pingReady, 1100);
     },
 
     reconnectP2P: function () {
       if (!this.connected) return;
       this._dcUseTurn = false;
       if (this.role === 'host') {
-        this._startP2P(false);
+        this._startAllHostP2P(false);
       } else {
-        this._publishRaw(this._roomTopic, { type: '__dc_reneg' });
+        this._publishRaw(this._roomTopic, { type: '__dc_reneg', fs: this.seatIndex });
       }
     },
 
-    _flushP2PIce: function () {
-      var pc = this._dcPc;
-      if (!pc || !pc.remoteDescription || !this._dcPendingIce.length) return;
-      var q = this._dcPendingIce.slice();
-      this._dcPendingIce = [];
-      for (var i = 0; i < q.length; i++) {
-        try { pc.addIceCandidate(new RTCIceCandidate(q[i])).catch(function () {}); } catch (e) {}
+    _startAllHostP2P: function (useTurn) {
+      if (this.role !== 'host' || !this.connected) return;
+      if (this.playerCount <= 2) {
+        this._startP2PForSeat(1, useTurn);
+        return;
+      }
+      var list = this.peers || [];
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i].seat;
+        if (s > 0) this._startP2PForSeat(s, useTurn);
       }
     },
 
-    _bindDataChannel: function (ch, isFast, sess) {
+    _flushP2PIce: function (slot) {
+      var pc = slot ? slot.pc : this._dcPc;
+      var q = slot ? slot.pendingIce : this._dcPendingIce;
+      if (!pc || !pc.remoteDescription || !q || !q.length) return;
+      var copy = q.slice();
+      q.length = 0;
+      for (var i = 0; i < copy.length; i++) {
+        try { pc.addIceCandidate(new RTCIceCandidate(copy[i])).catch(function () {}); } catch (e) {}
+      }
+    },
+
+    _bindDataChannel: function (ch, isFast, sess, peerSeat) {
       var self = this;
       if (!ch) return;
-      if (isFast) self._dcFast = ch; else self._dcRel = ch;
+      var isHostStar = (self.role === 'host');
+      var slot = isHostStar ? self._dcPeers[peerSeat] : null;
+      if (slot) {
+        if (isFast) slot.fast = ch; else slot.rel = ch;
+        if (peerSeat === 1) { if (isFast) self._dcFast = ch; else self._dcRel = ch; }
+      } else {
+        if (isFast) self._dcFast = ch; else self._dcRel = ch;
+      }
       ch.onopen = function () {
         if (sess !== self._session || !self.connected) { try { ch.close(); } catch (e) {} return; }
-        if (self._dcFast && self._dcFast.readyState === 'open') {
+        if (slot) {
+          if (slot.fast && slot.fast.readyState === 'open') {
+            slot.ready = true;
+            if (slot.retryTimer) { clearTimeout(slot.retryTimer); slot.retryTimer = null; }
+            self._refreshHostTransport();
+            try { slot.fast.send(JSON.stringify({ type: '__ping', t: Date.now() })); } catch (e) {}
+          }
+        } else if (self._dcFast && self._dcFast.readyState === 'open') {
           self._dcReady = true;
           self.transport = 'p2p';
           self._clearP2PTimers();
@@ -2777,9 +2870,11 @@
         try { data = JSON.parse(ev.data); } catch (e) { return; }
         if (!self._isValidIncoming(data, rawLen)) return;
         self._lastPeerAt = Date.now();
+        var srcSeat = isHostStar ? peerSeat : 0;
         if (data.type === '__ping') {
           try {
-            if (self._dcFast && self._dcFast.readyState === 'open') self._dcFast.send(JSON.stringify({ type: '__pong', t: data.t || 0 }));
+            var replyCh = slot ? slot.fast : self._dcFast;
+            if (replyCh && replyCh.readyState === 'open') replyCh.send(JSON.stringify({ type: '__pong', t: data.t || 0 }));
             else self._publishRaw(self._roomTopic, { type: '__pong', t: data.t || 0 });
           } catch (e) {}
           return;
@@ -2793,11 +2888,12 @@
           return;
         }
         if (isFast && typeof data._q === 'number') {
-          var prevQ = self._rxSeq[data.type] || 0;
+          var qk = data.type + '_' + srcSeat;
+          var prevQ = self._rxSeq[qk] || 0;
           if (data._q <= prevQ && (prevQ - data._q) < 10000) return;
-          self._rxSeq[data.type] = data._q;
+          self._rxSeq[qk] = data._q;
         }
-        data._fromSeat = self.role === 'host' ? 1 : 0;
+        data._fromSeat = srcSeat;
         if (data.type.indexOf('__sys_') === 0) {
           if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
           return;
@@ -2805,12 +2901,25 @@
         if (typeof self._msgHandler === 'function') self._msgHandler(data);
       };
       function onDrop() {
-        if (isFast && self._dcFast === ch) self._dcFast = null;
-        if (!isFast && self._dcRel === ch) self._dcRel = null;
-        if (!self._dcFast || self._dcFast.readyState !== 'open') {
-          self._dcReady = false;
-          self.transport = 'relay';
-          self._emitTransport();
+        if (slot) {
+          if (isFast && slot.fast === ch) slot.fast = null;
+          if (!isFast && slot.rel === ch) slot.rel = null;
+          if (peerSeat === 1) {
+            if (isFast && self._dcFast === ch) self._dcFast = null;
+            if (!isFast && self._dcRel === ch) self._dcRel = null;
+          }
+          if (!slot.fast || slot.fast.readyState !== 'open') {
+            slot.ready = false;
+            self._refreshHostTransport();
+          }
+        } else {
+          if (isFast && self._dcFast === ch) self._dcFast = null;
+          if (!isFast && self._dcRel === ch) self._dcRel = null;
+          if (!self._dcFast || self._dcFast.readyState !== 'open') {
+            self._dcReady = false;
+            self.transport = 'relay';
+            self._emitTransport();
+          }
         }
       }
       ch.onclose = onDrop;
@@ -2818,57 +2927,71 @@
     },
 
     _startP2P: function (useTurn) {
+      this._startP2PForSeat(1, useTurn);
+    },
+
+    _startP2PForSeat: function (seat, useTurn) {
       var self = this;
-      if (typeof RTCPeerConnection === 'undefined' || !self.connected) return;
+      if (typeof RTCPeerConnection === 'undefined' || !self.connected || self.role !== 'host') return;
+      var s = Number(seat) || 1;
       var wantTurn = !!useTurn;
-      self._cleanupP2P(false);
+      self._cleanupPeerSlot(s, false);
+      var offerId = ++self._dcOfferVer;
+      var slot = {
+        seat: s, pc: null, fast: null, rel: null, ready: false,
+        useTurn: wantTurn, offerVer: offerId, pendingIce: [], retryTimer: null
+      };
+      self._dcPeers[s] = slot;
       self._dcUseTurn = wantTurn;
       var sess = self._session;
-      var offerId = ++self._dcOfferVer;
       try {
         var pc = new RTCPeerConnection(wantTurn ? VOICE_ICE : P2P_DIRECT_ICE);
-        self._dcPc = pc;
+        slot.pc = pc;
+        if (s === 1) self._dcPc = pc;
         pc.onicecandidate = function (ev) {
-          if (ev.candidate && sess === self._session && self.connected && offerId === self._dcOfferVer) {
-            self._publishRaw(self._roomTopic, { type: '__dc_ice', o: offerId, cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+          if (ev.candidate && sess === self._session && self.connected && slot.offerVer === offerId) {
+            self._publishRaw(self._roomTopic, {
+              type: '__dc_ice', o: offerId, ts: s, fs: 0,
+              cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate
+            });
           }
         };
         pc.oniceconnectionstatechange = function () {
-          if (!pc || sess !== self._session || offerId !== self._dcOfferVer) return;
+          if (!pc || sess !== self._session || slot.offerVer !== offerId) return;
           var st = pc.iceConnectionState;
           if (st === 'failed' || st === 'closed') {
-            self._dcReady = false;
-            self.transport = 'relay';
-            self._emitTransport();
-            if (!wantTurn && self.connected) self._startP2P(true);
+            slot.ready = false;
+            self._refreshHostTransport();
+            if (!wantTurn && self.connected) self._startP2PForSeat(s, true);
           }
         };
         var fastCh = pc.createDataChannel('cd_fast', { ordered: false, maxRetransmits: 0 });
         var relCh = pc.createDataChannel('cd_rel', { ordered: true });
-        self._bindDataChannel(fastCh, true, sess);
-        self._bindDataChannel(relCh, false, sess);
+        self._bindDataChannel(fastCh, true, sess, s);
+        self._bindDataChannel(relCh, false, sess, s);
         pc.createOffer().then(function (offer) {
-          if (sess !== self._session || !self.connected || offerId !== self._dcOfferVer) return;
+          if (sess !== self._session || !self.connected || slot.offerVer !== offerId) return;
           return pc.setLocalDescription(offer).then(function () {
-            if (sess === self._session && self.connected && offerId === self._dcOfferVer) {
-              self._publishRaw(self._roomTopic, { type: '__dc_offer', o: offerId, turn: wantTurn ? 1 : 0, sdp: offer.sdp });
+            if (sess === self._session && self.connected && slot.offerVer === offerId) {
+              self._publishRaw(self._roomTopic, { type: '__dc_offer', o: offerId, ts: s, fs: 0, turn: wantTurn ? 1 : 0, sdp: offer.sdp });
             }
           });
         }).catch(function () {});
 
         if (!wantTurn) {
-          self._dcRetryTimer = setTimeout(function () {
-            if (sess === self._session && self.connected && !self._dcReady && offerId === self._dcOfferVer) {
-              self._startP2P(true);
+          slot.retryTimer = setTimeout(function () {
+            if (sess === self._session && self.connected && !slot.ready && slot.offerVer === offerId) {
+              self._startP2PForSeat(s, true);
             }
-          }, 3800);
+          }, 2400);
         }
       } catch (e) {}
     },
 
-    _handleP2POffer: function (sdp, useTurn, offerId) {
+    _handleP2POffer: function (sdp, useTurn, offerId, targetSeat) {
       var self = this;
-      if (typeof RTCPeerConnection === 'undefined' || !self.connected || !sdp) return;
+      if (typeof RTCPeerConnection === 'undefined' || !self.connected || !sdp || self.role !== 'guest') return;
+      if (typeof targetSeat === 'number' && targetSeat !== self.seatIndex) return;
       var keepIce = (typeof offerId === 'number' && offerId === self._dcOfferVer) || self._dcPendingIce.length > 0;
       self._cleanupP2P(keepIce);
       if (typeof offerId === 'number') self._dcOfferVer = offerId;
@@ -2879,12 +3002,15 @@
         self._dcPc = pc;
         pc.onicecandidate = function (ev) {
           if (ev.candidate && sess === self._session && self.connected && curOffer === self._dcOfferVer) {
-            self._publishRaw(self._roomTopic, { type: '__dc_ice', o: curOffer, cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+            self._publishRaw(self._roomTopic, {
+              type: '__dc_ice', o: curOffer, ts: 0, fs: self.seatIndex,
+              cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate
+            });
           }
         };
         pc.ondatachannel = function (ev) {
           if (sess !== self._session || !self.connected || !ev.channel) return;
-          self._bindDataChannel(ev.channel, ev.channel.label === 'cd_fast', sess);
+          self._bindDataChannel(ev.channel, ev.channel.label === 'cd_fast', sess, 0);
         };
         pc.oniceconnectionstatechange = function () {
           if (!pc || sess !== self._session) return;
@@ -2897,66 +3023,143 @@
         };
         pc.setRemoteDescription({ type: 'offer', sdp: sdp }).then(function () {
           if (sess !== self._session || !self.connected || curOffer !== self._dcOfferVer) return;
-          self._flushP2PIce();
+          self._flushP2PIce(null);
           return pc.createAnswer();
         }).then(function (ans) {
           if (!ans || sess !== self._session || !self.connected || curOffer !== self._dcOfferVer) return;
           return pc.setLocalDescription(ans).then(function () {
             if (sess === self._session && self.connected && curOffer === self._dcOfferVer) {
-              self._publishRaw(self._roomTopic, { type: '__dc_answer', o: curOffer, sdp: ans.sdp });
+              self._publishRaw(self._roomTopic, { type: '__dc_answer', o: curOffer, ts: 0, fs: self.seatIndex, sdp: ans.sdp });
             }
           });
         }).catch(function () {});
       } catch (e) {}
     },
 
-    _handleP2PAnswer: function (sdp) {
+    _handleP2PAnswer: function (sdp, fromSeat, offerId) {
       var self = this;
-      if (!self._dcPc || !sdp) return;
+      if (self.role !== 'host' || !sdp) return;
+      var s = typeof fromSeat === 'number' ? fromSeat : 1;
+      var slot = self._dcPeers && self._dcPeers[s];
+      if (!slot || !slot.pc) return;
+      if (typeof offerId === 'number' && slot.offerVer && offerId !== slot.offerVer) return;
       try {
-        self._dcPc.setRemoteDescription({ type: 'answer', sdp: sdp }).then(function () {
-          self._flushP2PIce();
+        slot.pc.setRemoteDescription({ type: 'answer', sdp: sdp }).then(function () {
+          self._flushP2PIce(slot);
         }).catch(function () {});
       } catch (e) {}
     },
 
-    _handleP2PIce: function (cand, offerId) {
+    _handleP2PIce: function (cand, offerId, fromSeat, targetSeat) {
       if (!cand) return;
-      if (typeof offerId === 'number' && this._dcOfferVer && offerId < this._dcOfferVer) return;
-      if (typeof offerId === 'number' && offerId > this._dcOfferVer) {
-        this._dcOfferVer = offerId;
-        this._dcPendingIce = [];
-      }
-      if (this._dcPc && this._dcPc.remoteDescription) {
-        try { this._dcPc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
-      } else {
-        this._dcPendingIce.push(cand);
+      if (this.role === 'guest') {
+        if (typeof targetSeat === 'number' && targetSeat !== this.seatIndex) return;
+        if (typeof offerId === 'number' && this._dcOfferVer && offerId < this._dcOfferVer) return;
+        if (typeof offerId === 'number' && offerId > this._dcOfferVer) {
+          this._dcOfferVer = offerId;
+          this._dcPendingIce = [];
+        }
+        if (this._dcPc && this._dcPc.remoteDescription) {
+          try { this._dcPc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
+        } else {
+          this._dcPendingIce.push(cand);
+        }
+      } else if (this.role === 'host') {
+        var s = typeof fromSeat === 'number' ? fromSeat : 1;
+        var slot = this._dcPeers && this._dcPeers[s];
+        if (!slot) return;
+        if (typeof offerId === 'number' && slot.offerVer && offerId !== slot.offerVer) return;
+        if (slot.pc && slot.pc.remoteDescription) {
+          try { slot.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
+        } else {
+          slot.pendingIce.push(cand);
+        }
       }
     },
 
     _sendViaBestTransport: function (payload, preferFast) {
       var t = payload && payload.type;
-      // Keep voice signaling, leave & DC handshake on MQTT control plane
-      var forceMqtt = (this.playerCount > 2) || this._lobbyOpen || !t || t.indexOf('__sys_') === 0 || t.indexOf('__dc_') === 0;
-      if (!forceMqtt) {
-        if (preferFast && this._dcFast && this._dcFast.readyState === 'open') {
-          if (this._dcFast.bufferedAmount > 8192) return true; // Drop stale frame rather than build latency!
-          try {
-            var q = (this._txSeq[t] || 0) + 1;
-            this._txSeq[t] = q;
-            var copy = Object.assign({ _q: q }, payload);
-            this._dcFast.send(JSON.stringify(copy));
-            return true;
-          } catch (e) {}
-        }
-        if (this._dcRel && this._dcRel.readyState === 'open' && this._dcRel.bufferedAmount < 32768) {
-          try {
-            this._dcRel.send(JSON.stringify(payload));
-            return true;
-          } catch (e) {}
+      var isSys = !t || t.indexOf('__sys_') === 0 || t.indexOf('__dc_') === 0;
+      if (this._lobbyOpen || isSys) {
+        return this._publishRaw(this._roomTopic, payload);
+      }
+
+      // Attach monotonic sequence number to fast state packets for drop-stale protection (both P2P & MQTT!)
+      var wirePayload = payload;
+      if (preferFast && t) {
+        var q = (this._txSeq[t] || 0) + 1;
+        this._txSeq[t] = q;
+        wirePayload = Object.assign({ _q: q }, payload);
+      }
+
+      if (this.playerCount > 2) {
+        if (this.role === 'host') {
+          // Star P2P Fan-out: send directly over WebRTC P2P to every connected guest, MQTT fallback ONLY for non-P2P seats!
+          var sentMask = 0;
+          var needMqtt = false;
+          var strCache = null;
+          var list = this.peers || [];
+          for (var i = 0; i < list.length; i++) {
+            var s = list[i].seat;
+            if (s <= 0) continue;
+            var slot = this._dcPeers && this._dcPeers[s];
+            var sentPeer = false;
+            if (slot) {
+              if (preferFast && slot.fast && slot.fast.readyState === 'open') {
+                if (slot.fast.bufferedAmount <= 8192) {
+                  try {
+                    if (!strCache) strCache = JSON.stringify(wirePayload);
+                    slot.fast.send(strCache);
+                    sentPeer = true;
+                  } catch (e) {}
+                } else {
+                  sentPeer = true; // Drop stale frame on congested UDP peer instead of duplicating via MQTT
+                }
+              } else if (slot.rel && slot.rel.readyState === 'open' && slot.rel.bufferedAmount < 32768) {
+                try {
+                  if (!strCache) strCache = JSON.stringify(wirePayload);
+                  slot.rel.send(strCache);
+                  sentPeer = true;
+                } catch (e) {}
+              }
+            }
+            if (sentPeer) sentMask |= (1 << s);
+            else needMqtt = true;
+          }
+          if (!needMqtt && sentMask > 0) return true;
+          return this._publishRaw(this._roomTopic, wirePayload, sentMask || 0);
+        } else {
+          // Guest in 3-4P: route Host-only inputs/actions directly via P2P to Host; keep peer-broadcast turns on MQTT
+          if (HOST_ONLY_TYPES[t]) {
+            if (preferFast && this._dcFast && this._dcFast.readyState === 'open') {
+              if (this._dcFast.bufferedAmount > 8192) return true;
+              try { this._dcFast.send(JSON.stringify(wirePayload)); return true; } catch (e) {}
+            }
+            if (this._dcRel && this._dcRel.readyState === 'open' && this._dcRel.bufferedAmount < 32768) {
+              try { this._dcRel.send(JSON.stringify(wirePayload)); return true; } catch (e) {}
+            }
+          }
+          return this._publishRaw(this._roomTopic, wirePayload);
         }
       }
-      return this._publishRaw(this._roomTopic, payload);
+
+      // 2-Player Direct P2P Fast Path
+      var fastCh = (this.role === 'host' && this._dcPeers[1]) ? this._dcPeers[1].fast : this._dcFast;
+      var relCh = (this.role === 'host' && this._dcPeers[1]) ? this._dcPeers[1].rel : this._dcRel;
+      if (preferFast && fastCh && fastCh.readyState === 'open') {
+        if (fastCh.bufferedAmount > 8192) return true; // Drop stale frame rather than build latency!
+        try {
+          fastCh.send(JSON.stringify(wirePayload));
+          return true;
+        } catch (e) {}
+      }
+      if (relCh && relCh.readyState === 'open' && relCh.bufferedAmount < 32768) {
+        try {
+          relCh.send(JSON.stringify(wirePayload));
+          return true;
+        } catch (e) {}
+      }
+      return this._publishRaw(this._roomTopic, wirePayload);
     },
 
     _acquireWakeLock: function () {
@@ -3022,10 +3225,12 @@
       window.addEventListener('pageshow', function (e) { if (e.persisted) onResume(); });
     },
 
-    _publishRaw: function (topic, payload) {
+    _publishRaw: function (topic, payload, p2pMask) {
       if (!this._client || !this._client.isReady() || !topic) return false;
       try {
-        return this._client.publish(topic, JSON.stringify({ _s: this._sid, _seat: this.seatIndex, d: payload }));
+        var env = { _s: this._sid, _seat: this.seatIndex, d: payload };
+        if (p2pMask) env._pm = p2pMask;
+        return this._client.publish(topic, JSON.stringify(env));
       } catch (e) {
         return false;
       }
@@ -3059,6 +3264,10 @@
           onMessage: function (topic, rawStr) {
             if (sess !== self._session) return;
             self._onRoomRawMessage(topic, rawStr);
+          },
+          onBatch: function (batch) {
+            if (sess !== self._session) return;
+            self._onRoomRawBatch(batch);
           },
           onClose: function () {
             if (sess !== self._session) return;
@@ -3152,9 +3361,19 @@
         if (!self._client || !self._client.isReady()) {
           self._reconnectActiveRoom();
         }
-        if (self._dcFast && self._dcFast.readyState === 'open') {
-          try { self._dcFast.send(JSON.stringify({ type: '__ping', t: Date.now() })); } catch (e) {}
-        } else if (self._client && self._client.isReady()) {
+        var sentP2pPing = false;
+        if (self.role === 'host' && self.playerCount > 2) {
+          var nowPing = Date.now();
+          for (var pk in self._dcPeers) {
+            var sl = self._dcPeers[pk];
+            if (sl && sl.fast && sl.fast.readyState === 'open') {
+              try { sl.fast.send(JSON.stringify({ type: '__ping', t: nowPing })); sentP2pPing = true; } catch (e) {}
+            }
+          }
+        } else if (self._dcFast && self._dcFast.readyState === 'open') {
+          try { self._dcFast.send(JSON.stringify({ type: '__ping', t: Date.now() })); sentP2pPing = true; } catch (e) {}
+        }
+        if (!sentP2pPing && self._client && self._client.isReady()) {
           self._publishRaw(self._roomTopic, { type: '__ping', t: Date.now() });
         }
         if (Date.now() - self._lastPeerAt > 24000) {
@@ -3167,17 +3386,66 @@
       }, 2800);
     },
 
+    _onRoomRawBatch: function (batch) {
+      if (!Array.isArray(batch) || !batch.length) return;
+      // Coalesce bursts of consecutive non-critical world-state snapshots so Guest jumps straight to latest frame!
+      var mergedByKey = {};
+      var out = [];
+      for (var i = 0; i < batch.length; i++) {
+        var topic = batch[i][0], rawStr = batch[i][1];
+        if (topic !== this._roomTopic || (typeof rawStr === 'string' && rawStr.length > 65536)) continue;
+        var env;
+        try { env = JSON.parse(rawStr); } catch (e) { continue; }
+        if (!env || env._s === this._sid || !env.d) continue;
+        if (env._pm && this.role === 'guest' && (env._pm & (1 << this.seatIndex))) continue;
+        var d = env.d;
+        var t = d && d.type;
+        var isCrit = d && (d.win || d.dead || d.force || d.fn || d.o || (typeof d.w === 'number' && d.w >= 0) || d.hit === 2 || d.ev);
+        if (t && COALESCE_TYPES[t] && !isCrit && this.connected) {
+          var seat = typeof env._seat === 'number' ? env._seat : (this.role === 'host' ? 1 : 0);
+          var mk = t + '_' + seat;
+          if (mergedByKey[mk]) {
+            Object.assign(mergedByKey[mk].env.d, d);
+            mergedByKey[mk].len = rawStr.length;
+          } else {
+            var item = { env: env, len: rawStr.length, mk: mk };
+            mergedByKey[mk] = item;
+            out.push(item);
+          }
+        } else {
+          if (t && mergedByKey[t + '_' + (typeof env._seat === 'number' ? env._seat : 0)]) {
+            delete mergedByKey[t + '_' + (typeof env._seat === 'number' ? env._seat : 0)];
+          }
+          out.push({ env: env, len: rawStr.length });
+        }
+      }
+      for (var j = 0; j < out.length; j++) {
+        this._processRoomEnvelope(out[j].env, out[j].len);
+      }
+    },
+
     _onRoomRawMessage: function (topic, rawStr) {
       if (topic !== this._roomTopic) return;
       if (typeof rawStr === 'string' && rawStr.length > 65536) return;
       var env;
       try { env = JSON.parse(rawStr); } catch (e) { return; }
       if (!env || env._s === this._sid || !env.d) return;
+      if (env._pm && this.role === 'guest' && (env._pm & (1 << this.seatIndex))) return;
+      this._processRoomEnvelope(env, rawStr ? rawStr.length : 0);
+    },
+
+    _processRoomEnvelope: function (env, rawLen) {
       var data = env.d;
-      if (!this._isValidIncoming(data, rawStr ? rawStr.length : 0)) return;
+      if (!this._isValidIncoming(data, rawLen)) return;
       this._lastPeerAt = Date.now();
 
       data._fromSeat = typeof env._seat === 'number' ? env._seat : (this.role === 'host' ? 1 : 0);
+      if (FAST_STATE_TYPES[data.type] && typeof data._q === 'number') {
+        var qk = data.type + '_' + data._fromSeat;
+        var prevQ = this._rxSeq[qk] || 0;
+        if (data._q <= prevQ && (prevQ - data._q) < 10000) return;
+        this._rxSeq[qk] = data._q;
+      }
 
       if ((this._lobbyOpen || this.connected) && (data.type === '__sys_chat' || data.type === '__sys_voice_pcm' || data.type === '__sys_mic_state')) {
         if (typeof this._sysMsgHandler === 'function') this._sysMsgHandler(data);
@@ -3204,10 +3472,10 @@
             var hostSess = this._session;
             var hostSelf = this;
             this._dcFallbackTimer = setTimeout(function () {
-              if (hostSess === hostSelf._session && hostSelf.connected && !hostSelf._dcPc) {
-                hostSelf._startP2P(false);
+              if (hostSess === hostSelf._session && hostSelf.connected && !hostSelf._dcPeers[1]) {
+                hostSelf._startP2PForSeat(1, false);
               }
-            }, 650);
+            }, 260);
             if (cb && typeof cb.onConnected === 'function') {
               cb.onConnected({ role: 'host', seatIndex: 0, playerCount: 2, gameId: this.gameId, code: this.code });
             }
@@ -3281,7 +3549,7 @@
             this.peers = Array.isArray(data.peers) ? data.peers : this.peers;
             this.gameId = data.gameId || this.gameId || 'firewater';
             this._startHeartbeat();
-            if (this.playerCount === 2) this._announceGuestP2PReady();
+            this._announceGuestP2PReady();
             var gcbStart = this._guestCb;
             if (gcbStart && typeof gcbStart.onConnected === 'function') {
               gcbStart.onConnected({
@@ -3312,18 +3580,20 @@
         return;
       }
 
-      // Synchronized WebRTC P2P DataChannel handshake (0 race condition!)
+      // Synchronized WebRTC Star-P2P DataChannel handshake (2P & 3-4P, 0 race condition!)
       if (this.role === 'host' && data.type === '__dc_ready') {
-        if (!this._dcPc) this._startP2P(false);
+        var rs = typeof data.fs === 'number' ? data.fs : data._fromSeat;
+        if (rs > 0 && (!this._dcPeers[rs] || !this._dcPeers[rs].pc)) this._startP2PForSeat(rs, false);
         return;
       }
       if (this.role === 'host' && data.type === '__dc_reneg') {
-        this._startP2P(false);
+        var rns = typeof data.fs === 'number' ? data.fs : data._fromSeat;
+        if (rns > 0) this._startP2PForSeat(rns, false);
         return;
       }
-      if (data.type === '__dc_offer' && data.sdp) { this._handleP2POffer(data.sdp, !!data.turn, data.o); return; }
-      if (data.type === '__dc_answer' && data.sdp) { this._handleP2PAnswer(data.sdp); return; }
-      if (data.type === '__dc_ice' && data.cand) { this._handleP2PIce(data.cand, data.o); return; }
+      if (data.type === '__dc_offer' && data.sdp) { this._handleP2POffer(data.sdp, !!data.turn, data.o, data.ts); return; }
+      if (data.type === '__dc_answer' && data.sdp) { this._handleP2PAnswer(data.sdp, typeof data.fs === 'number' ? data.fs : data._fromSeat, data.o); return; }
+      if (data.type === '__dc_ice' && data.cand) { this._handleP2PIce(data.cand, data.o, typeof data.fs === 'number' ? data.fs : data._fromSeat, data.ts); return; }
 
       if (data.type === '__ping') {
         this._publishRaw(this._roomTopic, { type: '__pong', t: data.t || 0 });
@@ -3339,6 +3609,9 @@
       }
       if (data.type === '__sys_leave') {
         if (this.playerCount > 2 && data._fromSeat > 0) {
+          this._cleanupPeerSlot(data._fromSeat, false);
+          if (this._dcPeers) delete this._dcPeers[data._fromSeat];
+          this._refreshHostTransport();
           this.peers = (this.peers || []).filter(function (p) { return p.seat !== data._fromSeat; });
           if (typeof this._rosterHandler === 'function') this._rosterHandler(this._publicPeers());
           if (typeof this._peerLeftHandler === 'function') this._peerLeftHandler(data._fromSeat);
@@ -3367,13 +3640,25 @@
 
     send: function (payload) {
       if ((!this.connected && !this._lobbyOpen) || !this._roomTopic) return false;
-      var hasFast = !!(this._dcFast && this._dcFast.readyState === 'open');
-      var hasRel = !!(this._dcRel && this._dcRel.readyState === 'open');
+      var hasFast = this.isP2P();
+      var hasRel = false;
+      if (this.role === 'host' && this.playerCount > 2) {
+        for (var rk in this._dcPeers) {
+          if (this._dcPeers[rk] && this._dcPeers[rk].rel && this._dcPeers[rk].rel.readyState === 'open') { hasRel = true; break; }
+        }
+      } else {
+        hasRel = !!(this._dcRel && this._dcRel.readyState === 'open');
+      }
       if (!hasFast && !hasRel && (!this._client || !this._client.isReady())) return false;
 
       var t = payload && payload.type;
-      var isCritical = payload && (payload.win || payload.dead || payload.force || payload.fn || payload.o || (typeof payload.w === 'number' && payload.w >= 0) || payload.hit === 2);
+      var isCritical = payload && (payload.win || payload.dead || payload.force || payload.fn || payload.o || (typeof payload.w === 'number' && payload.w >= 0) || payload.hit === 2 || payload.ev);
       var preferFast = !!(t && FAST_STATE_TYPES[t] && !isCritical);
+
+      // Guard non-coalesced continuous inputs from piling up TCP buffer on slow mobile links
+      if (preferFast && !COALESCE_TYPES[t] && !hasFast && this._client && this._client.bufferedAmount && this._client.bufferedAmount() > 14336) {
+        return true;
+      }
 
       if (t && COALESCE_TYPES[t]) {
         // Critical packet: cancel stale coalesced timer & merge any pending delta fields so older snapshots NEVER overwrite critical updates!
@@ -3384,17 +3669,33 @@
           this._coalLastAt[t] = Date.now();
           return this._sendViaBestTransport(critPayload, false);
         }
-        // Drop non-critical frames when send buffer backs up so latency never queues (keep delta fields merged in pending!)
-        if (preferFast && hasFast) {
-          if (this._dcFast.bufferedAmount > 8192) {
-            this._coalPending[t] = this._coalPending[t] ? Object.assign({}, this._coalPending[t], payload) : payload;
-            return true;
-          }
-        } else if (!hasRel && this._client && this._client.bufferedAmount && this._client.bufferedAmount() > 16384) {
+        var self = this;
+        var sess = this._session;
+        function scheduleCoalFlush(delayMs) {
+          if (self._coalTimers[t]) return;
+          self._coalTimers[t] = setTimeout(function () {
+            delete self._coalTimers[t];
+            if (sess !== self._session || !self.connected) return;
+            var latest = self._coalPending[t];
+            delete self._coalPending[t];
+            if (latest) {
+              self._coalLastAt[t] = Date.now();
+              self._sendViaBestTransport(latest, !!(FAST_STATE_TYPES[t]));
+            }
+          }, Math.max(4, delayMs));
+        }
+        // Backpressure protection: ALWAYS schedule flush so the latest state is NEVER stranded when player stops!
+        if (preferFast && hasFast && this._dcFast && this._dcFast.bufferedAmount > 8192) {
           this._coalPending[t] = this._coalPending[t] ? Object.assign({}, this._coalPending[t], payload) : payload;
+          scheduleCoalFlush(20);
           return true;
         }
-        var minMs = (preferFast && hasFast) ? 14 : (hasRel ? 18 : 30);
+        if (!hasFast && !hasRel && this._client && this._client.bufferedAmount && this._client.bufferedAmount() > 14336) {
+          this._coalPending[t] = this._coalPending[t] ? Object.assign({}, this._coalPending[t], payload) : payload;
+          scheduleCoalFlush(28);
+          return true;
+        }
+        var minMs = (preferFast && hasFast) ? (this.playerCount > 2 ? 18 : 14) : (hasRel ? 20 : (this.playerCount > 2 ? 38 : 28));
         var now = Date.now();
         var last = this._coalLastAt[t] || 0;
         if (now - last >= minMs) {
@@ -3406,20 +3707,7 @@
         }
         // Merge instead of overwriting so delta keys (grid/counters/orders/gems) are never lost!
         this._coalPending[t] = this._coalPending[t] ? Object.assign({}, this._coalPending[t], payload) : payload;
-        if (!this._coalTimers[t]) {
-          var self = this;
-          var sess = this._session;
-          this._coalTimers[t] = setTimeout(function () {
-            delete self._coalTimers[t];
-            if (sess !== self._session || !self.connected) return;
-            var latest = self._coalPending[t];
-            delete self._coalPending[t];
-            if (latest) {
-              self._coalLastAt[t] = Date.now();
-              self._sendViaBestTransport(latest, !!(FAST_STATE_TYPES[t]));
-            }
-          }, Math.max(4, minMs - (now - last)));
-        }
+        scheduleCoalFlush(minMs - (now - last));
         return true;
       }
       return this._sendViaBestTransport(payload, preferFast);
@@ -3511,11 +3799,15 @@
       }, 360);
 
       this._startHeartbeat();
-      if (this.playerCount === 2) {
-        this._dcFallbackTimer = setTimeout(function () {
-          if (sess === self._session && self.connected && !self._dcPc) self._startP2P(false);
-        }, 650);
-      }
+      this._dcFallbackTimer = setTimeout(function () {
+        if (sess === self._session && self.connected) {
+          var list = self.peers || [];
+          for (var pi = 0; pi < list.length; pi++) {
+            var ps = list[pi].seat;
+            if (ps > 0 && (!self._dcPeers[ps] || !self._dcPeers[ps].pc)) self._startP2PForSeat(ps, false);
+          }
+        }
+      }, 280);
       if (this._hostCb && typeof this._hostCb.onConnected === 'function') {
         this._hostCb.onConnected({
           role: 'host', seatIndex: 0, playerCount: this.playerCount,
@@ -3736,7 +4028,7 @@
         } else {
           var mmSess = self._session;
           self._dcFallbackTimer = setTimeout(function () {
-            if (mmSess === self._session && self.connected && !self._dcPc) self._startP2P(false);
+            if (mmSess === self._session && self.connected && !self._dcPeers[1]) self._startP2PForSeat(1, false);
           }, 650);
         }
 
