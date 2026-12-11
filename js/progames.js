@@ -176,6 +176,7 @@
 
     function executeAction(actObj, fromNet) {
       if (winner || rollingTurn) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (!fromNet && !canInteract()) return;
 
       var me = turn === 1 ? p1 : p2;
@@ -514,6 +515,7 @@
 
     function executeMove(from, to, fromNet) {
       if (winner || rollingTurn || !board[from] || board[from].s !== turn) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (legalMovesFrom(board, from).indexOf(to) === -1) return;
 
       var captured = board[to];
@@ -1108,7 +1110,7 @@
     var phase = 'play'; // 'setup_p1' | 'setup_online' | 'wait_online' | 'play' | 'over'
     var aiCandidates = [];
     var localRound = 1, p1Score = 0, p2Score = 0;
-    var winner = 0;
+    var winner = 0, aiBusy = false;
     var aiTimer = null;
 
     container.innerHTML =
@@ -1177,7 +1179,7 @@
       var isSetting = phase === 'setup_p1' || phase === 'setup_online';
       builderEl.classList.toggle('hidden', phase === 'over' || phase === 'wait_online' || phase === 'wait_ai');
       submitBtn.textContent = isSetting ? '🔒 Khóa Mã Bí Mật' : '🔍 Thử Đoán';
-      submitBtn.disabled = draft.indexOf(-1) !== -1;
+      submitBtn.disabled = aiBusy || draft.indexOf(-1) !== -1;
 
       if (phase === 'setup_p1') {
         statusEl.textContent = 'Hiệp ' + localRound + '/2: Người chơi ' + (localRound === 1 ? '1' : '2') + ' đặt kín 4 màu bí mật!';
@@ -1237,6 +1239,7 @@
     }
 
     function runAIStep() {
+      aiBusy = false;
       if ((phase !== 'play' && phase !== 'wait_ai') || mode !== 'ai') return;
       var guess = oppGuesses.length === 0
         ? [0, 0, 1, 2]
@@ -1261,7 +1264,7 @@
     }
 
     function handleSubmit() {
-      if (draft.indexOf(-1) !== -1) return;
+      if (aiBusy || draft.indexOf(-1) !== -1) return;
       var code = draft.slice();
       draft = [-1, -1, -1, -1];
 
@@ -1361,6 +1364,8 @@
 
       render();
       if (mode === 'ai' && phase === 'play') {
+        aiBusy = true; render();
+        if (aiTimer) clearTimeout(aiTimer);
         aiTimer = setTimeout(runAIStep, 420);
       }
     }
@@ -1386,6 +1391,7 @@
 
     function restart(broadcast) {
       if (aiTimer) clearTimeout(aiTimer);
+      aiBusy = false;
       myGuesses = []; oppGuesses = []; draft = [-1,-1,-1,-1]; winner = 0;
       localRound = 1; p1Score = 0; p2Score = 0;
       if (mode === 'ai') {

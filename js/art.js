@@ -4,10 +4,63 @@
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
   /* =========================================================================
-     CHƠI ĐÊ — 54 BESPOKE ILLUSTRATED VECTOR COVERS (DELUXE STUDIO EDITION)
+     CHƠI ĐÊ — 56 BESPOKE ILLUSTRATED VECTOR COVERS (DELUXE STUDIO EDITION)
      Crafted with rich lighting, depth shadows, atmospheric layers & crisp icons.
      ========================================================================= */
   DuoArena.SVG_ART = {
+    buckshot: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<radialGradient id="v34_bs_bg" cx="50%" cy="44%" r="70%"><stop stop-color="#451a14"/><stop offset="0.55" stop-color="#1c0d0d"/><stop offset="1" stop-color="#070506"/></radialGradient>' +
+            '<radialGradient id="v34_bs_sp" cx="50%" cy="46%" r="52%"><stop stop-color="#ef4444" stop-opacity="0.32"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="v34_bs_wd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b45309"/><stop offset="1" stop-color="#451a03"/></linearGradient>' +
+          '</defs>' +
+          '<rect width="480" height="270" fill="url(#v34_bs_bg)"/>' +
+          '<rect width="480" height="270" fill="url(#v34_bs_sp)"/>' +
+          '<rect x="34" y="28" width="412" height="214" rx="20" fill="#0d201a" stroke="#78350f" stroke-width="6"/>' +
+          '<rect x="46" y="40" width="388" height="190" rx="13" stroke="#facc15" stroke-opacity="0.24" stroke-width="2"/>' +
+          '<g transform="translate(240,126) rotate(-14)">' +
+            '<ellipse cx="0" cy="24" rx="145" ry="18" fill="#000" opacity="0.48"/>' +
+            '<path d="M-150 -10 L-58 -8 L-58 10 L-150 18 Z" fill="url(#v34_bs_wd)" stroke="#18181b" stroke-width="3"/>' +
+            '<rect x="-62" y="-13" width="84" height="26" rx="4" fill="#334155" stroke="#0f172a" stroke-width="3"/>' +
+            '<rect x="-24" y="-7" width="30" height="14" rx="2" fill="#090d16"/>' +
+            '<rect x="22" y="-11" width="142" height="12" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>' +
+            '<rect x="22" y="1" width="126" height="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+            '<rect x="40" y="0" width="54" height="13" rx="4" fill="#78350f" stroke="#0f172a" stroke-width="2.5"/>' +
+          '</g>' +
+          '<g transform="translate(116,184) rotate(-8)"><rect x="0" y="0" width="22" height="36" rx="4" fill="#dc2626" stroke="#18181b" stroke-width="2"/><rect x="0" y="26" width="22" height="10" fill="#facc15"/></g>' +
+          '<g transform="translate(148,186) rotate(4)"><rect x="0" y="0" width="22" height="36" rx="4" fill="#dc2626" stroke="#18181b" stroke-width="2"/><rect x="0" y="26" width="22" height="10" fill="#facc15"/></g>' +
+          '<g transform="translate(182,188) rotate(-5)"><rect x="0" y="0" width="22" height="36" rx="4" fill="#0284c7" stroke="#18181b" stroke-width="2"/><rect x="0" y="26" width="22" height="10" fill="#facc15"/></g>' +
+          '<g transform="translate(214,186) rotate(10)"><rect x="0" y="0" width="22" height="36" rx="4" fill="#0284c7" stroke="#18181b" stroke-width="2"/><rect x="0" y="26" width="22" height="10" fill="#facc15"/></g>' +
+          '<rect x="292" y="182" width="124" height="38" rx="10" fill="#090d16" stroke="#22c55e" stroke-width="2.5"/>' +
+          '<rect x="304" y="191" width="20" height="20" rx="3" fill="#22c55e"/><rect x="330" y="191" width="20" height="20" rx="3" fill="#22c55e"/><rect x="356" y="191" width="20" height="20" rx="3" fill="#22c55e"/><rect x="382" y="191" width="20" height="20" rx="3" fill="#1e293b"/>' +
+          '<text x="240" y="72" text-anchor="middle" fill="#fde047" font-family="Plus Jakarta Sans,sans-serif" font-weight="900" font-size="22" letter-spacing="2">BUCKSHOT ROULETTE</text>' +
+        '</svg>'
+      );
+    },
+    liarsbar: function () {
+      return (
+        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<radialGradient id="v34_lb_bg" cx="50%" cy="46%" r="72%"><stop stop-color="#4c1d12"/><stop offset="0.58" stop-color="#1f110d"/><stop offset="1" stop-color="#09070a"/></radialGradient>' +
+          '</defs>' +
+          '<rect width="480" height="270" fill="url(#v34_lb_bg)"/>' +
+          '<circle cx="144" cy="138" r="78" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/>' +
+          '<circle cx="144" cy="138" r="18" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>' +
+          '<circle cx="144" cy="92" r="18" fill="#dc2626" stroke="#fde047" stroke-width="3"/><circle cx="144" cy="92" r="7" fill="#facc15"/>' +
+          '<circle cx="184" cy="115" r="18" fill="#090d16" stroke="#475569" stroke-width="2.5"/>' +
+          '<circle cx="184" cy="161" r="18" fill="#090d16" stroke="#475569" stroke-width="2.5"/>' +
+          '<circle cx="144" cy="184" r="18" fill="#090d16" stroke="#475569" stroke-width="2.5"/>' +
+          '<circle cx="104" cy="161" r="18" fill="#090d16" stroke="#475569" stroke-width="2.5"/>' +
+          '<circle cx="104" cy="115" r="18" fill="#090d16" stroke="#475569" stroke-width="2.5"/>' +
+          '<g transform="translate(292,146) rotate(-14)"><rect x="-44" y="-64" width="88" height="128" rx="12" fill="#fffdf7" stroke="#f59e0b" stroke-width="3.5"/><text x="0" y="16" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans,sans-serif" font-weight="900" font-size="48">A♠</text></g>' +
+          '<g transform="translate(346,138) rotate(8)"><rect x="-44" y="-64" width="88" height="128" rx="12" fill="#fffdf7" stroke="#dc2626" stroke-width="3.5"/><text x="0" y="16" text-anchor="middle" fill="#dc2626" font-family="Plus Jakarta Sans,sans-serif" font-weight="900" font-size="48">Q♥</text></g>' +
+          '<g transform="translate(394,152) rotate(22)"><rect x="-44" y="-64" width="88" height="128" rx="12" fill="#4c1d95" stroke="#fde047" stroke-width="3.5"/><text x="0" y="16" text-anchor="middle" fill="#fde047" font-size="46">🃏</text></g>' +
+          '<rect x="234" y="20" width="212" height="36" rx="18" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/><text x="340" y="44" text-anchor="middle" fill="#fef08a" font-family="Plus Jakarta Sans,sans-serif" font-weight="900" font-size="18">🚨 NÓI DỐI! (LIAR!)</text>' +
+        '</svg>'
+      );
+    },
     neonkart: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -328,8 +381,7 @@
     hockey: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><linearGradient id="a_hk_ice" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#f2f9ff"/><stop offset="1" stop-color="#dbeefa"/></linearGradient></defs>' +
-          '<defs><radialGradient id="v33_lit_hockey" cx="50%" cy="42%" r="72%"><stop stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="0.65" stop-color="#1e293b" stop-opacity="0"/><stop offset="1" stop-color="#0f172a" stop-opacity="0.52"/></radialGradient></defs><rect width="480" height="270" fill="#1e293b"/><rect width="480" height="270" fill="url(#v33_lit_hockey)"/>' +
+          '<defs><linearGradient id="a_hk_ice" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#f2f9ff"/><stop offset="1" stop-color="#dbeefa"/></linearGradient><radialGradient id="v33_lit_hockey" cx="50%" cy="42%" r="72%"><stop stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="0.65" stop-color="#1e293b" stop-opacity="0"/><stop offset="1" stop-color="#0f172a" stop-opacity="0.52"/></radialGradient></defs><rect width="480" height="270" fill="#1e293b"/><rect width="480" height="270" fill="url(#v33_lit_hockey)"/>' +
           '<rect x="18" y="16" width="444" height="238" rx="28" fill="url(#a_hk_ice)" stroke="#94a3b8" stroke-width="4"/>' +
           '<rect x="150" y="18" width="6" height="234" fill="#3b82f6" opacity="0.28"/>' +
           '<rect x="324" y="18" width="6" height="234" fill="#3b82f6" opacity="0.28"/>' +

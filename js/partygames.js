@@ -21,7 +21,7 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     // 40-cell perimeter track on 11x11 grid (0..39)
     var TRACK = [
@@ -40,7 +40,7 @@
     ];
     var SAFE_TRACK = { 0: true, 10: true, 20: true, 30: true };
 
-    var numPlayers = mode === 'online' ? 2 : 4;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 4;
     var piecesPerPlayer = 2; // 2 (nhanh) or 4 (đủ bộ)
     var tokens = []; // tokens[p][t] = -1 (base), 0..39 (steps from start), 40..43 (home col), 44 (finished!)
     var turn = 0, dice = 0, rolled = false, winner = -1, rolling = false, sixStreak = 0;
@@ -468,8 +468,8 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'ld_roll') doRoll(msg.d, true);
-        else if (msg.type === 'ld_move') executeMove(turn, msg.t, true);
+        if (msg.type === 'ld_roll' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) doRoll(msg.d, true);
+        else if (msg.type === 'ld_move' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) executeMove(turn, msg.t, true);
         else if (msg.type === 'ld_restart') {
           if (msg.cnt) piecesPerPlayer = msg.cnt;
           restart(false);
@@ -491,7 +491,7 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var UCOLS = [
       { id: 'r', name: 'Đỏ',   hex: '#ef4444' },
@@ -501,13 +501,14 @@
     ];
     var COL_MAP = { r: '#ef4444', b: '#0ea5e9', g: '#10b981', y: '#eab308', w: '#334155' };
 
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var deck = [], discard = [], hands = [];
     var activeCol = 'r', turn = 0, dir = 1, winner = -1, lastNote = '';
     var pendingWildIdx = -1, passHidden = false;
     var drawnPlayableIdx = -1; // Mattel rule: if drawn card is playable, player may play it or pass
     var pendingW4 = null; // { from, victim, hadMatch, col }
     var armedUno = [false, false, false, false];
+    var netLock = false;
     var unoVulnerable = -1; // player index who dropped to 1 card without calling UNO
     var timers = [];
 
@@ -637,7 +638,7 @@
     }
 
     function canLocalPlay() {
-      if (winner >= 0 || passHidden || pendingWildIdx >= 0 || pendingW4) return false;
+      if (winner >= 0 || passHidden || pendingWildIdx >= 0 || pendingW4 || netLock) return false;
       if (mode === 'online') return turn === myIdx;
       return !isAI(turn);
     }
@@ -972,6 +973,8 @@
         DuoArena.SFX.click();
         render();
       } else if (mode === 'online' && !isHost) {
+        netLock = true; render();
+        schedule(function () { if (netLock) { netLock = false; render(); } }, 1200);
         DuoArena.Net.send({ type: 'un_play', ci: ci, col: card.c });
       } else {
         applyPlay(turn, ci, card.c);
@@ -1070,15 +1073,17 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
+        var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
         if (isHost && msg.type === 'un_sync_req') syncNetState();
-        else if (isHost && msg.type === 'un_play') applyPlay(1, Number(msg.ci), msg.col);
-        else if (isHost && msg.type === 'un_draw') applyDraw(1);
-        else if (isHost && msg.type === 'un_pass_drawn') applyPassDrawn(1);
-        else if (isHost && msg.type === 'un_call_uno') callUno(1);
-        else if (isHost && msg.type === 'un_catch_uno') catchUno(1);
-        else if (isHost && msg.type === 'un_w4_resp') resolveW4(1, !!msg.ch);
+        else if (isHost && msg.type === 'un_play') applyPlay(srcSeat, Number(msg.ci), msg.col);
+        else if (isHost && msg.type === 'un_draw') applyDraw(srcSeat);
+        else if (isHost && msg.type === 'un_pass_drawn') applyPassDrawn(srcSeat);
+        else if (isHost && msg.type === 'un_call_uno') callUno(srcSeat);
+        else if (isHost && msg.type === 'un_catch_uno') catchUno(srcSeat);
+        else if (isHost && msg.type === 'un_w4_resp') resolveW4(srcSeat, !!msg.ch);
         else if (isHost && msg.type === 'un_req_restart') restart(true);
         else if (!isHost && msg.type === 'un_st') {
+          netLock = false;
           hands = msg.hands || [];
           discard = msg.top ? [msg.top] : [];
           deck = new Array(msg.deckLen || 0);
@@ -1118,10 +1123,10 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var ROWS = 7, COLS = 7;
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var owners = new Array(ROWS * COLS).fill(-1);
     var counts = new Array(ROWS * COLS).fill(0);
     var alive = [], movedOnce = [];
@@ -1384,7 +1389,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'ch_mv') placeOrb(msg.idx, true);
+        if (msg.type === 'ch_mv' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) placeOrb(msg.idx, true);
         else if (msg.type === 'ch_restart') restart(false);
       });
     }
@@ -1403,11 +1408,11 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var TARGET = 100;
     var FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var scores = [0, 0, 0, 0];
     var turn = 0, pot = 0, d1 = 0, d2 = 0, winner = -1, rolling = false, waitingNextTurn = false;
     var pendingNet = [];
@@ -1638,8 +1643,8 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'gr_roll') doRoll(msg.a, msg.b, true);
-        else if (msg.type === 'gr_hold') doHold(true);
+        if (msg.type === 'gr_roll' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) doRoll(msg.a, msg.b, true);
+        else if (msg.type === 'gr_hold' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) doHold(true);
         else if (msg.type === 'gr_restart') restart(false);
       });
     }
@@ -1659,11 +1664,12 @@
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
     var isGuest = mode === 'online' && netRole === 'guest';
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var hearts = [3, 3, 3, 3];
     var holder = 0, winner = -1, running = false, exploded = false;
-    var fuseLeft = 0, tickAcc = 0, aiAcc = 0, aiTargetDelay = 1.4, netAcc = 0;
+    var fuseLeft = 0, tickAcc = 0, aiAcc = 0, aiTargetDelay = 1.4, netAcc = 0, guestHot = false;
     var curTask = null; // { prompt, opts, ans }
     var destroyed = false, rafId = 0, lastT = 0, pauseTimer = null;
 
@@ -1750,7 +1756,7 @@
     }
     function canAnswer() {
       if (!running || winner >= 0) return false;
-      if (mode === 'online') return holder === (isHost ? 0 : 1);
+      if (mode === 'online') return holder === myIdx;
       return !isAI(holder);
     }
 
@@ -1758,7 +1764,7 @@
       if (!isHost) return;
       DuoArena.Net.send({
         type: 'hb_st', hearts: hearts, holder: holder, winner: winner,
-        running: running ? 1 : 0, exploded: exploded ? 1 : 0, task: curTask, hot: fuseLeft < 3.5 ? 1 : 0
+        running: running ? 1 : 0, exploded: exploded ? 1 : 0, task: curTask, hot: fuseLeft < 3.5 ? 1 : 0, force: (exploded || winner >= 0) ? 1 : 0
       });
     }
 
@@ -1794,7 +1800,7 @@
     function handlePick(val, fromNet) {
       if (!running || !curTask) return;
       if (!fromNet && isGuest) {
-        if (holder !== 1) return;
+        if (holder !== myIdx) return;
         DuoArena.Net.send({ type: 'hb_ans', val: val });
         return;
       }
@@ -1891,7 +1897,7 @@
         if (!msg) return;
         if (isHost && msg.type === 'hb_sync_req') sendNet();
         else if (isHost && msg.type === 'hb_req_restart') { restart(true); DuoArena.toast('🔄 Khách đề nghị chơi lại!'); }
-        else if (isHost && msg.type === 'hb_ans') handlePick(msg.val, true);
+        else if (isHost && msg.type === 'hb_ans') { if (typeof msg._fromSeat !== 'number' || msg._fromSeat === holder) handlePick(msg.val, true); }
         else if (isGuest && msg.type === 'hb_wrong') {
           DuoArena.SFX.die();
           DuoArena.toast('Sai rồi! Dây cháy nhanh hơn (-1.2s)!', true);
@@ -1905,7 +1911,8 @@
           exploded = !!msg.exploded;
           if (exploded && !wasExploded) DuoArena.SFX.explode();
           curTask = msg.task;
-          render(!!msg.hot);
+          guestHot = !!msg.hot;
+          render(guestHot);
         }
       });
     }
@@ -1917,6 +1924,13 @@
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
 
+      if (running && isGuest) {
+        tickAcc += dt;
+        if (tickAcc >= (guestHot ? 0.25 : 0.65)) {
+          tickAcc = 0;
+          DuoArena.SFX.spinTick(guestHot ? 0.85 : 0.35);
+        }
+      }
       if (running && !isGuest) {
         fuseLeft -= dt;
         var tickPeriod = fuseLeft < 3 ? 0.22 : (fuseLeft < 6 ? 0.42 : 0.72);

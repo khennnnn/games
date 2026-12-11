@@ -94,18 +94,21 @@
     function evalPoint(idx, p) {
       var r = Math.floor(idx / N), c = idx % N;
       var dirs = [[0,1],[1,0],[1,1],[1,-1]], total = 0;
+      var opp = p === 1 ? 2 : 1;
       for (var d = 0; d < 4; d++) {
         var dr = dirs[d][0], dc = dirs[d][1], cnt = 1, open = 0;
         var rr = r + dr, cc = c + dc;
         while (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === p) { cnt++; rr += dr; cc += dc; }
+        var blk1 = (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === opp);
         if (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === 0) open++;
         rr = r - dr; cc = c - dc;
         while (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === p) { cnt++; rr -= dr; cc -= dc; }
+        var blk2 = (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === opp);
         if (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === 0) open++;
         if (cnt >= 5) {
           if (ruleMode === 'freestyle') total += 100000;
           else if (cnt > 5) total += 15; // Overline does not win in exact5 / vn_block
-          else if (ruleMode === 'vn_block' && open === 0) total += 40;
+          else if (ruleMode === 'vn_block' && blk1 && blk2) total += 40;
           else total += 100000;
         }
         else if (cnt === 4 && open === 2) total += 15000;
@@ -214,6 +217,8 @@
 
     ruleBtn.onclick = function () {
       ruleBtn.blur();
+      if (mode === 'online' && netRole !== 'host') { DuoArena.toast('Chủ phòng là người chọn luật Caro.'); return; }
+      if (mode === 'online' && grid.some(function (v) { return v !== 0; }) && !winner) { DuoArena.toast('Hãy đổi luật trước khi đánh nước đầu tiên (hoặc sau khi hết ván).'); return; }
       var nextM = RULE_MODES[(RULE_MODES.indexOf(ruleMode) + 1) % RULE_MODES.length];
       applyRuleMode(nextM);
       DuoArena.SFX.click();
@@ -379,7 +384,9 @@
     }
 
     function playMove(idx, fromNet) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= 64) return;
       if (winner || rollingTurn) return;
+      if (fromNet && mode === 'online' && turn === myNum) return;
       if (!fromNet && mode === 'online' && turn !== myNum) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
       var flips = getFlips(board, idx, turn);
@@ -757,7 +764,7 @@
 
       if (winner) {
         statusEl.textContent = DuoArena.Players.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Trắng');
-        statusEl.className = 'status-banner win';
+        statusEl.className = winner === 3 ? 'status-banner' : 'status-banner win';
       } else {
         statusEl.textContent = DuoArena.Players.turn(mode, turn, mySide, turn === 1 ? 'Đỏ' : 'Trắng', mustJump && canInteract() ? 'Bắt buộc ăn quân!' : '');
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
@@ -977,6 +984,9 @@
         pendingNetMoves.push({ pit: startPit, dir: dir });
         return;
       }
+      if (!Number.isInteger(startPit) || startPit < 0 || startPit >= 12 || (dir !== 1 && dir !== -1)) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
+      if (sideRange(turn).indexOf(startPit) === -1) return;
       if (animating || pits[startPit].dan <= 0) return;
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'oq_move', pit: startPit, dir: dir });
 

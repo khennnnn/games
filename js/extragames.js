@@ -805,12 +805,21 @@
       if (closest >= 0) chooseZone(closest);
     });
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    var pnKeys = {};
+    var pnKeyCtrl = DuoArena.createKeyInput(pnKeys, {
+      onDown: function (code, e) {
+        if (e && e.repeat) return;
+        var idx = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(code);
+        if (idx !== -1 && zoneBtns[idx] && !zoneBtns[idx].disabled) chooseZone(idx);
+      }
+    });
     window.addEventListener('resize', resize);
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'pn_pick') {
+          if (typeof msg.k === 'number' && msg.k < kickNum) return;
           if (typeof msg.k === 'number' && msg.k > kickNum) {
             pendingGuestPick = msg;
             return;
@@ -847,6 +856,7 @@
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
         if (nextTimer) clearTimeout(nextTimer);
+        pnKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
     };
@@ -865,7 +875,7 @@
     var s1 = 0, s2 = 0, winner = 0, roundWait = 0.75, speed = 210;
     var b1 = null, b2 = null, aiFlapCd = 0, aiWobble = 0;
     var pipes = [], particles = [], spawnDist = 0;
-    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAcc = 0;
+    var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAcc = 0, flAnimT = 0;
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -975,6 +985,7 @@
         if (pt.life <= 0) particles.splice(i, 1);
       }
       if (winner) return;
+      flAnimT += dt;
       if (isGuest) {
         if (roundWait > 0) return;
         for (var gpi = pipes.length - 1; gpi >= 0; gpi--) {
@@ -1093,7 +1104,7 @@
       ctx.beginPath(); ctx.ellipse(0, 0, BR + 2, BR, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.28)';
       ctx.beginPath(); ctx.ellipse(-2, 5, BR * 0.62, BR * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-      var wingY = b.vy < -50 ? -5 : (b.vy > 180 ? 5 : Math.sin(performance.now() * 0.025) * 4);
+      var wingY = b.vy < -50 ? -5 : (b.vy > 180 ? 5 : Math.sin(flAnimT * 25) * 4);
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.ellipse(-6, 2 + wingY * 0.4, 9, 5.5, wingY * 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(7, -4, 5.5, 0, Math.PI * 2); ctx.fill();
@@ -1113,7 +1124,7 @@
     function render() {
       ctx.drawImage(flSkyCache, 0, 0);
       // Parallax drifting foreground clouds
-      var cDrift = (performance.now() * 0.022) % (W + 180);
+      var cDrift = (flAnimT * 22) % (W + 180);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
       for (var fci = 0; fci < 3; fci++) {
         var fcx = W + 90 - ((cDrift + fci * 360) % (W + 180));
@@ -1144,7 +1155,7 @@
         ctx.fillRect(p.x + 4, topH - 18, 9, 16); ctx.fillRect(p.x + 4, botY + 2, 9, 16);
       });
 
-      var gOff = (performance.now() * 0.14) % 28;
+      var gOff = (flAnimT * 140) % 28;
       ctx.fillStyle = '#d9b978'; ctx.fillRect(0, H - 16, W, 16);
       ctx.fillStyle = '#16a34a'; ctx.fillRect(0, H - 24, W, 9);
       ctx.fillStyle = '#4ade80';
@@ -1417,6 +1428,7 @@
 
     ruleBtn.onclick = function () {
       ruleBtn.blur();
+      if (mode === 'online' && !isHost) { DuoArena.toast('Chủ phòng là người đổi luật chơi.'); return; }
       misere = !misere;
       DuoArena.SFX.click();
       if (mode === 'online') DuoArena.Net.send({ type: 'nm_rule', misere: misere });
@@ -1920,6 +1932,18 @@
     }
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    var mtKeys = {};
+    var mtKeyCtrl = DuoArena.createKeyInput(mtKeys, {
+      onDown: function (code, e) {
+        if ((e && e.repeat) || winner || roundResolved || !curQ) return;
+        var k1 = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(code);
+        if (k1 !== -1 && curQ.opts[k1] !== undefined) { handleAnswer(isSplit ? 1 : (isGuest ? 2 : 1), curQ.opts[k1], curQ.id, false); return; }
+        if (isSplit) {
+          var k2 = ['Digit7', 'Digit8', 'Digit9', 'Digit0', 'Numpad1', 'Numpad2', 'Numpad3', 'Numpad4'].indexOf(code);
+          if (k2 !== -1) { var oi = k2 % 4; if (curQ.opts[oi] !== undefined) handleAnswer(2, curQ.opts[oi], curQ.id, false); }
+        }
+      }
+    });
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -1947,7 +1971,7 @@
 
     return {
       restart: function () { restart(true); },
-      destroy: function () { clearTimers(); }
+      destroy: function () { clearTimers(); mtKeyCtrl.destroy(); }
     };
   };
 
@@ -2164,6 +2188,18 @@
     }
 
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    var clKeys = {};
+    var clKeyCtrl = DuoArena.createKeyInput(clKeys, {
+      onDown: function (code, e) {
+        if ((e && e.repeat) || winner || resolved || !curQ) return;
+        var k1 = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(code);
+        if (k1 !== -1 && curQ.choices[k1] !== undefined) { handlePick(isSplit ? 1 : (isGuest ? 2 : 1), curQ.choices[k1], curQ.id, false); return; }
+        if (isSplit) {
+          var k2 = ['Digit7', 'Digit8', 'Digit9', 'Digit0', 'Numpad1', 'Numpad2', 'Numpad3', 'Numpad4'].indexOf(code);
+          if (k2 !== -1) { var oi = k2 % 4; if (curQ.choices[oi] !== undefined) handlePick(2, curQ.choices[oi], curQ.id, false); }
+        }
+      }
+    });
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -2191,7 +2227,7 @@
 
     return {
       restart: function () { restart(true); },
-      destroy: function () { clearTimers(); }
+      destroy: function () { clearTimers(); clKeyCtrl.destroy(); }
     };
   };
 
@@ -2427,6 +2463,7 @@
 
     modeBtn.onclick = function () {
       modeBtn.blur();
+      if (mode === 'online' && !isHost) { DuoArena.toast('Chủ phòng là người đổi chế độ 3/5 nguyên tố.'); return; }
       fiveMode = !fiveMode;
       DuoArena.SFX.click();
       restart(true);

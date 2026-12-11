@@ -508,6 +508,17 @@
         });
         checkPortals(b);
       });
+      for (var bi1 = 0; bi1 < lv.boxes.length; bi1++) {
+        for (var bi2 = bi1 + 1; bi2 < lv.boxes.length; bi2++) {
+          var ba = lv.boxes[bi1], bb = lv.boxes[bi2];
+          if (aabb(ba, bb)) {
+            var mid = (ba.x + bb.x) * 0.5;
+            if (ba.x <= bb.x) { ba.x = mid - ba.w * 0.5; bb.x = mid + ba.w * 0.5; }
+            else { bb.x = mid - bb.w * 0.5; ba.x = mid + ba.w * 0.5; }
+            ba.vx = 0; bb.vx = 0;
+          }
+        }
+      }
     }
 
     function checkPortals(ent) {
@@ -855,10 +866,22 @@
           if (Math.abs(fire.tvx || 0) > 20) fire.runPhase += dt * 15;
         }
         lv.gates.forEach(function (g) {
-          if (typeof g.tx === 'number') { g.x = DuoArena.smooth(g.x, g.tx, dt, 22); g.y = DuoArena.smooth(g.y, g.ty, dt, 22); }
+          if (typeof g.tx === 'number') {
+            var ox = g.x, oy = g.y;
+            g.x = DuoArena.smooth(g.x, g.tx, dt, 22); g.y = DuoArena.smooth(g.y, g.ty, dt, 22);
+            if (water.alive && water.x + water.w > ox + 2 && water.x < ox + g.w - 2 && Math.abs((water.y + water.h) - oy) <= 6) {
+              water.x += (g.x - ox); water.y += (g.y - oy);
+            }
+          }
         });
         lv.movers.forEach(function (m) {
-          if (typeof m.tx === 'number') { m.x = DuoArena.smooth(m.x, m.tx, dt, 22); m.y = DuoArena.smooth(m.y, m.ty, dt, 22); }
+          if (typeof m.tx === 'number') {
+            var omx = m.x, omy = m.y;
+            m.x = DuoArena.smooth(m.x, m.tx, dt, 22); m.y = DuoArena.smooth(m.y, m.ty, dt, 22);
+            if (water.alive && water.x + water.w > omx + 2 && water.x < omx + m.w - 2 && Math.abs((water.y + water.h) - omy) <= 6) {
+              water.x += (m.x - omx); water.y += (m.y - omy);
+            }
+          }
         });
         lv.boxes.forEach(function (b) {
           if (typeof b.tx === 'number') { b.x = DuoArena.smooth(b.x, b.tx, dt, 22); b.y = DuoArena.smooth(b.y, b.ty, dt, 22); }
@@ -1172,7 +1195,7 @@
       var actions = isGuest
         ? []
         : [
-            { id: 'fw-ov-replay', label: '🔄 Chơi lại (R)', cls: 'btn-secondary' },
+            { id: 'fw-ov-replay', label: '🔄 Chơi lại', cls: 'btn-secondary' },
             ...(isLast ? [] : [{ id: 'fw-ov-next', label: 'Màn tiếp theo ▶', cls: 'btn-primary' }]),
             { id: 'fw-ov-list', label: '🗺️ Bản đồ hành trình', cls: 'btn-secondary' }
           ];
@@ -1296,6 +1319,7 @@
           fire.tvx = msg.f[4] || 0; fire.tvy = msg.f[5] || 0;
           water.tx = msg.w[0]; water.ty = msg.w[1]; water.alive = !!msg.w[3];
           if (changedLv || (!wasFAlive && fire.alive)) { fire.x = fire.tx; fire.y = fire.ty; }
+          if (state === 'dead' && water.alive) { state = 'playing'; }
           if (changedLv || (!wasWAlive && water.alive) || Math.hypot(water.tx - water.x, water.ty - water.y) > 220) {
             water.x = water.tx; water.y = water.ty; water.vx = 0; water.vy = 0;
           }

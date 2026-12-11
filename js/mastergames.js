@@ -882,7 +882,7 @@
       if (winner || st.dead) return;
       if (act === 'left') moveCur(st, -1, 0);
       else if (act === 'right') moveCur(st, 1, 0);
-      else if (act === 'down') { if (!moveCur(st, 0, 1)) lockPiece(st, opp, playSfx); }
+      else if (act === 'down') { if (moveCur(st, 0, 1)) st.dropAcc = 0; else lockPiece(st, opp, playSfx); }
       else if (act === 'rot') rotateCur(st);
       else if (act === 'drop') hardDrop(st, opp, playSfx);
     }
@@ -1428,12 +1428,19 @@
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'cm_shot') {
+          if (turn === mySide || !Number.isFinite(msg.vx) || !Number.isFinite(msg.vy)) return;
           var st = striker();
-          if (typeof msg.sx === 'number') { st.x = msg.sx; st.y = msg.sy; }
-          shootStriker(msg.vx, msg.vy, true);
+          if (typeof msg.sx === 'number' && Number.isFinite(msg.sx)) { st.x = Math.max(PAD + 40, Math.min(SZ - PAD - 40, msg.sx)); }
+          if (typeof msg.sy === 'number' && Number.isFinite(msg.sy)) { st.y = Math.max(PAD + 40, Math.min(SZ - PAD - 40, msg.sy)); }
+          var mag = Math.hypot(msg.vx, msg.vy);
+          var cap = 1100;
+          var svx = mag > cap ? (msg.vx / mag) * cap : msg.vx;
+          var svy = mag > cap ? (msg.vy / mag) * cap : msg.vy;
+          shootStriker(svx, svy, true);
         } else if (isHost && msg.type === 'cm_sync_req' && !moving) {
           DuoArena.Net.send({
             type: 'cm_settle', s1: s1, s2: s2, turn: turn, win: winner, foul: 0,
+            qp: queenPending, qcb: queenCoveredBy, qm: '',
             ds: discs.map(function (d) { return [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10, d.alive ? 1 : 0]; })
           });
         } else if (!isHost && msg.type === 'cm_settle' && Array.isArray(msg.ds)) {
@@ -1491,11 +1498,11 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var SUITS = ['♠', '♥', '♦', '♣'];
     var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var scores = [0, 0, 0, 0];
     var WIN_TARGET = 5;
 
@@ -1632,10 +1639,15 @@
           if (scores[q] >= WIN_TARGET && scores[q] > topScore) { topScore = scores[q]; topPlayers = [q]; }
           else if (scores[q] >= WIN_TARGET && scores[q] === topScore) topPlayers.push(q);
         }
-        if (topPlayers.length >= 1) {
+        if (topPlayers.length === 1) {
           winner = topPlayers[0];
           DuoArena.SFX.win();
           roundMsg = '🏆 ' + pName(winner) + ' vô địch Xì Dách (' + scores[winner] + ' điểm)!';
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner win';
+        } else if (topPlayers.length > 1) {
+          DuoArena.SFX.gem();
+          roundMsg = '⚡ Đồng điểm dẫn đầu (' + topScore + 'đ) — Đấu thêm ván phân định!';
           statusEl.textContent = roundMsg;
           statusEl.className = 'status-banner win';
         } else {
@@ -1862,9 +1874,10 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
+        var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
         if (isHost && msg.type === 'bj_sync_req') sendNet();
-        else if (isHost && msg.type === 'bj_hit') doHit(1);
-        else if (isHost && msg.type === 'bj_stand') doStand(1);
+        else if (isHost && msg.type === 'bj_hit') doHit(srcSeat);
+        else if (isHost && msg.type === 'bj_stand') doStand(srcSeat);
         else if (isHost && msg.type === 'bj_req_restart') restart(true);
         else if (isHost && msg.type === 'bj_req_next' && phase === 'showdown') dealRound(true);
         else if (!isHost && msg.type === 'bj_st') {
@@ -1908,13 +1921,13 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var LADDERS = { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 };
     var SNAKES = { 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 };
     var FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
-    var numPlayers = mode === 'online' ? 2 : 3;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 3;
     var pos = [1, 1, 1, 1];
     var turn = 0, winner = -1, rolling = false;
     var pendingNet = [];
@@ -2117,7 +2130,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'sl_roll') doRoll(msg.d, true);
+        if (msg.type === 'sl_roll' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) doRoll(msg.d, true);
         else if (msg.type === 'sl_restart') restart(false);
       });
     }
@@ -2136,12 +2149,12 @@
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
-    var myIdx = mode === 'online' ? (isHost ? 0 : 1) : 0;
+    var myIdx = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
 
     var SZ = 500, CX = 250, CY = 250, R = 212;
     var SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
-    var numPlayers = 2;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 2;
     var scores = [301, 301, 301, 301];
     var turn = 0, turnStartScore = 301, dartsLeft = 3, winner = -1;
     var aimPhase = 'x'; // 'x' | 'y' | 'pause'
@@ -2364,7 +2377,7 @@
     throwBtn.onclick = function () { throwBtn.blur(); triggerTap(); };
     var keys = {};
     var keyCtrl = DuoArena.createKeyInput(keys, {
-      onDown: function (code) { if (code === 'Space' || code === 'Enter') triggerTap(); }
+      onDown: function (code, e) { if (e && e.repeat) return; if (code === 'Space' || code === 'Enter') triggerTap(); }
     });
 
     function restart(broadcast) {
@@ -2385,7 +2398,7 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'dr_hit') landDart(msg.x, msg.y, true);
+        if (msg.type === 'dr_hit' && (typeof msg._fromSeat !== 'number' || msg._fromSeat === turn)) landDart(msg.x, msg.y, true);
         else if (msg.type === 'dr_restart') restart(false);
       });
     }

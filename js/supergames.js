@@ -73,7 +73,7 @@
     var shopOfferIds = ['tnt', 'str', 'dia', 'las', 'clv'];
     var shopSaleId = 'tnt';
     var shopBonusesCache = [];
-    var lastRoundStars = 0;
+    var lastRoundStars = 0, roundStartScore = 0;
     var clouds = [
       { x: 120, y: 54, s: 1.0, spd: 8 },
       { x: 460, y: 44, s: 0.78, spd: 5.5 },
@@ -317,6 +317,7 @@
 
     function startRound(rnd) {
       round = rnd;
+      roundStartScore = p1.score;
       var bonusTime = p1.nextExtraTime || 0;
       p1.nextExtraTime = 0;
       timeLeft = ROUND_TIME + bonusTime;
@@ -808,11 +809,11 @@
         overlay.classList.remove('hidden');
         overlay.querySelector('#gm-rematch').onclick = function () { restartMatch(true); };
         var rSt = overlay.querySelector('#gm-retry-stage');
-        if (rSt) rSt.onclick = function () { winner = 0; startRound(round); };
+        if (rSt) rSt.onclick = function () { winner = 0; p1.score = roundStartScore; startRound(round); };
         return;
       }
 
-      awardGoalBonuses();
+      if (!isGuest) awardGoalBonuses();
       syncHUD(true);
       winner = p1.score > p2.score ? 1 : (p2.score > p1.score ? 2 : 3);
       var mySide = isGuest ? 2 : 1;
@@ -834,6 +835,14 @@
         ],
         actions: [{ id: 'gm-rematch', label: '⛏️ Đào ván mới', cls: 'btn-primary' }]
       });
+      if (isHost) {
+        DuoArena.Net.send({
+          type: 'gm_st', force: 1, r: round, t: 0, w: winner,
+          p1: [Math.round(p1.angle * 100), Math.round(p1.len), p1.score, p1.dynamite, (p1.strengthTimer > 0 || p1.permStrength) ? 1 : 0, 0, p1.state, packBuffs(p1)],
+          p2: [Math.round(p2.angle * 100), Math.round(p2.len), p2.score, p2.dynamite, (p2.strengthTimer > 0 || p2.permStrength) ? 1 : 0, 0, p2.state, packBuffs(p2)],
+          it: []
+        });
+      }
       overlay.classList.remove('hidden');
       overlay.querySelector('#gm-rematch').onclick = function () { restartMatch(true); };
     }
@@ -1502,7 +1511,8 @@
     var COLS = 13, ROWS = 11, TILE = 52;
     var W = COLS * TILE, H = ROWS * TILE;
     var bmMode = 'battle'; // 'battle' | 'adventure'
-    var numPlayers = mode === 'online' ? 2 : (mode === 'ai' ? 4 : 2);
+    var mySeat = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
+    var numPlayers = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : (mode === 'ai' ? 4 : 2);
     var aiLevel = 'medium';
     var WINS_NEEDED = 2;
 
@@ -1539,7 +1549,7 @@
     var roundWinner = -1, matchWinner = -1, roundPause = 0, roundId = 0;
     var elapsed = 0, sdStep = 0, sdTimer = 0, shakeMag = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
-    var keys = {}, guestKeys = { u: 0, d: 0, l: 0, r: 0, x: null, y: null, rd: 0 };
+    var keys = {}, guestKeysMap = {};
     var SPAWNS = [[1, 1], [COLS - 2, ROWS - 2], [COLS - 2, 1], [1, ROWS - 2]];
 
     for (var ai = 0; ai < 22; ai++) {
@@ -1581,7 +1591,7 @@
               ? '<button type="button" class="btn-sm" id="bm-skin-btn" title="Đổi màu nhân vật">🎨 Cam</button>' +
                 '<button type="button" class="btn-sm' + (numPlayers === 2 ? ' active' : '') + '" data-bmp="2">2P</button>' +
                 '<button type="button" class="btn-sm' + (numPlayers === 4 ? ' active' : '') + '" data-bmp="4">4P</button>'
-              : '<span class="status-banner ' + (isHost ? 'p1' : 'p2') + '">' + (isHost ? 'Bạn: Cam (Trên trái)' : 'Bạn: Xanh (Dưới phải)') + '</span>') +
+              : '<span class="status-banner ' + (isHost ? 'p1' : 'p2') + '">Bạn: ' + (['Cam (Trên trái)', 'Xanh (Dưới phải)', 'Tím (Trên phải)', 'Lá (Dưới trái)'][mySeat] || 'Khách') + '</span>') +
             (mode === 'ai'
               ? '<button type="button" class="btn-sm" data-bmai="easy">Dễ</button>' +
                 '<button type="button" class="btn-sm active" data-bmai="medium">Vừa</button>' +
@@ -1764,7 +1774,7 @@
     function startRound() {
       roundId++;
       roundWinner = -1; roundPause = 0; elapsed = 0; sdStep = 0; sdTimer = 0; shakeMag = 0;
-      guestKeys = { u: 0, d: 0, l: 0, r: 0, x: null, y: null, rd: roundId };
+      guestKeysMap = {};
       step.lastGSig = '';
       bombs = []; flames = []; powerups = []; particles = []; rings = []; monsters = [];
       if (bmMode === 'adventure') arenaIdx = ADV_STAGES[advStage].arena;
@@ -2153,10 +2163,11 @@
           m.bombCd -= dt;
           if (m.bombCd <= 0) {
             m.bombCd = Math.max(2.2, 3.6 - (m.maxHp - m.hp) * 0.25);
-            placeBomb(players[0], { c: mc, r: mr, range: 3, fuse: 2.2 });
+            var bossRef = players.find(function (p) { return p.alive; }) || players[0];
+            placeBomb(bossRef, { c: mc, r: mr, range: 3, fuse: 2.2 });
             var ad = dirs[Math.floor(Math.random() * 4)];
             if (cellAt(mc + ad[0] * 2, mr + ad[1] * 2) === 0) {
-              placeBomb(players[0], { c: mc + ad[0] * 2, r: mr + ad[1] * 2, range: 2, fuse: 2.5 });
+              placeBomb(bossRef, { c: mc + ad[0] * 2, r: mr + ad[1] * 2, range: 2, fuse: 2.5 });
             }
           }
         }
@@ -2331,7 +2342,7 @@
     function showMatchWinner(w) {
       matchWinner = w;
       DuoArena.SFX.win();
-      var myIdx = isGuest ? 1 : 0;
+      var myIdx = mode === 'online' ? mySeat : 0;
       if (DuoArena.Progress) {
         DuoArena.Progress.recordMatch('bomberman', { won: w === myIdx, draw: w === 99, lost: w !== myIdx && w !== 99 });
       }
@@ -2429,20 +2440,21 @@
         var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
         var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
         var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
-        if (players[1] && players[1].alive) {
-          movePlayer(players[1], gr - gl, gd - gu, dt);
-          if (typeof players[1].tx === 'number' && Math.hypot(players[1].tx - players[1].x, players[1].ty - players[1].y) > 190) {
-            players[1].x = players[1].tx; players[1].y = players[1].ty;
+        var myPl = players[mySeat];
+        if (myPl && myPl.alive) {
+          movePlayer(myPl, gr - gl, gd - gu, dt);
+          if (typeof myPl.tx === 'number' && Math.hypot(myPl.tx - myPl.x, myPl.ty - myPl.y) > 190) {
+            myPl.x = myPl.tx; myPl.y = myPl.ty;
           }
         }
         var bSig = roundId + '_' + gu + '' + gd + '' + gl + '' + gr;
         step.sendPose({
           rd: roundId, u: gu, d: gd, l: gl, r: gr,
-          x: players[1] ? Math.round(players[1].x) : 0,
-          y: players[1] ? Math.round(players[1].y) : 0
-        }, bSig, players[1] ? players[1].x : 0, players[1] ? players[1].y : 0);
+          x: myPl ? Math.round(myPl.x) : 0,
+          y: myPl ? Math.round(myPl.y) : 0
+        }, bSig, myPl ? myPl.x : 0, myPl ? myPl.y : 0);
         for (var gi = 0; gi < players.length; gi++) {
-          if (gi === 1) continue;
+          if (gi === mySeat) continue;
           var gp = players[gi];
           if (gp && typeof gp.tx === 'number') {
             var ox = gp.x, oy = gp.y;
@@ -2505,15 +2517,19 @@
         var dx2 = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
         var dy2 = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
         movePlayer(players[1], dx2, dy2, dt);
-      } else if (isHost && players[1] && players[1].alive) {
-        movePlayer(players[1], guestKeys.r - guestKeys.l, guestKeys.d - guestKeys.u, dt);
-        if (guestKeys.rd === roundId && typeof guestKeys.x === 'number' && players[1].alive) {
-          var gx = guestKeys.x, gy = guestKeys.y, grd = 15;
-          var okBox = canStand(Math.floor((gx - grd) / TILE), Math.floor((gy - grd) / TILE), players[1].id)
-            && canStand(Math.floor((gx + grd) / TILE), Math.floor((gy - grd) / TILE), players[1].id)
-            && canStand(Math.floor((gx - grd) / TILE), Math.floor((gy + grd) / TILE), players[1].id)
-            && canStand(Math.floor((gx + grd) / TILE), Math.floor((gy + grd) / TILE), players[1].id);
-          if (okBox) DuoArena.applyClientPos(players[1], gx, gy, dt, 150);
+      } else if (isHost) {
+        for (var gsi = 1; gsi < players.length; gsi++) {
+          var gpl = players[gsi], gk = guestKeysMap[gsi];
+          if (!gpl || !gpl.alive || !gk) continue;
+          movePlayer(gpl, (gk.r || 0) - (gk.l || 0), (gk.d || 0) - (gk.u || 0), dt);
+          if (gk.rd === roundId && typeof gk.x === 'number' && gpl.alive) {
+            var gx = gk.x, gy = gk.y, grd = 15;
+            var okBox = canStand(Math.floor((gx - grd) / TILE), Math.floor((gy - grd) / TILE), gpl.id)
+              && canStand(Math.floor((gx + grd) / TILE), Math.floor((gy - grd) / TILE), gpl.id)
+              && canStand(Math.floor((gx - grd) / TILE), Math.floor((gy + grd) / TILE), gpl.id)
+              && canStand(Math.floor((gx + grd) / TILE), Math.floor((gy + grd) / TILE), gpl.id);
+            if (okBox) DuoArena.applyClientPos(gpl, gx, gy, dt, 150);
+          }
         }
       }
 
@@ -2821,7 +2837,7 @@
           shield: pl.shield, canKick: pl.canKick, sq: pl.placeAnim > 0 ? 0.14 : 0, now: now
         });
         var pTag = (mode === 'online')
-          ? ((i === (isGuest ? 1 : 0)) ? 'BẠN' : 'ĐỐI THỦ')
+          ? (i === mySeat ? 'BẠN' : (i === 0 ? 'CHỦ' : ('K' + i)))
           : (pl.isBot ? ('BOT ' + i) : ('P' + (i + 1)));
         ctx.save();
         ctx.fillStyle = 'rgba(15,23,42,0.78)';
@@ -2878,9 +2894,10 @@
       onDown: function (code) {
         if (destroyed || matchWinner >= 0 || roundPause > 0) return;
         if (isGuest) {
+          var mPl = players[mySeat];
           if (code === 'Space' || code === 'Enter' || code === 'KeyE') {
             DuoArena.Perf.vibrate(12);
-            DuoArena.Net.send({ type: 'bm_bomb', rd: roundId, x: players[1] ? Math.round(players[1].x) : null, y: players[1] ? Math.round(players[1].y) : null });
+            DuoArena.Net.send({ type: 'bm_bomb', rd: roundId, x: mPl ? Math.round(mPl.x) : null, y: mPl ? Math.round(mPl.y) : null });
           } else if (code === 'KeyQ' || code === 'ShiftLeft' || code === 'ShiftRight') {
             DuoArena.Net.send({ type: 'bm_det', rd: roundId, force: 1 });
           }
@@ -2902,7 +2919,7 @@
     });
     var bombBtn = container.querySelector('#bm-btn-bomb');
     var detBtn = container.querySelector('#bm-btn-det');
-    if (bombBtn) bombBtn.onclick = function () { bombBtn.blur(); if (isGuest) { DuoArena.Perf.vibrate(12); DuoArena.Net.send({ type: 'bm_bomb', rd: roundId, x: players[1] ? Math.round(players[1].x) : null, y: players[1] ? Math.round(players[1].y) : null }); } else placeBomb(players[0]); };
+    if (bombBtn) bombBtn.onclick = function () { bombBtn.blur(); var mp = players[mySeat]; if (isGuest) { DuoArena.Perf.vibrate(12); DuoArena.Net.send({ type: 'bm_bomb', rd: roundId, x: mp ? Math.round(mp.x) : null, y: mp ? Math.round(mp.y) : null }); } else placeBomb(players[0]); };
     if (detBtn) detBtn.onclick = function () { detBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'bm_det', rd: roundId, force: 1 }); else detonateRemoteFor(players[0]); };
 
     if (arenaBtn) {
@@ -2960,14 +2977,18 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'bm_in') { guestKeys = msg; }
+        var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
+        if (isHost && msg.type === 'bm_in') { guestKeysMap[srcSeat] = msg; }
         else if (isHost && msg.type === 'bm_bomb') {
           if (typeof msg.rd === 'number' && msg.rd !== roundId) return;
-          if (typeof msg.x === 'number' && players[1] && players[1].alive && Math.hypot(msg.x - players[1].x, msg.y - players[1].y) < 120 && canStand(Math.floor(msg.x / TILE), Math.floor(msg.y / TILE), players[1].id)) { players[1].x = msg.x; players[1].y = msg.y; }
-          placeBomb(players[1]);
+          var bp = players[srcSeat];
+          if (bp && bp.alive) {
+            if (typeof msg.x === 'number' && Math.hypot(msg.x - bp.x, msg.y - bp.y) < 120 && canStand(Math.floor(msg.x / TILE), Math.floor(msg.y / TILE), bp.id)) { bp.x = msg.x; bp.y = msg.y; }
+            placeBomb(bp);
+          }
         } else if (isHost && msg.type === 'bm_det') {
           if (typeof msg.rd === 'number' && msg.rd !== roundId) return;
-          detonateRemoteFor(players[1]);
+          detonateRemoteFor(players[srcSeat]);
         } else if (msg.type === 'bm_restart') { if (typeof msg.a === 'number') arenaIdx = msg.a % ARENAS.length; restart(false); }
         else if (isGuest && msg.type === 'bm_st') {
           var newRound = typeof msg.rd === 'number' && msg.rd !== roundId;
@@ -3014,7 +3035,7 @@
               var nSpd = d[8] || pl.speed || 150;
               var nInv = d[9] ? 0.5 : 0;
               if (pl.alive && !na) DuoArena.SFX.die();
-              if (!newRound && i === 1 && (d[3] > pl.maxBombs || d[4] > pl.range || nSpd > pl.speed || (!pl.shield && ns) || (!pl.canKick && nk) || (!pl.pierce && np) || (!pl.remote && nr))) {
+              if (!newRound && i === mySeat && (d[3] > pl.maxBombs || d[4] > pl.range || nSpd > pl.speed || (!pl.shield && ns) || (!pl.canKick && nk) || (!pl.pierce && np) || (!pl.remote && nr))) {
                 DuoArena.SFX.gem();
                 particles.push({ x: pl.x, y: pl.y - 20, vx: 0, vy: -36, life: 0.9, max: 0.9, col: '#fde047', text: '+NÂNG CẤP!' });
               }
@@ -3030,7 +3051,7 @@
             var pass = {};
             var pm = a[4] || 0;
             for (var pk = 0; pk < players.length; pk++) if (pm & (1 << pk)) pass[players[pk].id] = true;
-            if (players[1] && playerOverlapsTile(players[1], bc, br, 16)) pass[players[1].id] = true;
+            if (players[mySeat] && playerOverlapsTile(players[mySeat], bc, br, 16)) pass[players[mySeat].id] = true;
             return { x: a[0], y: a[1], c: bc, r: br, fuse: a[2] / 10, pierce: !!a[3], remote: !!a[5], pass: pass };
           });
           var hadFlames = flames.length > 0;
@@ -3324,8 +3345,7 @@
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
     var keys = {}, guestKeys = { u: 0, d: 0, l: 0, r: 0, s: 0, v3: 0, ang: null };
     var items = [], noises = [], traps = [], floats = [];
-    var dustMotes = [];
-    for (var dm = 0; dm < 24; dm++) dustMotes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2, vx: (Math.random() - 0.5) * 14, vy: -4 - Math.random() * 10 });
+
     var p1, p2, granny;
 
     var WAYPOINTS = [
@@ -3675,6 +3695,15 @@
         ],
         actions: [{ id: 'gr-rematch', label: '🔄 Chơi lại Ngày 1', cls: 'btn-primary' }]
       });
+      if (isHost) {
+        DuoArena.Net.send({
+          type: 'gr_st', force: 1, d: day, o: outcome, er: escapeRoute, lk: doorLocks, cs: carState,
+          ct: CONTAINERS.map(function (c) { return c.opened ? 1 : 0; }),
+          p1: [p1.floor, Math.round(p1.x), Math.round(p1.y), p1.hiding ? 1 : 0, p1.carry ? p1.carry.id : '', Math.round(p1.ang * 100)],
+          p2: [p2.floor, Math.round(p2.x), Math.round(p2.y), p2.hiding ? 1 : 0, p2.carry ? p2.carry.id : '', Math.round(p2.ang * 100)],
+          g: [granny.floor, Math.round(granny.x), Math.round(granny.y), granny.state, Math.round(granny.stunTimer)]
+        });
+      }
       overlay.classList.remove('hidden');
       overlay.querySelector('#gr-rematch').onclick = function () { restart(true); };
     }
@@ -3746,11 +3775,7 @@
       if (daySplashTimer > 0) daySplashTimer = Math.max(0, daySplashTimer - dt);
       if (jumpscareT > 0) jumpscareT = Math.max(0, jumpscareT - dt);
       if (swingT > 0) swingT = Math.max(0, swingT - dt);
-      for (var dmi = 0; dmi < dustMotes.length; dmi++) {
-        var m = dustMotes[dmi]; m.x += m.vx * dt; m.y += m.vy * dt;
-        if (m.y < 0) { m.y = H; m.x = Math.random() * W; }
-        if (m.x < 0) m.x = W; else if (m.x > W) m.x = 0;
-      }
+
       for (var f = floats.length - 1; f >= 0; f--) {
         floats[f].y -= 26 * dt; floats[f].life -= dt;
         if (floats[f].life <= 0) floats.splice(f, 1);
@@ -3784,7 +3809,17 @@
         }
         if ((p2.hiding || (typeof p2.tx === 'number' && Math.hypot(p2.tx - p2.x, p2.ty - p2.y) > 210)) && typeof p2.tx === 'number') { p2.x = p2.tx; p2.y = p2.ty; }
         if (typeof p1.tx === 'number') { p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 22); p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 22); if (typeof p1.tAng === 'number') p1.ang = DuoArena.smoothAngle(p1.ang, p1.tAng, dt, 22); }
-        if (typeof granny.tx === 'number') { granny.x = DuoArena.smooth(granny.x, granny.tx, dt, 22); granny.y = DuoArena.smooth(granny.y, granny.ty, dt, 22); }
+        if (typeof granny.tx === 'number') {
+          var ogx = granny.x, ogy = granny.y;
+          granny.x = DuoArena.smooth(granny.x, granny.tx, dt, 22); granny.y = DuoArena.smooth(granny.y, granny.ty, dt, 22);
+          if (granny.stunTimer <= 0 && Math.hypot(granny.x - ogx, granny.y - ogy) > 0.35) {
+            grannyStepCd -= dt;
+            if (grannyStepCd <= 0) {
+              grannyStepCd = granny.state === 'chase' ? 0.34 : 0.56;
+              playSpatialStep(granny.floor, granny.x, granny.y, p2, granny.state === 'chase' ? 112 : 84);
+            }
+          }
+        }
         var gSig = gu + '' + gd + '' + gl + '' + gr + '' + gs + '_' + Math.round(p2.ang * 25);
         step.sendPose({ u: gu, d: gd, l: gl, r: gr, s: gs, v3: view3D ? 1 : 0, ang: Math.round(p2.ang * 100), x: Math.round(p2.x), y: Math.round(p2.y) }, gSig, p2.x, p2.y);
         return;
@@ -3958,6 +3993,8 @@
           };
           if (hb || step.grDelta.changed('lk', doorLocks)) pkt.lk = doorLocks;
           if (hb || step.grDelta.changed('cs', carState)) pkt.cs = carState;
+          var ctPack = CONTAINERS.map(function (c) { return c.opened ? 1 : 0; });
+          if (hb || step.grDelta.changed('ct', ctPack)) pkt.ct = ctPack;
           if (hb || step.grDelta.changed('it', itPack)) pkt.it = itPack;
           if (hb || step.grDelta.changed('tr', trPack)) pkt.tr = trPack;
           DuoArena.Net.send(pkt);
@@ -4490,6 +4527,7 @@
           day = msg.d || 1;
           if (msg.lk) { doorLocks = msg.lk; hudDirty = true; }
           if (msg.cs) { carState = msg.cs; hudDirty = true; }
+          if (Array.isArray(msg.ct)) { for (var ci2 = 0; ci2 < CONTAINERS.length && ci2 < msg.ct.length; ci2++) CONTAINERS[ci2].opened = !!msg.ct[ci2]; }
           if (msg.p1) {
             p1.floor = msg.p1[0]; p1.tx = msg.p1[1]; p1.ty = msg.p1[2]; p1.hiding = !!msg.p1[3]; p1.tAng = msg.p1[5] / 100;
             var c1 = ITEM_DEFS.find(function (z) { return z.id === msg.p1[4]; }) || null;
@@ -4733,6 +4771,10 @@
 
     function finish(w) {
       winner = w;
+      if (mode === 'online') {
+        var mbFin = isGuest ? b2 : b1;
+        DuoArena.Net.send({ type: 'bb_st', force: 1, s: mbFin.score, a: Math.round(mbFin.angle * 100), c: mbFin.curCol, d: mbFin.dead ? 1 : 0, g: mbFin.grid });
+      }
       DuoArena.SFX.win();
       overlay.innerHTML =
         '<div class="overlay-panel"><h3>' + P.win(mode, w, isGuest ? 2 : 1, w === 1 ? 'Trái' : 'Phải') + '</h3>' +

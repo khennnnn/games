@@ -105,7 +105,9 @@
     }
 
     function claimEdge(type, idx, fromNet) {
+      if ((type !== 'h' && type !== 'v') || !Number.isInteger(idx) || idx < 0 || idx >= (type === 'h' ? hEdges.length : vEdges.length)) return;
       if (winner || rollingTurn) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
       if (type === 'h' ? hEdges[idx] : vEdges[idx]) return;
@@ -323,7 +325,7 @@
     var deck = [];
     var matchedBy = new Array(24).fill(0);
     var flipped = [];
-    var aiMemory = {};
+    var aiMemory = new Map();
     var s1 = 0, s2 = 0, firstTurn = 1, turn = 1, winner = 0, busy = false;
     var rollingTurn = true;
     var pendingNetFlips = [];
@@ -384,34 +386,38 @@
     }
 
     function rememberCard(idx) {
-      aiMemory[idx] = deck[idx];
-      var keys = Object.keys(aiMemory);
-      if (keys.length > 10) delete aiMemory[keys[0]];
+      if (aiMemory.has(idx)) aiMemory.delete(idx);
+      aiMemory.set(idx, deck[idx]);
+      if (aiMemory.size > 10) {
+        var oldest = aiMemory.keys().next().value;
+        aiMemory.delete(oldest);
+      }
     }
 
     function pickAICards() {
       var seenBySym = {};
-      for (var k in aiMemory) {
-        var ci = Number(k);
-        if (matchedBy[ci]) { delete aiMemory[k]; continue; }
-        var sym = aiMemory[k];
-        if (seenBySym[sym] !== undefined) return [seenBySym[sym], ci];
-        seenBySym[sym] = ci;
-      }
+      var foundPair = null;
+      aiMemory.forEach(function (sym, ci) {
+        if (matchedBy[ci]) { aiMemory.delete(ci); return; }
+        if (!foundPair && seenBySym[sym] !== undefined) foundPair = [seenBySym[sym], ci];
+        else seenBySym[sym] = ci;
+      });
+      if (foundPair) return foundPair;
       var unseen = [], avail = [];
       for (var i = 0; i < 24; i++) {
         if (!matchedBy[i]) {
           avail.push(i);
-          if (aiMemory[i] === undefined) unseen.push(i);
+          if (!aiMemory.has(i)) unseen.push(i);
         }
       }
       var firstPool = unseen.length > 0 ? unseen : avail;
       var first = firstPool[Math.floor(Math.random() * firstPool.length)];
       var firstSym = deck[first];
-      for (var m in aiMemory) {
-        var mi = Number(m);
-        if (mi !== first && !matchedBy[mi] && aiMemory[m] === firstSym) return [first, mi];
-      }
+      var mate = -1;
+      aiMemory.forEach(function (sym, mi) {
+        if (mate === -1 && mi !== first && !matchedBy[mi] && sym === firstSym) mate = mi;
+      });
+      if (mate !== -1) return [first, mate];
       var rest = avail.filter(function (x) { return x !== first; });
       return [first, rest[Math.floor(Math.random() * rest.length)]];
     }
@@ -429,7 +435,9 @@
         pendingNetFlips.push(idx);
         return;
       }
+      if (!Number.isInteger(idx) || idx < 0 || idx >= 24) return;
       if (busy || rollingTurn || matchedBy[idx] || flipped.indexOf(idx) !== -1) return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
 
@@ -439,6 +447,10 @@
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'mm_flip', idx: idx });
       render();
 
+      if (flipped.length === 1 && pendingNetFlips.length > 0) {
+        flushPendingFlips();
+        return;
+      }
       if (flipped.length === 2) {
         busy = true;
         var a = flipped[0], b = flipped[1];
@@ -446,7 +458,7 @@
           schedule(function () {
             matchedBy[a] = turn; matchedBy[b] = turn;
             if (turn === 1) s1++; else s2++;
-            delete aiMemory[a]; delete aiMemory[b];
+            aiMemory.delete(a); aiMemory.delete(b);
             flipped = []; busy = false;
             DuoArena.SFX.gem();
             if (s1 + s2 >= 12) {
@@ -509,7 +521,7 @@
       pendingNetFlips = [];
       deck = newDeck;
       matchedBy = new Array(24).fill(0);
-      flipped = []; aiMemory = {};
+      flipped = []; aiMemory.clear();
       s1 = 0; s2 = 0; turn = startTurn || firstTurn; winner = 0; busy = false;
       buildCards(); render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'mm_init', deck: deck, startTurn: turn });

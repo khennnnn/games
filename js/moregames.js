@@ -866,7 +866,7 @@
           if (msg.s1 !== s1 || msg.s2 !== s2) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           stepPhysics.tRingR = msg.r || ringR;
           p1.tx = msg.p1[0]; p1.ty = msg.p1[1]; p1.fx = msg.p1[2]; p1.fy = msg.p1[3]; p1.dashCd = msg.p1[4]; p1.dashTime = msg.p1[5] ? 0.1 : 0;
-          p2.tx = msg.p2[0]; p2.ty = msg.p2[1]; p2.fx = msg.p2[2]; p2.fy = msg.p2[3]; p2.dashCd = msg.p2[4]; p2.dashTime = msg.p2[5] ? 0.1 : 0;
+          p2.tx = msg.p2[0]; p2.ty = msg.p2[1]; p2.fx = msg.p2[2]; p2.fy = msg.p2[3]; if (msg.p2[4] > 0 || p2.dashCd <= 0.15) p2.dashCd = msg.p2[4]; p2.dashTime = msg.p2[5] ? 0.1 : p2.dashTime;
           if (msg.win && !winner) showWin(msg.win);
         } else if (msg.type === 'sm_restart') restartMatch(false);
       });
@@ -927,7 +927,7 @@
                 '<button type="button" class="btn-sm active" data-pgai="medium">Vừa</button>' +
                 '<button type="button" class="btn-sm" data-pgai="hard">Khó</button>'
               : '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
-                  (mode === 'local' ? '1 máy: Kéo 2 bên hoặc W/S vs ↑/↓' : 'Điều khiển: Chuột / Chạm hoặc W S / ↑ ↓') +
+                  (mode === 'local' ? 'Chung 1 máy: W/S vs ↑/↓' : 'Điều khiển: Chuột hoặc W S / ↑ ↓') +
                 '</span>') +
           '</div>' +
         '</div>' +
@@ -2489,7 +2489,7 @@
         '</div>' +
         '<div class="wh-arena' + (isTwin ? '' : ' single') + '">' +
           '<div class="wh-panel p1">' +
-            '<div class="wh-panel-head"><span style="color:#fdba74">' + (isTwin ? '🔥 SÂN NGƯỜI CHƠI 1' : (mode === 'online' ? '⚡ ĐẤU TRƯỜNG MỤC TIÊU (2 MÁY)' : '⚡ CHẠM MỤC TIÊU BẬT SÁNG')) + '</span><span style="color:var(--text-soft);font-size:12px;">⚡+1 · 💎+3 · 💣-2</span></div>' +
+            '<div class="wh-panel-head"><span style="color:#fdba74">' + (isTwin ? '🔥 SÂN NGƯỜI CHƠI 1' : (mode === 'online' ? '⚡ ĐẤU TRƯỜNG MỤC TIÊU (ONLINE 2P)' : '⚡ CHẠM MỤC TIÊU BẬT SÁNG')) + '</span><span style="color:var(--text-soft);font-size:12px;">⚡+1 · 💎+3 · 💣-2</span></div>' +
             buildGridHTML(1) +
           '</div>' +
           (isTwin

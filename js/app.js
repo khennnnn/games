@@ -14,9 +14,9 @@
   var pendingOnlineGameId = 'firewater';
   var isHandlingPopstate = false;
   var mountToken = 0;
-  var activeReadyGate = null;
-  var startedOnlineGameId = null;
   var FACTORY_NAMES = {
+    buckshot: 'createBuckshotGame',
+    liarsbar: 'createLiarsBarGame',
     neonkart: 'createNeonKartGame',
     goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
     bomberman: 'createBombermanGame', granny: 'createGrannyGame',
@@ -67,6 +67,7 @@
   var btnIngameShare = document.getElementById('btn-ingame-share');
   var btnIngamePause = document.getElementById('btn-ingame-pause');
   var btnIngameRestart = document.getElementById('btn-ingame-restart');
+  var btnTrophies = document.getElementById('btn-trophies');
   var btnSettings = document.getElementById('btn-settings');
   var BASE_TITLE = 'CHƠI ĐÊ — Chơi game đê';
 
@@ -79,6 +80,9 @@
   var hostRoomCodeEl = document.getElementById('host-room-code');
   var hostStatusEl = document.getElementById('host-status');
   var guestRoomInput = document.getElementById('guest-room-input');
+  var hostLobbyRoster = document.getElementById('host-lobby-roster');
+  var btnHostStartMatch = document.getElementById('btn-host-start-match');
+  var guestLobbyRoster = document.getElementById('guest-lobby-roster');
   var guestStatusEl = document.getElementById('guest-status');
   var guestStatusText = document.getElementById('guest-status-text');
   var onlineErrorEl = document.getElementById('online-error');
@@ -96,6 +100,8 @@
   var pauseEyebrow = document.getElementById('pause-eyebrow');
   var pauseTitle = document.getElementById('pause-modal-title');
   var pauseOnlineNote = document.getElementById('pause-online-note');
+  var trophiesModal = document.getElementById('trophies-modal');
+  var trophiesBody = document.getElementById('trophies-body');
   var settingsModal = document.getElementById('settings-modal');
 
   // Matchmaking modal refs
@@ -133,8 +139,6 @@
     var base;
     if (activeCategory === 'all') {
       base = DuoArena.GAMES;
-    } else if (activeCategory === 'featured') {
-      base = DuoArena.GAMES.slice();
     } else if (activeCategory === 'fav') {
       var favs = DuoArena.Store ? DuoArena.Store.getFavs() : [];
       base = DuoArena.GAMES.filter(function (g) { return favs.indexOf(g.id) !== -1; });
@@ -400,6 +404,7 @@
       return;
     }
 
+    var hubFrag = document.createDocumentFragment();
     shown.forEach(function (g, idx) {
       var card = document.createElement('article');
       card.className = 'game-card world-' + (g.world || 'cyber');
@@ -411,10 +416,18 @@
       var worldMeta = DuoArena.WORLDS[g.world] || { icon: '🕹️', label: 'Arcade' };
       var isFav = favs.indexOf(g.id) !== -1;
 
+      var maxOnline = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(g.id) : 2;
+      var isFourP = String(g.players || '').indexOf('4') !== -1;
       var modesHtml = g.modes.map(function (mId) {
         var m = DuoArena.MODES[mId];
         var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
-        return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '">' + m.icon + '<span>' + m.label + '</span></button>';
+        var lbl = mId === 'online' ? (maxOnline > 2 ? 'Online 2–4P' : 'Online 2P') : m.label;
+        var tip = mId === 'ai'
+          ? (isFourP ? 'Chơi cùng 1–3 AI trên máy' : 'Chơi cùng / đấu với AI')
+          : (mId === 'local'
+            ? (isFourP ? 'Chơi chung 2–4 người trên cùng 1 máy tính' : 'Chơi chung 2 người trên cùng 1 máy tính')
+            : (maxOnline > 2 ? 'Tạo hoặc nhập mã vào thẳng phòng Online 2–4 người!' : 'Tạo hoặc nhập mã vào thẳng phòng Online 2 người!'));
+        return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '" title="' + tip + '">' + m.icon + '<span>' + lbl + '</span></button>';
       }).join('');
 
       card.innerHTML =
@@ -437,7 +450,7 @@
         '<div class="card-body">' +
           '<div class="card-title-row">' +
             '<div class="card-title-left"><span class="card-mini-icon">' + miniIcon + '</span><h3>' + g.title + '</h3></div>' +
-            '<span class="card-players-tag' + (g.category === 'party' ? ' party' : '') + '">' + (g.players || '2P') + '</span>' +
+            '<span class="card-players-tag' + (g.category === 'party' ? ' party' : '') + '" title="' + (maxOnline > 2 ? 'Hỗ trợ 2–4 người cả Chơi với AI, Chung 1 máy và Phòng Online!' : 'Hỗ trợ 1–2 người chơi') + '">' + (g.players || '2P') + '</span>' +
           '</div>' +
           '<p class="card-desc">' + g.desc + '</p>' +
           '<div class="card-modes">' + modesHtml + '</div>' +
@@ -474,8 +487,9 @@
         });
       });
 
-      gamesGrid.appendChild(card);
+      hubFrag.appendChild(card);
     });
+    gamesGrid.appendChild(hubFrag);
 
     if (hubMoreWrap) {
       var remaining = list.length - shown.length;
@@ -518,13 +532,6 @@
     }
   }
 
-  function clearReadyGate() {
-    if (activeReadyGate) {
-      if (typeof activeReadyGate.cleanup === 'function') activeReadyGate.cleanup();
-      activeReadyGate = null;
-    }
-  }
-
   var fpsRaf = 0, fpsFrames = 0, fpsLast = 0;
   function stopFpsMeter() {
     if (fpsRaf) { cancelAnimationFrame(fpsRaf); fpsRaf = 0; }
@@ -558,8 +565,6 @@
     if (DuoArena.Pause) DuoArena.Pause.reset();
     if (pauseModal) pauseModal.classList.add('hidden');
     mountToken++;
-    clearReadyGate();
-    startedOnlineGameId = null;
     if (DuoArena.TurnRandomizer && typeof DuoArena.TurnRandomizer.cancel === 'function') {
       DuoArena.TurnRandomizer.cancel();
     }
@@ -608,9 +613,11 @@
   }
 
   function renderIngameModeSwitch(meta, activeMode) {
+    var maxOn = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(meta.id) : 2;
     ingameModeSwitch.innerHTML = meta.modes.map(function (mId) {
       var m = DuoArena.MODES[mId];
-      return '<button type="button" class="mode-switch-btn' + (mId === activeMode ? ' active' : '') + '" data-sw="' + mId + '">' + m.icon + '<span>' + m.label + '</span></button>';
+      var lbl = mId === 'online' ? (maxOn > 2 ? 'Online 2–4P' : 'Online 2P') : m.label;
+      return '<button type="button" class="mode-switch-btn' + (mId === activeMode ? ' active' : '') + '" data-sw="' + mId + '">' + m.icon + '<span>' + lbl + '</span></button>';
     }).join('');
     ingameModeSwitch.querySelectorAll('[data-sw]').forEach(function (btn) {
       btn.onclick = function () {
@@ -660,7 +667,15 @@
     ingameTitle.textContent = meta.title;
     renderIngameModeSwitch(meta, mode);
 
-    var opts = { mode: mode, netRole: netMeta ? netMeta.role : null, roomCode: netMeta ? netMeta.code : null };
+    var seatIdx = (netMeta && typeof netMeta.seatIndex === 'number') ? netMeta.seatIndex : (DuoArena.Net ? DuoArena.Net.seatIndex : 0);
+    var pCount = (netMeta && typeof netMeta.playerCount === 'number') ? netMeta.playerCount : (DuoArena.Net ? DuoArena.Net.playerCount : 2);
+    var opts = {
+      mode: mode,
+      netRole: netMeta ? netMeta.role : null,
+      roomCode: netMeta ? netMeta.code : null,
+      seatIndex: seatIdx,
+      playerCount: pCount
+    };
     var netHudBtn = document.getElementById('btn-net-hud');
     var netHudLbl = document.getElementById('net-hud-label');
     function refreshNetHud(tr, ping) {
@@ -674,7 +689,8 @@
       netHudBtn.classList.toggle('is-p2p', isP2P);
       netHudBtn.classList.toggle('is-relay', !isP2P);
       var ms = ping > 0 ? (' ' + ping + 'ms') : '';
-      netHudLbl.textContent = (isP2P ? '⚡ P2P' : '☁️ Relay') + ms;
+      var pcTag = DuoArena.Net.playerCount > 2 ? (' · ' + DuoArena.Net.playerCount + 'P') : '';
+      netHudLbl.textContent = (isP2P ? '⚡ P2P' : '☁️ Phòng') + pcTag + ms;
     }
     if (mode === 'online') {
       if (DuoArena.Comms) DuoArena.Comms.openSession(netMeta ? netMeta.code : DuoArena.Net.code, netMeta ? netMeta.role : DuoArena.Net.role);
@@ -684,9 +700,12 @@
         if (state === 'reconnecting') DuoArena.toast('📶 ' + (msg || 'Đang tự kết nối lại...'), true);
         else if (state === 'connected') DuoArena.toast('✅ ' + (msg || 'Đã khôi phục kết nối!'));
       });
+      DuoArena.Net.onPeerLeft(function (leftSeat) {
+        DuoArena.toast('⚠️ Khách ' + leftSeat + ' vừa rời khỏi phòng.', true);
+        if (DuoArena.Comms && DuoArena.Comms.refreshMembers) DuoArena.Comms.refreshMembers();
+      });
       DuoArena.Net.onClose(function () {
-        if (activeReadyGate && typeof activeReadyGate.onPeerLeft === 'function') activeReadyGate.onPeerLeft();
-        DuoArena.toast('Người chơi kia đã rời phòng hoặc mất kết nối.', true);
+        DuoArena.toast('Phòng đã đóng hoặc mất kết nối với Chủ phòng.', true);
         if (DuoArena.Comms) DuoArena.Comms.closeSession();
       });
     } else {
@@ -700,7 +719,6 @@
       if (myToken !== mountToken) return;
       if (btnIngamePause) btnIngamePause.classList.remove('hidden');
       btnIngameRestart.classList.remove('hidden');
-      if (mode === 'online') startedOnlineGameId = meta.id;
       var fn = fnName && DuoArena[fnName];
       if (typeof fn === 'function') {
         stageContainer.innerHTML = '';
@@ -737,141 +755,6 @@
       }
     }
 
-    if (mode === 'online') {
-      if (btnIngamePause) btnIngamePause.classList.add('hidden');
-      btnIngameRestart.classList.add('hidden');
-      if (DuoArena.Modules) DuoArena.Modules.prefetch(meta.id);
-      var isHostRole = opts.netRole === 'host';
-      var roomStr = opts.roomCode || DuoArena.Net.code || '------';
-      var worldInfo = DuoArena.WORLDS[meta.world] || { icon: '🎮' };
-      var myReady = false;
-      var peerReady = false;
-      var launched = false;
-      var syncInterval = null;
-      var launchTimeout = null;
-
-      stageContainer.innerHTML =
-        '<div class="ready-gate">' +
-          '<div class="ready-gate-card">' +
-            '<div class="ready-gate-ico" aria-hidden="true">' + worldInfo.icon + '</div>' +
-            '<span class="ready-gate-room">PHÒNG ' + roomStr + '</span>' +
-            '<h3>' + meta.title + '</h3>' +
-            '<p class="ready-gate-sub" id="rg-sub">Cả 2 người chơi phải bấm <strong>Bắt đầu</strong> thì ván đấu mới chạy.</p>' +
-            '<div class="ready-gate-players">' +
-              '<div class="ready-player" id="rg-p-host">' +
-                '<span class="ready-player-role">🔥 Chủ phòng' + (isHostRole ? ' (Bạn)' : '') + '</span>' +
-                '<strong class="ready-player-st" id="rg-st-host">⏳ Chưa sẵn sàng</strong>' +
-              '</div>' +
-              '<div class="ready-player" id="rg-p-guest">' +
-                '<span class="ready-player-role">❄️ Khách' + (!isHostRole ? ' (Bạn)' : '') + '</span>' +
-                '<strong class="ready-player-st" id="rg-st-guest">⏳ Chưa sẵn sàng</strong>' +
-              '</div>' +
-            '</div>' +
-            '<button type="button" class="btn-primary ready-gate-btn" id="rg-btn-start">▶ Bắt đầu</button>' +
-          '</div>' +
-        '</div>';
-
-      var pHostBox = stageContainer.querySelector('#rg-p-host');
-      var pGuestBox = stageContainer.querySelector('#rg-p-guest');
-      var stHostEl = stageContainer.querySelector('#rg-st-host');
-      var stGuestEl = stageContainer.querySelector('#rg-st-guest');
-      var subEl = stageContainer.querySelector('#rg-sub');
-      var startBtn = stageContainer.querySelector('#rg-btn-start');
-
-      function updateGateUI() {
-        var hostOk = isHostRole ? myReady : peerReady;
-        var guestOk = isHostRole ? peerReady : myReady;
-        if (pHostBox) pHostBox.classList.toggle('is-ready', hostOk);
-        if (pGuestBox) pGuestBox.classList.toggle('is-ready', guestOk);
-        if (stHostEl) stHostEl.textContent = hostOk ? '✅ Đã bấm Bắt đầu' : '⏳ Chưa sẵn sàng';
-        if (stGuestEl) stGuestEl.textContent = guestOk ? '✅ Đã bấm Bắt đầu' : '⏳ Chưa sẵn sàng';
-        if (startBtn) {
-          if (launched) {
-            startBtn.disabled = true;
-            startBtn.textContent = '🚀 Đang vào trận...';
-          } else if (myReady) {
-            startBtn.disabled = true;
-            startBtn.textContent = '✅ Đã sẵn sàng — Đang chờ đối thủ...';
-          }
-        }
-      }
-
-      function stopGateTimers() {
-        if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
-        if (launchTimeout) { clearTimeout(launchTimeout); launchTimeout = null; }
-      }
-
-      function triggerLaunch(sendGo) {
-        if (launched || myToken !== mountToken) return;
-        launched = true;
-        myReady = true;
-        peerReady = true;
-        stopGateTimers();
-        updateGateUI();
-        if (sendGo) {
-          DuoArena.Net.send({ type: '__sys_ready_go', gid: meta.id });
-        }
-        DuoArena.SFX.gem();
-        launchTimeout = setTimeout(function () {
-          if (myToken !== mountToken) return;
-          activeReadyGate = null;
-          proceedToMount();
-        }, sendGo ? 100 : 0);
-      }
-
-      activeReadyGate = {
-        gid: meta.id,
-        get myReady() { return myReady; },
-        onSyncReq: function () {
-          if (myReady && !launched) {
-            DuoArena.Net.send({ type: '__sys_ready', gid: meta.id, r: 1 });
-          }
-        },
-        onPeerReady: function () {
-          if (launched) return;
-          if (!peerReady) {
-            peerReady = true;
-            DuoArena.SFX.chat();
-            updateGateUI();
-          }
-          if (myReady && peerReady) {
-            triggerLaunch(true);
-          }
-        },
-        onGo: function () {
-          triggerLaunch(false);
-        },
-        onPeerLeft: function () {
-          stopGateTimers();
-          if (startBtn) { startBtn.disabled = true; startBtn.textContent = 'Đối thủ đã rời phòng'; }
-          if (subEl) subEl.textContent = 'Kết nối đã bị ngắt. Bạn có thể quay về Trang chủ hoặc tạo phòng mới.';
-        },
-        cleanup: stopGateTimers
-      };
-
-      if (startBtn) {
-        startBtn.onclick = function () {
-          startBtn.blur();
-          if (myReady || launched) return;
-          myReady = true;
-          DuoArena.SFX.click();
-          DuoArena.Net.send({ type: '__sys_ready', gid: meta.id, r: 1 });
-          updateGateUI();
-          if (myReady && peerReady) {
-            triggerLaunch(true);
-          }
-        };
-      }
-
-      DuoArena.Net.send({ type: '__sys_ready_sync', gid: meta.id });
-      syncInterval = setInterval(function () {
-        if (launched || myToken !== mountToken) { stopGateTimers(); return; }
-        if (myReady) DuoArena.Net.send({ type: '__sys_ready', gid: meta.id, r: 1 });
-        else if (!peerReady) DuoArena.Net.send({ type: '__sys_ready_sync', gid: meta.id });
-      }, 900);
-      return;
-    }
-
     proceedToMount();
   }
 
@@ -884,9 +767,35 @@
   }
 
   /* ONLINE MODAL */
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (ch) {
+      return ch === '&' ? '&amp;' : (ch === '<' ? '&lt;' : (ch === '>' ? '&gt;' : (ch === '"' ? '&quot;' : '&#39;')));
+    });
+  }
+
+  function renderLobbyRosterUI(el, peers, maxP, mySeat) {
+    if (!el) return;
+    var list = Array.isArray(peers) ? peers : [];
+    var html = '<div class="lobby-roster-head"><span>Trong phòng (' + list.length + '/' + maxP + ')</span><span>Có mã là vào ngay</span></div>';
+    for (var s = 0; s < maxP; s++) {
+      var found = list.find(function (p) { return p.seat === s; });
+      if (found) {
+        var isMe = found.seat === mySeat;
+        html += '<div class="lobby-slot filled"><span>' + (s === 0 ? '👑 ' : '🎮 ') + escapeHtml(found.name) + (isMe ? ' (Bạn)' : '') + '</span><span class="lobby-slot-ok">Đã vào</span></div>';
+      } else {
+        html += '<div class="lobby-slot empty"><span>Ghế trống #' + (s + 1) + '</span><span>Đang chờ...</span></div>';
+      }
+    }
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+  }
+
   function resetOnlineModalUI() {
     hostIdleView.classList.remove('hidden'); hostActiveView.classList.add('hidden');
     hostRoomCodeEl.textContent = '------'; guestStatusEl.classList.add('hidden');
+    if (hostLobbyRoster) { hostLobbyRoster.classList.add('hidden'); hostLobbyRoster.innerHTML = ''; }
+    if (guestLobbyRoster) { guestLobbyRoster.classList.add('hidden'); guestLobbyRoster.innerHTML = ''; }
+    if (btnHostStartMatch) { btnHostStartMatch.classList.add('hidden'); btnHostStartMatch.disabled = true; }
     onlineErrorEl.classList.add('hidden'); onlineErrorEl.textContent = '';
     btnCreateRoom.disabled = false; btnJoinRoom.disabled = false;
   }
@@ -900,14 +809,24 @@
   function openOnlineModal(gameId, prefillCode) {
     pendingOnlineGameId = gameId || 'firewater';
     var alreadyOpen = !onlineModal.classList.contains('hidden');
+    var tipEl = document.getElementById('online-modal-tip');
     if (gameId) {
       if (DuoArena.Modules) DuoArena.Modules.prefetch(pendingOnlineGameId);
       var meta = DuoArena.getGameMeta(pendingOnlineGameId);
-      onlineGameTag.textContent = '2 MÁY (ONLINE) · ' + meta.title.toUpperCase();
-      onlineModalTitle.textContent = 'Kết nối phòng ' + meta.title;
+      var maxOn = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(meta.id) : 2;
+      onlineGameTag.textContent = (maxOn > 2 ? 'PHÒNG ONLINE 2–4P · ' : 'PHÒNG ONLINE 2P · ') + meta.title.toUpperCase();
+      onlineModalTitle.textContent = 'Phòng Online' + (maxOn > 2 ? ' (2–4 người) · ' : ' · ') + meta.title;
+      if (tipEl) {
+        tipEl.innerHTML = maxOn > 2
+          ? ('<strong>Không cần xác thực — Có mã là vào ngay!</strong> Phòng <strong>' + meta.title + '</strong> nhận tối đa <strong>4 người</strong>. Khi có từ 2 người trở lên, Chủ phòng bấm <strong>Bắt đầu trận</strong>; cả phòng có Chat chung &amp; Bật/Tắt Mic tự do.')
+          : '<strong>Không cần xác thực — Có mã là vào ngay!</strong> Gửi mã 6 ký tự hoặc Sao chép link cho bạn bè để vào thẳng trận Online 2 người cùng Chat &amp; Mic.';
+      }
     } else {
-      onlineGameTag.textContent = '2 MÁY (ONLINE) · VÀO PHÒNG BẰNG MÃ';
-      onlineModalTitle.textContent = 'Kết nối phòng chơi';
+      onlineGameTag.textContent = 'PHÒNG ONLINE · VÀO PHÒNG BẰNG MÃ';
+      onlineModalTitle.textContent = 'Vào phòng Online bằng mã';
+      if (tipEl) {
+        tipEl.innerHTML = '<strong>Có mã là vào ngay!</strong> Nhập mã 6 ký tự để tự động vào đúng trò chơi (tự nhận phòng 2 người hoặc 2–4 người).';
+      }
     }
     resetOnlineModalUI();
     guestRoomInput.value = DuoArena.cleanCode(prefillCode || '');
@@ -940,16 +859,17 @@
 
   function closeOnlineModal(cancelPending, fromPop) {
     if (cancelPending) clearPendingHostRoom();
+    var shouldDrop = !!(cancelPending && !DuoArena.Net.connected);
+    if (shouldDrop) {
+      if (DuoArena.Comms) DuoArena.Comms.closeSession();
+      DuoArena.Net.disconnect(true);
+    }
     if (!fromPop && window.history.state && window.history.state.duoView === 'modal' && window.history.state.modal === 'online') {
-      if (cancelPending && !DuoArena.Net.connected) DuoArena.Net.disconnect(true);
       onlineModal.classList.add('hidden');
       window.history.back();
       return;
     }
     onlineModal.classList.add('hidden');
-    if (cancelPending && !DuoArena.Net.connected) {
-      DuoArena.Net.disconnect(true);
-    }
   }
 
   function renderKeysGameGuide() {
@@ -972,8 +892,7 @@
         '<div class="game-guide-row"><strong>🏆 Thắng / Thua:</strong> ' + guide.winRule + '</div>' +
         '<div class="game-guide-row"><strong>⌨️ Người chơi 1:</strong> ' + guide.p1 + '</div>' +
         (guide.p2 ? '<div class="game-guide-row"><strong>👥 Người chơi 2:</strong> ' + guide.p2 + '</div>' : '') +
-        '<div class="game-guide-row"><strong>📱 Cảm ứng:</strong> ' + guide.touch + '</div>' +
-        '<div class="game-guide-row"><strong>💡 Mẹo:</strong> ' + guide.tip + '</div>';
+        '<div class="game-guide-row"><strong>💡 Mẹo PC:</strong> ' + guide.tip + '</div>';
     } else {
       keysGameSection.innerHTML =
         '<h3>📖 ' + meta.title + '</h3>' +
@@ -1061,6 +980,73 @@
     settingsModal.classList.add('hidden');
   }
 
+  function renderTrophiesModal() {
+    if (!trophiesBody || !DuoArena.Progress) return;
+    var db = DuoArena.Progress.getAll();
+    var gamesObj = (db && db.games) || {};
+    var totStars = 0, totCleared = 0, totWins = 0, totPlayed = 0, achs = [];
+    var campaignRows = [];
+    var CAMP_MAX = { firewater: 96, overcooked: 27, goldminer: 18, bomberman: 18, feedcups: 15, granny: 9, neonkart: 12 };
+
+    DuoArena.GAMES.forEach(function (g) {
+      var sm = DuoArena.Progress.getSummary(g.id);
+      totStars += sm.stars; totCleared += sm.cleared; totWins += sm.wins; totPlayed += sm.played;
+      var entry = gamesObj[g.id];
+      if (entry && entry.achievements) {
+        for (var ak in entry.achievements) {
+          achs.push({ game: g.title, title: entry.achievements[ak].title || ak });
+        }
+      }
+      if (CAMP_MAX[g.id] || sm.stars > 0 || sm.wins > 0) {
+        campaignRows.push({
+          title: g.title, stars: sm.stars, maxStars: CAMP_MAX[g.id] || 0,
+          wins: sm.wins, bestScore: sm.bestScore
+        });
+      }
+    });
+    var totalPlaysGlobal = DuoArena.Store ? DuoArena.Store.getPlayCount() : totPlayed;
+
+    var html =
+      '<div class="result-stats-grid" style="margin-top:0">' +
+        '<div class="result-stat"><span>Tổng lượt chơi</span><strong style="color:#38bdf8">' + totalPlaysGlobal + '</strong></div>' +
+        '<div class="result-stat"><span>Tổng sao chiến dịch</span><strong style="color:#fde047">★ ' + totStars + '</strong></div>' +
+        '<div class="result-stat"><span>Trận thắng ghi nhận</span><strong style="color:#4ade80">🏆 ' + totWins + '</strong></div>' +
+        '<div class="result-stat"><span>Huy hiệu thành tựu</span><strong style="color:#c084fc">🏅 ' + achs.length + '</strong></div>' +
+      '</div>';
+
+    campaignRows.sort(function (a, b) {
+      return (b.stars - a.stars) || (b.wins - a.wins) || (b.bestScore - a.bestScore);
+    });
+    html += '<div class="trophy-sec-title">Tiến độ các trò chơi (' + campaignRows.length + ')</div><div class="trophy-grid">';
+    campaignRows.forEach(function (row) {
+      var rightTxt = row.maxStars > 0
+        ? ('★ ' + row.stars + '/' + row.maxStars)
+        : (row.wins > 0 ? ('🏆 ' + row.wins + ' thắng') : ('Điểm: ' + row.bestScore));
+      html += '<div class="trophy-row"><span>' + row.title + '</span><strong>' + rightTxt + '</strong></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="trophy-sec-title" style="margin-top:12px">Huy hiệu đã mở khóa</div>';
+    if (achs.length === 0) {
+      html += '<p class="trophy-empty">Chưa có huy hiệu nào — hãy thắng các màn chiến dịch, vô địch Grand Prix, hoặc sống sót ở Cò Quay Nga để mở khóa!</p>';
+    } else {
+      html += '<div class="trophy-ach-list">' + achs.map(function (a) {
+        return '<div class="trophy-ach-item"><span>🏅</span><div><strong>' + a.title + '</strong><small>' + a.game + '</small></div></div>';
+      }).join('') + '</div>';
+    }
+    trophiesBody.innerHTML = html;
+  }
+
+  function openTrophiesModal() {
+    if (!trophiesModal) return;
+    renderTrophiesModal();
+    trophiesModal.classList.remove('hidden');
+  }
+  function closeTrophiesModal() {
+    if (!trophiesModal) return;
+    trophiesModal.classList.add('hidden');
+  }
+
   /* RANDOM MATCHMAKING MODAL (Specific Game + Random Game Cross-Match, 30s AI Prompt) */
   function stopMmTimer() {
     if (mmTickInterval) { clearInterval(mmTickInterval); mmTickInterval = null; }
@@ -1093,15 +1079,15 @@
         btnMmAiLater.textContent = '🤖 Chuyển sang chơi với AI';
         mmPromptDesc.textContent = 'Bạn có muốn đấu với AI luôn không, hay vẫn tiếp tục chờ ghép người thật?';
       } else {
-        btnMmPlayAi.textContent = '👥 Chơi 1 máy ngay';
-        btnMmAiLater.textContent = '👥 Chuyển sang chơi 1 máy';
-        mmPromptDesc.textContent = meta.title + ' là game phối hợp 2 người — bạn muốn chơi 1 máy ngay hay tiếp tục chờ ghép trận?';
+        btnMmPlayAi.textContent = '👥 Chơi Chung 1 máy ngay';
+        btnMmAiLater.textContent = '👥 Chuyển sang Chung 1 máy';
+        mmPromptDesc.textContent = meta.title + ' là game phối hợp 2 người — bạn muốn chơi Chung 1 máy ngay hay tiếp tục chờ ghép trận?';
       }
     } else {
       mmEyebrow.textContent = 'GHÉP TRẬN NGẪU NHIÊN · MỌI TRÒ CHƠI';
       mmModalTitle.textContent = 'Chơi Ngẫu Nhiên';
       mmRadarIco.textContent = '🎲';
-      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong 54 game!';
+      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong ' + DuoArena.GAMES.length + ' game!';
       btnMmPlayAi.textContent = '🤖 Bốc game & chơi với AI';
       btnMmAiLater.textContent = '🤖 Bốc game & chơi với AI';
       mmPromptDesc.textContent = 'Bạn có muốn bốc ngẫu nhiên 1 game để đấu với AI ngay không, hay tiếp tục chờ ghép người thật?';
@@ -1176,7 +1162,7 @@
     var targetMode = targetMeta.hasAI ? 'ai' : targetMeta.defaultMode;
     DuoArena.SFX.gem();
     closeMatchmaking(true, true);
-    DuoArena.toast((targetMeta.hasAI ? '🤖 Vào đấu máy: ' : '👥 Vào chơi: ') + targetMeta.title + '!');
+    DuoArena.toast((targetMeta.hasAI ? '🤖 Chơi với AI: ' : '👥 Chung 1 máy: ') + targetMeta.title + '!');
     startMountedGame(targetMeta.id, targetMode, null, { replaceHistory: true });
   }
 
@@ -1215,13 +1201,37 @@
       (preferredCode ? ('Đang khôi phục phòng <strong>' + preferredCode + '</strong>...') : 'Đang tạo mã phòng trên máy chủ đám mây...') +
       '</span>';
 
+    var maxP = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(pendingOnlineGameId) : 2;
     DuoArena.Net.createRoom(pendingOnlineGameId, {
       onReady: function (code, wasRestored) {
         hostRoomCodeEl.textContent = code;
         savePendingHostRoom(code, pendingOnlineGameId);
         hostStatusEl.className = 'online-status-line';
-        hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang chờ người chơi thứ 2 nhập mã <strong>' + code + '</strong>...</span>';
+        if (maxP > 2) {
+          hostStatusEl.innerHTML = '<span class="spinner"></span><span>Phòng mở <strong>2–' + maxP + ' người</strong> — Có mã <strong>' + code + '</strong> là vào ngay!</span>';
+          renderLobbyRosterUI(hostLobbyRoster, DuoArena.Net._publicPeers(), maxP, 0);
+          if (btnHostStartMatch) {
+            btnHostStartMatch.classList.remove('hidden');
+            btnHostStartMatch.disabled = true;
+            btnHostStartMatch.textContent = '▶ Bắt đầu trận (cần ≥2 người)';
+          }
+          if (DuoArena.Comms) DuoArena.Comms.openSession(code, 'host');
+        } else {
+          hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang chờ bạn bè nhập mã <strong>' + code + '</strong> (vào thẳng không cần duyệt)...</span>';
+        }
         if (wasRestored) DuoArena.toast('✅ Đã giữ nguyên phòng ' + code + '!');
+      },
+      onRoster: function (peers, cap) {
+        renderLobbyRosterUI(hostLobbyRoster, peers, cap, 0);
+        if (btnHostStartMatch) {
+          btnHostStartMatch.classList.remove('hidden');
+          btnHostStartMatch.disabled = peers.length < 2;
+          btnHostStartMatch.textContent = peers.length >= 2
+            ? ('▶ Bắt đầu trận (' + peers.length + '/' + cap + ' người)')
+            : '▶ Bắt đầu trận (cần ≥2 người)';
+        }
+        DuoArena.SFX.chat();
+        if (DuoArena.Comms && DuoArena.Comms.refreshMembers) DuoArena.Comms.refreshMembers();
       },
       onStatus: function (htmlMsg, level) {
         hostStatusEl.className = 'online-status-line' + (level === 'recovering' ? ' recovering' : '');
@@ -1229,7 +1239,7 @@
       },
       onConnected: function (info) {
         clearPendingHostRoom();
-        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('Đã kết nối thành công! Vào trận ngay.');
+        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('🚀 Đã vào trận (' + (info.playerCount || 2) + ' người)!');
         startMountedGame(info.gameId, 'online', info, { replaceHistory: true });
       },
       onError: function (msg) {
@@ -1237,7 +1247,7 @@
         hostIdleView.classList.remove('hidden'); hostActiveView.classList.add('hidden');
         showOnlineError(msg);
       }
-    }, preferredCode || null);
+    }, preferredCode || null, { maxPlayers: maxP });
   }
 
   function triggerGuestJoin() {
@@ -1254,8 +1264,19 @@
 
     DuoArena.Net.joinRoom(code, pendingOnlineGameId, {
       onStatus: function (st) { guestStatusText.textContent = st; },
+      onLobbyJoined: function (info) {
+        var meta = DuoArena.getGameMeta(info.gameId);
+        guestStatusText.textContent = 'Đã vào phòng ' + info.code + ' (' + meta.title + ') — Đợi Chủ phòng bấm Bắt đầu (có thể Chat & bật Mic ngay)!';
+        renderLobbyRosterUI(guestLobbyRoster, info.peers, info.maxPlayers, info.seatIndex);
+        DuoArena.SFX.gem();
+        if (DuoArena.Comms) DuoArena.Comms.openSession(info.code, 'guest');
+      },
+      onRoster: function (peers, cap) {
+        renderLobbyRosterUI(guestLobbyRoster, peers, cap, DuoArena.Net.seatIndex);
+        if (DuoArena.Comms && DuoArena.Comms.refreshMembers) DuoArena.Comms.refreshMembers();
+      },
       onConnected: function (info) {
-        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('Đã vào phòng ' + info.code + '!');
+        closeOnlineModal(false, true); DuoArena.SFX.win(); DuoArena.toast('🚀 Vào trận ' + info.code + ' (' + (info.playerCount || 2) + ' người)!');
         startMountedGame(info.gameId, 'online', info, { replaceHistory: true });
       },
       onError: function (msg) { showOnlineError(msg); }
@@ -1263,6 +1284,13 @@
   }
 
   btnCreateRoom.onclick = function () { triggerHostCreate(null); };
+  if (btnHostStartMatch) {
+    btnHostStartMatch.onclick = function () {
+      btnHostStartMatch.blur();
+      DuoArena.SFX.click();
+      DuoArena.Net.startLobbyMatch();
+    };
+  }
   btnJoinRoom.onclick = triggerGuestJoin;
   btnCloseOnline.onclick = function () { closeOnlineModal(true); };
 
@@ -1312,7 +1340,7 @@
   btnQuickJoin.onclick = doQuickJoin;
   quickRoomInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doQuickJoin(); } });
 
-  /* GLOBAL CONTROLS & STREAMLINED SHORTCUTS (Esc / R / M / F) */
+  /* GLOBAL CONTROLS & STREAMLINED SHORTCUTS (Esc / P / M / F / T) */
   filtersEl.querySelectorAll('[data-cat]').forEach(function (btn) {
     btn.onclick = function () {
       activeCategory = btn.dataset.cat;
@@ -1323,13 +1351,15 @@
   });
 
   var hubSearchKbd = document.getElementById('hub-search-kbd');
+  var searchDebounceTimer = null;
   if (hubSearchInput) {
     hubSearchInput.addEventListener('input', function () {
       searchQuery = hubSearchInput.value || '';
       var hasVal = !!searchQuery.trim();
       if (hubSearchClear) hubSearchClear.classList.toggle('hidden', !hasVal);
       if (hubSearchKbd) hubSearchKbd.classList.toggle('hidden', hasVal);
-      renderHub();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(function () { searchDebounceTimer = null; renderHub(); }, 110);
     });
   }
   if (hubSearchClear) {
@@ -1371,6 +1401,19 @@
     closePauseModal(true);
     if (currentInstance && typeof currentInstance.restart === 'function') { DuoArena.SFX.click(); currentInstance.restart(); }
   };
+  if (btnTrophies) {
+    btnTrophies.onclick = function () {
+      btnTrophies.blur();
+      DuoArena.SFX.click();
+      if (trophiesModal && trophiesModal.classList.contains('hidden')) openTrophiesModal();
+      else closeTrophiesModal();
+    };
+  }
+  var btnCloseTrophies = document.getElementById('btn-close-trophies');
+  if (btnCloseTrophies) btnCloseTrophies.onclick = function () { DuoArena.SFX.click(); closeTrophiesModal(); };
+  if (trophiesModal) {
+    trophiesModal.addEventListener('click', function (e) { if (e.target === trophiesModal) closeTrophiesModal(); });
+  }
   if (btnSettings) {
     btnSettings.onclick = function () {
       btnSettings.blur();
@@ -1478,6 +1521,8 @@
       resetArmed = false;
       btnResetProgress.textContent = 'Xóa dữ liệu lưu';
       if (DuoArena.Progress) DuoArena.Progress.resetAll();
+      if (DuoArena.Store && DuoArena.Store.resetPlayCount) DuoArena.Store.resetPlayCount();
+      syncPlayStat();
       DuoArena.SFX.click();
       DuoArena.toast('Đã đặt lại dữ liệu tiến trình & kỷ lục.');
       if (!currentGameId) renderHub();
@@ -1577,6 +1622,7 @@
       if (!onlineModal.classList.contains('hidden')) closeOnlineModal(true, true);
       if (!keysModal.classList.contains('hidden')) closeKeysModal(true);
       if (mmModal && !mmModal.classList.contains('hidden')) closeMatchmaking(true, true);
+      if (trophiesModal && !trophiesModal.classList.contains('hidden')) closeTrophiesModal();
       if (settingsModal && !settingsModal.classList.contains('hidden')) closeSettingsModal();
       if (pauseModal && !pauseModal.classList.contains('hidden')) closePauseModal(true);
 
@@ -1648,6 +1694,7 @@
     var typing = tag === 'INPUT' || tag === 'TEXTAREA';
 
     if (e.key === 'Escape') {
+      if (trophiesModal && !trophiesModal.classList.contains('hidden')) { closeTrophiesModal(); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { closeSettingsModal(); return; }
       if (!onlineModal.classList.contains('hidden')) { closeOnlineModal(true, false); return; }
       if (!keysModal.classList.contains('hidden')) { closeKeysModal(false); return; }
@@ -1664,7 +1711,7 @@
       else closePauseModal(false);
       return;
     }
-    if (!onlineModal.classList.contains('hidden') || !keysModal.classList.contains('hidden') || (mmModal && !mmModal.classList.contains('hidden')) || (settingsModal && !settingsModal.classList.contains('hidden')) || (pauseModal && !pauseModal.classList.contains('hidden'))) return;
+    if (!onlineModal.classList.contains('hidden') || !keysModal.classList.contains('hidden') || (mmModal && !mmModal.classList.contains('hidden')) || (settingsModal && !settingsModal.classList.contains('hidden')) || (pauseModal && !pauseModal.classList.contains('hidden')) || (trophiesModal && !trophiesModal.classList.contains('hidden'))) return;
 
     if (e.key === '/' && !currentGameId && hubSearchInput) {
       e.preventDefault();
@@ -1672,11 +1719,9 @@
       hubSearchInput.select();
       return;
     }
+    if (code === 'KeyT') { if (trophiesModal && trophiesModal.classList.contains('hidden')) openTrophiesModal(); else closeTrophiesModal(); return; }
     if (code === 'KeyM') { DuoArena.SFX.toggleMute(); return; }
     if (code === 'KeyF') { document.getElementById('btn-fullscreen').click(); return; }
-    if (code === 'KeyR' && currentInstance && typeof currentInstance.restart === 'function') {
-      currentInstance.restart();
-    }
   });
 
   if (btnTheme) btnTheme.onclick = function () { btnTheme.blur(); cycleHubTheme(); };
@@ -1780,7 +1825,7 @@
   DuoArena.Updater.startAutoCheck(showUpdateAvailable);
 
   /* =========================================================================
-     IN-GAME LIVE CHAT & WEBRTC VOICE CALL (WSS Signaling)
+     GROUP CHAT & OPEN-MIC VOICE ROOM WITH PER-PEER LOCAL MUTE (2–4P ONLINE)
      ========================================================================= */
   (function () {
     var btnToggle = document.getElementById('btn-chat-toggle');
@@ -1789,37 +1834,36 @@
     var dock = document.getElementById('chat-dock');
     var roomLabel = document.getElementById('chat-room-label');
     var btnMinimize = document.getElementById('btn-chat-minimize');
+    var membersEl = document.getElementById('chat-members');
     var messagesEl = document.getElementById('chat-messages');
     var chatForm = document.getElementById('chat-form');
     var chatInput = document.getElementById('chat-input');
-
-    // Voice Call elements
-    var btnCall = document.getElementById('btn-voice-call');
-    var btnCallLabel = document.getElementById('btn-voice-label');
-    var btnMute = document.getElementById('btn-voice-mute');
-    var callStrip = document.getElementById('call-strip');
-    var callStripText = document.getElementById('call-strip-text');
-    var btnAccept = document.getElementById('btn-call-accept');
-    var btnHangup = document.getElementById('btn-call-hangup');
-    var remoteAudio = document.getElementById('remote-voice-audio');
+    var btnVoiceToggle = document.getElementById('btn-voice-toggle');
+    var btnVoiceIco = document.getElementById('btn-voice-ico');
+    var btnVoiceLabel = document.getElementById('btn-voice-label');
 
     var activeRoom = null;
-    var myRole = 'host';
     var unreadCount = 0;
     var isMinimized = true;
+    var micOn = false;
+    var micBusy = false;
 
-    var localStream = null;
-    var activeMediaCall = null;
-    var incomingMediaCall = null;
-    var micMuted = false;
-    var callSeconds = 0;
-    var callTimerId = null;
-    var voiceSessionId = 0;
-    var lastRejectedAt = 0;
+    var mutedAudioSeats = {};
+    var mutedChatSeats = {};
+    var peerMicOn = {};
+    var peerSpeakingUntil = {};
+    var speakTimers = {};
 
     function formatTime() {
       var d = new Date();
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function seatName(seat) {
+      if (seat === DuoArena.Net.seatIndex) return 'Bạn';
+      if (seat === 0) return 'Chủ phòng';
+      if (DuoArena.Net.playerCount <= 2 && (!DuoArena.Net.peers || DuoArena.Net.peers.length <= 2)) return 'Khách';
+      return 'Khách ' + seat;
     }
 
     function updateUnreadBadge() {
@@ -1832,6 +1876,74 @@
       }
     }
 
+    function updateMicButtonUI() {
+      if (btnVoiceToggle) btnVoiceToggle.classList.toggle('in-call', micOn);
+      if (btnVoiceIco) btnVoiceIco.textContent = micOn ? '🎙️' : '🔇';
+      if (btnVoiceLabel) btnVoiceLabel.textContent = micOn ? 'Tắt Mic' : 'Bật Mic';
+      if (callLiveDot) callLiveDot.classList.toggle('hidden', !micOn);
+    }
+
+    function getCurrentPeerList() {
+      var peers = (DuoArena.Net && Array.isArray(DuoArena.Net.peers) && DuoArena.Net.peers.length)
+        ? DuoArena.Net.peers.slice()
+        : null;
+      if (!peers) {
+        peers = [];
+        var cnt = Math.max(2, (DuoArena.Net && DuoArena.Net.playerCount) || 2);
+        for (var s = 0; s < cnt; s++) peers.push({ seat: s, name: s === 0 ? 'Chủ phòng' : (cnt > 2 ? ('Khách ' + s) : 'Khách') });
+      }
+      return peers;
+    }
+
+    function renderMembers() {
+      if (!membersEl) return;
+      if (!activeRoom) { membersEl.classList.add('hidden'); membersEl.innerHTML = ''; return; }
+      var peers = getCurrentPeerList();
+      var mySeat = DuoArena.Net ? DuoArena.Net.seatIndex : 0;
+      var others = peers.filter(function (p) { return p.seat !== mySeat; });
+      if (others.length === 0) {
+        membersEl.innerHTML = '<div class="chat-members-empty">Đang chờ người chơi khác vào phòng...</div>';
+        membersEl.classList.remove('hidden');
+        return;
+      }
+      var now = Date.now();
+      var html = '<div class="chat-members-head"><span>Thành viên phòng (' + peers.length + ')</span><small>Tắt riêng chỉ mình bạn thấy/nghe</small></div>';
+      others.forEach(function (p) {
+        var s = p.seat;
+        var aMuted = !!mutedAudioSeats[s];
+        var cMuted = !!mutedChatSeats[s];
+        var isLive = !!peerMicOn[s] || ((peerSpeakingUntil[s] || 0) > now);
+        var isSpk = (peerSpeakingUntil[s] || 0) > now;
+        html += '<div class="chat-member-row' + (isSpk && !aMuted ? ' speaking' : '') + '" data-seat="' + s + '">' +
+          '<span class="chat-member-name">' +
+            '<span class="chat-mic-dot' + (isLive ? ' on' : '') + '" title="' + (isLive ? 'Đang bật Mic' : 'Đang tắt Mic') + '"></span>' +
+            '<strong>' + seatName(s) + '</strong>' +
+          '</span>' +
+          '<div class="chat-member-ctrls">' +
+            '<button type="button" class="chat-mute-btn' + (aMuted ? ' is-muted' : '') + '" data-maudio="' + s + '" title="' + (aMuted ? 'Bật lại tiếng của ' + seatName(s) + ' (chỉ phía bạn)' : 'Tắt tiếng ' + seatName(s) + ' (chỉ mình bạn không nghe)') + '">' + (aMuted ? '🔇' : '🔊') + '</button>' +
+            '<button type="button" class="chat-mute-btn' + (cMuted ? ' is-muted' : '') + '" data-mchat="' + s + '" title="' + (cMuted ? 'Hiện lại tin nhắn của ' + seatName(s) : 'Ẩn chat của ' + seatName(s) + ' (chỉ phía bạn)') + '">' + (cMuted ? '🚫' : '💬') + '</button>' +
+          '</div>' +
+        '</div>';
+      });
+      membersEl.innerHTML = html;
+      membersEl.classList.remove('hidden');
+    }
+
+    function syncMemberLiveUI(seat) {
+      if (!membersEl || isMinimized) return;
+      var row = membersEl.querySelector('.chat-member-row[data-seat="' + seat + '"]');
+      if (!row) { renderMembers(); return; }
+      var now = Date.now();
+      var isSpk = (peerSpeakingUntil[seat] || 0) > now;
+      var isLive = !!peerMicOn[seat] || isSpk;
+      row.classList.toggle('speaking', isSpk && !mutedAudioSeats[seat]);
+      var dot = row.querySelector('.chat-mic-dot');
+      if (dot) {
+        dot.classList.toggle('on', isLive);
+        dot.title = isLive ? 'Đang bật Mic' : 'Đang tắt Mic';
+      }
+    }
+
     function setMinimized(min) {
       isMinimized = !!min;
       if (!dock) return;
@@ -1839,6 +1951,7 @@
       if (!isMinimized) {
         unreadCount = 0;
         updateUnreadBadge();
+        renderMembers();
         if (DuoArena.dismissToast) DuoArena.dismissToast('chat-latest');
         if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
       } else {
@@ -1855,7 +1968,7 @@
       } else {
         var meta = document.createElement('span');
         meta.className = 'chat-msg-meta';
-        meta.textContent = (senderLabel || (kind === 'me' ? 'Bạn' : 'Đối thủ')) + ' · ' + formatTime();
+        meta.textContent = (senderLabel || (kind === 'me' ? 'Bạn' : 'Thành viên')) + ' · ' + formatTime();
         var body = document.createElement('span');
         body.textContent = text;
         div.appendChild(meta);
@@ -1870,8 +1983,8 @@
 
     function sendChatMessage(rawText) {
       var txt = String(rawText || '').trim().slice(0, 200);
-      if (!txt || !DuoArena.Net.connected) return;
-      var ok = DuoArena.Net.send({ type: '__sys_chat', text: txt });
+      if (!txt || !DuoArena.Net.isInRoom()) return;
+      var ok = DuoArena.Net.send({ type: '__sys_chat', text: txt, seat: DuoArena.Net.seatIndex });
       if (ok) {
         appendMessage('me', txt, 'Bạn');
         DuoArena.SFX.click();
@@ -1880,361 +1993,184 @@
       }
     }
 
-    function stopCallTimer() {
-      if (callTimerId) { clearInterval(callTimerId); callTimerId = null; }
-      callSeconds = 0;
-    }
-
-    function startCallTimer() {
-      stopCallTimer();
-      callTimerId = setInterval(function () {
-        callSeconds++;
-        var mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-        var ss = String(callSeconds % 60).padStart(2, '0');
-        if (callStripText) callStripText.textContent = 'Đang gọi thoại · ' + mm + ':' + ss;
-      }, 1000);
-    }
-
-    var isCallConnected = false;
-
-    function unlockVoicePlayback() {
-      if (DuoArena.unlockAudio) DuoArena.unlockAudio();
-      if (remoteAudio) {
-        try {
-          remoteAudio.muted = false;
-          remoteAudio.volume = 1;
-          // Touch audio element synchronously inside click gesture for iOS Safari autoplay policy
-          var p = remoteAudio.play();
-          if (p && typeof p.catch === 'function') p.catch(function () {});
-        } catch (e) {}
+    function stopLocalMic(notifyRoom) {
+      var wasOn = micOn;
+      micOn = false;
+      if (DuoArena.VoiceRoom) DuoArena.VoiceRoom.stopMic();
+      updateMicButtonUI();
+      if (notifyRoom && wasOn && DuoArena.Net.isInRoom()) {
+        DuoArena.Net.send({ type: '__sys_mic_state', on: 0, seat: DuoArena.Net.seatIndex });
       }
     }
 
-    function markCallLive(viaRelay) {
-      if (isCallConnected) return;
-      isCallConnected = true;
-      DuoArena.SFX.stopRingtone();
-      DuoArena.SFX.stopRingback();
-      if (btnCall) { btnCall.classList.add('active'); btnCall.disabled = false; }
-      if (btnCallLabel) btnCallLabel.textContent = 'Đang gọi';
-      if (btnMute) btnMute.classList.remove('hidden');
-      if (callLiveDot) callLiveDot.classList.remove('hidden');
-      if (callStrip) {
-        callStrip.classList.remove('hidden');
-        callStrip.classList.remove('ringing');
-      }
-      if (btnAccept) btnAccept.classList.add('hidden');
-      if (callStripText) callStripText.textContent = 'Đang gọi thoại · 00:00';
-      startCallTimer();
-      appendMessage('sys', viaRelay
-        ? '📞 Đã kết nối cuộc gọi thoại (đường truyền xuyên mạng).'
-        : '📞 Đã kết nối cuộc gọi thoại.');
-    }
-
-    function cleanupVoice(notifyPeer) {
-      voiceSessionId++;
-      isCallConnected = false;
-      stopCallTimer();
-      DuoArena.SFX.stopRingtone();
-      DuoArena.SFX.stopRingback();
-      if (notifyPeer && DuoArena.Net.connected) {
-        DuoArena.Net.send({ type: '__sys_call_end' });
-      }
-      if (activeMediaCall) { try { activeMediaCall.close(); } catch (e) {} activeMediaCall = null; }
-      if (incomingMediaCall) { try { incomingMediaCall.close(); } catch (e) {} incomingMediaCall = null; }
-      if (localStream) {
-        localStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
-        localStream = null;
-      }
-      if (remoteAudio) {
-        try { remoteAudio.pause(); } catch (e) {}
-        remoteAudio.srcObject = null;
-      }
-      micMuted = false;
-      if (btnCall) { btnCall.classList.remove('active'); btnCall.disabled = false; }
-      if (btnCallLabel) btnCallLabel.textContent = 'Gọi thoại';
-      if (btnMute) { btnMute.classList.add('hidden'); btnMute.classList.remove('muted'); btnMute.textContent = '🎙️'; }
-      if (callStrip) {
-        callStrip.classList.add('hidden');
-        callStrip.classList.remove('ringing');
-      }
-      if (btnAccept) btnAccept.classList.add('hidden');
-      if (callLiveDot) callLiveDot.classList.add('hidden');
-    }
-
-    function requestMicStream() {
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-        return Promise.reject(new Error('Trình duyệt không hỗ trợ micro hoặc trang chưa chạy qua HTTPS.'));
-      }
-      return navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false
-      }).catch(function (err) {
-        var name = err && err.name ? err.name : '';
-        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-          throw new Error('Bạn chưa cấp quyền Micro cho trình duyệt.');
-        }
-        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-          throw new Error('Không tìm thấy Micro trên thiết bị này.');
-        }
-        throw new Error('Không mở được Micro (' + (name || 'lỗi thiết bị') + ').');
-      });
-    }
-
-    function bindMediaStream(mediaConn) {
-      activeMediaCall = mediaConn;
-      mediaConn.on('stream', function (remoteStream) {
-        if (activeMediaCall !== mediaConn) return;
-        if (remoteAudio) {
-          remoteAudio.muted = false;
-          remoteAudio.volume = 1;
-          remoteAudio.srcObject = remoteStream;
-          remoteAudio.play().catch(function () {});
-        }
-      });
-      mediaConn.on('live', function () {
-        if (activeMediaCall !== mediaConn) return;
-        markCallLive(false);
-      });
-      mediaConn.on('relay', function () {
-        if (activeMediaCall !== mediaConn) return;
-        if (remoteAudio) {
-          try { remoteAudio.pause(); } catch (e) {}
-          remoteAudio.srcObject = null;
-        }
-        markCallLive(true);
-      });
-      mediaConn.on('close', function () {
-        if (activeMediaCall === mediaConn) {
-          cleanupVoice(false);
-          appendMessage('sys', 'Cuộc gọi thoại đã kết thúc.');
-        }
-      });
-      mediaConn.on('error', function () {
-        if (activeMediaCall === mediaConn) {
-          cleanupVoice(false);
-          DuoArena.toast('Đường truyền thoại bị ngắt.', true);
-        }
-      });
-    }
-
-    function startOutgoingCall() {
-      unlockVoicePlayback();
-      if (activeMediaCall || incomingMediaCall) {
-        cleanupVoice(true);
-        appendMessage('sys', 'Đã tắt cuộc gọi thoại.');
+    function toggleLocalMic() {
+      if (micBusy || !DuoArena.Net.isInRoom()) return;
+      if (micOn) {
+        stopLocalMic(true);
+        DuoArena.SFX.click();
+        DuoArena.toast('🔇 Đã tắt Mic của bạn');
         return;
       }
-      if (!DuoArena.Net.connected) {
-        DuoArena.toast('Cần kết nối 2 máy trước khi gọi thoại.', true);
-        return;
-      }
-      if (btnCall) btnCall.disabled = true;
-      if (callStrip) {
-        callStrip.classList.remove('hidden');
-        callStrip.classList.remove('ringing');
-      }
-      if (btnAccept) btnAccept.classList.add('hidden');
-      if (callStripText) callStripText.textContent = 'Đang mở micro & gọi đối thủ...';
-
-      var myVoiceToken = voiceSessionId;
-      requestMicStream().then(function (stream) {
-        if (myVoiceToken !== voiceSessionId || !activeRoom || !DuoArena.Net.connected) {
-          stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
-          return;
-        }
-        localStream = stream;
-        if (btnCall) btnCall.disabled = false;
-        var call = DuoArena.Net.prepareVoiceCall();
-        if (!call) {
-          cleanupVoice(false);
-          DuoArena.toast('Không thể khởi tạo cuộc gọi thoại.', true);
-          return;
-        }
-        // Bind handlers BEFORE sending offer so zero events are ever missed!
-        bindMediaStream(call);
-        DuoArena.Net.send({ type: '__sys_call_ring' });
-        call.startOffer(stream);
-        DuoArena.SFX.startRingback();
-        if (callStripText) callStripText.textContent = '🔔 Đang đổ chuông...';
+      if (!DuoArena.VoiceRoom) return;
+      micBusy = true;
+      if (btnVoiceLabel) btnVoiceLabel.textContent = 'Đang mở...';
+      DuoArena.VoiceRoom.startMic(function (b64) {
+        if (!micOn || !DuoArena.Net.isInRoom()) return;
+        DuoArena.Net.send({ type: '__sys_voice_pcm', b: b64, seat: DuoArena.Net.seatIndex });
+      }).then(function () {
+        micBusy = false;
+        micOn = true;
+        updateMicButtonUI();
+        DuoArena.Net.send({ type: '__sys_mic_state', on: 1, seat: DuoArena.Net.seatIndex });
+        DuoArena.SFX.gem();
+        DuoArena.toast('🎙️ Đã bật Mic — Cả phòng đang nghe bạn nói!');
       }).catch(function (err) {
-        if (myVoiceToken !== voiceSessionId) return;
-        cleanupVoice(false);
-        DuoArena.toast(err.message || 'Không thể bật micro.', true);
-      });
-    }
-
-    function answerIncomingCall() {
-      unlockVoicePlayback();
-      if (!incomingMediaCall) return;
-      DuoArena.SFX.stopRingtone();
-      var callToAnswer = incomingMediaCall;
-      incomingMediaCall = null;
-      if (btnAccept) btnAccept.classList.add('hidden');
-      if (callStrip) callStrip.classList.remove('ringing');
-      if (callStripText) callStripText.textContent = 'Đang mở micro & kết nối thoại...';
-
-      var myVoiceToken = voiceSessionId;
-      requestMicStream().then(function (stream) {
-        if (myVoiceToken !== voiceSessionId || !activeRoom || !DuoArena.Net.connected) {
-          stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
-          try { callToAnswer.close(); } catch (e) {}
-          return;
-        }
-        localStream = stream;
-        // Bind handlers BEFORE calling answer() so stream/relay events never fire into void!
-        bindMediaStream(callToAnswer);
-        callToAnswer.answer(stream);
-      }).catch(function (err) {
-        if (myVoiceToken !== voiceSessionId) return;
-        try { callToAnswer.close(); } catch (e) {}
-        cleanupVoice(true);
-        DuoArena.toast(err.message || 'Không thể trả lời cuộc gọi.', true);
+        micBusy = false;
+        micOn = false;
+        updateMicButtonUI();
+        DuoArena.toast((err && err.message) || 'Không thể bật micro — kiểm tra quyền trình duyệt.', true);
       });
     }
 
     if (btnToggle) {
-      btnToggle.onclick = function () { btnToggle.blur(); setMinimized(!isMinimized); };
+      btnToggle.onclick = function () {
+        btnToggle.blur();
+        DuoArena.SFX.click();
+        setMinimized(!isMinimized);
+      };
     }
     if (btnMinimize) {
-      btnMinimize.onclick = function () { btnMinimize.blur(); setMinimized(true); };
+      btnMinimize.onclick = function () {
+        btnMinimize.blur();
+        DuoArena.SFX.click();
+        setMinimized(true);
+      };
     }
+    if (btnVoiceToggle) {
+      btnVoiceToggle.onclick = function () {
+        btnVoiceToggle.blur();
+        toggleLocalMic();
+      };
+    }
+
+    if (membersEl) {
+      membersEl.addEventListener('click', function (e) {
+        var ab = e.target.closest('[data-maudio]');
+        if (ab) {
+          var s1 = Number(ab.dataset.maudio);
+          mutedAudioSeats[s1] = !mutedAudioSeats[s1];
+          DuoArena.SFX.click();
+          DuoArena.toast(mutedAudioSeats[s1]
+            ? ('🔇 Đã tắt tiếng ' + seatName(s1) + ' (chỉ mình bạn không nghe)')
+            : ('🔊 Đã bật lại tiếng ' + seatName(s1)));
+          renderMembers();
+          return;
+        }
+        var cb = e.target.closest('[data-mchat]');
+        if (cb) {
+          var s2 = Number(cb.dataset.mchat);
+          mutedChatSeats[s2] = !mutedChatSeats[s2];
+          DuoArena.SFX.click();
+          DuoArena.toast(mutedChatSeats[s2]
+            ? ('🚫 Đã ẩn chat của ' + seatName(s2) + ' (chỉ phía bạn)')
+            : ('💬 Đã hiện lại chat của ' + seatName(s2)));
+          renderMembers();
+        }
+      });
+    }
+
     if (chatForm) {
       chatForm.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!chatInput) return;
-        sendChatMessage(chatInput.value);
+        var val = chatInput.value;
         chatInput.value = '';
+        sendChatMessage(val);
       });
     }
-    document.querySelectorAll('[data-qmsg]').forEach(function (chip) {
-      chip.onclick = function () { chip.blur(); sendChatMessage(chip.dataset.qmsg); };
-    });
 
-    if (btnCall) btnCall.onclick = function () { btnCall.blur(); startOutgoingCall(); };
-    if (btnAccept) btnAccept.onclick = function () { btnAccept.blur(); answerIncomingCall(); };
-    if (btnHangup) {
-      btnHangup.onclick = function () {
-        btnHangup.blur();
-        lastRejectedAt = Date.now();
-        cleanupVoice(true);
-        appendMessage('sys', 'Đã kết thúc cuộc gọi.');
-      };
+    var quickBar = document.getElementById('chat-quick-bar');
+    if (quickBar) {
+      quickBar.addEventListener('click', function (e) {
+        var chip = e.target.closest('.chat-chip');
+        if (!chip) return;
+        sendChatMessage(chip.dataset.qmsg || '');
+      });
     }
-    if (btnMute) {
-      btnMute.onclick = function () {
-        btnMute.blur();
-        if (!localStream) return;
-        micMuted = !micMuted;
-        localStream.getAudioTracks().forEach(function (t) { t.enabled = !micMuted; });
-        btnMute.classList.toggle('muted', micMuted);
-        btnMute.textContent = micMuted ? '🔇' : '🎙️';
-        DuoArena.toast(micMuted ? 'Đã tắt micro của bạn' : 'Đã bật lại micro');
-      };
-    }
+
+    DuoArena.Net.onRoster(function () { renderMembers(); });
 
     DuoArena.Net.onSystemMessage(function (data) {
       if (!data) return;
-      if (data.type === '__sys_ready_sync') {
-        if (activeReadyGate && activeReadyGate.gid === data.gid) {
-          activeReadyGate.onSyncReq();
-        } else if (!activeReadyGate && currentMode === 'online' && currentGameId === data.gid && startedOnlineGameId === data.gid) {
-          DuoArena.Net.send({ type: '__sys_ready_go', gid: data.gid });
-        }
-        return;
-      }
-      if (data.type === '__sys_ready') {
-        if (activeReadyGate && activeReadyGate.gid === data.gid) {
-          activeReadyGate.onPeerReady();
-        } else if (!activeReadyGate && currentMode === 'online' && currentGameId === data.gid && startedOnlineGameId === data.gid) {
-          DuoArena.Net.send({ type: '__sys_ready_go', gid: data.gid });
-        }
-        return;
-      }
-      if (data.type === '__sys_ready_go') {
-        if (activeReadyGate && activeReadyGate.gid === data.gid) {
-          activeReadyGate.onGo();
-        }
-        return;
-      }
+      var fromSeat = typeof data._fromSeat === 'number' ? data._fromSeat : (typeof data.seat === 'number' ? data.seat : 1);
+
       if (data.type === '__sys_chat' && data.text) {
-        var oppName = myRole === 'host' ? 'Khách' : 'Chủ phòng';
+        if (mutedChatSeats[fromSeat]) return;
+        var senderLbl = seatName(fromSeat);
         var rawMsg = String(data.text);
-        appendMessage('peer', rawMsg, oppName);
+        appendMessage('peer', rawMsg, senderLbl);
         DuoArena.SFX.chat();
         if (isMinimized) {
           unreadCount++;
           updateUnreadBadge();
           var cleanOneLine = rawMsg.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
-          DuoArena.toast('💬 ' + oppName + ': ' + cleanOneLine, false, {
+          DuoArena.toast('💬 ' + senderLbl + ': ' + cleanOneLine, false, {
             replaceId: 'chat-latest',
             singleLine: true,
             duration: 3200,
             onClick: function () { setMinimized(false); }
           });
         }
-      } else if (data.type === '__sys_call_ring') {
-        if (activeMediaCall || (Date.now() - lastRejectedAt < 1800)) return;
-        DuoArena.SFX.startRingtone();
-        setMinimized(false);
-        if (callStrip) {
-          callStrip.classList.remove('hidden');
-          callStrip.classList.add('ringing');
-        }
-        if (callStripText) callStripText.textContent = '🔔 Đối thủ đang gọi thoại...';
-        if (btnAccept && incomingMediaCall) btnAccept.classList.remove('hidden');
-      } else if (data.type === '__sys_call_end') {
-        cleanupVoice(false);
-        appendMessage('sys', 'Đối thủ đã kết thúc cuộc gọi.');
+      } else if (data.type === '__sys_mic_state') {
+        peerMicOn[fromSeat] = !!data.on;
+        syncMemberLiveUI(fromSeat);
+      } else if (data.type === '__sys_voice_pcm' && data.b) {
+        if (mutedAudioSeats[fromSeat]) return;
+        if (DuoArena.VoiceRoom) DuoArena.VoiceRoom.playFromSeat(fromSeat, data.b);
+        peerMicOn[fromSeat] = true;
+        peerSpeakingUntil[fromSeat] = Date.now() + 520;
+        syncMemberLiveUI(fromSeat);
+        if (speakTimers[fromSeat]) clearTimeout(speakTimers[fromSeat]);
+        speakTimers[fromSeat] = setTimeout(function () {
+          syncMemberLiveUI(fromSeat);
+        }, 560);
       }
-    });
-
-    DuoArena.Net.onCall(function (mediaConn) {
-      if (activeMediaCall || (Date.now() - lastRejectedAt < 1800)) { try { mediaConn.close(); } catch (e) {} return; }
-      incomingMediaCall = mediaConn;
-      mediaConn.on('close', function () {
-        if (incomingMediaCall === mediaConn) {
-          incomingMediaCall = null;
-          DuoArena.SFX.stopRingtone();
-          if (callStrip) {
-            callStrip.classList.add('hidden');
-            callStrip.classList.remove('ringing');
-          }
-          if (btnAccept) btnAccept.classList.add('hidden');
-        }
-      });
-      DuoArena.SFX.startRingtone();
-      setMinimized(false);
-      if (callStrip) {
-        callStrip.classList.remove('hidden');
-        callStrip.classList.add('ringing');
-      }
-      if (callStripText) callStripText.textContent = '🔔 Cuộc gọi thoại đến — Bấm Nghe!';
-      if (btnAccept) btnAccept.classList.remove('hidden');
-      DuoArena.toast('📞 Đối thủ đang gọi thoại cho bạn!');
     });
 
     DuoArena.Comms = {
       openSession: function (code, role) {
         var normCode = code || '------';
-        myRole = role || 'host';
         if (btnToggle) btnToggle.classList.remove('hidden');
         if (roomLabel) roomLabel.textContent = 'Phòng ' + normCode;
         if (activeRoom !== normCode) {
           activeRoom = normCode;
           unreadCount = 0;
+          mutedAudioSeats = {};
+          mutedChatSeats = {};
+          peerMicOn = {};
+          peerSpeakingUntil = {};
           if (messagesEl) messagesEl.innerHTML = '';
-          appendMessage('sys', 'Đã vào phòng ' + normCode + ' — Có thể nhắn tin hoặc gọi thoại ngay!');
+          appendMessage('sys', 'Đã vào phòng ' + normCode + ' — Chat chung & Bật/Tắt Mic tự do!');
         }
-        // Keep chat dock closed by default; incoming messages show as notification only
+        updateMicButtonUI();
+        renderMembers();
         setMinimized(true);
       },
+      refreshMembers: function () { renderMembers(); },
       closeSession: function () {
-        cleanupVoice(false);
+        stopLocalMic(false);
+        if (DuoArena.VoiceRoom) DuoArena.VoiceRoom.resetPlayback();
+        for (var stK in speakTimers) { clearTimeout(speakTimers[stK]); }
+        speakTimers = {};
         activeRoom = null;
         unreadCount = 0;
+        mutedAudioSeats = {};
+        mutedChatSeats = {};
+        peerMicOn = {};
+        peerSpeakingUntil = {};
         isMinimized = true;
         updateUnreadBadge();
+        if (membersEl) { membersEl.classList.add('hidden'); membersEl.innerHTML = ''; }
         if (btnToggle) btnToggle.classList.add('hidden');
         if (dock) dock.classList.add('hidden');
       }

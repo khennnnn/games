@@ -81,18 +81,53 @@
     granny: '<svg viewBox="0 0 18 18" fill="none"><rect x="4" y="2.5" width="10" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 6.5l10 1.8M4 11.5l10-1.8" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/></svg>',
     feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
     bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
-    xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    buckshot: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 11.5L5.5 9.5H15.5V7.5H6L3 8.5L2.5 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.5" cy="12.5" r="1.5" fill="currentColor"/></svg>',
+    liarsbar: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="5.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7.2" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="10.8" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="9" cy="12.5" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="6" cy="10.8" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="6" cy="7.2" r="1.1" stroke="currentColor" stroke-width="1.1"/></svg>'
   };
 
   DuoArena.MODES = {
-    ai:     { id: 'ai',     label: 'Đấu máy', icon: DuoArena.ICONS.ai },
-    local:  { id: 'local',  label: '1 máy',   icon: DuoArena.ICONS.local },
-    online: { id: 'online', label: '2 máy',   icon: DuoArena.ICONS.online }
+    ai:     { id: 'ai',     label: 'Chơi với AI', icon: DuoArena.ICONS.ai },
+    local:  { id: 'local',  label: 'Chung 1 máy', icon: DuoArena.ICONS.local },
+    online: { id: 'online', label: 'Online',      icon: DuoArena.ICONS.online }
   };
 
-  /* 54 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
+  /* 12 Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
+  DuoArena.ONLINE_4P_GAMES = {
+    liarsbar: 4, uno: 4, ludo: 4, chain: 4, greedy: 4, hotbomb: 4,
+    blackjack: 4, snakes: 4, darts: 4, bomberman: 4, overcooked: 4, feedcups: 4
+  };
+  DuoArena.getOnlineMaxPlayers = function (gameId) {
+    return DuoArena.ONLINE_4P_GAMES[gameId] || 2;
+  };
+
+  /* 56 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
   DuoArena.GAMES = [
+    {
+      id: 'buckshot',
+      title: 'Cò Quay Nga (Buckshot Roulette)',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      players: '1–2P',
+      accent: '#dc2626',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Cân não sinh tử chuẩn Buckshot Roulette 3 hiệp: soi băng đạn Thật/Giả, chọn Bắn Đối Thủ hay Tự Bắn Mình để giữ lượt, phối hợp 6 vật phẩm (Kính lúp, Cưa nòng x2, Bia, Hồi máu, Còng tay, Đảo đạn)!'
+    },
+    {
+      id: 'liarsbar',
+      title: 'Quán Rượu Nói Dối (Liar’s Bar)',
+      category: 'party',
+      categoryLabel: 'Nhóm 2–4P',
+      players: '2–4P',
+      accent: '#f59e0b',
+      hasAI: true,
+      defaultMode: 'ai',
+      modes: ['ai', 'local', 'online'],
+      desc: 'Đấu trí nói dối 2–4 người cực căng: úp 1–3 lá tuyên bố theo Lá Của Bàn (A/K/Q/Joker), bắt quả tang 🚨 NÓI DỐI để ép đối thủ bóp cò ổ quay 6 viên!'
+    },
     {
       id: 'neonkart',
       title: 'Đua Xe 3D Turbo',
@@ -126,7 +161,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Chiến dịch 3 Thế giới × 3 Màn (9 màn · 1–3★) cho 2–4 đầu bếp (Local/AI 1–4P · Online 2P): Burger, Súp, Sushi, Pizza nướng lò, băng chuyền, sàn băng, cổng dịch chuyển & cầu động!'
+      desc: 'Chiến dịch 3 Thế giới × 3 Màn (9 màn · 1–3★) cho 2–4 đầu bếp (AI · Chung 1 máy · Online 2–4P): Burger, Súp, Sushi, Pizza nướng lò, băng chuyền, sàn băng, cổng dịch chuyển & cầu động!'
     },
     {
       id: 'bomberman',
@@ -138,7 +173,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Battle Mode BO3 (2–4P Local/AI 3 cấp · 2P Online) + Adventure Mode 6 màn (quái vật, cửa thoát ẩn & Trùm Rồng Bom), 7 vật phẩm gồm Bom Điều Khiển (Q), Đá Bom & 4 ngoại hình Bomber!'
+      desc: 'Battle Mode BO3 (2–4P AI 3 cấp · Chung 1 máy · Online 2–4P) + Adventure Mode 6 màn (quái vật, cửa thoát ẩn & Trùm Rồng Bom), 7 vật phẩm gồm Bom Điều Khiển (Q), Đá Bom & 4 ngoại hình Bomber!'
     },
     {
       id: 'granny',
@@ -162,7 +197,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Quản lý quán đồ uống roguelite nhiều ngày (Local/AI 1–4 NV · Online 2P): 5 nền uống, Size M/L, đường 50%/100%, 4 topping, máy ép nắp, tồn kho thực, sửa máy hỏng & thẻ nâng cấp roguelite!'
+      desc: 'Quản lý quán đồ uống roguelite nhiều ngày (AI · Chung 1 máy · Online 2–4P): 5 nền uống, Size M/L, đường 50%/100%, 4 topping, máy ép nắp, tồn kho thực, sửa máy hỏng & thẻ nâng cấp roguelite!'
     },
     {
       id: 'bubbleshooter',
@@ -206,7 +241,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Air Hockey đối kháng chạm 7 điểm trên mặt bàn neon với vật lý đĩa va chạm tốc độ cao, hỗ trợ Đấu máy, 1 máy và 2 máy.'
+      desc: 'Air Hockey đối kháng chạm 7 điểm trên mặt bàn neon với vật lý đĩa va chạm tốc độ cao, hỗ trợ Chơi với AI, Chung 1 máy và Online 2P.'
     },
     {
       id: 'tank',
@@ -327,7 +362,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Thả đĩa đỏ–vàng trên giá 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo — AI Minimax sâu & đồng bộ 2 máy.'
+      desc: 'Thả đĩa đỏ–vàng trên giá 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo — AI Minimax sâu & đấu Online 2P.'
     },
     {
       id: 'coganh',
@@ -492,7 +527,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'So tài tính nhẩm (+, −, ×) siêu tốc chạm 7 điểm thắng — chia 2 bàn bấm riêng trên 1 máy hoặc đua cùng AI 3 cấp độ.'
+      desc: 'So tài tính nhẩm (+, −, ×) siêu tốc chạm 7 điểm thắng — chơi Chung 1 máy, Online 2P hoặc đua cùng AI 3 cấp độ.'
     },
     {
       id: 'colorrush',
@@ -514,7 +549,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Búa – Bao – Kéo – Thằn Lằn – Sấm Sét (hoặc chuyển nhanh về 3 món cổ điển): chọn kín đồng thời trên 2 máy cực công bằng.'
+      desc: 'Búa – Bao – Kéo – Thằn Lằn – Sấm Sét (hoặc chuyển nhanh về 3 món cổ điển): chọn kín đồng thời qua Online 2P cực công bằng.'
     },
     {
       id: 'ludo',
@@ -646,7 +681,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Hai khung xếp gạch song song: ăn combo 2–4 hàng đẩy hàng rác sang sân đối thủ, hỗ trợ AI & 2 máy.'
+      desc: 'Hai khung xếp gạch song song: ăn combo 2–4 hàng đẩy hàng rác sang sân đối thủ, hỗ trợ Chơi với AI, Chung 1 máy & Online 2P.'
     },
     {
       id: 'carrom',
@@ -709,6 +744,7 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
+    buckshot: 'felt', liarsbar: 'felt',
     neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
     caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
     othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
@@ -776,10 +812,14 @@
       var n = this.getPlayCount() + 1;
       try { localStorage.setItem('duoarena_plays', String(n)); } catch (e) {}
       return n;
+    },
+    resetPlayCount: function () {
+      try { localStorage.removeItem('duoarena_plays'); } catch (e) {}
     }
   };
 
   DuoArena.PAUSABLE_GAMES = {
+    buckshot: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
     hockey: 1, tank: 1, tron: 1, volley: 1,
@@ -805,7 +845,7 @@
   };
 
   /* =========================================================================
-     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 53 Games)
+     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 56 Games)
      Standard:
        - AI mode:     "Bạn" vs "AI" (or "AI 1", "AI 2", "AI 3" in 3-4P)
        - Local mode:  "Người chơi 1", "Người chơi 2" (..."Người chơi 4")
@@ -816,7 +856,15 @@
     name: function (mode, side, tag, totalPlayers) {
       var base;
       if (mode === 'online') {
-        base = side === 1 ? 'Chủ phòng' : 'Khách';
+        var pc = totalPlayers || (DuoArena.Net && DuoArena.Net.playerCount) || 2;
+        var myS = (DuoArena.Net && typeof DuoArena.Net.seatIndex === 'number') ? (DuoArena.Net.seatIndex + 1) : 1;
+        if (pc > 2) {
+          if (side === myS) base = 'Bạn';
+          else if (side === 1) base = 'Chủ phòng';
+          else base = 'Khách ' + (side - 1);
+        } else {
+          base = side === 1 ? 'Chủ phòng' : 'Khách';
+        }
       } else if (mode === 'ai') {
         if (side === 1) base = 'Bạn';
         else base = (totalPlayers && totalPlayers > 2) ? ('AI ' + (side - 1)) : 'AI';
@@ -1025,15 +1073,14 @@
     if (!canvas || !ctx || !wrap) return;
     var cfg = opts || {};
     var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    var isCompact = window.innerWidth <= 820 || window.innerHeight <= 560;
+    // Desktop PC Edition: touch controls are removed, giving full spacious widescreen viewport
     var reserve = isFs
-      ? (cfg.hasControls ? (isCompact ? 155 : 98) : 64)
-      : (cfg.hasControls
-        ? (isCompact ? (cfg.mobileReserve || 248) : (cfg.desktopReserve || 190))
-        : (isCompact ? (cfg.mobileReserve || 168) : (cfg.desktopReserve || 136)));
-    var maxW = Math.max(220, wrap.clientWidth || W);
-    var maxH = Math.max(190, window.innerHeight - reserve);
-    var maxScale = isFs ? Math.max(cfg.maxScale || 1.35, 2.2) : (cfg.maxScale || 1.35);
+      ? (cfg.desktopReserve ? Math.min(120, cfg.desktopReserve - 50) : 56)
+      : (cfg.desktopReserve || 118);
+    var maxW = Math.max(360, wrap.clientWidth || W);
+    var maxH = Math.max(260, window.innerHeight - reserve);
+    var baseMax = Math.max(cfg.maxScale || 1.45, 1.55);
+    var maxScale = isFs ? Math.max(baseMax, 2.4) : baseMax;
     var scale = Math.min(maxW / W, maxH / H, maxScale);
     var dpr = DuoArena.Perf.maxDpr(!!cfg.is3D);
     canvas.style.width = Math.floor(W * scale) + 'px';
@@ -1230,7 +1277,6 @@
     ensureAudioNodes(audioCtx);
     return audioCtx;
   }
-  DuoArena.getAudioContext = getAudioContext;
 
   function unlockAudio() {
     var ctx = getAudioContext(true);
@@ -1647,6 +1693,16 @@
         bpm: 64, wave: 'sine', bassWave: 'sine', vol: 0.14,
         mel: [554.4, 0, 0, 523.3, 0, 0, 466.2, 0, 0, 0, 440.0, 0, 0, 415.3, 0, 0],
         bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
+      },
+      buckshot: {
+        bpm: 84, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.12,
+        mel: [146.8, 0, 0, 155.6, 0, 0, 146.8, 0, 130.8, 0, 0, 116.5, 0, 0, 110.0, 0],
+        bass: [73.4, 0, 73.4, 0, 0, 0, 77.8, 0, 65.4, 0, 65.4, 0, 0, 0, 55.0, 0]
+      },
+      liarsbar: {
+        bpm: 92, wave: 'triangle', bassWave: 'sine', vol: 0.13,
+        mel: [220.0, 0, 261.6, 0, 246.9, 220.0, 0, 196.0, 220.0, 0, 293.7, 0, 261.6, 0, 246.9, 0],
+        bass: [110.0, 0, 0, 110.0, 98.0, 0, 0, 98.0, 87.3, 0, 0, 87.3, 82.4, 0, 98.0, 0]
       },
       neonkart: {
         bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
@@ -2334,33 +2390,35 @@
     return out;
   }
 
-  function createWssVoiceBridge(sendPcm, canSend) {
+  /* --- Multi-Seat Open-Mic Voice Room (Toggle Mic On/Off · Per-Seat Playback · Local Mute) --- */
+  DuoArena.VoiceRoom = (function () {
     var RATE = 8000;
-    var FRAME_SAMPLES = 1280; // 160ms @ 8kHz = 6.25 packets/sec (~8 KB/s)
-    var active = false;
-    var ctx = null;
-    var micSrc = null;
-    var procNode = null;
-    var silentGain = null;
+    var FRAME_SAMPLES = 1280;
+    var micActive = false;
+    var stream = null;
+    var micSrc = null, procNode = null, silentGain = null;
     var outBuf = new Uint8Array(FRAME_SAMPLES);
-    var outPos = 0;
-    var fracAcc = 0;
-    var sumAcc = 0;
-    var sumCnt = 0;
-    var energyAcc = 0;
-    var hangFrames = 0;
-    var nextPlayAt = 0;
+    var outPos = 0, fracAcc = 0, sumAcc = 0, sumCnt = 0, energyAcc = 0, hangFrames = 0;
+    var playAtBySeat = {};
 
-    function start(localStream) {
-      if (active) return true;
-      ctx = getAudioContext(true);
-      if (!ctx) return false;
-      active = true;
-      outPos = 0; fracAcc = 0; sumAcc = 0; sumCnt = 0; energyAcc = 0; hangFrames = 0;
-      nextPlayAt = 0;
+    function startMic(onChunk) {
+      if (micActive) return Promise.resolve(true);
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        return Promise.reject(new Error('Trình duyệt không hỗ trợ micro (cần HTTPS hoặc localhost).'));
+      }
+      var ctx = getAudioContext(true);
+      if (!ctx) return Promise.reject(new Error('Không khởi tạo được bộ âm thanh.'));
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
 
-      if (localStream && typeof ctx.createScriptProcessor === 'function') {
-        try {
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      }).then(function (localStream) {
+        stream = localStream;
+        micActive = true;
+        outPos = 0; fracAcc = 0; sumAcc = 0; sumCnt = 0; energyAcc = 0; hangFrames = 0;
+
+        if (typeof ctx.createScriptProcessor === 'function') {
           var step = ctx.sampleRate / RATE;
           micSrc = ctx.createMediaStreamSource(localStream);
           procNode = ctx.createScriptProcessor(2048, 1, 1);
@@ -2368,15 +2426,11 @@
           silentGain.gain.value = 0;
 
           procNode.onaudioprocess = function (ev) {
-            if (!active) return;
-            var tracks = localStream.getAudioTracks();
-            if (!tracks || !tracks.length || !tracks[0].enabled) return;
+            if (!micActive) return;
             var input = ev.inputBuffer.getChannelData(0);
             for (var i = 0; i < input.length; i++) {
               var smp = input[i];
-              sumAcc += smp;
-              sumCnt++;
-              fracAcc += 1;
+              sumAcc += smp; sumCnt++; fracAcc += 1;
               if (fracAcc >= step) {
                 fracAcc -= step;
                 var avg = sumCnt > 0 ? (sumAcc / sumCnt) : smp;
@@ -2385,14 +2439,11 @@
                 outBuf[outPos++] = linearToMulaw(avg);
                 if (outPos >= FRAME_SAMPLES) {
                   var rms = Math.sqrt(energyAcc / FRAME_SAMPLES);
-                  outPos = 0;
-                  energyAcc = 0;
+                  outPos = 0; energyAcc = 0;
                   if (rms > 0.004) hangFrames = 3;
                   if (hangFrames > 0) {
                     hangFrames--;
-                    if (!canSend || canSend()) {
-                      sendPcm(bytesToB64(outBuf, FRAME_SAMPLES));
-                    }
+                    if (typeof onChunk === 'function') onChunk(bytesToB64(outBuf, FRAME_SAMPLES));
                   }
                 }
               }
@@ -2402,14 +2453,25 @@
           micSrc.connect(procNode);
           procNode.connect(silentGain);
           silentGain.connect(ctx.destination);
-        } catch (e) {}
-      }
-      return true;
+        }
+        return true;
+      });
     }
 
-    function playChunk(b64) {
-      if (!active || !b64) return;
-      if (!ctx) ctx = getAudioContext(true);
+    function stopMic() {
+      micActive = false;
+      if (procNode) { try { procNode.onaudioprocess = null; procNode.disconnect(); } catch (e) {} procNode = null; }
+      if (micSrc) { try { micSrc.disconnect(); } catch (e) {} micSrc = null; }
+      if (silentGain) { try { silentGain.disconnect(); } catch (e) {} silentGain = null; }
+      if (stream) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        stream = null;
+      }
+    }
+
+    function playFromSeat(seatId, b64) {
+      if (!b64) return;
+      var ctx = getAudioContext(true);
       if (!ctx) return;
       if (ctx.state === 'suspended') ctx.resume().catch(function () {});
       try {
@@ -2424,206 +2486,31 @@
         src.buffer = audioBuf;
         src.connect(ctx.destination);
 
+        var key = String(seatId);
         var now = ctx.currentTime;
-        if (nextPlayAt < now + 0.015 || nextPlayAt > now + 0.36) {
-          nextPlayAt = now + 0.065;
-        }
-        src.start(nextPlayAt);
-        nextPlayAt += audioBuf.duration;
+        var nextAt = playAtBySeat[key] || 0;
+        if (nextAt < now + 0.015 || nextAt > now + 0.38) nextAt = now + 0.06;
+        src.start(nextAt);
+        playAtBySeat[key] = nextAt + audioBuf.duration;
       } catch (e) {}
     }
 
-    function stop() {
-      active = false;
-      if (procNode) { try { procNode.onaudioprocess = null; procNode.disconnect(); } catch (e) {} procNode = null; }
-      if (micSrc) { try { micSrc.disconnect(); } catch (e) {} micSrc = null; }
-      if (silentGain) { try { silentGain.disconnect(); } catch (e) {} silentGain = null; }
-      nextPlayAt = 0;
-    }
+    function resetPlayback() { playAtBySeat = {}; }
 
     return {
-      start: start,
-      playChunk: playChunk,
-      stop: stop,
-      isActive: function () { return active; }
+      startMic: startMic,
+      stopMic: stopMic,
+      isMicOn: function () { return micActive; },
+      playFromSeat: playFromSeat,
+      resetPlayback: resetPlayback
     };
-  }
-
-  /* --- Hybrid Voice Adapter: WebRTC HD first -> Seamless Auto-Failover to Cloud WSS Relay --- */
-  function createVoiceAdapter(sendSignal, canSendPcm) {
-    var handlers = { stream: [], live: [], relay: [], close: [], error: [] };
-    var pc = null;
-    var closed = false;
-    var remoteOfferSdp = null;
-    var localStreamRef = null;
-    var pendingIce = [];
-    var rtcConnected = false;
-    var fallbackTimer = null;
-    var relayBridge = null;
-
-    function emit(ev, arg) {
-      var list = handlers[ev] || [];
-      for (var i = 0; i < list.length; i++) {
-        try { list[i](arg); } catch (e) {}
-      }
-    }
-
-    function clearFallbackTimer() {
-      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
-    }
-
-    function teardownPC() {
-      if (pc) {
-        try { pc.onicecandidate = pc.ontrack = pc.oniceconnectionstatechange = null; pc.close(); } catch (e) {}
-        pc = null;
-      }
-    }
-
-    function switchToRelay(notifyPeer) {
-      if (closed || (relayBridge && relayBridge.isActive())) return;
-      clearFallbackTimer();
-      teardownPC();
-      relayBridge = createWssVoiceBridge(function (b64) {
-        sendSignal({ type: '__sys_voice_pcm', b: b64 });
-      }, canSendPcm);
-      if (localStreamRef) relayBridge.start(localStreamRef);
-      if (notifyPeer) sendSignal({ type: '__sys_voice_relay' });
-      emit('relay');
-    }
-
-    function armFailoverWatchdog() {
-      clearFallbackTimer();
-      fallbackTimer = setTimeout(function () {
-        if (!closed && !rtcConnected) {
-          switchToRelay(true);
-        }
-      }, 3600);
-    }
-
-    function ensurePC() {
-      if (pc || closed) return pc;
-      if (typeof RTCPeerConnection === 'undefined') return null;
-      pc = new RTCPeerConnection(VOICE_ICE);
-      pc.onicecandidate = function (ev) {
-        if (ev.candidate && !closed) {
-          sendSignal({ type: '__sys_rtc_ice', cand: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
-        }
-      };
-      pc.ontrack = function (ev) {
-        if (closed || (relayBridge && relayBridge.isActive())) return;
-        var stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
-        emit('stream', stream);
-        if (rtcConnected) emit('live');
-      };
-      pc.oniceconnectionstatechange = function () {
-        if (!pc || closed) return;
-        var st = pc.iceConnectionState;
-        if (st === 'connected' || st === 'completed') {
-          if (!rtcConnected) {
-            rtcConnected = true;
-            clearFallbackTimer();
-            emit('live');
-          }
-        } else if (st === 'failed' || (st === 'disconnected' && !rtcConnected)) {
-          switchToRelay(true);
-        }
-      };
-      return pc;
-    }
-
-    function flushPendingIce() {
-      if (!pc || !pc.remoteDescription || !pendingIce.length) return;
-      var q = pendingIce.slice();
-      pendingIce = [];
-      q.forEach(function (c) {
-        try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); } catch (e) {}
-      });
-    }
-
-    var api = {
-      on: function (ev, fn) {
-        if (handlers[ev] && typeof fn === 'function') handlers[ev].push(fn);
-      },
-      startOffer: function (stream) {
-        if (closed) return;
-        localStreamRef = stream;
-        var conn = ensurePC();
-        if (!conn) { switchToRelay(true); return; }
-        stream.getTracks().forEach(function (t) { conn.addTrack(t, stream); });
-        conn.createOffer().then(function (offer) {
-          return conn.setLocalDescription(offer).then(function () {
-            sendSignal({ type: '__sys_rtc_offer', sdp: offer.sdp });
-          });
-        }).catch(function () { switchToRelay(true); });
-      },
-      setIncomingOffer: function (sdp) {
-        remoteOfferSdp = sdp;
-      },
-      answer: function (stream) {
-        if (closed) return;
-        localStreamRef = stream;
-        if (relayBridge && relayBridge.isActive()) {
-          relayBridge.stop();
-          relayBridge.start(stream);
-          emit('relay');
-          return;
-        }
-        if (!remoteOfferSdp) { switchToRelay(true); return; }
-        var conn = ensurePC();
-        if (!conn) { switchToRelay(true); return; }
-        stream.getTracks().forEach(function (t) { conn.addTrack(t, stream); });
-        armFailoverWatchdog();
-        conn.setRemoteDescription({ type: 'offer', sdp: remoteOfferSdp }).then(function () {
-          flushPendingIce();
-          return conn.createAnswer();
-        }).then(function (ans) {
-          return conn.setLocalDescription(ans).then(function () {
-            sendSignal({ type: '__sys_rtc_answer', sdp: ans.sdp });
-          });
-        }).catch(function () { switchToRelay(true); });
-      },
-      handleAnswer: function (sdp) {
-        if (!pc || closed) return;
-        armFailoverWatchdog();
-        pc.setRemoteDescription({ type: 'answer', sdp: sdp }).then(flushPendingIce).catch(function () { switchToRelay(true); });
-      },
-      handleIce: function (cand) {
-        if (closed || !cand || (relayBridge && relayBridge.isActive())) return;
-        if (pc && pc.remoteDescription) {
-          try { pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
-        } else {
-          pendingIce.push(cand);
-        }
-      },
-      activateRelay: function () {
-        if (closed) return;
-        switchToRelay(false);
-      },
-      handlePcm: function (b64) {
-        if (closed || !b64) return;
-        if (!relayBridge || !relayBridge.isActive()) {
-          if (localStreamRef) switchToRelay(false);
-          else return;
-        }
-        relayBridge.playChunk(b64);
-      },
-      close: function (fromErr) {
-        if (closed) return;
-        closed = true;
-        clearFallbackTimer();
-        pendingIce = [];
-        teardownPC();
-        if (relayBridge) { relayBridge.stop(); relayBridge = null; }
-        localStreamRef = null;
-        emit(fromErr ? 'error' : 'close');
-      }
-    };
-    return api;
-  }
+  })();
 
   /* --- Main Public DuoArena.Net API (Auto WebRTC P2P UDP + Cloud MQTT Seamless Failover) --- */
   DuoArena.Net = {
     role: null, code: null, gameId: null, connected: false, pingMs: 0, transport: 'relay',
+    seatIndex: 0, playerCount: 2, maxPlayers: 2, peers: [],
+    _lobbyOpen: false, _matchStarted: false, _guestCb: null, _peerLeftHandler: null, _rosterHandler: null,
     _session: 0, _sid: genSid(),
     _client: null, _brokerIdx: 0, _roomTopic: null,
     _msgHandler: null, _sysMsgHandler: null, _callHandler: null, _closeHandler: null, _statusHandler: null,
@@ -2644,7 +2531,8 @@
       if (data.type.length < 2 || data.type.length > 36 || !/^[A-Za-z0-9_]+$/.test(data.type)) return false;
       var now = Date.now();
       var bucket = this._rxRates[data.type];
-      var limit = FAST_STATE_TYPES[data.type] ? 130 : 38;
+      var mult = this.playerCount > 2 ? 3.2 : 1.4;
+      var limit = Math.round((FAST_STATE_TYPES[data.type] ? 130 : 48) * mult);
       if (!bucket || now - bucket.ts >= 1000) {
         this._rxRates[data.type] = { ts: now, cnt: 1 };
       } else {
@@ -2677,6 +2565,12 @@
     onClose: function (fn) { this._closeHandler = fn; },
     onStatus: function (fn) { this._statusHandler = fn; },
     onTransport: function (fn) { this._transportHandler = fn; },
+    onPeerLeft: function (fn) { this._peerLeftHandler = fn; },
+    onRoster: function (fn) { this._rosterHandler = fn; },
+    isInRoom: function () { return !!(this._roomTopic && (this.connected || this._lobbyOpen)); },
+    _publicPeers: function () {
+      return (this.peers || []).map(function (p) { return { seat: p.seat, sid: p.sid, name: p.name }; });
+    },
     isP2P: function () { return !!(this._dcReady && this._dcFast && this._dcFast.readyState === 'open'); },
 
     _emitTransport: function () {
@@ -2784,6 +2678,7 @@
           if (data._q <= prevQ && (prevQ - data._q) < 10000) return;
           self._rxSeq[data.type] = data._q;
         }
+        data._fromSeat = self.role === 'host' ? 1 : 0;
         if (data.type.indexOf('__sys_') === 0) {
           if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
           return;
@@ -2923,7 +2818,7 @@
     _sendViaBestTransport: function (payload, preferFast) {
       var t = payload && payload.type;
       // Keep voice signaling, leave & DC handshake on MQTT control plane
-      var forceMqtt = !t || t === '__sys_leave' || t.indexOf('__sys_rtc_') === 0 || t.indexOf('__sys_voice_') === 0 || t.indexOf('__dc_') === 0;
+      var forceMqtt = (this.playerCount > 2) || this._lobbyOpen || !t || t.indexOf('__sys_') === 0 || t.indexOf('__dc_') === 0;
       if (!forceMqtt) {
         if (preferFast && this._dcFast && this._dcFast.readyState === 'open') {
           if (this._dcFast.bufferedAmount > 8192) return true; // Drop stale frame rather than build latency!
@@ -2988,9 +2883,9 @@
 
       function onResume() {
         if (document.hidden) return;
-        if (self._hostWaiting || self._guestWaiting || self.connected || self._mmClient) self._acquireWakeLock();
+        if (self._hostWaiting || self._guestWaiting || self._lobbyOpen || self.connected || self._mmClient) self._acquireWakeLock();
         // Instantly restore Host/Guest room or active match socket when returning from Zalo/Messenger!
-        if ((self._hostWaiting || self._guestWaiting || self.connected) && self._roomTopic) {
+        if ((self._hostWaiting || self._guestWaiting || self._lobbyOpen || self.connected) && self._roomTopic) {
           if (!self._client || !self._client.isReady()) {
             self._reconnectActiveRoom();
           }
@@ -3011,7 +2906,7 @@
     _publishRaw: function (topic, payload) {
       if (!this._client || !this._client.isReady() || !topic) return false;
       try {
-        return this._client.publish(topic, JSON.stringify({ _s: this._sid, d: payload }));
+        return this._client.publish(topic, JSON.stringify({ _s: this._sid, _seat: this.seatIndex, d: payload }));
       } catch (e) {
         return false;
       }
@@ -3048,7 +2943,7 @@
           },
           onClose: function () {
             if (sess !== self._session) return;
-            if (client === self._client && (self._hostWaiting || self._guestWaiting || self.connected) && !self._peerLeftCleanly) {
+            if (client === self._client && (self._hostWaiting || self._guestWaiting || self._lobbyOpen || self.connected) && !self._peerLeftCleanly) {
               self._reconnectActiveRoom();
             }
           },
@@ -3163,42 +3058,138 @@
       if (!this._isValidIncoming(data, rawStr ? rawStr.length : 0)) return;
       this._lastPeerAt = Date.now();
 
-      // Host waiting for Guest handshake
+      data._fromSeat = typeof env._seat === 'number' ? env._seat : (this.role === 'host' ? 1 : 0);
+
+      if ((this._lobbyOpen || this.connected) && (data.type === '__sys_chat' || data.type === '__sys_voice_pcm' || data.type === '__sys_mic_state')) {
+        if (typeof this._sysMsgHandler === 'function') this._sysMsgHandler(data);
+        return;
+      }
+
       if (this._hostWaiting && this.role === 'host') {
         if (data.type === '__hello') {
-          this._hostWaiting = false;
-          this._peerLeftCleanly = false;
-          this.connected = true;
-          var cb = this._hostCb;
-          this._publishRaw(this._roomTopic, { type: '__welcome', gameId: this.gameId, code: this.code });
-          this._startHeartbeat();
-          var hostSess = this._session;
-          var hostSelf = this;
-          this._dcFallbackTimer = setTimeout(function () {
-            if (hostSess === hostSelf._session && hostSelf.connected && !hostSelf._dcPc) {
-              hostSelf._startP2P(false);
+          if (this.maxPlayers <= 2) {
+            this._hostWaiting = false;
+            this._lobbyOpen = false;
+            this._matchStarted = true;
+            this._peerLeftCleanly = false;
+            this.connected = true;
+            this.seatIndex = 0;
+            this.playerCount = 2;
+            this.peers = [
+              { seat: 0, sid: this._sid, name: 'Chủ phòng' },
+              { seat: 1, sid: env._s, name: 'Khách 1' }
+            ];
+            var cb = this._hostCb;
+            this._publishRaw(this._roomTopic, { type: '__welcome', targetSid: env._s, seat: 1, maxPlayers: 2, gameId: this.gameId, code: this.code, peers: this._publicPeers() });
+            this._startHeartbeat();
+            var hostSess = this._session;
+            var hostSelf = this;
+            this._dcFallbackTimer = setTimeout(function () {
+              if (hostSess === hostSelf._session && hostSelf.connected && !hostSelf._dcPc) {
+                hostSelf._startP2P(false);
+              }
+            }, 650);
+            if (cb && typeof cb.onConnected === 'function') {
+              cb.onConnected({ role: 'host', seatIndex: 0, playerCount: 2, gameId: this.gameId, code: this.code });
             }
-          }, 650);
-          if (cb && typeof cb.onConnected === 'function') {
-            cb.onConnected({ role: 'host', gameId: this.gameId, code: this.code });
+          } else {
+            var existing = this.peers.find(function (p) { return p.sid === env._s; });
+            var assignedSeat = existing ? existing.seat : -1;
+            if (!existing) {
+              if (this.peers.length >= this.maxPlayers) {
+                this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đủ ' + this.maxPlayers + '/' + this.maxPlayers + ' người chơi!' });
+                return;
+              }
+              var used = {};
+              this.peers.forEach(function (p) { used[p.seat] = true; });
+              for (var s = 1; s < this.maxPlayers; s++) { if (!used[s]) { assignedSeat = s; break; } }
+              if (assignedSeat < 1) {
+                this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đầy!' });
+                return;
+              }
+              this.peers.push({ seat: assignedSeat, sid: env._s, name: 'Khách ' + assignedSeat });
+              this.peers.sort(function (a, b) { return a.seat - b.seat; });
+            }
+            var pub = this._publicPeers();
+            this._publishRaw(this._roomTopic, {
+              type: '__welcome', targetSid: env._s, seat: assignedSeat,
+              gameId: this.gameId, code: this.code, maxPlayers: this.maxPlayers, peers: pub
+            });
+            this._publishRaw(this._roomTopic, { type: '__roster', peers: pub, maxPlayers: this.maxPlayers });
+            if (this._hostCb && typeof this._hostCb.onRoster === 'function') this._hostCb.onRoster(pub, this.maxPlayers);
+            if (typeof this._rosterHandler === 'function') this._rosterHandler(pub);
+          }
+        } else if (data.type === '__sys_leave' && this._lobbyOpen) {
+          var before = this.peers.length;
+          this.peers = this.peers.filter(function (p) { return p.sid !== env._s; });
+          if (this.peers.length !== before) {
+            var pub2 = this._publicPeers();
+            this._publishRaw(this._roomTopic, { type: '__roster', peers: pub2, maxPlayers: this.maxPlayers });
+            if (this._hostCb && typeof this._hostCb.onRoster === 'function') this._hostCb.onRoster(pub2, this.maxPlayers);
+            if (typeof this._rosterHandler === 'function') this._rosterHandler(pub2);
           }
         }
         return;
       }
 
-      // Guest waiting for Host __welcome
       if (!this.connected && this.role === 'guest') {
+        if (data.type === '__room_reject' && (!data.targetSid || data.targetSid === this._sid)) {
+          var rejReason = data.reason || 'Không thể vào phòng này.';
+          var gcb = this._guestCb;
+          this.disconnect(true);
+          if (gcb && typeof gcb.onError === 'function') gcb.onError(rejReason);
+          return;
+        }
         if (data.type === '__welcome' && typeof this._guestWelcomeCb === 'function') {
+          if (data.targetSid && data.targetSid !== this._sid) return;
           this._guestWelcomeCb(data);
+          return;
+        }
+        if (this._lobbyOpen) {
+          if (data.type === '__roster' && Array.isArray(data.peers)) {
+            this.peers = data.peers;
+            if (this._guestCb && typeof this._guestCb.onRoster === 'function') this._guestCb.onRoster(this.peers, this.maxPlayers);
+            if (typeof this._rosterHandler === 'function') this._rosterHandler(this.peers);
+            return;
+          }
+          if (data.type === '__start_match') {
+            this._lobbyOpen = false;
+            this._matchStarted = true;
+            this.connected = true;
+            this._peerLeftCleanly = false;
+            if (data.seatMap && typeof data.seatMap[this._sid] === 'number') this.seatIndex = data.seatMap[this._sid];
+            this.playerCount = Math.max(2, data.playerCount || 2);
+            this.peers = Array.isArray(data.peers) ? data.peers : this.peers;
+            this.gameId = data.gameId || this.gameId || 'firewater';
+            this._startHeartbeat();
+            if (this.playerCount === 2) this._announceGuestP2PReady();
+            var gcbStart = this._guestCb;
+            if (gcbStart && typeof gcbStart.onConnected === 'function') {
+              gcbStart.onConnected({
+                role: 'guest', seatIndex: this.seatIndex, playerCount: this.playerCount,
+                gameId: this.gameId, code: this.code
+              });
+            }
+            return;
+          }
+          if (data.type === '__sys_leave' && data._fromSeat === 0) {
+            var gcbLeft = this._guestCb;
+            this.disconnect(true);
+            if (gcbLeft && typeof gcbLeft.onError === 'function') gcbLeft.onError('Chủ phòng đã đóng phòng.');
+            return;
+          }
         }
         return;
       }
 
       if (!this.connected) return;
 
-      // Late __hello from Guest if first __welcome packet was missed -> resend immediately
       if (this.role === 'host' && data.type === '__hello') {
-        this._publishRaw(this._roomTopic, { type: '__welcome', gameId: this.gameId, code: this.code });
+        if (this.maxPlayers > 2) {
+          this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Trận đấu trong phòng này đã bắt đầu.' });
+        } else {
+          this._publishRaw(this._roomTopic, { type: '__welcome', targetSid: env._s, seat: 1, maxPlayers: 2, gameId: this.gameId, code: this.code, peers: this._publicPeers() });
+        }
         return;
       }
 
@@ -3228,6 +3219,12 @@
         return;
       }
       if (data.type === '__sys_leave') {
+        if (this.playerCount > 2 && data._fromSeat > 0) {
+          this.peers = (this.peers || []).filter(function (p) { return p.seat !== data._fromSeat; });
+          if (typeof this._rosterHandler === 'function') this._rosterHandler(this._publicPeers());
+          if (typeof this._peerLeftHandler === 'function') this._peerLeftHandler(data._fromSeat);
+          return;
+        }
         this._peerLeftCleanly = true;
         this._stopHeartbeat();
         this._cleanupP2P();
@@ -3237,42 +3234,8 @@
         return;
       }
 
-      // Hybrid Voice Signaling & Cloud WSS Audio Relay
-      if (data.type === '__sys_rtc_offer' && data.sdp) {
-        if (this._voiceCall) { try { this._voiceCall.close(); } catch (e) {} }
-        var self = this;
-        var incoming = createVoiceAdapter(
-          function (sig) { self.send(sig); },
-          function () { return !self._client || !self._client.bufferedAmount || self._client.bufferedAmount() < 32768; }
-        );
-        incoming.setIncomingOffer(data.sdp);
-        this._voiceCall = incoming;
-        if (typeof this._callHandler === 'function') this._callHandler(incoming);
-        return;
-      }
-      if (data.type === '__sys_rtc_answer' && data.sdp) {
-        if (this._voiceCall) this._voiceCall.handleAnswer(data.sdp);
-        return;
-      }
-      if (data.type === '__sys_rtc_ice' && data.cand) {
-        if (this._voiceCall) this._voiceCall.handleIce(data.cand);
-        return;
-      }
-      if (data.type === '__sys_voice_relay') {
-        if (!this._voiceCall) {
-          var self2 = this;
-          var relayIn = createVoiceAdapter(
-            function (sig) { self2.send(sig); },
-            function () { return !self2._client || !self2._client.bufferedAmount || self2._client.bufferedAmount() < 32768; }
-          );
-          this._voiceCall = relayIn;
-          if (typeof this._callHandler === 'function') this._callHandler(relayIn);
-        }
-        this._voiceCall.activateRelay();
-        return;
-      }
       if (data.type === '__sys_voice_pcm' && data.b) {
-        if (this._voiceCall) this._voiceCall.handlePcm(data.b);
+        if (typeof this._sysMsgHandler === 'function') this._sysMsgHandler(data);
         return;
       }
 
@@ -3284,13 +3247,13 @@
     },
 
     send: function (payload) {
-      if (!this.connected || !this._roomTopic) return false;
+      if ((!this.connected && !this._lobbyOpen) || !this._roomTopic) return false;
       var hasFast = !!(this._dcFast && this._dcFast.readyState === 'open');
       var hasRel = !!(this._dcRel && this._dcRel.readyState === 'open');
       if (!hasFast && !hasRel && (!this._client || !this._client.isReady())) return false;
 
       var t = payload && payload.type;
-      var isCritical = payload && (payload.win || payload.dead || payload.force || payload.hit === 2);
+      var isCritical = payload && (payload.win || payload.dead || payload.force || payload.fn || payload.o || (typeof payload.w === 'number' && payload.w >= 0) || payload.hit === 2);
       var preferFast = !!(t && FAST_STATE_TYPES[t] && !isCritical);
 
       if (t && COALESCE_TYPES[t] && !isCritical) {
@@ -3329,18 +3292,6 @@
       return this._sendViaBestTransport(payload, preferFast);
     },
 
-    prepareVoiceCall: function () {
-      if (!this.connected) return null;
-      if (this._voiceCall) { try { this._voiceCall.close(); } catch (e) {} }
-      var self = this;
-      var call = createVoiceAdapter(
-        function (sig) { self.send(sig); },
-        function () { return !self._client || !self._client.bufferedAmount || self._client.bufferedAmount() < 32768; }
-      );
-      this._voiceCall = call;
-      return call;
-    },
-
     cancelMatchmaking: function () {
       this._mmSession++;
       this._mmResumeFn = null;
@@ -3360,21 +3311,30 @@
       this._clearCoalesce();
       this._stopHeartbeat();
       this._cleanupP2P();
+      var wasInLobby = this._lobbyOpen;
       this._hostWaiting = false;
       this._hostCb = null;
       this._guestWaiting = false;
       this._guestWelcomeCb = null;
+      this._guestCb = null;
+      this._lobbyOpen = false;
+      this._matchStarted = false;
       this._peerLeftCleanly = true;
 
       if (this._voiceCall) { try { this._voiceCall.close(); } catch (e) {} this._voiceCall = null; }
+      if (DuoArena.VoiceRoom) { DuoArena.VoiceRoom.stopMic(); DuoArena.VoiceRoom.resetPlayback(); }
 
       var wasConnected = this.connected;
-      if (wasConnected && this._roomTopic && this._client && this._client.isReady()) {
+      if ((wasConnected || wasInLobby) && this._roomTopic && this._client && this._client.isReady()) {
         this._publishRaw(this._roomTopic, { type: '__sys_leave' });
       }
       this.connected = false;
       this.role = null;
       this.code = null;
+      this.seatIndex = 0;
+      this.playerCount = 2;
+      this.maxPlayers = 2;
+      this.peers = [];
       this._roomTopic = null;
       this.pingMs = 0;
 
@@ -3382,20 +3342,70 @@
         var oldClient = this._client;
         this._client = null;
         // Brief delay only if sending __sys_leave so frame flushes before WS close
-        if (wasConnected) setTimeout(function () { try { oldClient.close(); } catch (e) {} }, 60);
+        if (wasConnected || wasInLobby) setTimeout(function () { try { oldClient.close(); } catch (e) {} }, 60);
         else try { oldClient.close(); } catch (e) {}
       }
       this._releaseWakeLock();
       if (!silent && wasConnected && typeof this._closeHandler === 'function') this._closeHandler();
     },
 
-    createRoom: function (gameId, callbacks, preferredCode) {
+    startLobbyMatch: function () {
+      if (this.role !== 'host' || !this._lobbyOpen || !this.peers || this.peers.length < 2) return false;
+      var seatMap = {};
+      var compacted = [];
+      for (var i = 0; i < this.peers.length; i++) {
+        var p = this.peers[i];
+        seatMap[p.sid] = i;
+        compacted.push({ seat: i, sid: p.sid, name: i === 0 ? 'Chủ phòng' : ('Khách ' + i) });
+      }
+      this.peers = compacted;
+      this.seatIndex = 0;
+      this.playerCount = compacted.length;
+      this._hostWaiting = false;
+      this._lobbyOpen = false;
+      this._matchStarted = true;
+      this._peerLeftCleanly = false;
+      this.connected = true;
+
+      var startPkt = {
+        type: '__start_match', gameId: this.gameId, code: this.code,
+        playerCount: this.playerCount, peers: this._publicPeers(), seatMap: seatMap
+      };
+      this._publishRaw(this._roomTopic, startPkt);
+      var self = this, sess = this._session;
+      setTimeout(function () {
+        if (sess === self._session && self.connected) self._publishRaw(self._roomTopic, startPkt);
+      }, 360);
+
+      this._startHeartbeat();
+      if (this.playerCount === 2) {
+        this._dcFallbackTimer = setTimeout(function () {
+          if (sess === self._session && self.connected && !self._dcPc) self._startP2P(false);
+        }, 650);
+      }
+      if (this._hostCb && typeof this._hostCb.onConnected === 'function') {
+        this._hostCb.onConnected({
+          role: 'host', seatIndex: 0, playerCount: this.playerCount,
+          gameId: this.gameId, code: this.code
+        });
+      }
+      return true;
+    },
+
+    createRoom: function (gameId, callbacks, preferredCode, roomOpts) {
       var self = this;
+      var ro = roomOpts || {};
       self._bindLifecycle();
       self.disconnect(true);
       self._sid = genSid();
       self.gameId = gameId || 'firewater';
       self.role = 'host';
+      self.seatIndex = 0;
+      self.maxPlayers = Math.max(2, Math.min(4, ro.maxPlayers || DuoArena.getOnlineMaxPlayers(self.gameId)));
+      self.playerCount = self.maxPlayers > 2 ? 1 : 2;
+      self.peers = [{ seat: 0, sid: self._sid, name: 'Chủ phòng' }];
+      self._lobbyOpen = self.maxPlayers > 2;
+      self._matchStarted = false;
       self._hostWaiting = true;
       self._hostCb = callbacks || {};
       self._peerLeftCleanly = false;
@@ -3454,8 +3464,9 @@
 
       var sess = self._session;
       var cb = callbacks || {};
+      self._guestCb = cb;
       var finished = false;
-      if (cb.onStatus) cb.onStatus('Đang kết nối tới phòng ' + code + '...');
+      if (cb.onStatus) cb.onStatus('Đang vào phòng ' + code + '...');
 
       self._guestWelcomeCb = function (data) {
         if (finished || sess !== self._session) return;
@@ -3463,12 +3474,30 @@
         self._guestWaiting = false;
         self._guestWelcomeCb = null;
         self._clearJoinTimers();
+        self.gameId = data.gameId || self.gameId || 'firewater';
+        self.seatIndex = typeof data.seat === 'number' ? data.seat : 1;
+        self.maxPlayers = Math.max(2, data.maxPlayers || 2);
+        self.peers = Array.isArray(data.peers) ? data.peers : [
+          { seat: 0, sid: 'host', name: 'Chủ phòng' },
+          { seat: self.seatIndex, sid: self._sid, name: 'Khách ' + self.seatIndex }
+        ];
+        if (self.maxPlayers > 2) {
+          self._lobbyOpen = true;
+          self._peerLeftCleanly = false;
+          if (cb.onLobbyJoined) {
+            cb.onLobbyJoined({
+              code: code, gameId: self.gameId, seatIndex: self.seatIndex,
+              maxPlayers: self.maxPlayers, peers: self.peers
+            });
+          }
+          return;
+        }
+        self.playerCount = 2;
         self.connected = true;
         self._peerLeftCleanly = false;
-        self.gameId = data.gameId || self.gameId || 'firewater';
         self._startHeartbeat();
         self._announceGuestP2PReady();
-        if (cb.onConnected) cb.onConnected({ role: 'guest', gameId: self.gameId, code: code });
+        if (cb.onConnected) cb.onConnected({ role: 'guest', seatIndex: 1, playerCount: 2, gameId: self.gameId, code: code });
       };
 
       var watchdog = setTimeout(function () {
@@ -3499,7 +3528,7 @@
             tries++;
             self._publishRaw(self._roomTopic, { type: '__hello', v: 4 });
             if (tries === 3 && cb.onStatus) {
-              cb.onStatus('Đang chờ chủ phòng ' + code + ' xác nhận (nếu chủ phòng đang ở Zalo sẽ tự vào ngay khi quay lại)...');
+              cb.onStatus('Đang kết nối vào phòng ' + code + '...');
             }
           }
           sendHello();
@@ -3559,6 +3588,10 @@
         self._client = client;
         self._brokerIdx = bIdx;
         self.role = role;
+        self.seatIndex = role === 'guest' ? 1 : 0;
+        self.playerCount = 2;
+        self.maxPlayers = 2;
+        self.peers = [{ seat: 0, sid: role === 'host' ? mySid : 'host', name: 'Chủ phòng' }, { seat: 1, sid: role === 'guest' ? mySid : 'guest', name: 'Khách' }];
         self.code = code;
         self.gameId = resolvedGameId;
         self._roomTopic = ROOM_TOPIC_PREFIX + code;
@@ -3577,6 +3610,8 @@
         if (typeof cb.onMatched === 'function') {
           cb.onMatched({
             role: role,
+            seatIndex: self.seatIndex,
+            playerCount: 2,
             gameId: resolvedGameId,
             code: code,
             crossMatched: !!crossMatched
@@ -4180,6 +4215,8 @@
      ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
      ========================================================================= */
   DuoArena.GAME_MODULES = {
+    buckshot: 'js/tabletop.js',
+    liarsbar: 'js/tabletop.js',
     neonkart: 'js/race3d.js',
     goldminer: 'js/supergames.js',
     bomberman: 'js/supergames.js',
@@ -4459,11 +4496,25 @@
      PER-GAME CONTROLS, RULES & TIPS REGISTRY (7 Flagship Games · Phase 0)
      ========================================================================= */
   DuoArena.GAME_GUIDES = {
+    buckshot: {
+      goal: 'Sống sót qua 3 hiệp Cò Quay Nga (Buckshot Roulette) với khẩu Shotgun nạp lẫn Đạn Thật 🔴 và Đạn Giả 🔵.',
+      winRule: 'Đầu mỗi đợt nạp đạn, hệ thống hiển thị rõ tổng số viên Thật và Giả trước khi xáo trộn. Bắn Đối Thủ để gây sát thương; Tự Bắn Mình nếu trúng Đạn Giả 🔵 sẽ ĐƯỢC GIỮ LƯỢT đi tiếp! Thắng 2/3 hiệp vô địch.',
+      p1: 'Phím 1 (hoặc click) Bắn Đối Thủ · Phím 2 Tự Bắn Mình · Click các vật phẩm ở khay dưới (🔍 Soi nòng, 🪚 Cưa nòng x2, 🍺 Xả đạn, 🚬 Hồi 1 máu, ⛓️ Còng tay khóa lượt, 🔄 Đảo đạn)',
+      p2: 'Chế độ Chung 1 máy: hai người luân phiên thao tác bằng chuột hoặc phím 1 / 2 khi tới lượt',
+      tip: 'Khi số Đạn Giả nhiều hơn Đạn Thật, hãy Tự Bắn Mình để giữ lượt liên tiếp! Kết hợp 🔍 Kính Lúp + 🪚 Cưa Nòng + ⛓️ Còng Tay để dứt điểm 2 máu trong một lượt.'
+    },
+    liarsbar: {
+      goal: 'Trò chơi Quán Rượu Nói Dối (2–4 người): mỗi ván có 1 Lá Của Bàn (Át A, Già K hoặc Đầm Q); Joker 🃏 thay thế mọi lá.',
+      winRule: 'Tới lượt hãy chọn úp 1–3 lá và tuyên bố chúng là Lá Của Bàn (có thể đánh thật hoặc nói dối!). Người kế tiếp đánh tiếp hoặc hô 🚨 NÓI DỐI! Lật bài: ai sai (nói dối bị bắt hoặc bắt nhầm bài thật) phải bóp cò ổ quay 6 viên. Người sống sót cuối cùng thắng.',
+      p1: 'Click chọn 1–3 lá bài trên tay rồi bấm Úp bài · Hoặc bấm 🚨 BẮT NÓI DỐI! đối với người vừa đánh trước đó',
+      p2: 'Chế độ Chung 1 máy có màn che kín bài giữa các lượt chuyển máy',
+      tip: 'Đừng lúc nào cũng đánh thật — thi thoảng xen kẽ 1 lá giả với 1 lá thật hoặc úp 1 lá đơn lẻ để đối thủ không đoán được nhịp nói dối của bạn!'
+    },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
       winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',
       p1: 'S / Space / ↓ thả móc · W / ↑ ném mìn phá đá khi đang kéo',
-      p2: '↓ / Enter thả móc · ↑ ném mìn (chế độ Đua 1 máy)',
+      p2: '↓ / Enter thả móc · ↑ ném mìn (chế độ Đua Chung 1 máy)',
       touch: 'Chạm trực tiếp vào khung mỏ để thả móc · Bấm nút 🧨 Ném mìn bên dưới',
       tip: 'Chú ý món giảm giá 25% ở Cửa hàng! Nam Châm Vàng và Đồng Hồ Cát (+15s) cực hữu ích ở các mỏ sâu.'
     },
@@ -4471,7 +4522,7 @@
       goal: 'Battle Mode: hạ đối thủ bằng 7 loại vật phẩm (gồm Bom Điều Khiển 📡, Đá Bom 👟, Xuyên Gạch 🟣). Adventure Mode: diệt sạch quái, mở 🚪 Cửa Thoát và hạ Trùm Màn 6.',
       winRule: 'Battle: chạm 2 hiệp BO3 thắng (bo tường tử thần ở 80s). Adventure: có 3 mạng sống, qua 6 màn chấm 1–3★.',
       p1: 'WASD di chuyển · Space / E đặt bom · Q / Shift kích nổ Bom Điều Khiển',
-      p2: 'Mũi tên di chuyển · Enter / / đặt bom · Shift phải kích nổ (1 máy)',
+      p2: 'Mũi tên di chuyển · Enter / / đặt bom · Shift phải kích nổ (Chung 1 máy)',
       touch: 'Cụm nút hướng + 💣 Đặt Bom + 📡 Kích nổ (Q)',
       tip: 'Đấu trường Băng có sàn trượt quán tính nhẹ; khi có Bom Điều Khiển 📡, đặt tối đa 2 quả rồi bấm Q đúng lúc kẻ địch đi ngang!'
     },
@@ -4479,7 +4530,7 @@
       goal: 'Chinh phục 32 màn qua 4 khu đền (kèm 4 màn Thử thách Đá quý): giải câu đố cần gạt, nút giữ, công tắc hẹn giờ, cửa liên động 2 nút & hộp đẩy xuyên cổng.',
       winRule: 'Đưa cả Lửa & Nước vào đúng cửa thoát. Thu đủ 100% đá quý, 0 lần ngã và hoàn thành trong chuẩn thời gian để đạt 3★!',
       p1: 'Lửa: ← → ↑ di chuyển & nhảy (Online Chủ phòng dùng cả WASD hoặc Mũi tên)',
-      p2: 'Nước: A D W di chuyển & nhảy (1 máy)',
+      p2: 'Nước: A D W di chuyển & nhảy (Chung 1 máy)',
       touch: 'Hai cụm nút cảm ứng độc lập cho Nước (trái) và Lửa (phải)',
       tip: 'Lửa đi được qua dung nham đỏ, Nước đi được qua hồ xanh, cả hai đều phải tránh hồ độc xanh lá.'
     },
@@ -4503,7 +4554,7 @@
       goal: 'Khám phá căn nhà 3 tầng (Tầng Hầm · Trệt & Gara · Gác Mái) để thoát bằng 1 trong 2 lối: Cửa Chính (4 khóa) hoặc Xe Hơi Gara (🔌 Bugi + 🔋 Ắc quy + 🚘 Chìa xe).',
       winRule: 'Thoát khỏi căn nhà trong tối đa 5 ngày. Có chế độ Tập luyện (không có Bà Ngoại) và 3 độ khó (Dễ / Thường / Ác mộng).',
       p1: 'W/S tiến lùi · A/D xoay · Q/C né ngang · E/Space tương tác, lên xuống cầu thang, mở rương, bắn nỏ · F dụ tiếng · Shift ngồi êm · V đổi 3D/2.5D',
-      p2: 'Chế độ 1 máy (2.5D): Mũi tên di chuyển · Enter tương tác · . đánh lạc hướng',
+      p2: 'Chế độ Chung 1 máy (2.5D): Mũi tên di chuyển · Enter tương tác · . đánh lạc hướng',
       touch: 'Kéo ngang trên khung 3D để xoay góc nhìn (chỉnh độ nhạy trên thanh công cụ) · Dùng nút điều khiển & 💡 Manh mối bên dưới',
       tip: 'Tìm Tua Vít 🪛 trước để mở Rương Gác Mái (giấu Chìa Chính 🔑) hoặc Két Tầng Hầm (giấu Chìa Xe 🚘)! Đeo tai nghe để nghe tiếng bước chân Bà Ngoại từ trái/phải.'
     },
@@ -4511,7 +4562,7 @@
       goal: 'Đua Kart 3D Arcade 4 tay đua qua 3 chế độ: Đua Nhanh, Grand Prix 4 chặng (tích điểm mở khóa siêu xe) và Time Trial 3 vòng đấu Ghost.',
       winRule: 'Hoàn thành 3 vòng ở vị trí cao nhất; vô địch Grand Prix để mở khóa siêu xe Cyber Apex và thắng 1 chặng mở Titan Nitro.',
       p1: 'W/↑ Ga · S/↓ Phanh & Drift (cùng A/D) · Space Nitro · E / Q dùng Vật phẩm (🚀 Tên lửa, 🍌 Dầu, ⛈️ Sét, 🛡️ Khiên, ⚡ Turbo)',
-      p2: 'Mũi tên lái · Enter Nitro · / dùng Vật phẩm (1 máy chia đôi màn hình)',
+      p2: 'Mũi tên lái · Enter Nitro · / dùng Vật phẩm (Chung 1 máy chia đôi màn hình)',
       touch: 'Cụm phím Trái / Phải / Ga / Drift / Nitro và nút 🎁 Vật phẩm (E)',
       tip: 'Giữ Ga (W/↑) đúng giây cuối 1 → GO để kích hoạt Rocket Start! Tìm làn đường tắt màu vàng ở các khúc cua gắt để rút ngắn khoảng cách.'
     },
@@ -4519,7 +4570,7 @@
       goal: 'Đánh hết bài trên tay trước các đối thủ theo luật Mattel chuẩn (khớp màu, khớp số/ký hiệu hoặc lá đổi màu).',
       winRule: 'Người đánh hết lá cuối cùng thắng. Nhớ bấm 🔥 HÔ UNO trước khi đánh xuống 1 lá (quên bị đối thủ bắt phạt +2 lá!).',
       p1: 'Chạm lá bài phát sáng để đánh · Bấm chồng bài để rút 1 lá (lá vừa rút hợp lệ được đánh ngay hoặc bấm Qua lượt)',
-      p2: 'Chế độ 1 máy có màn che kín bài giữa các lượt chuyển máy',
+      p2: 'Chế độ Chung 1 máy có màn che kín bài giữa các lượt chuyển máy',
       touch: 'Chạm trực tiếp vào lá bài, nút 🔥 HÔ UNO, 🚨 Bắt quên UNO hoặc 🔍 Bắt lỗi +4',
       tip: 'Wild +4 có thể bị đối thủ thách đấu: nếu bạn đánh +4 khi trên tay vẫn còn lá trùng màu hiện tại và bị bắt lỗi, bạn sẽ phải rút 4 lá; ngược lại người bắt lỗi sai sẽ rút 6 lá!'
     },
@@ -4527,7 +4578,7 @@
       goal: 'Chiếu bí Vua đối phương theo luật Cờ Vua FIDE 8×8 (đủ nhập thành, bắt tốt qua đường, phong cấp 4 quân).',
       winRule: 'Chiếu bí để thắng. Hòa khi hết nước đi hợp lệ (Stalemate), lặp lại thế cờ 3 lần, 50 nước không ăn quân/đi tốt hoặc thiếu lực lượng (K vs K, K+N/B vs K, K+B vs K+B cùng màu ô).',
       p1: 'Chạm quân cờ rồi chạm ô đích hợp lệ · Khi Tốt lên hàng cuối, chọn phong Hậu / Xe / Tượng / Mã',
-      p2: 'Hai bên luân phiên đi trên cùng bàn cờ (hoặc đấu Online 2 máy có đổi màu quân khi chơi lại)',
+      p2: 'Hai bên luân phiên đi trên cùng bàn cờ (hoặc đấu Online 2P có đổi màu quân khi chơi lại)',
       touch: 'Chạm quân cần đi và chạm ô đích được đánh dấu',
       tip: 'Luôn kiểm tra kỹ thế lặp 3 lần nếu bạn đang có lợi thế vật chất để tránh bị đối thủ cầm hòa!'
     },
@@ -4543,7 +4594,7 @@
       goal: 'Chiếu bí Tướng đối phương trên bàn 9×10 Sở Hà – Hán Giới chuẩn luật Cờ Tướng.',
       winRule: 'Chiếu hết hoặc đối thủ không còn nước hợp lệ sẽ thắng. Phạm luật Trường Chiếu (chiếu lặp cùng thế cờ 3 lần liên tiếp) bị xử thua; lặp yên lặng 3 lần hoặc 60 nước không ăn quân xử hòa.',
       p1: 'Chạm quân cờ và chọn điểm giao lộ đích hợp lệ (đủ luật cản Mã, mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng)',
-      p2: 'Hỗ trợ hoàn tác nước đi ở chế độ Đấu máy / 1 máy',
+      p2: 'Hỗ trợ hoàn tác nước đi ở chế độ Chơi với AI / Chung 1 máy',
       touch: 'Chạm trực tiếp trên bàn cờ',
       tip: 'Chú ý không lặp đi lặp lại một chuỗi chiếu duy nhất 3 lần nếu bạn không có nước đổi đòn, tránh bị xử thua do luật Trường Chiếu!'
     },
@@ -4567,15 +4618,15 @@
       goal: 'Đạt tổng điểm gần 21 nhất (hoặc săn Xì Bàn AA, Xì Dách A+10/J/Q/K, Ngũ Linh 5 lá ≤21) trong 2–4 người.',
       winRule: 'Chế độ Nhà Cái (mặc định): Nhà Con dằn từ ≥16đ, Nhà Cái chơi cuối dằn từ ≥15đ rồi so từng tay 1-1. Có nút chuyển sang So Bài Tự Do trên thanh công cụ.',
       p1: 'Bấm 🃏 Rút thêm lá hoặc ✋ Dằn bài (tối đa 5 lá; 2–3 lá Át tính 11/10/1, 4–5 lá Át tính 1)',
-      p2: 'Chế độ 1 máy có màn che kín bài khi chuyển lượt và xoay vòng Nhà Cái mỗi ván',
+      p2: 'Chế độ Chung 1 máy có màn che kín bài khi chuyển lượt và xoay vòng Nhà Cái mỗi ván',
       touch: 'Chạm nút Rút thêm / Dằn bài',
       tip: 'Trong Chế độ Nhà Cái, ai chạm 5 điểm trước là nhà vô địch — Nhà Cái ăn điểm khi thắng nhiều nhà con hơn số nhà con thua.'
     },
     battleship: {
       goal: 'Bố trí hạm đội 5 tàu (5-4-3-3-2) trên lưới 10×10 và bắn chìm toàn bộ hạm đội địch trước.',
       winRule: 'Biến thể bắn nối lượt: mỗi khi bắn TRÚNG tàu địch, bạn được giữ lượt bắn tiếp ngay lập tức cho đến khi bắn trượt.',
-      p1: 'Giai đoạn xếp tàu: chạm ô đặt tàu, bấm Xoay (R) để đổi ngang/dọc · Giai đoạn chiến đấu: chạm ô bên lưới địch để khai hỏa',
-      p2: 'Chế độ 1 máy tự động che màn hình giữa hai lượt chuyển máy',
+      p1: 'Giai đoạn xếp tàu: click trái đặt tàu, chuột phải hoặc bấm nút Xoay để đổi ngang/dọc · Giai đoạn chiến đấu: click ô bên lưới địch để khai hỏa',
+      p2: 'Chế độ Chung 1 máy tự động che màn hình giữa hai lượt chuyển máy',
       touch: 'Chạm trực tiếp lên lưới 10×10',
       tip: 'Khi bắn trúng một ô, hãy bắn dò 4 hướng xung quanh theo ô bàn cờ để nhanh chóng xác định hướng tàu địch.'
     },
@@ -4615,15 +4666,15 @@
       goal: 'Biến thể Puzzle Bobble đối kháng 2 khung lục giác: bắn ghép 3+ bóng cùng màu để xóa bóng và đẩy hàng áp lực sang đối thủ.',
       winRule: 'Đánh rơi chùm bóng treo tạo combo gửi bóng áp lực; ai để bóng chạm vạch đáy trước sẽ thua.',
       p1: 'A/D hoặc ←/→ chỉnh góc ngắm · Space/W/Click để bắn',
-      p2: 'Chế độ 1 máy: P1 (A/D + W/Space) · P2 (←/→ + ↑/Enter)',
+      p2: 'Chế độ Chung 1 máy: P1 (A/D + W/Space) · P2 (←/→ + ↑/Enter)',
       touch: 'Chạm/kéo ngắm góc và thả để bắn',
       tip: 'Bắn nảy tường để cắt phần gốc treo chùm bóng lớn — vừa dọn bảng nhanh vừa ép đối thủ dồn dập!'
     },
     hockey: {
       goal: 'Air Hockey Neon đối kháng trên mặt bàn phẳng: đẩy đĩa puck vào khung thành đối phương.',
       winRule: 'Ai ghi trước 7 điểm sẽ giành chiến thắng chung cuộc.',
-      p1: 'Di chuyển chuột / chạm kéo tay đẩy bên sân mình (hoặc WASD ở chế độ 1 máy)',
-      p2: 'Chế độ 1 máy: P2 dùng Mũi tên hoặc chạm nửa sân bên phải',
+      p1: 'Di chuyển chuột / chạm kéo tay đẩy bên sân mình (hoặc WASD ở chế độ Chung 1 máy)',
+      p2: 'Chế độ Chung 1 máy: P2 dùng Mũi tên hoặc chạm nửa sân bên phải',
       touch: 'Chạm và kéo tay đẩy trực tiếp trên sân',
       tip: 'Đập chéo vào thành bàn để tạo cú đánh bật tường góc hiểm khó đỡ!'
     },
@@ -4631,7 +4682,7 @@
       goal: 'Cyber Pong 2D phản xạ tốc độ cao: điều khiển thanh đỡ đánh trả bóng qua lại.',
       winRule: 'Ai ghi trước 7 điểm thắng trận; bóng tăng tốc dần sau mỗi cú đánh trúng.',
       p1: 'W/S hoặc di chuột lên xuống để đỡ bóng',
-      p2: 'Chế độ 1 máy: P2 dùng phím ↑/↓',
+      p2: 'Chế độ Chung 1 máy: P2 dùng phím ↑/↓',
       touch: 'Vuốt lên/xuống bên phần sân của bạn',
       tip: 'Đón bóng bằng mép trên hoặc mép dưới thanh đỡ để tạo góc xoáy gắt!'
     },
@@ -4639,7 +4690,7 @@
       goal: 'Bóng Chuyền Arcade vật lý 2D: bật nhảy đánh bóng qua lưới sao cho bóng chạm đất bên sân đối phương.',
       winRule: 'Ai chạm 7 điểm trước sẽ thắng (luật Arcade nhanh gọn, không giới hạn số chạm).',
       p1: 'A/D di chuyển · W bật nhảy',
-      p2: 'Chế độ 1 máy: P2 dùng ←/→ và ↑',
+      p2: 'Chế độ Chung 1 máy: P2 dùng ←/→ và ↑',
       touch: 'Nút cảm ứng Trái / Phải / Nhảy bên dưới',
       tip: 'Canh thời điểm bật nhảy ngay khi bóng rơi gần đỉnh lưới để đập chéo góc cực nhanh!'
     },
@@ -4655,7 +4706,7 @@
       goal: 'Đấu Tăng Arcade 1v1: điều khiển xe tăng bắn đạn nảy tường, nhặt vật phẩm (Khiên, Bắn nhanh, Đạn tốc độ) và hạ gục xe tăng đối phương.',
       winRule: 'Ai thắng đủ số hiệp mục tiêu trước sẽ giành chiến thắng chung cuộc.',
       p1: 'WASD di chuyển & xoay nòng · Space bắn đạn',
-      p2: 'Mũi tên di chuyển · Enter bắn đạn (1 máy)',
+      p2: 'Mũi tên di chuyển · Enter bắn đạn (Chung 1 máy)',
       touch: 'Cụm nút hướng & nút Bắn cảm ứng bên dưới',
       tip: 'Tận dụng đạn nảy góc tường để bắn lén đối thủ đang núp sau vật cản!'
     },
@@ -4663,7 +4714,7 @@
       goal: 'Rắn Ánh Sáng (Light Cycles): điều khiển xe mô tô phát sáng để lại vệt năng lượng, ép đối thủ đâm vào tường hoặc vệt sáng.',
       winRule: 'Ai trụ lại sau cùng thắng hiệp; chạm đủ số điểm hiệp mục tiêu để vô địch.',
       p1: 'WASD đổi hướng · Space kích hoạt Turbo tăng tốc',
-      p2: 'Mũi tên đổi hướng · Enter kích hoạt Turbo (1 máy)',
+      p2: 'Mũi tên đổi hướng · Enter kích hoạt Turbo (Chung 1 máy)',
       touch: 'Nút hướng cảm ứng & nút Turbo',
       tip: 'Không thể quay đầu 180° ngược chiều chạy; hãy chiếm khu vực trung tâm rồi khép vòng vây!'
     },
@@ -4711,7 +4762,7 @@
       goal: 'Đấu Sumo Võ Đài Arcade: húc và dùng cú Dash đẩy đối thủ rơi khỏi vòng võ đài đang thu hẹp dần.',
       winRule: 'Ai đẩy đối thủ ra khỏi vòng (hoặc trụ lại sau cùng) thắng hiệp; chạm đủ điểm hiệp để vô địch.',
       p1: 'WASD di chuyển · Space húc Dash tăng lực va chạm',
-      p2: 'Mũi tên di chuyển · Enter húc Dash (1 máy)',
+      p2: 'Mũi tên di chuyển · Enter húc Dash (Chung 1 máy)',
       touch: 'Nút hướng & nút Dash cảm ứng bên dưới',
       tip: 'Canh lúc đối thủ đang lao sát mép vòng rồi né ngang và Dash ngược hướng để tiễn họ ra ngoài!'
     },
@@ -4719,7 +4770,7 @@
       goal: 'Phản Xạ Siêu Tốc: chờ tín hiệu XANH sáng lên rồi bấm phím/chạm nhanh nhất tính theo mili-giây (ms).',
       winRule: 'Bấm sớm trước khi có tín hiệu bị phạt mất điểm hiệp. Ai chạm đủ số hiệp thắng trước vô địch.',
       p1: 'Phím A hoặc Space (hoặc chạm vùng bên trái)',
-      p2: 'Phím L hoặc Enter (hoặc chạm vùng bên phải ở chế độ 1 máy)',
+      p2: 'Phím L hoặc Enter (hoặc chạm vùng bên phải ở chế độ Chung 1 máy)',
       touch: 'Chạm trực tiếp vào vùng nút của bạn ngay khi màn hình đổi xanh',
       tip: 'Giữ tay sát nút nhưng đừng đoán mò — bấm sớm khi nền còn đỏ sẽ bị tính phạm quy ngay!'
     },
@@ -4727,7 +4778,7 @@
       goal: 'Kéo Co Tranh Tài: bấm nhịp liên tục để kéo sợi dây vượt vạch chiến thắng về phía mình, kết hợp tung Siêu Lực khi đầy thanh.',
       winRule: 'Kéo vạch tâm dây qua mốc bên mình để thắng hiệp.',
       p1: 'Bấm liên tục phím A / Space (hoặc chạm nút Kéo bên trái)',
-      p2: 'Bấm liên tục phím L / Enter (hoặc chạm nút Kéo bên phải ở chế độ 1 máy)',
+      p2: 'Bấm liên tục phím L / Enter (hoặc chạm nút Kéo bên phải ở chế độ Chung 1 máy)',
       touch: 'Chạm liên tục vào nút Kéo trên màn hình',
       tip: 'Giữ nhịp bấm đều tay và kích hoạt bứt tốc đúng lúc dây gần mốc để dứt điểm!'
     },
@@ -4751,7 +4802,7 @@
       goal: 'Đập Mục Tiêu Nhanh (60 giây): phản xạ bấm trúng mục tiêu phát sáng (+1đ), kim cương (+3đ) và né bom (-2đ).',
       winRule: 'Hết 60 giây ai ghi tổng điểm cao hơn sẽ thắng.',
       p1: 'Click chuột hoặc chạm trực tiếp vào mục tiêu đang hiện',
-      p2: 'Thi đấu điểm trực tiếp với AI, 1 máy hoặc Online',
+      p2: 'Thi đấu điểm trực tiếp Chơi với AI, Chung 1 máy hoặc Online 2P',
       touch: 'Chạm nhanh vào các mục tiêu xuất hiện trên lưới',
       tip: 'Ưu tiên kim cương (+3đ) và tuyệt đối tránh bấm nhầm bom (-2đ) vào 10 giây cuối!'
     },
@@ -4759,7 +4810,7 @@
       goal: 'Rắn Săn Mồi Đấu Trường (Battle Snake · 90 giây hoặc chạm 15 điểm): ăn táo/vật phẩm dài ra và ép đối thủ va tường hoặc thân rắn.',
       winRule: 'Chạm 15 điểm trước hoặc có điểm cao hơn khi hết 90 giây; va tường/thân rắn bị phạt và hồi sinh.',
       p1: 'WASD điều khiển hướng rắn',
-      p2: 'Mũi tên điều khiển hướng rắn (1 máy)',
+      p2: 'Mũi tên điều khiển hướng rắn (Chung 1 máy)',
       touch: 'Cụm phím mũi tên cảm ứng bên dưới',
       tip: 'Cắt đầu hướng đối thủ đang lao tới mồi vàng để vừa ăn điểm vừa làm họ đâm thân!'
     },
@@ -4767,7 +4818,7 @@
       goal: 'Sút Luân Lưu (5 lượt + Sudden Death): luân phiên chọn 1 trong 5 góc khung thành để Sút bóng và Đổ người cản phá.',
       winRule: 'Thắng sớm khi đối thủ không còn đủ lượt gỡ hòa; nếu hòa sau 5 lượt sẽ đá luân lưu từng quả (Sudden Death) tới khi phân định.',
       p1: 'Chọn 1 trong 5 góc khung thành (phím 1–5 hoặc chạm trực tiếp góc sút/cản)',
-      p2: 'Chế độ 1 máy luân phiên chọn kín góc sút và góc cản',
+      p2: 'Chế độ Chung 1 máy luân phiên chọn kín góc sút và góc cản',
       touch: 'Chạm trực tiếp vào góc khung thành muốn sút hoặc bắt',
       tip: 'Thay đổi nhịp sút góc cao/thấp bất ngờ để đánh lừa hướng đoán của thủ môn!'
     },
@@ -4775,7 +4826,7 @@
       goal: 'Bay Vượt Cột Song Đấu (Flappy Race): giữ nhịp vỗ cánh luồn qua khe cột neon và vượt đối thủ.',
       winRule: 'Biến thể đua đối kháng: ai chạm 3 điểm thắng hiệp trước sẽ vô địch.',
       p1: 'Space / W hoặc chạm màn hình để vỗ cánh bay lên',
-      p2: 'Mũi tên lên / Enter (chế độ 1 máy)',
+      p2: 'Mũi tên lên / Enter (chế độ Chung 1 máy)',
       touch: 'Chạm vào nửa màn hình hoặc nút Vỗ cánh',
       tip: 'Vỗ những nhịp ngắn, đều thay vì bấm liên tục để giữ độ cao ổn định trước khe hẹp!'
     },
@@ -4791,22 +4842,22 @@
       goal: 'Tính Nhẩm Tốc Độ: giải nhanh các phép tính cộng, trừ, nhân trước đối thủ.',
       winRule: 'Trả lời đúng nhanh hơn ghi +1 điểm; ai chạm 7 điểm trước giành chiến thắng.',
       p1: 'Chọn 1 trong 4 đáp án hiển thị (hoặc phím 1–4)',
-      p2: 'Thi đấu tốc độ cùng AI, 1 máy hoặc Online',
+      p2: 'Thi đấu tốc độ Chơi với AI, Chung 1 máy hoặc Online 2P',
       touch: 'Chạm trực tiếp vào ô đáp án đúng',
       tip: 'Với phép nhân lớn, kiểm tra chữ số hàng đơn vị trước để loại nhanh các đáp án nhiễu!'
     },
     colorrush: {
       goal: 'Đấu Trí Màu Sắc (Hiệu ứng Stroop): đọc kỹ yêu cầu ở mỗi lượt (chọn MÀU MỰC hay NGHĨA CHỮ) rồi bấm đáp án đúng.',
       winRule: 'Đúng cộng điểm, sai mất lượt/trừ điểm; ai chạm mốc điểm thắng trước vô địch.',
-      p1: 'Bấm vào nút màu tương ứng đúng với yêu cầu của câu hỏi',
-      p2: 'Thi đấu phản xạ cùng AI, 1 máy hoặc Online',
+      p1: 'Bấm vào nút màu tương ứng đúng với yêu cầu của câu hỏi (hoặc phím 1–4)',
+      p2: 'Thi đấu phản xạ Chơi với AI, Chung 1 máy hoặc Online 2P',
       touch: 'Chạm trực tiếp vào nút màu',
       tip: 'Đọc dòng yêu cầu trước khi nhìn chữ để không bị não đánh lừa giữa màu chữ và nghĩa chữ!'
     },
     rps: {
       goal: 'Oẳn Tù Tì 5 Nguyên Tố (hoặc 3 món cổ điển): chọn nguyên tố khắc chế đối thủ theo vòng tương khắc cân bằng (mỗi món thắng 2, thua 2).',
       winRule: 'Hòa đánh lại hiệp; ai thắng đủ số hiệp mục tiêu trước giành chiến thắng.',
-      p1: 'Chọn biểu tượng trên màn hình (chế độ 1 máy có phím chọn kín cho 2 người)',
+      p1: 'Chọn biểu tượng trên màn hình (chế độ Chung 1 máy có phím chọn kín cho 2 người)',
       p2: 'Hỗ trợ chuyển đổi nhanh giữa 5 Nguyên Tố và 3 món Kéo–Búa–Bao cổ điển',
       touch: 'Chạm trực tiếp vào biểu tượng muốn ra',
       tip: 'Quan sát thói quen ra bài 2 hiệp trước của đối thủ để bắt bài khắc chế!'
@@ -4863,7 +4914,7 @@
       goal: 'Đoán Mã Bí Mật (Mastermind · 4 ô / 6 màu, cho phép lặp màu): giải ra đúng tổ hợp 4 màu ẩn trong số lượt giới hạn.',
       winRule: 'Mỗi lượt hệ thống chấm số chốt Đen (đúng màu & đúng vị trí) và chốt Trắng (đúng màu nhưng sai vị trí). Giải đúng cả 4 ô trước khi hết lượt sẽ thắng.',
       p1: 'Chọn màu điền vào 4 ô của hàng hiện tại rồi bấm Kiểm Tra',
-      p2: 'Chế độ 1 máy / Online cho phép tự đặt mã bí mật thách đố bạn bè',
+      p2: 'Chế độ Chung 1 máy / Online cho phép tự đặt mã bí mật thách đố bạn bè',
       touch: 'Chạm chọn màu và bấm Kiểm Tra',
       tip: 'Lượt đầu thử kiểu 2 cặp màu (ví dụ A-A-B-B) giúp nhanh chóng loại trừ hoặc xác định các màu có mặt!'
     },
@@ -4871,7 +4922,7 @@
       goal: 'Đấu Trường 2048 (150 giây): thi ghép hai ô cùng số trên 2 bảng 4×4 song song để đua tổng điểm cao hơn.',
       winRule: 'Hết 150 giây (hoặc khi một bên đầy bàn hết nước đi), người có điểm cao hơn thắng.',
       p1: 'WASD hoặc phím mũi tên (hoặc vuốt) để trượt và gộp các ô số',
-      p2: 'Chế độ 1 máy: P1 (WASD) · P2 (Mũi tên)',
+      p2: 'Chế độ Chung 1 máy: P1 (WASD) · P2 (Mũi tên)',
       touch: 'Vuốt 4 hướng trực tiếp trên bảng 4×4',
       tip: 'Luôn dồn ô số lớn nhất vào một góc cố định và giữ hàng cạnh góc luôn đầy để không bị trôi góc!'
     },
@@ -4879,7 +4930,7 @@
       goal: 'Xếp Gạch Đối Kháng (Tetris Battle 10×20): xoay & xếp khối gạch ăn hàng; xóa từ 2 hàng trở lên cùng lúc sẽ đẩy hàng rác sang sân đối thủ!',
       winRule: 'Ai khiến khung gạch của đối thủ tràn đầy đỉnh trước sẽ giành chiến thắng.',
       p1: 'A/D di chuyển · W xoay · S rơi nhanh · Space thả cứng tức thì',
-      p2: 'Chế độ 1 máy: P2 dùng ←/→, ↑ xoay, ↓ rơi nhanh, Enter thả cứng',
+      p2: 'Chế độ Chung 1 máy: P2 dùng ←/→, ↑ xoay, ↓ rơi nhanh, Enter thả cứng',
       touch: 'Cụm nút Trái / Phải / Xoay / Thả nhanh bên dưới',
       tip: 'Chừa trống 1 cột dọc ngoài cùng chờ thanh chữ I để ăn Tetris 4 hàng gửi đợt rác cực mạnh!'
     },

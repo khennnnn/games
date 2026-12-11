@@ -394,8 +394,8 @@
         oilTraps.push({ x: car.x, z: dropZ, owner: car.id, ttl: 14 });
         car.itemMsg = '🍌 ĐÃ THẢ BẪY DẦU PHÍA SAU!'; car.itemMsgT = 1.1;
         DuoArena.SFX.splash();
+        if (mode === 'online') DuoArena.Net.send({ type: 'nk_item', it: 'oil', x: Math.round(car.x * 100), z: Math.round(dropZ), force: 1 });
       } else if (it === 'missile') {
-        // Lock onto closest racer ahead!
         var target = null, bestDz = 1e9;
         for (var i = 0; i < cars.length; i++) {
           var o = cars[i];
@@ -403,9 +403,11 @@
           var dz = o.totalZ - car.totalZ;
           if (dz > 50 && dz < bestDz) { bestDz = dz; target = o; }
         }
-        missiles.push({ owner: car.id, target: target, x: car.x, z: (car.z + 180) % TRACK_LEN, totalZ: car.totalZ + 180, spd: car.maxSpd * 1.58, life: 4.5 });
+        var mStartZ = (car.z + 180) % TRACK_LEN;
+        missiles.push({ owner: car.id, target: target, x: car.x, z: mStartZ, totalZ: car.totalZ + 180, spd: car.maxSpd * 1.58, life: 4.5 });
         car.itemMsg = '🚀 PHÓNG TÊN LỬA TRUY ĐUỔI!'; car.itemMsgT = 1.2;
         DuoArena.SFX.shoot();
+        if (mode === 'online') DuoArena.Net.send({ type: 'nk_item', it: 'missile', x: Math.round(car.x * 100), z: Math.round(mStartZ), tz: Math.round(car.totalZ + 180), force: 1 });
       } else if (it === 'bolt') {
         var hitAny = false;
         for (var j = 0; j < cars.length; j++) {
@@ -419,6 +421,7 @@
         shakeMag = Math.max(shakeMag, 9);
         car.itemMsg = hitAny ? '⛈️ SÉT ĐÁNH CHẬM ĐỐI THỦ!' : '⛈️ SÉT GIẬT ĐƯỜNG ĐUA!'; car.itemMsgT = 1.3;
         DuoArena.SFX.explode();
+        if (mode === 'online') DuoArena.Net.send({ type: 'nk_item', it: 'bolt', force: 1 });
       }
     }
 
@@ -691,12 +694,22 @@
         if (curC !== prevC) {
           if (curC === 0) {
             if (DuoArena.SFX.countdown) DuoArena.SFX.countdown(true); else DuoArena.SFX.boost();
-            // Rocket Start! Holding accel right on GO awards a burst boost!
-            var myC = isGuest ? cars[1] : cars[0];
-            if (myC && (keys['KeyW'] || keys['ArrowUp'])) {
-              myC.boostT = 1.25; myC.spd = myC.maxSpd * 0.72;
-              myC.itemMsg = '🔥 ROCKET START!'; myC.itemMsgT = 1.3;
-              DuoArena.SFX.boost();
+            // Rocket Start! Holding accel right on GO awards a burst boost (supports both P1 & P2 in Local mode)!
+            if (mode === 'local') {
+              if (cars[0] && keys['KeyW']) {
+                cars[0].boostT = 1.25; cars[0].spd = cars[0].maxSpd * 0.72;
+                cars[0].itemMsg = '🔥 ROCKET START!'; cars[0].itemMsgT = 1.3; DuoArena.SFX.boost();
+              }
+              if (cars[1] && !cars[1].isBot && keys['ArrowUp']) {
+                cars[1].boostT = 1.25; cars[1].spd = cars[1].maxSpd * 0.72;
+                cars[1].itemMsg = '🔥 ROCKET START!'; cars[1].itemMsgT = 1.3; DuoArena.SFX.boost();
+              }
+            } else {
+              var myC = isGuest ? cars[1] : cars[0];
+              if (myC && (keys['KeyW'] || keys['ArrowUp'])) {
+                myC.boostT = 1.25; myC.spd = myC.maxSpd * 0.72;
+                myC.itemMsg = '🔥 ROCKET START!'; myC.itemMsgT = 1.3; DuoArena.SFX.boost();
+              }
             }
           } else {
             if (DuoArena.SFX.countdown) DuoArena.SFX.countdown(false); else DuoArena.SFX.tick();
@@ -743,7 +756,7 @@
         netAccum += dt;
         if (netAccum >= (DuoArena.Net.isP2P() ? 0.032 : 0.05)) {
           netAccum = 0;
-          DuoArena.Net.send({ type: 'nk_st', x: Math.round(me.x * 100), z: Math.round(me.z), lp: me.lap, b: me.boostT > 0 ? 1 : 0, s: Math.round(me.spd) });
+          DuoArena.Net.send({ type: 'nk_st', x: Math.round(me.x * 100), z: Math.round(me.z), lp: me.lap, b: me.boostT > 0 ? 1 : 0, sh: me.shieldT > 0 ? 1 : 0, sp: me.spinT > 0 ? 1 : 0, sl: me.slowT > 0 ? 1 : 0, s: Math.round(me.spd) });
         }
       } else if (mode === 'local') {
         stepCar(cars[0], !!keys['KeyW'], !!keys['KeyS'], !!keys['KeyA'], !!keys['KeyD'], !!(keys['Space'] || keys['ShiftLeft']), !!(keys['KeyE'] || keys['KeyQ']), dt);
@@ -1205,7 +1218,7 @@
       ctx.strokeStyle = car.heldItem ? ITEMS_META[car.heldItem].col : 'rgba(148,163,184,0.4)'; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(car.heldItem ? ITEMS_META[car.heldItem].icon : '?', vx + 261, 38);
-      ctx.fillStyle = '#cbd5e1'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif'; ctx.fillText('[E]', vx + 261, 59);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif'; ctx.fillText((mode === 'local' && car.id === 2) ? '[/]' : '[E]', vx + 261, 59);
 
       var aheadSeg = segments[(baseIdx + 14) % TRACK_SEGS];
       if (Math.abs(aheadSeg.curve) >= 2.1 && car.spd > 1500) {
@@ -1278,7 +1291,13 @@
       draw();
     }
 
-    var keyCtrl = DuoArena.createKeyInput(keys);
+    var keyCtrl = DuoArena.createKeyInput(keys, {
+      onDown: function (code, e) {
+        if ((e && e.repeat) || inSetup || winner || countdown > 0) return;
+        if (code === 'KeyE' || code === 'KeyQ') useItem(isGuest ? cars[1] : cars[0]);
+        else if (mode === 'local' && code === 'Slash' && cars[1] && !cars[1].isBot) useItem(cars[1]);
+      }
+    });
 
     container.querySelectorAll('[data-nkk]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', n: 'Space' };
@@ -1313,11 +1332,26 @@
         if (!msg) return;
         if (msg.type === 'nk_restart') { if (typeof msg.tr === 'number') buildTrack(msg.tr); restart(false); }
         else if (msg.type === 'nk_win' && !winner) finishRace(msg.w);
-        else if (msg.type === 'nk_st') {
+        else if (msg.type === 'nk_item') {
+          var myK = isGuest ? cars[1] : cars[0], oppK = isGuest ? cars[0] : cars[1];
+          if (msg.it === 'oil') {
+            oilTraps.push({ x: (msg.x || 0) / 100, z: msg.z || 0, owner: oppK ? oppK.id : 0, ttl: 14 });
+          } else if (msg.it === 'missile' && myK) {
+            var mTz = msg.tz || (oppK ? oppK.totalZ + 180 : 180);
+            var lockMe = myK.totalZ >= mTz - 220;
+            missiles.push({ owner: oppK ? oppK.id : 0, target: lockMe ? myK : null, x: (msg.x || 0) / 100, z: msg.z || 0, totalZ: mTz, spd: myK.maxSpd * 1.58, life: 4.5 });
+            if (lockMe) DuoArena.SFX.warning();
+          } else if (msg.it === 'bolt' && myK) {
+            if (myK.shieldT > 0) { myK.shieldT = 0; myK.itemMsg = '🛡️ Khiên chặn Sét!'; myK.itemMsgT = 1.2; DuoArena.SFX.bounce(); }
+            else { myK.slowT = 2.6; myK.spd *= 0.58; shakeMag = Math.max(shakeMag, 9); myK.itemMsg = '⛈️ BỊ SÉT ĐÁNH CHẬM!'; myK.itemMsgT = 1.3; DuoArena.SFX.explode(); }
+          }
+        } else if (msg.type === 'nk_st') {
           var opp = isGuest ? cars[0] : cars[1];
           if (!opp) return;
           opp.tx = (msg.x || 0) / 100; opp.tz = msg.z || 0;
-          opp.lap = msg.lp || 1; opp.boostT = msg.b ? 0.2 : 0; opp.spd = msg.s || 0;
+          opp.lap = msg.lp || 1; opp.boostT = msg.b ? 0.2 : 0;
+          opp.shieldT = msg.sh ? 0.3 : 0; opp.spinT = msg.sp ? 0.25 : 0; opp.slowT = msg.sl ? 0.3 : 0;
+          opp.spd = msg.s || 0;
         }
       });
     }

@@ -157,6 +157,7 @@
     var onlineLocalReady = false;
     var onlineRemoteReady = false;
     var localLock = false;
+    var rollingTurn = true;
     var aiHits = [];
     var aiQueue = [];
     var aiTimer = null;
@@ -286,7 +287,7 @@
     }
 
     function canShootNow() {
-      return phase === 'battle' && !localLock &&
+      return phase === 'battle' && !localLock && !rollingTurn &&
         (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === myPlayerNum()));
     }
 
@@ -371,12 +372,12 @@
 
       if (phase === 'place1') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Chạm ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Bấm Xoay để đổi hướng')
+          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Click ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải hoặc bấm Xoay để đổi hướng')
           : 'Đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p1';
       } else if (phase === 'place2') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ('Người chơi 2 · Chạm ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Bấm Xoay để đổi hướng')
+          ? ('Người chơi 2 · Click ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải hoặc bấm Xoay để đổi hướng')
           : 'Người chơi 2 đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p2';
       } else if (phase === 'wait_online') {
@@ -445,7 +446,7 @@
     }
 
     function handlePlaceAt(idx) {
-      if (!isPlacing() || placingIdx >= SHIPS.length) return;
+      if (rollingTurn || !isPlacing() || placingIdx >= SHIPS.length) return;
       var own = activeBoards().own;
       var r = Math.floor(idx / 10), c = idx % 10;
       var def = SHIPS[placingIdx];
@@ -636,6 +637,7 @@
       onDone: function (w) {
         firstTurn = w;
         turn = w;
+        rollingTurn = false;
         renderState();
       }
     });
@@ -712,6 +714,7 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (msg.type === 'bs_ready') {
+          if ((phase !== 'place1' && phase !== 'wait_online') || !Array.isArray(msg.grid) || msg.grid.length !== 100 || !Array.isArray(msg.ships)) return;
           var enemy = activeBoards().enemy;
           enemy.grid = msg.grid;
           enemy.ships = msg.ships;
@@ -719,8 +722,10 @@
           if (onlineLocalReady) { phase = 'battle'; turn = firstTurn; }
           renderState();
         } else if (msg.type === 'bs_shot') {
-          if (phase !== 'battle') return;
+          if (phase !== 'battle' || turn === myPlayerNum()) return;
+          if (!Number.isInteger(msg.idx) || msg.idx < 0 || msg.idx >= 100) return;
           var own = activeBoards().own;
+          if (own.shots[msg.idx] !== 0) return;
           var res = applyShot(own, msg.idx);
           if (res.won) { endGame(myPlayerNum() === 1 ? 2 : 1); return; }
           if (!res.hit) turn = myPlayerNum();
