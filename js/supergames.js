@@ -146,6 +146,10 @@
         bgCtx.fill();
       }
 
+      for (var vein = 0; vein < 12; vein++) {
+        var vx = 55 + (vein * 173) % (W-110), vy = SURFACE_Y + 35 + (vein * 89) % (H-SURFACE_Y-70);
+        bgCtx.strokeStyle = "rgba(255,211,128,.13)"; bgCtx.lineWidth = 3; bgCtx.beginPath(); bgCtx.moveTo(vx,vy); bgCtx.lineTo(vx+22,vy-12); bgCtx.lineTo(vx+40,vy+5); bgCtx.stroke();
+      }
       // Wooden mine shaft side pillars & glowing hanging lanterns
       bgCtx.fillStyle = '#3b1604';
       bgCtx.fillRect(0, SURFACE_Y, 18, H - SURFACE_Y);
@@ -857,7 +861,7 @@
     function step(dt) {
       animT += dt;
       if (stageSplashT > 0) stageSplashT = Math.max(0, stageSplashT - dt);
-      for (var cl = 0; cl < clouds.length; cl++) {
+      for (var cl = 0; cl < (DuoArena.Perf.lowFx ? 0 : clouds.length); cl++) {
         clouds[cl].x += clouds[cl].spd * dt;
         if (clouds[cl].x > W + 80) clouds[cl].x = -80;
       }
@@ -1008,7 +1012,7 @@
         ctx.lineTo(it.r * 0.28, -it.r * 0.28); ctx.lineTo(-it.r * 0.06, 0.06 * it.r);
         ctx.closePath(); ctx.fill();
         var glint = Math.max(0, Math.sin(animT * 3.8 + (it.phase || 0)) - 0.55) * 2.2;
-        if (glint > 0.05 && DuoArena.FX) DuoArena.FX.drawSparkle(ctx, -it.r * 0.24, -it.r * 0.3, it.r * 0.36 * glint, '#ffffff', Math.min(1, glint));
+        if (!DuoArena.Perf.lowFx && glint > 0.05 && DuoArena.FX) DuoArena.FX.drawSparkle(ctx, -it.r * 0.24, -it.r * 0.3, it.r * 0.36 * glint, '#ffffff', Math.min(1, glint));
       } else if (it.type === 'chest') {
         DuoArena.drawGlow(ctx, 0, 0, '#facc15', it.r * 1.9);
         ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;

@@ -106,27 +106,27 @@
   DuoArena.GAMES = [
     {
       id: 'buckshot',
-      title: 'Cò Quay Nga (Buckshot Roulette)',
+      title: 'Cò quay pha lê',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
-      players: '1–2P',
+      players: '2P',
       accent: '#dc2626',
       hasAI: true,
       defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Cân não sinh tử chuẩn Buckshot Roulette 3 hiệp: soi băng đạn Thật/Giả, chọn Bắn Đối Thủ hay Tự Bắn Mình để giữ lượt, phối hợp 6 vật phẩm (Kính lúp, Cưa nòng x2, Bia, Hồi máu, Còng tay, Đảo đạn)!'
+      modes: ['ai', 'local'],
+      desc: 'Vòng quay điểm ảo: chọn nhận điểm chắc chắn hoặc quay pha lê. Chạm 5 điểm để thắng.'
     },
     {
       id: 'liarsbar',
-      title: 'Quán Rượu Nói Dối (Liar’s Bar)',
+      title: 'Liar’s Bar — Đấu trí',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
-      players: '2–4P',
+      players: '2P',
       accent: '#f59e0b',
       hasAI: true,
       defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Đấu trí nói dối 2–4 người cực căng: úp 1–3 lá tuyên bố theo Lá Của Bàn (A/K/Q/Joker), bắt quả tang 🚨 NÓI DỐI để ép đối thủ bóp cò ổ quay 6 viên!'
+      modes: ['ai', 'local'],
+      desc: 'Đấu trí úp bài và bắt nói dối. Chạm 5 điểm để thắng.'
     },
     {
       id: 'neonkart',
@@ -945,7 +945,7 @@
   var EMOJI_LRU_MAX = 280;
   DuoArena.getEmojiSprite = function (glyph, px) {
     var sz = Math.max(10, Math.round(px || 20));
-    var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    var dpr = (DuoArena.Perf && DuoArena.Perf.lowFx ? 1 : Math.min(2, Math.max(1, window.devicePixelRatio || 1)));
     var key = glyph + '_' + sz + '_' + dpr;
     if (_emojiCache.has(key)) {
       var hit = _emojiCache.get(key);
@@ -997,7 +997,7 @@
     }
     ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = DuoArena.Perf && DuoArena.Perf.lowFx ? 'low' : 'high';
     return dpr;
   };
 
@@ -1012,7 +1012,7 @@
     var ctx = c.getContext('2d', { alpha: cfg.alpha !== undefined ? !!cfg.alpha : true });
     ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = DuoArena.Perf && DuoArena.Perf.lowFx ? 'low' : 'high';
     return { canvas: c, ctx: ctx, w: w, h: h, dpr: dpr };
   };
 
@@ -1148,7 +1148,7 @@
     },
     maxDpr: function (is3D) {
       var raw = window.devicePixelRatio || 1;
-      if (this.lowFx) return Math.min(raw, is3D ? 1.25 : 1.5);
+      if (this.lowFx) return Math.min(raw, 1);
       return Math.min(raw, is3D ? 1.75 : 2.0);
     },
     vibrate: function (ms) {
@@ -1176,7 +1176,7 @@
     var cssH = Math.floor(H * scale);
     var dpr = DuoArena.Perf.maxDpr(!!cfg.is3D);
     // Match backing store directly to CSS display pixels * DPR (capped to prevent excessive GPU fillrate)
-    var effScale = Math.min(scale * dpr, cfg.is3D ? 2.0 : 2.5);
+    var effScale = Math.min(scale * dpr, DuoArena.Perf.lowFx ? 1 : (cfg.is3D ? 2.0 : 2.5));
     var bw = Math.round(W * effScale);
     var bh = Math.round(H * effScale);
     canvas.style.width = cssW + 'px';
@@ -1187,7 +1187,7 @@
     }
     ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = DuoArena.Perf && DuoArena.Perf.lowFx ? 'low' : 'high';
   };
 
   /* TOAST */
@@ -1410,9 +1410,18 @@
   DuoArena.getAudioMasterBus = function () { var c = getAudioContext(true); return c ? ensureAudioNodes(c) : null; };
   DuoArena.unlockAudio = unlockAudio;
 
+  var activeSfx = 0;
+  function trackSfx(source, nodes) {
+    activeSfx++;
+    source.onended = function () {
+      activeSfx = Math.max(0, activeSfx - 1);
+      nodes.forEach(function (node) { try { node.disconnect(); } catch (e) {} });
+    };
+  }
+
   function tone(freq, dur, type, vol, slideTo, delaySec, detuneCents) {
     var ctx = getAudioContext(false);
-    if (!ctx) return;
+    if (!ctx || activeSfx >= 32 || document.hidden) return;
     try {
       var dest = ensureAudioNodes(ctx) || ctx.destination;
       var startAt = ctx.currentTime + (delaySec || 0);
@@ -1430,12 +1439,13 @@
       gain.connect(dest);
       osc.start(startAt);
       osc.stop(startAt + dur + 0.025);
+      trackSfx(osc, [osc, gain]);
     } catch (e) {}
   }
 
   function noise(dur, filterType, freqStart, freqEnd, vol, delaySec, qVal) {
     var ctx = getAudioContext(false);
-    if (!ctx || !noiseBuf) return;
+    if (!ctx || !noiseBuf || activeSfx >= 32 || document.hidden) return;
     try {
       var dest = ensureAudioNodes(ctx) || ctx.destination;
       var startAt = ctx.currentTime + (delaySec || 0);
@@ -1456,6 +1466,7 @@
       gain.connect(dest);
       src.start(startAt);
       src.stop(startAt + dur + 0.025);
+      trackSfx(src, [src, flt, gain]);
     } catch (e) {}
   }
 
@@ -2088,7 +2099,7 @@
 
     function onKeyDown(e) {
       var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
       if (DuoArena.Pause && DuoArena.Pause.isMenuOpen()) return;
       var res = DuoArena.resolveKey(e);
       if (!res.code) return;
@@ -2115,6 +2126,7 @@
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', clearAll);
+    document.addEventListener('visibilitychange', clearAll);
 
     return {
       clear: clearAll,
@@ -2124,6 +2136,7 @@
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('blur', clearAll);
+        document.removeEventListener('visibilitychange', clearAll);
       }
     };
   };
@@ -5004,20 +5017,8 @@
      PER-GAME CONTROLS, RULES & TIPS REGISTRY (7 Flagship Games · Phase 0)
      ========================================================================= */
   DuoArena.GAME_GUIDES = {
-    buckshot: {
-      goal: 'Sống sót qua 3 hiệp Cò Quay Nga (Buckshot Roulette) với khẩu Shotgun nạp lẫn Đạn Thật 🔴 và Đạn Giả 🔵.',
-      winRule: 'Đầu mỗi đợt nạp đạn, hệ thống hiển thị rõ tổng số viên Thật và Giả trước khi xáo trộn. Bắn Đối Thủ để gây sát thương; Tự Bắn Mình nếu trúng Đạn Giả 🔵 sẽ ĐƯỢC GIỮ LƯỢT đi tiếp! Thắng 2/3 hiệp vô địch.',
-      p1: 'Phím 1 (hoặc click) Bắn Đối Thủ · Phím 2 Tự Bắn Mình · Click các vật phẩm ở khay dưới (🔍 Soi nòng, 🪚 Cưa nòng x2, 🍺 Xả đạn, 🚬 Hồi 1 máu, ⛓️ Còng tay khóa lượt, 🔄 Đảo đạn)',
-      p2: 'Chế độ Chung 1 máy: hai người luân phiên thao tác bằng chuột hoặc phím 1 / 2 khi tới lượt',
-      tip: 'Khi số Đạn Giả nhiều hơn Đạn Thật, hãy Tự Bắn Mình để giữ lượt liên tiếp! Kết hợp 🔍 Kính Lúp + 🪚 Cưa Nòng + ⛓️ Còng Tay để dứt điểm 2 máu trong một lượt.'
-    },
-    liarsbar: {
-      goal: 'Trò chơi Quán Rượu Nói Dối (2–4 người): mỗi ván có 1 Lá Của Bàn (Át A, Già K hoặc Đầm Q); Joker 🃏 thay thế mọi lá.',
-      winRule: 'Tới lượt hãy chọn úp 1–3 lá và tuyên bố chúng là Lá Của Bàn (có thể đánh thật hoặc nói dối!). Người kế tiếp đánh tiếp hoặc hô 🚨 NÓI DỐI! Lật bài: ai sai (nói dối bị bắt hoặc bắt nhầm bài thật) phải bóp cò ổ quay 6 viên. Người sống sót cuối cùng thắng.',
-      p1: 'Click chọn 1–3 lá bài trên tay rồi bấm Úp bài · Hoặc bấm 🚨 BẮT NÓI DỐI! đối với người vừa đánh trước đó',
-      p2: 'Chế độ Chung 1 máy có màn che kín bài giữa các lượt chuyển máy',
-      tip: 'Đừng lúc nào cũng đánh thật — thi thoảng xen kẽ 1 lá giả với 1 lá thật hoặc úp 1 lá đơn lẻ để đối thủ không đoán được nhịp nói dối của bạn!'
-    },
+    buckshot: { goal: 'Vòng quay điểm ảo: chọn nhận điểm chắc chắn hoặc quay pha lê. Chạm 5 điểm để thắng.', winRule: 'Đạt 5 điểm trước.', p1: 'Dùng chuột hoặc chạm nút.', p2: 'Luân phiên trên cùng máy.' },
+    liarsbar: { goal: 'Đấu trí úp bài và bắt nói dối. Chạm 5 điểm để thắng.', winRule: 'Đạt 5 điểm trước.', p1: 'Dùng chuột hoặc chạm nút.', p2: 'Luân phiên trên cùng máy.' },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
       winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',

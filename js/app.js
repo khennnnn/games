@@ -625,6 +625,7 @@
     fpsFrames = 0; fpsLast = performance.now();
     function tickFps(now) {
       if (!currentGameId) { stopFpsMeter(); return; }
+      if (document.hidden) { fpsFrames = 0; fpsLast = now; fpsRaf = requestAnimationFrame(tickFps); return; }
       fpsFrames++;
       var diff = now - fpsLast;
       if (diff >= 600) {
@@ -1661,7 +1662,7 @@
     if (!btnPerf || !DuoArena.Perf) return;
     var low = !!DuoArena.Perf.lowFx;
     btnPerf.classList.toggle('active', low);
-    if (btnPerfLabel) btnPerfLabel.textContent = low ? '60fps' : 'HD';
+    if (btnPerfLabel) btnPerfLabel.textContent = low ? 'MƯỢT' : 'HD';
   }
   syncPerfBtn();
   if (btnPerf && DuoArena.Perf) {
@@ -1670,7 +1671,7 @@
       var low = DuoArena.Perf.toggle();
       syncPerfBtn();
       DuoArena.SFX.click();
-      DuoArena.toast(low ? '⚡ Đã bật chế độ Siêu Mượt 60fps (Giảm hiệu ứng nặng)' : '✨ Đã bật chế độ Đồ Họa HD');
+      DuoArena.toast(low ? '⚡ Đã bật chế độ Ưu tiên hiệu năng (Giảm hiệu ứng nặng)' : '✨ Đã bật chế độ Đồ Họa HD');
     };
   }
   var btnNetHudGlobal = document.getElementById('btn-net-hud');

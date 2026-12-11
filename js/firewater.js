@@ -98,7 +98,7 @@
     var touchState = { fl: false, fr: false, fu: false, wl: false, wr: false, wu: false };
 
     container.innerHTML =
-      '<div class="game-shell">' +
+      '<div class="game-shell fw-remastered">' +
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
             '<span class="pill-stat" id="fw-lv-label">Màn 1/32</span>' +
@@ -175,6 +175,10 @@
       bgCtx.fillStyle = g;
       bgCtx.fillRect(0, 0, W, H);
 
+      for (var x = 100; x < W; x += 180) {
+        bgCtx.fillStyle = th.glow + "18";
+        bgCtx.beginPath(); bgCtx.moveTo(x, 70); bgCtx.lineTo(x+36, 130); bgCtx.lineTo(x,190); bgCtx.lineTo(x-36,130); bgCtx.closePath(); bgCtx.fill();
+      }
       // Deep layered temple architecture: recessed pillars & stone arches
       bgCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
       for (var px = 140; px < W; px += 240) {
@@ -580,10 +584,11 @@
         else p.vx -= Math.sign(p.vx) * decel * dt;
       }
 
-      if (inp.u) p.jumpBuf = 0.11;
+      if (inp.u && !p.jumpHeld) p.jumpBuf = 0.13;
       else if (p.jumpBuf > 0) p.jumpBuf -= dt;
 
-      if (p.onGround) p.coyote = 0.1;
+      p.jumpHeld = !!inp.u;
+      if (p.onGround) p.coyote = 0.12;
       else if (p.coyote > 0) p.coyote -= dt;
 
       if (p.jumpBuf > 0 && p.coyote > 0) {
@@ -1000,7 +1005,7 @@
       var thGlow = (THEMES[lv.theme] || THEMES[0]).glow;
       ctx.save();
       ctx.fillStyle = lv.theme === 1 ? '#e0f2fe' : thGlow;
-      for (var am = 0; am < 16; am++) {
+      for (var am = 0; am < (DuoArena.Perf.lowFx ? 0 : 16); am++) {
         var mx = ((am * 197 + now * (lv.theme === 1 ? 0.012 : 0.014)) % (W - 80)) + 40;
         var my = lv.theme === 1
           ? (((am * 131 + now * 0.024) % (H - 80)) + 40)

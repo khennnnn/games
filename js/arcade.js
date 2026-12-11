@@ -337,6 +337,10 @@
         ctx.beginPath(); ctx.arc(p.x + 2, p.y + 5, PR + 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
         ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = rim; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.76, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.83, Math.PI * 1.08, Math.PI * 1.72); ctx.stroke();
         ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.48, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
       }
