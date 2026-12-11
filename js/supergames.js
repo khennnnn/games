@@ -135,7 +135,7 @@
       return {
         id: id, x: x, y: SURFACE_Y - 10, col: col, accent: accent,
         angle: Math.PI / 2, angDir: id === 1 ? 1 : -1, angSpd: 1.18,
-        state: 'swing', len: 48, maxLen: 560,
+        state: 'swing', len: 48, maxLen: 1080,
         grabbed: null, haulCount: 0,
         score: 0, roundScore: 0, dynamite: 2,
         strengthTimer: 0, permStrength: false, clover: false, diamondPolish: false, rockBook: false, laserAim: false,
@@ -421,7 +421,7 @@
 
     function syncHUD(force) {
       var sec = Math.ceil(Math.max(0, timeLeft));
-      if (force || sec !== lastHudSec) { lastHudSec = sec; timeEl.textContent = sec + 's'; }
+      if (force || sec !== lastHudSec) { if (!force && sec > 0 && sec <= 5) DuoArena.SFX.tick(); lastHudSec = sec; timeEl.textContent = sec + 's'; }
       if (force || p1.score !== lastS1) { lastS1 = p1.score; s1El.textContent = '$' + p1.score; }
       if (force || p2.score !== lastS2) { lastS2 = p2.score; s2El.textContent = '$' + p2.score; }
       if (force || p1.dynamite !== lastD1) { lastD1 = p1.dynamite; d1El.textContent = String(p1.dynamite); }
@@ -491,11 +491,11 @@
         if (m.angle > Math.PI - 0.2) { m.angle = Math.PI - 0.2; m.angDir = -1; }
         if (m.angle < 0.2) { m.angle = 0.2; m.angDir = 1; }
       } else if (m.state === 'extend') {
-        m.len += 570 * dt;
-        m.crankAng += 13 * dt;
+        m.len += 610 * dt;
+        m.crankAng += 14 * dt;
         var hx = m.x + Math.cos(m.angle) * m.len;
         var hy = m.y + Math.sin(m.angle) * m.len;
-        if (hx < 20 || hx > W - 20 || hy > H - 14 || m.len >= m.maxLen) {
+        if (hx < 18 || hx > W - 18 || hy > H - 12 || m.len >= m.maxLen) {
           m.state = 'retract';
           DuoArena.SFX.miss();
         } else {
@@ -511,7 +511,8 @@
                 m.grabbed = it;
                 m.state = 'retract';
                 burst(it.x, it.y, it.type === 'diamond' ? '#38bdf8' : '#fde68a', 10, 26);
-                DuoArena.SFX.hit();
+                if (it.type === 'diamond' || it.type === 'mole') DuoArena.SFX.gem();
+                else DuoArena.SFX.hit();
               }
               break;
             }
@@ -573,7 +574,8 @@
             m.score += earned;
             m.roundScore += earned;
             burst(m.x, m.y + 18, m.accent, 16, 36);
-            DuoArena.SFX.gem();
+            if (got.type === 'rock' || got.type === 'bone' || got.type === 'skull') DuoArena.SFX.move();
+            else DuoArena.SFX.gold();
             syncHUD(true);
           }
         }
@@ -679,7 +681,7 @@
             m.angle = DuoArena.smooth(m.angle, m.tAngle, dt, 28);
           }
           var prevL = m.len;
-          if (m.state === 'extend') m.len += 480 * dt;
+          if (m.state === 'extend') m.len += 610 * dt;
           if (!isLocalExt && typeof m.tLen === 'number') m.len = DuoArena.smooth(m.len, m.tLen, dt, 24);
           m.crankAng += (m.len - prevL) * 0.1;
         });
@@ -956,11 +958,32 @@
       if (buffs) { ctx.font = '12px sans-serif'; ctx.fillText(buffs, m.x + 22, SURFACE_Y - 24); }
 
       if (m.laserAim && m.state === 'swing') {
+        var ldx = Math.cos(m.angle), ldy = Math.sin(m.angle);
+        var maxRay = 1080;
+        if (ldx < -0.001) maxRay = Math.min(maxRay, (18 - m.x) / ldx);
+        if (ldx > 0.001) maxRay = Math.min(maxRay, (W - 18 - m.x) / ldx);
+        if (ldy > 0.001) maxRay = Math.min(maxRay, (H - 12 - m.y) / ldy);
+        var lockItem = null, lockDist = maxRay;
+        for (var li = 0; li < items.length; li++) {
+          var lit = items[li];
+          if (!lit.alive || lit.grabbedBy) continue;
+          var rx = lit.x - m.x, ry = lit.y - m.y;
+          var pr = rx * ldx + ry * ldy;
+          if (pr > 0 && pr < lockDist) {
+            var perp = Math.abs(rx * (-ldy) + ry * ldx);
+            if (perp <= lit.r + 10) { lockDist = pr; lockItem = lit; }
+          }
+        }
         ctx.save();
-        ctx.strokeStyle = m.id === 1 ? 'rgba(251,146,60,0.5)' : 'rgba(56,189,248,0.5)';
-        ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
-        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + Math.cos(m.angle) * 460, m.y + Math.sin(m.angle) * 460); ctx.stroke();
-        ctx.setLineDash([]); ctx.restore();
+        ctx.strokeStyle = lockItem ? 'rgba(250,204,21,0.72)' : (m.id === 1 ? 'rgba(251,146,60,0.5)' : 'rgba(56,189,248,0.5)');
+        ctx.lineWidth = lockItem ? 2.4 : 2; ctx.setLineDash([7, 7]);
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + ldx * lockDist, m.y + ldy * lockDist); ctx.stroke();
+        ctx.setLineDash([]);
+        if (lockItem) {
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(lockItem.x, lockItem.y, lockItem.r + 6, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
       }
 
       var hx = m.x + Math.cos(m.angle) * m.len;
@@ -2152,6 +2175,7 @@
       btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
       btn.addEventListener('pointerup', function () { keys[code] = false; });
       btn.addEventListener('pointerleave', function () { keys[code] = false; });
+      btn.addEventListener('pointercancel', function () { keys[code] = false; });
     });
     var bombBtn = container.querySelector('#bm-btn-bomb');
     if (bombBtn) bombBtn.onclick = function () { bombBtn.blur(); if (isGuest) { DuoArena.Perf.vibrate(12); DuoArena.Net.send({ type: 'bm_bomb', x: players[1] ? Math.round(players[1].x) : null, y: players[1] ? Math.round(players[1].y) : null }); } else placeBomb(players[0]); };
@@ -3459,6 +3483,7 @@
       btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
       btn.addEventListener('pointerup', function () { keys[code] = false; });
       btn.addEventListener('pointerleave', function () { keys[code] = false; });
+      btn.addEventListener('pointercancel', function () { keys[code] = false; });
     });
     var actBtn = container.querySelector('#gr-btn-act');
     var lureBtn = container.querySelector('#gr-btn-lure');

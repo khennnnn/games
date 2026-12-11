@@ -247,7 +247,7 @@
       if (finished || !ch || ch.dashCd > 0) return;
       ch.dashT = 0.18;
       ch.dashCd = 0.8;
-      DuoArena.SFX.jump();
+      DuoArena.SFX.dash();
       for (var i = 0; i < 7; i++) {
         spawnParticle(ch.x, ch.y + 10, 'rgba(255,255,255,0.78)', (Math.random() - 0.5) * 95, (Math.random() - 0.5) * 95, 5, 0.35);
       }
@@ -284,7 +284,7 @@
       if (ch.hold && ch.hold.kind === 'ext') {
         if (slot && slot.fire > 0) {
           slot.fire = Math.max(0, slot.fire - 0.55);
-          DuoArena.SFX.bounce();
+          DuoArena.SFX.sizzle();
           for (var fx = 0; fx < 10; fx++) {
             spawnParticle((ft.c + 0.5) * TILE, TOP_Y + (ft.r + 0.5) * TILE, '#e0f2fe', (Math.random() - 0.5) * 140, -30 - Math.random() * 80, 5.5, 0.45);
           }
@@ -334,7 +334,7 @@
             ch.hold = null;
             dirtyPending++;
             if (dirtyReturnTimer <= 0) dirtyReturnTimer = 3.2;
-            DuoArena.SFX.win();
+            DuoArena.SFX.gold();
             for (var p = 0; p < 14; p++) {
               spawnParticle((ft.c + 0.5) * TILE, TOP_Y + (ft.r + 0.5) * TILE, p % 2 ? '#fde047' : '#34d399', (Math.random() - 0.5) * 190, -45 - Math.random() * 120, 4.5, 0.7);
             }
@@ -400,7 +400,7 @@
         if (tp === 'meat' || tp === 'lettuce' || tp === 'tomato') {
           slot.prog = (slot.prog || 0) + 0.35;
           ch.chopAnim = 0.16;
-          DuoArena.SFX.hit();
+          DuoArena.SFX.chop();
           var chipCol = tp === 'meat' ? '#ef4444' : (tp === 'lettuce' ? '#22c55e' : '#f43f5e');
           for (var c = 0; c < 6; c++) {
             spawnParticle((ft.c + 0.5) * TILE, TOP_Y + (ft.r + 0.5) * TILE, chipCol, (Math.random() - 0.5) * 120, -40 - Math.random() * 60, 3.2, 0.35);
@@ -1071,6 +1071,7 @@
       btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
       btn.addEventListener('pointerup', function () { keys[code] = false; });
       btn.addEventListener('pointerleave', function () { keys[code] = false; });
+      btn.addEventListener('pointercancel', function () { keys[code] = false; });
     });
     var actBtn = container.querySelector('#oc-btn-act');
     var throwBtn = container.querySelector('#oc-btn-throw');
@@ -1337,7 +1338,7 @@
     function triggerDash(st) {
       if (finished || !st || st.dashCd > 0) return;
       st.dashT = 0.18; st.dashCd = 0.8;
-      DuoArena.SFX.jump();
+      DuoArena.SFX.dash();
       spawnFcPart(st.x, st.y + 10, '#ffffff', 6);
     }
 
@@ -1423,7 +1424,7 @@
             score += tot; served++; combo = Math.min(4, combo + 1);
             customers[bestSeat] = null;
             st.hold = null;
-            DuoArena.SFX.win();
+            DuoArena.SFX.gold();
             spawnFcPart((SEATS[bestSeat] + 0.5) * TILE, TOP_Y + 12, cust.vip ? '#fde047' : '#f472b6', 14);
             addFloat(st.x, st.y - 28, (cust.vip ? '👑 VIP ' : '🧋 ') + '+$' + tot + '!', '#34d399');
             scoreEl.textContent = '$' + score; servedEl.textContent = String(served); comboEl.textContent = String(combo);
@@ -1458,7 +1459,7 @@
             if (!mSlot && st.hold && !st.hold.base) {
               machines[bm.id] = { cup: { base: bm.id, ready: false, tops: st.hold.tops.slice() }, prog: 0, spill: 0 };
               st.hold = null;
-              DuoArena.SFX.move();
+              DuoArena.SFX.sizzle();
               return;
             } else if (mSlot && !st.hold) {
               st.hold = mSlot.cup;
@@ -1893,6 +1894,7 @@
       btn.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[code] = true; });
       btn.addEventListener('pointerup', function () { keys[code] = false; });
       btn.addEventListener('pointerleave', function () { keys[code] = false; });
+      btn.addEventListener('pointercancel', function () { keys[code] = false; });
     });
     var actBtn = container.querySelector('#fc-btn-act');
     var fcDashBtn = container.querySelector('#fc-btn-dash');

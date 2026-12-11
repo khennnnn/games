@@ -1190,9 +1190,32 @@
     btnIngameRestart.blur();
     if (currentInstance && typeof currentInstance.restart === 'function') { DuoArena.SFX.click(); currentInstance.restart(); }
   };
-  document.getElementById('btn-sound').onclick = function () {
-    var muted = DuoArena.SFX.toggleMute(); DuoArena.toast(muted ? 'Đã tắt âm thanh' : 'Đã bật âm thanh');
-  };
+  var btnSound = document.getElementById('btn-sound');
+  if (btnSound) {
+    btnSound.onclick = function () {
+      var muted = DuoArena.SFX.toggleMute();
+      DuoArena.toast(muted ? '🔇 Đã tắt âm thanh' : '🔊 Đã bật âm thanh Studio (' + Math.round(DuoArena.SFX.getVolume() * 100) + '%)');
+    };
+    btnSound.oncontextmenu = function (e) {
+      e.preventDefault();
+      var cur = DuoArena.SFX.getVolume();
+      var nxt = cur > 0.7 ? 0.5 : (cur > 0.25 ? 0.22 : 0.88);
+      DuoArena.SFX.setVolume(nxt);
+      DuoArena.SFX.gold();
+      DuoArena.toast('🎚️ Âm lượng SFX: ' + Math.round(nxt * 100) + '%');
+    };
+  }
+  var btnScrollTop = document.getElementById('btn-scroll-top');
+  if (btnScrollTop) {
+    window.addEventListener('scroll', function () {
+      var show = !currentGameId && window.scrollY > 420;
+      btnScrollTop.classList.toggle('hidden', !show);
+    }, { passive: true });
+    btnScrollTop.onclick = function () {
+      DuoArena.SFX.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  }
   document.getElementById('btn-keys').onclick = function () {
     if (keysModal.classList.contains('hidden')) openKeysModal();
     else closeKeysModal(false);

@@ -822,8 +822,7 @@
       var bob = Math.sin(now * 0.012 + (isFire ? 0 : 2)) * 1.5;
 
       ctx.save();
-      ctx.shadowColor = isFire ? '#f97316' : '#38bdf8';
-      ctx.shadowBlur = 14;
+      DuoArena.drawGlow(ctx, cx, p.y + p.h * 0.5, isFire ? '#f97316' : '#38bdf8', 28);
 
       // Body teardrop / flame shape
       var grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
@@ -845,7 +844,6 @@
       ctx.quadraticCurveTo(p.x - 3, p.y + 16, cx, p.y - 4 + bob);
       ctx.fill();
 
-      ctx.shadowBlur = 0;
       // Eyes
       var ex = cx + p.facing * 2.5;
       ctx.fillStyle = '#fff';
@@ -907,7 +905,7 @@
         var col = d.kind === 'fire' ? '#f97316' : '#38bdf8';
         var lit = (d.kind === 'fire' && fire && fire.inDoor) || (d.kind === 'water' && water && water.inDoor);
         ctx.save();
-        if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 22; }
+        if (lit) DuoArena.drawGlow(ctx, d.x + d.w / 2, d.y + d.h / 2, col, 38);
         ctx.fillStyle = lit ? (d.kind === 'fire' ? '#5c1f12' : '#0c3b59') : (d.kind === 'fire' ? '#2c1210' : '#0b2233');
         ctx.strokeStyle = col;
         ctx.lineWidth = lit ? 4 : 3;
@@ -928,10 +926,9 @@
           ctx.save();
           ctx.translate(pt[0], pt[1]);
           ctx.rotate(now * 0.004);
+          DuoArena.drawGlow(ctx, 0, 0, p.color, 26);
           ctx.strokeStyle = p.color;
           ctx.lineWidth = 3.5;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 14;
           ctx.beginPath();
           ctx.ellipse(0, 0, 15, 22, 0, 0, Math.PI * 2);
           ctx.stroke();
@@ -1041,9 +1038,9 @@
         var y = gm.y + Math.sin(now * 0.005 + gm.x) * 3;
         ctx.save();
         ctx.translate(gm.x, y);
-        ctx.fillStyle = gm.kind === 'fire' ? '#fb7185' : '#38bdf8';
-        ctx.shadowColor = ctx.fillStyle;
-        ctx.shadowBlur = 10;
+        var gCol = gm.kind === 'fire' ? '#fb7185' : '#38bdf8';
+        DuoArena.drawGlow(ctx, 0, 0, gCol, 18);
+        ctx.fillStyle = gCol;
         ctx.beginPath();
         ctx.moveTo(0, -11); ctx.lineTo(9, 0); ctx.lineTo(0, 11); ctx.lineTo(-9, 0);
         ctx.closePath();

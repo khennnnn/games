@@ -591,7 +591,7 @@
       if (cleared > 0) {
         st.lines += cleared;
         st.score += [0, 100, 300, 500, 800][cleared] || 800;
-        if (isLocalPlayer) DuoArena.SFX.gem();
+        if (isLocalPlayer) { if (cleared >= 3) DuoArena.SFX.gold(); else DuoArena.SFX.gem(); }
         var trash = cleared === 2 ? 1 : (cleared === 3 ? 2 : (cleared >= 4 ? 4 : 0));
         if (trash > 0) {
           if (mode === 'online') DuoArena.Net.send({ type: 'tt_trash', n: trash });
@@ -1223,12 +1223,11 @@
       discs.forEach(function (d) {
         if (!d.alive) return;
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 3;
+        ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.arc(d.x + 2, d.y + 3, d.r, 0, Math.PI * 2); ctx.fill();
         var fill = d.kind === 'striker' ? '#ffffff' : (d.kind === 'queen' ? '#dc2626' : (d.kind === 'p1' ? '#ea580c' : '#0284c7'));
         var rim = d.kind === 'striker' ? '#334155' : '#fef3c7';
         ctx.fillStyle = fill; ctx.strokeStyle = rim; ctx.lineWidth = d.kind === 'striker' ? 3.5 : 2.5;
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         if (d.kind === 'striker') {
           ctx.strokeStyle = turn === 1 ? '#ea580c' : '#0284c7'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 0.52, 0, Math.PI * 2); ctx.stroke();

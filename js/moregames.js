@@ -824,10 +824,10 @@
       ctx.save();
       var clay = ctx.createRadialGradient(CX - 30, CY - 30, 20, CX, CY, ringR);
       clay.addColorStop(0, '#ecd3a3'); clay.addColorStop(0.75, '#d7b274'); clay.addColorStop(1, '#b6894b');
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.beginPath(); ctx.arc(CX + 4, CY + 8, ringR + 10, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = clay;
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 30;
       ctx.beginPath(); ctx.arc(CX, CY, ringR, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
 
       // Shikiri starting lines
       ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
@@ -1124,28 +1124,32 @@
       }
     }
 
-    function render() {
-      // Olympic tournament royal blue table surface
-      var tb = ctx.createLinearGradient(0, 0, W, H);
+    var pongBgCache = document.createElement('canvas');
+    pongBgCache.width = W; pongBgCache.height = H;
+    (function bakePongTable() {
+      var pc = pongBgCache.getContext('2d');
+      var tb = pc.createLinearGradient(0, 0, W, H);
       tb.addColorStop(0, '#0c4a8a'); tb.addColorStop(0.5, '#0f5ca8'); tb.addColorStop(1, '#0a3d73');
-      ctx.fillStyle = tb; ctx.fillRect(0, 0, W, H);
+      pc.fillStyle = tb; pc.fillRect(0, 0, W, H);
+      pc.strokeStyle = '#ffffff'; pc.lineWidth = 6; pc.strokeRect(10, 10, W - 20, H - 20);
+      pc.strokeStyle = 'rgba(255, 255, 255, 0.36)'; pc.lineWidth = 3;
+      pc.beginPath(); pc.moveTo(10, H / 2); pc.lineTo(W - 10, H / 2); pc.stroke();
+      pc.fillStyle = 'rgba(0, 0, 0, 0.28)'; pc.fillRect(W / 2 + 2, 10, 10, H - 20);
+      pc.fillStyle = '#f8fafc'; pc.fillRect(W / 2 - 3, 4, 6, H - 8);
+    })();
 
-      // Crisp white table boundary & doubles center service line
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, W - 20, H - 20);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(10, H / 2); ctx.lineTo(W - 10, H / 2); ctx.stroke();
-
-      // Center mesh net + shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.fillRect(W / 2 + 2, 10, 10, H - 20);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(W / 2 - 3, 4, 6, H - 8);
+    function render() {
+      ctx.drawImage(pongBgCache, 0, 0);
 
       ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillText(String(s1), W * 0.25, H / 2);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillText(String(s2), W * 0.75, H / 2);
 
-      // Tournament paddles (Crimson rubber vs Gold-Teal rubber)
+      // Tournament paddles with crisp contact shadows (zero GPU blur!)
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.roundRect(45, p1.y - PAD_H / 2 + 5, PAD_W, PAD_H, 8);
+      ctx.roundRect(W - 39 - PAD_W, p2.y - PAD_H / 2 + 5, PAD_W, PAD_H, 8); ctx.fill();
       ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fef2f2'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(42, p1.y - PAD_H / 2, PAD_W, PAD_H, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#14b8a6'; ctx.strokeStyle = '#ccfbf1';
@@ -1157,8 +1161,8 @@
         ctx.fillStyle = 'rgba(251, 146, 60, ' + (frac * 0.35) + ')';
         ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac, 0, Math.PI * 2); ctx.fill();
       }
-      // 3-star bright orange competition ping-pong ball
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.arc(ball.x + 2, ball.y + 4, BR, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fb923c';
       ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();

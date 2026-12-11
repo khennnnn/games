@@ -245,7 +245,7 @@
           car.boostT = Math.max(car.boostT, tier2 ? 1.4 : 0.8);
           car.nitro = Math.min(100, car.nitro + (tier2 ? 30 : 16));
           car.spd = Math.max(car.spd, car.maxSpd * (tier2 ? 1.32 : 1.20));
-          DuoArena.SFX.gem();
+          DuoArena.SFX.boost();
         }
         car.driftCharge = 0;
         car.drifting = 0;
@@ -261,7 +261,7 @@
         car.boostT = 1.25;
         car.nitro = Math.min(100, car.nitro + 24);
         car.spd = Math.max(car.spd, car.maxSpd * 1.26);
-        DuoArena.SFX.gem();
+        DuoArena.SFX.boost();
       }
       if (seg.hazard !== null && Math.abs(car.x - seg.hazard) < 0.22 && car.spinT <= 0 && car.boostT <= 0) {
         car.spinT = 0.6;
@@ -309,7 +309,7 @@
       if (countdown > 0) {
         var prevC = Math.ceil(countdown);
         countdown = Math.max(0, countdown - dt);
-        if (Math.ceil(countdown) !== prevC) DuoArena.SFX.click();
+        if (Math.ceil(countdown) !== prevC) { if (Math.ceil(countdown) === 0) DuoArena.SFX.boost(); else DuoArena.SFX.tick(); }
         return;
       }
 

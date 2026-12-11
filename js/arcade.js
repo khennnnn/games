@@ -244,6 +244,11 @@
           if (collidePaddle(p1)) { hitEvt = 1; burst(puck.x, puck.y, '#fb7185', 10); }
           if (collidePaddle(p2)) { hitEvt = 1; burst(puck.x, puck.y, '#38bdf8', 10); }
         }
+        // Prevent puck from ever stalling dead in rink corners!
+        if (Math.hypot(puck.vx, puck.vy) < 28 && (puck.x < 75 || puck.x > W - 75) && (puck.y < 75 || puck.y > H - 75)) {
+          puck.vx += (W / 2 - puck.x) * 0.45;
+          puck.vy += (H / 2 - puck.y) * 0.45;
+        }
         if (hitEvt === 1) DuoArena.SFX.puck();
         if (isHost) {
           netAccum += dt;
@@ -262,49 +267,40 @@
       if (trail.length > 16) trail.shift();
     }
 
-    function render() {
-      // Matte glacial ice rink surface (Soft on eyes, zero white glare)
-      var ice = ctx.createLinearGradient(0, 0, 0, H);
+    var iceCache = document.createElement('canvas');
+    iceCache.width = W; iceCache.height = H;
+    (function bakeIce() {
+      var ic = iceCache.getContext('2d');
+      var ice = ic.createLinearGradient(0, 0, 0, H);
       ice.addColorStop(0, '#d2e4f0'); ice.addColorStop(0.5, '#e0eef7'); ice.addColorStop(1, '#c4dae9');
-      ctx.fillStyle = ice; ctx.fillRect(0, 0, W, H);
-
-      // Gentle arena overhead light reflection
-      var sheen = ctx.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H / 2, 520);
+      ic.fillStyle = ice; ic.fillRect(0, 0, W, H);
+      var sheen = ic.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H / 2, 520);
       sheen.addColorStop(0, 'rgba(255, 255, 255, 0.34)'); sheen.addColorStop(1, 'rgba(148, 197, 232, 0.12)');
-      ctx.fillStyle = sheen; ctx.fillRect(0, 0, W, H);
+      ic.fillStyle = sheen; ic.fillRect(0, 0, W, H);
+      ic.fillStyle = 'rgba(37, 99, 235, 0.22)';
+      ic.fillRect(W * 0.31, 10, 8, H - 20); ic.fillRect(W * 0.69 - 8, 10, 8, H - 20);
+      ic.fillStyle = 'rgba(225, 29, 72, 0.45)'; ic.fillRect(W / 2 - 3, 10, 6, H - 20);
+      ic.strokeStyle = 'rgba(225, 29, 72, 0.45)'; ic.lineWidth = 4;
+      ic.beginPath(); ic.arc(W / 2, H / 2, 84, 0, Math.PI * 2); ic.stroke();
+      ic.fillStyle = 'rgba(37, 99, 235, 0.25)'; ic.beginPath(); ic.arc(W / 2, H / 2, 12, 0, Math.PI * 2); ic.fill();
+      ic.fillStyle = 'rgba(225, 29, 72, 0.1)'; ic.strokeStyle = 'rgba(225, 29, 72, 0.55)'; ic.lineWidth = 3;
+      ic.beginPath(); ic.arc(10, H / 2, GOAL_H / 2, -Math.PI / 2, Math.PI / 2); ic.fill(); ic.stroke();
+      ic.fillStyle = 'rgba(2, 132, 199, 0.1)'; ic.strokeStyle = 'rgba(2, 132, 199, 0.55)';
+      ic.beginPath(); ic.arc(W - 10, H / 2, GOAL_H / 2, Math.PI / 2, Math.PI * 1.5); ic.fill(); ic.stroke();
+      ic.lineWidth = 10; ic.strokeStyle = '#1e293b'; ic.beginPath();
+      ic.moveTo(10, GOAL_TOP); ic.lineTo(10, 10); ic.lineTo(W - 10, 10); ic.lineTo(W - 10, GOAL_TOP);
+      ic.moveTo(10, GOAL_BOT); ic.lineTo(10, H - 10); ic.lineTo(W - 10, H - 10); ic.lineTo(W - 10, GOAL_BOT); ic.stroke();
+      ic.lineWidth = 7;
+      ic.strokeStyle = '#e11d48'; ic.beginPath(); ic.moveTo(4, GOAL_TOP); ic.lineTo(4, GOAL_BOT); ic.stroke();
+      ic.strokeStyle = '#0284c7'; ic.beginPath(); ic.moveTo(W - 4, GOAL_TOP); ic.lineTo(W - 4, GOAL_BOT); ic.stroke();
+    })();
 
+    function render() {
+      ctx.drawImage(iceCache, 0, 0);
       if (goalFlash > 0) {
         ctx.save(); ctx.globalAlpha = goalFlash * 0.28; ctx.fillStyle = goalFlashCol;
         ctx.fillRect(0, 0, W, H); ctx.restore();
       }
-
-      // Blue offensive zone lines
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
-      ctx.fillRect(W * 0.31, 10, 8, H - 20);
-      ctx.fillRect(W * 0.69 - 8, 10, 8, H - 20);
-
-      // Center red line & faceoff circle
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.45)';
-      ctx.fillRect(W / 2 - 3, 10, 6, H - 20);
-      ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(W / 2, H / 2, 84, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.25)';
-      ctx.beginPath(); ctx.arc(W / 2, H / 2, 12, 0, Math.PI * 2); ctx.fill();
-
-      // Goal creases
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.1)'; ctx.strokeStyle = 'rgba(225, 29, 72, 0.55)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(10, H / 2, GOAL_H / 2, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.1)'; ctx.strokeStyle = 'rgba(2, 132, 199, 0.55)';
-      ctx.beginPath(); ctx.arc(W - 10, H / 2, GOAL_H / 2, Math.PI / 2, Math.PI * 1.5); ctx.fill(); ctx.stroke();
-
-      // Rink boards
-      ctx.lineWidth = 10; ctx.strokeStyle = '#1e293b'; ctx.beginPath();
-      ctx.moveTo(10, GOAL_TOP); ctx.lineTo(10, 10); ctx.lineTo(W - 10, 10); ctx.lineTo(W - 10, GOAL_TOP);
-      ctx.moveTo(10, GOAL_BOT); ctx.lineTo(10, H - 10); ctx.lineTo(W - 10, H - 10); ctx.lineTo(W - 10, GOAL_BOT); ctx.stroke();
-
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = '#e11d48'; ctx.beginPath(); ctx.moveTo(4, GOAL_TOP); ctx.lineTo(4, GOAL_BOT); ctx.stroke();
-      ctx.strokeStyle = '#0284c7'; ctx.beginPath(); ctx.moveTo(W - 4, GOAL_TOP); ctx.lineTo(W - 4, GOAL_BOT); ctx.stroke();
 
       ctx.font = '800 96px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(225, 29, 72, 0.14)'; ctx.fillText(String(s1), W * 0.2, H / 2);
@@ -323,18 +319,21 @@
         ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, KR * frac * 0.9, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Solid black-gold pro hockey puck
-      ctx.save(); ctx.shadowColor = 'rgba(15, 23, 42, 0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      // Solid black-gold pro hockey puck with crisp contact shadow
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+      ctx.beginPath(); ctx.arc(puck.x + 2, puck.y + 4, KR + 1, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.beginPath(); ctx.arc(puck.x, puck.y, KR, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 3.5; ctx.strokeStyle = '#f59e0b'; ctx.stroke();
       ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(puck.x, puck.y, KR * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
       function drawPaddle(p, col, rim) {
-        ctx.save(); ctx.shadowColor = 'rgba(15, 23, 42, 0.32)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+        ctx.beginPath(); ctx.arc(p.x + 2, p.y + 5, PR + 2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
         ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(p.x, p.y, PR * 0.48, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
       }
@@ -860,10 +859,10 @@
         var lbl = pu.kind === 'shield' ? 'S' : (pu.kind === 'rapid' ? '⚡' : '»');
         var pulse = 1 + Math.sin(now * 0.008) * 0.1;
         ctx.save(); ctx.translate(pu.x, pu.y); ctx.scale(pulse, pulse);
+        DuoArena.drawGlow(ctx, 0, 0, col, 26);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.strokeStyle = col; ctx.lineWidth = 3;
-        ctx.shadowColor = col; ctx.shadowBlur = 16;
         ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff'; ctx.font = '800 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(lbl, 0, 1); ctx.restore();
       });
 
@@ -1238,19 +1237,26 @@
 
       if (alive) {
         var head = trail[trail.length - 1];
-        ctx.shadowColor = mainCol; ctx.shadowBlur = 16; ctx.fillStyle = '#fff';
+        DuoArena.drawGlow(ctx, head[0] * CELL + 5, head[1] * CELL + 5, mainCol, 20);
+        ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.arc(head[0] * CELL + 5, head[1] * CELL + 5, 6, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
 
-    function render() {
-      ctx.fillStyle = '#172030'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)'; ctx.lineWidth = 1;
-      for (var gx = 30; gx < W; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (var gy = 30; gy < H; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    var tronBgCache = document.createElement('canvas');
+    tronBgCache.width = W; tronBgCache.height = H;
+    (function bakeTronBg() {
+      var tc = tronBgCache.getContext('2d');
+      tc.fillStyle = '#141c2c'; tc.fillRect(0, 0, W, H);
+      tc.strokeStyle = 'rgba(148, 163, 184, 0.09)'; tc.lineWidth = 1;
+      for (var gx = 30; gx < W; gx += 30) { tc.beginPath(); tc.moveTo(gx, 0); tc.lineTo(gx, H); tc.stroke(); }
+      for (var gy = 30; gy < H; gy += 30) { tc.beginPath(); tc.moveTo(0, gy); tc.lineTo(W, gy); tc.stroke(); }
+      tc.strokeStyle = '#475569'; tc.lineWidth = 6; tc.strokeRect(3, 3, W - 6, H - 6);
+    })();
 
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+    function render() {
+      ctx.drawImage(tronBgCache, 0, 0);
 
       drawTrail(p1.trail, '#f97316', '#fb923c', p1.alive);
       drawTrail(p2.trail, '#38bdf8', '#7dd3fc', p2.alive);
@@ -1642,10 +1648,11 @@
 
     function drawDome(p, col, rim, faceRight) {
       ctx.save();
-      ctx.shadowColor = col; ctx.shadowBlur = 18;
+      DuoArena.drawGlow(ctx, p.x, p.y - PR * 0.4, col, PR + 16);
+      ctx.fillStyle = 'rgba(15,23,42,0.22)';
+      ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 2, PR * 0.9, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = col; ctx.strokeStyle = rim; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(p.x, p.y, PR, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0;
       var ex = p.x + (faceRight ? 18 : -18), ey = p.y - 22;
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
       var ang = Math.atan2(ball.y - ey, ball.x - ex);
@@ -1694,7 +1701,11 @@
         ctx.fillStyle = 'rgba(253, 224, 71, ' + (frac * 0.26) + ')';
         ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, BR * frac * 0.88, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.35)'; ctx.shadowBlur = 10; ctx.fillStyle = '#fffbeb';
+      // Ground shadow under ball so players can read exact landing spot!
+      var bShScale = Math.max(0.35, 1 - (FLOOR - ball.y) / 480);
+      ctx.fillStyle = 'rgba(15,23,42,' + (0.28 * bShScale).toFixed(2) + ')';
+      ctx.beginPath(); ctx.ellipse(ball.x, FLOOR + 2, BR * 1.1 * bShScale, 5.5 * bShScale, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.fillStyle = '#fffbeb';
       ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
       ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.4;

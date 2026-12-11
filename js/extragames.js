@@ -702,7 +702,9 @@
       ctx.strokeStyle = 'rgba(226, 232, 240, 0.26)'; ctx.lineWidth = 1.5;
       for (var nx = 190; nx <= 710; nx += 26) { ctx.beginPath(); ctx.moveTo(nx, 70); ctx.lineTo(nx, 290); ctx.stroke(); }
       for (var ny = 70; ny <= 290; ny += 24) { ctx.beginPath(); ctx.moveTo(190, ny); ctx.lineTo(710, ny); ctx.stroke(); }
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8; ctx.shadowColor = 'rgba(15,23,42,0.45)'; ctx.shadowBlur = 10;
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(192, 292); ctx.lineTo(192, 72); ctx.lineTo(712, 72); ctx.lineTo(712, 292); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8;
       ctx.beginPath(); ctx.moveTo(190, 290); ctx.lineTo(190, 70); ctx.lineTo(710, 70); ctx.lineTo(710, 290); ctx.stroke();
       ctx.restore();
 
@@ -731,7 +733,7 @@
 
       ctx.save();
       ctx.translate(kx, ky); ctx.rotate(ktilt);
-      ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(0, 34, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = keeperCol; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.roundRect(-22, -32, 44, 62, 12); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fde68a';
@@ -759,7 +761,7 @@
         }
       }
       ctx.save();
-      ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16;
+      DuoArena.drawGlow(ctx, bx, by, '#fde047', br + 16);
       ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(bx, by, br * 0.36, 0, Math.PI * 2); ctx.fill();

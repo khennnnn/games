@@ -906,10 +906,9 @@
       ctx.strokeStyle = rim; ctx.lineWidth = 7; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(Math.cos(rad) * 28 * faceDir, -12 - Math.sin(rad) * 28); ctx.stroke();
       // Body
-      ctx.shadowColor = col; ctx.shadowBlur = active ? 20 : 10;
+      if (active) DuoArena.drawGlow(ctx, 0, -8, col, 30);
       ctx.fillStyle = col; ctx.strokeStyle = active ? '#fde047' : rim; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(-20, -16, 40, 16, 7); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0;
       // HP bar above
       ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(-24, -40, 48, 7);
       ctx.fillStyle = tk.hp > 40 ? '#34d399' : '#f43f5e';

@@ -931,16 +931,56 @@
     }, 2600);
   };
 
-  /* WEB AUDIO SYNTH & CONTINUOUS CALL RINGTONE (iOS/Mobile Auto-Unlocked) */
+  /* =========================================================================
+     STUDIO PROCEDURAL FOLEY AUDIO ENGINE v29.0.0 (Compressor + Noise + Harmonics)
+     ========================================================================= */
   var audioCtx = null;
+  var masterBus = null;
+  var noiseBuf = null;
   var muted = false;
+  var masterVol = 0.85;
+  try {
+    var sv = parseFloat(localStorage.getItem('duoarena_vol'));
+    if (Number.isFinite(sv) && sv >= 0 && sv <= 1) masterVol = sv;
+    if (localStorage.getItem('duoarena_muted') === '1') muted = true;
+  } catch (e) {}
   var ringtoneTimer = null;
   var ringtoneStopTimer = null;
   var ringbackTimer = null;
   var ringbackStopTimer = null;
 
+  function ensureAudioNodes(ctx) {
+    if (!ctx) return null;
+    if (!masterBus) {
+      try {
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.12;
+        var g = ctx.createGain();
+        g.gain.value = muted ? 0 : masterVol;
+        g.connect(comp);
+        comp.connect(ctx.destination);
+        masterBus = g;
+      } catch (e) {
+        masterBus = ctx.destination;
+      }
+    }
+    if (!noiseBuf) {
+      try {
+        var len = Math.floor(ctx.sampleRate * 0.65);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var ch = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      } catch (e) {}
+    }
+    return masterBus;
+  }
+
   function getAudioContext(ignoreMute) {
-    if (!ignoreMute && muted) return null;
+    if (!ignoreMute && (muted || masterVol <= 0.001)) return null;
     if (!audioCtx) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
@@ -949,6 +989,7 @@
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(function () {});
     }
+    ensureAudioNodes(audioCtx);
     return audioCtx;
   }
 
@@ -957,7 +998,6 @@
     if (!ctx) return null;
     try {
       if (ctx.state === 'suspended') ctx.resume().catch(function () {});
-      // Silent 1-sample buffer unlock for strict iOS Safari audio pipeline
       var buf = ctx.createBuffer(1, 1, 22050);
       var src = ctx.createBufferSource();
       src.buffer = buf;
@@ -967,7 +1007,6 @@
     return ctx;
   }
 
-  // Unlock WebAudio automatically on first user gesture so incoming ringtones always sound!
   (function () {
     function onFirstGesture() {
       unlockAudio();
@@ -983,28 +1022,72 @@
   DuoArena.getAudioContext = function () { return getAudioContext(true); };
   DuoArena.unlockAudio = unlockAudio;
 
-  function tone(freq, dur, type, vol, slideTo, delaySec) {
+  function tone(freq, dur, type, vol, slideTo, delaySec, detuneCents) {
     var ctx = getAudioContext(false);
     if (!ctx) return;
     try {
+      var dest = ensureAudioNodes(ctx) || ctx.destination;
       var startAt = ctx.currentTime + (delaySec || 0);
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
       osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, startAt);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), startAt + dur);
+      osc.frequency.setValueAtTime(Math.max(25, freq), startAt);
+      if (detuneCents) osc.detune.setValueAtTime(detuneCents, startAt);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), startAt + dur);
+      var pk = Math.max(0.002, vol || 0.08);
       gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(vol || 0.08, startAt + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+      gain.gain.linearRampToValueAtTime(pk, startAt + Math.min(0.012, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(dest);
       osc.start(startAt);
       osc.stop(startAt + dur + 0.025);
     } catch (e) {}
   }
 
+  function noise(dur, filterType, freqStart, freqEnd, vol, delaySec, qVal) {
+    var ctx = getAudioContext(false);
+    if (!ctx || !noiseBuf) return;
+    try {
+      var dest = ensureAudioNodes(ctx) || ctx.destination;
+      var startAt = ctx.currentTime + (delaySec || 0);
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      var flt = ctx.createBiquadFilter();
+      flt.type = filterType || 'bandpass';
+      flt.frequency.setValueAtTime(Math.max(60, freqStart || 1000), startAt);
+      if (freqEnd) flt.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), startAt + dur);
+      if (qVal) flt.Q.value = qVal;
+      var gain = ctx.createGain();
+      var pk = Math.max(0.002, vol || 0.08);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(pk, startAt + Math.min(0.01, dur * 0.2));
+      gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+      src.connect(flt);
+      flt.connect(gain);
+      gain.connect(dest);
+      src.start(startAt);
+      src.stop(startAt + dur + 0.025);
+    } catch (e) {}
+  }
+
+  function syncMuteUI() {
+    var on = document.getElementById('icon-sound-on');
+    var off = document.getElementById('icon-sound-off');
+    var btn = document.getElementById('btn-sound');
+    if (on && off) { on.classList.toggle('hidden', muted); off.classList.toggle('hidden', !muted); }
+    if (btn) btn.classList.toggle('muted', muted);
+    if (masterBus && masterBus.gain && audioCtx) {
+      masterBus.gain.setValueAtTime(muted ? 0 : masterVol, audioCtx.currentTime);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncMuteUI);
+  } else {
+    syncMuteUI();
+  }
+
   function playRingBurst() {
-    // Crisp, melodic double-chime ringtone + Android vibration
     tone(880, 0.14, 'sine', 0.14, 0, 0.00);
     tone(1108.7, 0.16, 'triangle', 0.11, 0, 0.00);
     tone(1318.5, 0.22, 'sine', 0.14, 0, 0.16);
@@ -1017,7 +1100,6 @@
   }
 
   function playRingbackBurst() {
-    // Soft classic outgoing ringback tone
     tone(440, 0.42, 'sine', 0.045, 0, 0.00);
     tone(480, 0.42, 'sine', 0.035, 0, 0.00);
   }
@@ -1035,44 +1117,136 @@
 
   DuoArena.SFX = {
     isMuted: function () { return muted; },
+    getVolume: function () { return masterVol; },
+    setVolume: function (v) {
+      masterVol = Math.max(0, Math.min(1, Number(v) || 0));
+      muted = masterVol <= 0.001;
+      try {
+        localStorage.setItem('duoarena_vol', String(masterVol));
+        localStorage.setItem('duoarena_muted', muted ? '1' : '0');
+      } catch (e) {}
+      syncMuteUI();
+    },
     toggleMute: function () {
       muted = !muted;
       if (muted) { stopRingtone(); stopRingback(); }
-      var on = document.getElementById('icon-sound-on');
-      var off = document.getElementById('icon-sound-off');
-      var btn = document.getElementById('btn-sound');
-      if (on && off) { on.classList.toggle('hidden', muted); off.classList.toggle('hidden', !muted); }
-      if (btn) btn.classList.toggle('muted', muted);
+      try { localStorage.setItem('duoarena_muted', muted ? '1' : '0'); } catch (e) {}
+      syncMuteUI();
+      if (!muted) this.click();
       return muted;
     },
-    click: function () { tone(560, 0.05, 'triangle', 0.06, 700); },
-    jump: function () { tone(260, 0.12, 'triangle', 0.08, 520); },
-    gem: function () {
-      tone(660, 0.09, 'sine', 0.08, 880, 0);
-      tone(990, 0.12, 'sine', 0.07, 1320, 0.055);
+    click: function () {
+      tone(680, 0.042, 'triangle', 0.065, 920);
+      tone(1360, 0.025, 'sine', 0.025, 1100);
     },
-    lever: function () { tone(340, 0.08, 'square', 0.05, 480); },
-    portal: function () { tone(420, 0.16, 'sine', 0.07, 940); },
-    bounce: function () { tone(220, 0.16, 'triangle', 0.09, 760); },
-    die: function () { tone(280, 0.24, 'sawtooth', 0.07, 90); },
-    move: function () { tone(440, 0.06, 'sine', 0.06, 540); },
-    flip: function () { tone(390, 0.08, 'triangle', 0.07, 620); },
-    shoot: function () { tone(420, 0.09, 'sawtooth', 0.07, 140); },
-    explode: function () { tone(140, 0.28, 'sawtooth', 0.1, 45); },
-    hit: function () { tone(190, 0.12, 'sawtooth', 0.09, 80); },
-    miss: function () { tone(280, 0.08, 'sine', 0.05, 190); },
-    puck: function () { tone(520, 0.055, 'triangle', 0.08, 340); },
+    jump: function () {
+      tone(240, 0.13, 'triangle', 0.09, 620);
+      tone(480, 0.09, 'sine', 0.045, 860, 0.02);
+    },
+    gem: function () {
+      tone(880, 0.085, 'sine', 0.075, 1175, 0);
+      tone(1318.5, 0.13, 'triangle', 0.085, 1760, 0.05);
+      tone(2093, 0.14, 'sine', 0.04, 0, 0.09, 6);
+    },
+    gold: function () {
+      // Iconic cash-register / treasure coin chime!
+      tone(987.8, 0.09, 'triangle', 0.085, 0, 0);
+      tone(1318.5, 0.18, 'sine', 0.095, 0, 0.065);
+      tone(1975.5, 0.22, 'sine', 0.055, 0, 0.065, 5);
+      noise(0.045, 'highpass', 4800, 7200, 0.035, 0.06);
+    },
+    chop: function () {
+      // Crisp wooden chopping-board cleaver thwack!
+      noise(0.055, 'bandpass', 1700, 850, 0.12, 0, 1.8);
+      tone(240, 0.055, 'triangle', 0.08, 105);
+    },
+    sizzle: function () {
+      // Pan sizzle / foam spray / splash hiss
+      noise(0.22, 'bandpass', 2600, 1100, 0.075, 0, 1.2);
+      tone(320, 0.14, 'sine', 0.03, 520, 0.02);
+    },
+    dash: function () {
+      noise(0.14, 'bandpass', 900, 2600, 0.085, 0, 1.4);
+      tone(320, 0.12, 'triangle', 0.055, 680);
+    },
+    boost: function () {
+      // Turbo Nitro / Speed Pad ignition!
+      noise(0.26, 'bandpass', 600, 3200, 0.09, 0, 1.1);
+      tone(260, 0.22, 'sawtooth', 0.055, 780);
+      tone(520, 0.24, 'triangle', 0.065, 1180, 0.04);
+    },
+    tick: function () {
+      tone(920, 0.035, 'square', 0.045, 760);
+    },
+    lever: function () {
+      tone(280, 0.055, 'square', 0.055, 420);
+      tone(520, 0.07, 'triangle', 0.065, 680, 0.045);
+      noise(0.035, 'bandpass', 1800, 900, 0.04, 0.01);
+    },
+    portal: function () {
+      tone(392, 0.18, 'sine', 0.07, 880, 0);
+      tone(587.3, 0.2, 'triangle', 0.06, 1174, 0.04);
+      tone(784, 0.22, 'sine', 0.045, 1568, 0.08);
+    },
+    bounce: function () {
+      tone(190, 0.15, 'triangle', 0.095, 680);
+      tone(380, 0.12, 'sine', 0.05, 840, 0.03);
+    },
+    die: function () {
+      tone(310, 0.16, 'sawtooth', 0.07, 140, 0);
+      tone(190, 0.26, 'sawtooth', 0.08, 58, 0.08);
+      noise(0.18, 'lowpass', 720, 180, 0.075, 0.03);
+    },
+    move: function () {
+      // Tactile wooden board-piece knock
+      tone(320, 0.055, 'triangle', 0.075, 180);
+      noise(0.028, 'bandpass', 1200, 600, 0.045, 0, 2.2);
+    },
+    flip: function () {
+      noise(0.065, 'highpass', 2400, 4800, 0.055, 0);
+      tone(420, 0.075, 'triangle', 0.06, 680);
+    },
+    shoot: function () {
+      tone(540, 0.095, 'sawtooth', 0.07, 130);
+      noise(0.075, 'bandpass', 1900, 520, 0.075, 0, 1.5);
+    },
+    explode: function () {
+      // Cinema-grade layered explosion: Sub-bass punch + mid roar + crisp debris crackle!
+      tone(110, 0.34, 'sine', 0.16, 28, 0);
+      tone(165, 0.22, 'sawtooth', 0.085, 42, 0);
+      noise(0.36, 'lowpass', 1400, 160, 0.15, 0);
+      noise(0.16, 'highpass', 2800, 1200, 0.065, 0.02);
+    },
+    hit: function () {
+      tone(175, 0.11, 'triangle', 0.11, 62);
+      noise(0.08, 'bandpass', 1100, 320, 0.095, 0, 1.4);
+    },
+    miss: function () {
+      tone(250, 0.09, 'sine', 0.055, 155);
+    },
+    puck: function () {
+      // Crisp hard-surface ping-pong / air-hockey rebound tock!
+      tone(640, 0.045, 'triangle', 0.09, 360);
+      tone(1280, 0.025, 'sine', 0.045, 720);
+      noise(0.022, 'bandpass', 2800, 1400, 0.04, 0, 2.5);
+    },
     goal: function () {
-      tone(523, 0.11, 'triangle', 0.1, 0, 0);
-      tone(659, 0.11, 'triangle', 0.1, 0, 0.09);
-      tone(784, 0.22, 'triangle', 0.11, 0, 0.18);
+      tone(523.25, 0.12, 'triangle', 0.1, 0, 0);
+      tone(659.25, 0.12, 'triangle', 0.1, 0, 0.085);
+      tone(783.99, 0.14, 'triangle', 0.11, 0, 0.17);
+      tone(1046.5, 0.26, 'sine', 0.1, 0, 0.25);
+      tone(523.25, 0.28, 'triangle', 0.06, 0, 0.25);
     },
     win: function () {
-      [523, 659, 784, 1046].forEach(function (f, i) {
-        tone(f, 0.16, 'triangle', 0.09, 0, i * 0.085);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+        tone(f, i === 4 ? 0.34 : 0.15, 'triangle', 0.09, 0, i * 0.08);
+        if (i >= 2) tone(f * 0.5, 0.2, 'sine', 0.045, 0, i * 0.08);
       });
     },
-    chat: function () { tone(740, 0.07, 'sine', 0.05, 920); },
+    chat: function () {
+      tone(720, 0.06, 'sine', 0.05, 980);
+      tone(1080, 0.05, 'sine', 0.03, 1240, 0.04);
+    },
     ring: function () { playRingBurst(); },
     startRingtone: function () {
       stopRingback();
