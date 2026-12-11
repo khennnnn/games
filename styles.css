@@ -6046,3 +6046,91 @@ body.in-game[data-world="pop"] .icon-btn.muted {
     transition: none !important;
   }
 }
+
+/* v2.3.0 — shared visual refresh */
+.game-card { border-radius: 16px; }
+.game-card .card-art { isolation: isolate; }
+.game-card:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #60a5fa); outline-offset: 3px; }
+.canvas-wrap canvas { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.28), 0 0 0 1px rgba(148,163,184,.22); }
+.game-subbar { border-radius: 12px; }
+html.perf-lowfx .stage-container *, html.perf-lowfx .game-card * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.perf-lowfx .canvas-wrap canvas { box-shadow: none; }
+html.perf-lowfx .game-card .cover-svg { transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .game-card, .game-card .cover-svg, .game-subbar { transition: none !important; } }
+
+/* v2.4.0 — Graphics Remastered */
+body.in-game { --studio-accent:#60a5fa; }
+body.in-game[data-game="buckshot"] { --studio-accent: #dc2626; }
+body.in-game[data-game="liarsbar"] { --studio-accent: #f59e0b; }
+body.in-game[data-game="neonkart"] { --studio-accent: #06b6d4; }
+body.in-game[data-game="goldminer"] { --studio-accent: #f59e0b; }
+body.in-game[data-game="overcooked"] { --studio-accent: #ef4444; }
+body.in-game[data-game="bomberman"] { --studio-accent: #f97316; }
+body.in-game[data-game="granny"] { --studio-accent: #a855f7; }
+body.in-game[data-game="feedcups"] { --studio-accent: #ec4899; }
+body.in-game[data-game="bubbleshooter"] { --studio-accent: #06b6d4; }
+body.in-game[data-game="xiangqi"] { --studio-accent: #dc2626; }
+body.in-game[data-game="firewater"] { --studio-accent: #f97316; }
+body.in-game[data-game="hockey"] { --studio-accent: #38bdf8; }
+body.in-game[data-game="tank"] { --studio-accent: #f59e0b; }
+body.in-game[data-game="tron"] { --studio-accent: #a855f7; }
+body.in-game[data-game="volley"] { --studio-accent: #22d3ee; }
+body.in-game[data-game="battleship"] { --studio-accent: #06b6d4; }
+body.in-game[data-game="caro"] { --studio-accent: #fb7185; }
+body.in-game[data-game="othello"] { --studio-accent: #34d399; }
+body.in-game[data-game="checkers"] { --studio-accent: #f43f5e; }
+body.in-game[data-game="oanquan"] { --studio-accent: #fbbf24; }
+body.in-game[data-game="dots"] { --studio-accent: #818cf8; }
+body.in-game[data-game="memory"] { --studio-accent: #ec4899; }
+body.in-game[data-game="connect4"] { --studio-accent: #60a5fa; }
+body.in-game[data-game="coganh"] { --studio-accent: #c084fc; }
+body.in-game[data-game="sumo"] { --studio-accent: #fb923c; }
+body.in-game[data-game="pong"] { --studio-accent: #4ade80; }
+body.in-game[data-game="mines"] { --studio-accent: #f43f5e; }
+body.in-game[data-game="reaction"] { --studio-accent: #facc15; }
+body.in-game[data-game="tug"] { --studio-accent: #f97316; }
+body.in-game[data-game="uttt"] { --studio-accent: #38bdf8; }
+body.in-game[data-game="hex"] { --studio-accent: #14b8a6; }
+body.in-game[data-game="whack"] { --studio-accent: #eab308; }
+body.in-game[data-game="snake"] { --studio-accent: #22c55e; }
+body.in-game[data-game="penalty"] { --studio-accent: #10b981; }
+body.in-game[data-game="flappy"] { --studio-accent: #38bdf8; }
+body.in-game[data-game="nim"] { --studio-accent: #f59e0b; }
+body.in-game[data-game="mancala"] { --studio-accent: #fb923c; }
+body.in-game[data-game="mathduel"] { --studio-accent: #6366f1; }
+body.in-game[data-game="colorrush"] { --studio-accent: #ec4899; }
+body.in-game[data-game="rps"] { --studio-accent: #a855f7; }
+body.in-game[data-game="ludo"] { --studio-accent: #f59e0b; }
+body.in-game[data-game="uno"] { --studio-accent: #f43f5e; }
+body.in-game[data-game="chain"] { --studio-accent: #ec4899; }
+body.in-game[data-game="greedy"] { --studio-accent: #eab308; }
+body.in-game[data-game="hotbomb"] { --studio-accent: #fb923c; }
+body.in-game[data-game="quoridor"] { --studio-accent: #38bdf8; }
+body.in-game[data-game="jungle"] { --studio-accent: #34d399; }
+body.in-game[data-game="artillery"] { --studio-accent: #f97316; }
+body.in-game[data-game="mastermind"] { --studio-accent: #a855f7; }
+body.in-game[data-game="race2048"] { --studio-accent: #6366f1; }
+body.in-game[data-game="chess"] { --studio-accent: #b45309; }
+body.in-game[data-game="tetris"] { --studio-accent: #2563eb; }
+body.in-game[data-game="carrom"] { --studio-accent: #d97706; }
+body.in-game[data-game="blackjack"] { --studio-accent: #059669; }
+body.in-game[data-game="snakes"] { --studio-accent: #16a34a; }
+body.in-game[data-game="darts"] { --studio-accent: #dc2626; }
+body.in-game .stage-view { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--studio-accent) 13%, transparent), transparent 68%); border-radius: 20px; }
+body.in-game .game-subbar { border-top: 2px solid var(--studio-accent); box-shadow: 0 4px 14px #0003; }
+body.in-game .pill-stat { border-radius: 8px; font-variant-numeric: tabular-nums; }
+body.in-game .pill-stat strong { font-weight: 800; }
+body.in-game .canvas-wrap { border: 1px solid color-mix(in srgb, var(--studio-accent) 55%, #64748b); box-shadow: 0 0 0 3px #ffffff09; }
+body.in-game .canvas-wrap canvas { box-shadow: none; }
+body.in-game .status-banner.win { border-width: 2px; }
+.game-card .card-art { border-bottom: 2px solid var(--card-accent); }
+.game-card .card-body { padding-top: 13px; }
+.game-card .card-mini-icon { color: var(--card-accent); }
+.game-card .card-title-row h3 { line-height: 1.25; }
+.game-card .card-mode-btn:focus-visible { outline: 2px solid var(--card-accent); outline-offset: -2px; }
+html.perf-lowfx body.in-game .stage-view { background: none; }
+html.perf-lowfx body.in-game .game-subbar, html.perf-lowfx body.in-game .canvas-wrap { box-shadow: none; }
+@media (max-width: 600px) { body.in-game .stage-view { border-radius: 10px; } body.in-game .pill-stat { padding: 4px 8px; } }
+
+/* Flagship remaster */
+.flagship-table{max-width:850px;margin:auto;padding:clamp(16px,4vw,36px);border:1px solid #64748b;border-radius:24px;background:linear-gradient(150deg,#173b42,#101827);color:#f8fafc;text-align:center;display:grid;gap:18px}.flagship-table header small{letter-spacing:.18em;color:#a5f3fc}.flagship-table h2{font-size:clamp(24px,4vw,40px);margin:8px 0}.flagship-score,.flagship-actions,.flagship-hand{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.flagship-score strong{padding:12px 24px;background:#10202c;border:1px solid #67e8f9;border-radius:12px;font-size:22px}.flagship-board{padding:24px 12px;border-radius:18px;background:radial-gradient(ellipse,#24594c,#102c2b);border:3px solid #b68b52}.flagship-hand{margin:18px 0}.flagship-table button{cursor:pointer;border:1px solid #a5f3fc;border-radius:12px;background:#164e63;color:white;padding:12px 20px;font-weight:800}.flagship-table button:disabled{opacity:.4;cursor:default}.flagship-hand button{background:#fff7df;color:#713f12;font-size:32px;min-width:58px;min-height:90px}.flagship-hand button[aria-pressed=true]{outline:3px solid #22d3ee;transform:translateY(-6px)}.flagship-message{min-height:2.5em;color:#fef3c7}.crystal-wheel{width:170px;aspect-ratio:1;margin:0 auto 16px;border:8px solid #a5f3fc;border-radius:50%;background:conic-gradient(#155e75 0deg 60deg,#0e7490 60deg 120deg,#155e75 120deg 180deg,#0e7490 180deg 240deg,#155e75 240deg 300deg,#0e7490 300deg);display:grid;place-items:center;font-size:75px;color:#cffafe}.fw-remastered .canvas-wrap{border:2px solid #64748b;border-radius:16px;overflow:hidden}.fw-remastered .pill-stat{font-variant-numeric:tabular-nums;border-color:#38bdf8}.gm-classic-shell .gm-brandbar{background:linear-gradient(90deg,#451a03,#78350f,#451a03);border-radius:12px;padding:10px;color:#fef3c7}

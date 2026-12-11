@@ -1,4 +1,1 @@
-{
-  "version": "2.2.0",
-  "note": "CHƠI ĐÊ PC v2.2.0 — nâng cấp bộ lập lịch BGM look-ahead, cân chỉnh compressor/latency và foley Đào Vàng; đại tu giao diện Cò Quay Nga, Liar’s Bar và Đào Vàng; vá định tuyến input Đào Vàng về host, kiểm soát backpressure theo từng peer trong phòng 3–4 người. Giữ nguyên toàn bộ 56 trò chơi và các module gốc."
-}
+{"version": "2.5.0", "note": "Flagship gameplay remaster"}

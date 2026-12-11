@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.2.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.5.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '2.2.0';
+      var BAKED_VER = '2.5.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -203,7 +203,7 @@
           <span id="btn-update-label">Cập nhật</span>
           <span class="update-dot" aria-hidden="true"></span>
         </button>
-        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX 60fps cho PC cấu hình thấp)">
+        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX cho PC cấu hình thấp)">
           <span aria-hidden="true">⚡</span>
           <span id="btn-perf-label">HD</span>
         </button>
@@ -514,7 +514,7 @@
 
         <label class="settings-toggle-row">
           <div>
-            <strong>⚡ Chế độ Siêu mượt 60fps (Low-FX)</strong>
+            <strong>⚡ Chế độ Ưu tiên hiệu năng (Low-FX)</strong>
             <span>Giảm hiệu ứng ánh sáng nặng cho máy PC cấu hình thấp</span>
           </div>
           <input type="checkbox" id="set-low-fx" />
@@ -643,7 +643,7 @@
         'js/art.js',
         'js/app.js'
       ];
-      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.2.0');
+      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.5.0');
       var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
       files.forEach(function (src) {
         var s = document.createElement('script');
