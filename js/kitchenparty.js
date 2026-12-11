@@ -448,20 +448,25 @@
       if (finished) return;
 
       if (isGuest) {
-        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('oc_in', 200);
+        if (!step.sendPose) step.sendPose = DuoArena.createPoseSender('oc_in');
         var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
         var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
         var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
         var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
-        step.sendIn({ u: gu, d: gd, l: gl, r: gr });
-        // Client-side local 60fps prediction for Guest chef (p2) + smooth reconciliation!
         moveChef(p2, gr - gl, gd - gu, dt);
-        DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gu || gd || gl || gr), 150);
-        // Smooth 60fps interpolation for Host chef (p1)!
+        if (typeof p2.tx === 'number' && Math.hypot(p2.tx - p2.x, p2.ty - p2.y) > 190) {
+          p2.x = p2.tx; p2.y = p2.ty;
+        }
+        var oSig = gu + '' + gd + '' + gl + '' + gr;
+        step.sendPose({
+          u: gu, d: gd, l: gl, r: gr,
+          x: Math.round(p2.x), y: Math.round(p2.y),
+          fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100)
+        }, oSig, p2.x, p2.y);
         if (typeof p1.tx === 'number') {
           var ox = p1.x, oy = p1.y;
-          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);
-          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 20);
+          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 24);
+          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 24);
           if (Math.hypot(p1.x - ox, p1.y - oy) > 0.4) p1.walkT += dt * 13;
         }
         return;
@@ -523,20 +528,30 @@
         moveChef(p2, dx2, dy2, dt);
       } else if (isHost) {
         moveChef(p2, guestKeys.r - guestKeys.l, guestKeys.d - guestKeys.u, dt);
+        if (typeof guestKeys.x === 'number') {
+          var oc2 = Math.floor(guestKeys.x / TILE), or2 = Math.floor((guestKeys.y - TOP_Y) / TILE);
+          if (stationAt(oc2, or2) === '.') DuoArena.applyClientPos(p2, guestKeys.x, guestKeys.y, dt, 160);
+          if (typeof guestKeys.fx === 'number') { p2.fx = guestKeys.fx / 100; p2.fy = guestKeys.fy / 100; }
+        }
       } else if (p2.isBot) {
         updateSousChefAI(dt);
       }
 
       if (isHost) {
+        if (!step.ocDelta) step.ocDelta = DuoArena.createDeltaTracker(24);
         netAccum += dt;
-        if (netAccum >= 0.05) {
+        if (netAccum >= (DuoArena.Net.isP2P() ? 0.032 : 0.05)) {
           netAccum = 0;
-          DuoArena.Net.send({
+          var hb = step.ocDelta.tick();
+          var pkt = {
             type: 'oc_st', sc: score, sv: served, cb: combo, tm: Math.round(timeLeft), fn: finished ? 1 : 0,
             p1: [Math.round(p1.x), Math.round(p1.y), p1.hold, Math.round(p1.fx * 100), Math.round(p1.fy * 100)],
-            p2: [Math.round(p2.x), Math.round(p2.y), p2.hold, Math.round(p2.fx * 100), Math.round(p2.fy * 100)],
-            ct: counters, od: orders
-          });
+            p2: [Math.round(p2.x), Math.round(p2.y), p2.hold, Math.round(p2.fx * 100), Math.round(p2.fy * 100)]
+          };
+          if (hb || step.ocDelta.changed('ct', counters)) pkt.ct = counters;
+          var odSlim = orders.map(function (o) { return { id: o.id, name: o.name, req: o.req, pay: o.pay, t: Math.round(o.t), maxT: o.maxT }; });
+          if (hb || step.ocDelta.changed('od', odSlim)) pkt.od = orders;
+          DuoArena.Net.send(pkt);
         }
       }
     }
@@ -796,8 +811,12 @@
       keys[e.code] = true;
       if (e.repeat || finished) return;
       if (isGuest) {
-        if (['Space','KeyE','KeyF','Enter'].indexOf(e.code) !== -1) DuoArena.Net.send({ type: 'oc_act' });
-        else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') DuoArena.Net.send({ type: 'oc_dash' });
+        if (['Space','KeyE','KeyF','Enter'].indexOf(e.code) !== -1) {
+          DuoArena.Net.send({ type: 'oc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
+        } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          triggerDash(p2);
+          DuoArena.Net.send({ type: 'oc_dash', x: Math.round(p2.x), y: Math.round(p2.y) });
+        }
         return;
       }
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF') doInteract(p1);
@@ -817,8 +836,8 @@
     });
     var actBtn = container.querySelector('#oc-btn-act');
     var dashBtn = container.querySelector('#oc-btn-dash');
-    if (actBtn) actBtn.onclick = function () { actBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'oc_act' }); else doInteract(p1); };
-    if (dashBtn) dashBtn.onclick = function () { dashBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'oc_dash' }); else triggerDash(p1); };
+    if (actBtn) actBtn.onclick = function () { actBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'oc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) }); else doInteract(p1); };
+    if (dashBtn) dashBtn.onclick = function () { dashBtn.blur(); if (isGuest) { triggerDash(p2); DuoArena.Net.send({ type: 'oc_dash', x: Math.round(p2.x), y: Math.round(p2.y) }); } else triggerDash(p1); };
     if (mapBtn) {
       mapBtn.onclick = function () {
         mapBtn.blur();
@@ -833,7 +852,11 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'oc_in') guestKeys = msg;
-        else if (isHost && msg.type === 'oc_act') doInteract(p2);
+        else if (isHost && msg.type === 'oc_act') {
+          if (typeof msg.x === 'number' && Math.hypot(msg.x - p2.x, msg.y - p2.y) < 160 && stationAt(Math.floor(msg.x / TILE), Math.floor((msg.y - TOP_Y) / TILE)) === '.') { p2.x = msg.x; p2.y = msg.y; }
+          if (typeof msg.fx === 'number') { p2.fx = msg.fx / 100; p2.fy = msg.fy / 100; }
+          doInteract(p2);
+        }
         else if (isHost && msg.type === 'oc_dash') triggerDash(p2);
         else if (msg.type === 'oc_restart') { if (typeof msg.m === 'number') mapIdx = msg.m % MAPS.length; restart(false); }
         else if (isGuest && msg.type === 'oc_st') {
@@ -1150,18 +1173,25 @@
       if (finished) return;
 
       if (isGuest) {
-        if (!step.sendIn) step.sendIn = DuoArena.createInputSender('fc_in', 200);
+        if (!step.sendPose) step.sendPose = DuoArena.createPoseSender('fc_in');
         var gu = (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0;
         var gd = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
         var gl = (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0;
         var gr = (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0;
-        step.sendIn({ u: gu, d: gd, l: gl, r: gr });
         moveStaff(p2, gr - gl, gd - gu, dt);
-        DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gu || gd || gl || gr), 150);
+        if (typeof p2.tx === 'number' && Math.hypot(p2.tx - p2.x, p2.ty - p2.y) > 190) {
+          p2.x = p2.tx; p2.y = p2.ty;
+        }
+        var fSig = gu + '' + gd + '' + gl + '' + gr;
+        step.sendPose({
+          u: gu, d: gd, l: gl, r: gr,
+          x: Math.round(p2.x), y: Math.round(p2.y),
+          fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100)
+        }, fSig, p2.x, p2.y);
         if (typeof p1.tx === 'number') {
           var ox = p1.x, oy = p1.y;
-          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 20);
-          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 20);
+          p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 24);
+          p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 24);
           if (Math.hypot(p1.x - ox, p1.y - oy) > 0.4) p1.walkT += dt * 13;
         }
         return;
@@ -1216,20 +1246,30 @@
         moveStaff(p2, dx2, dy2, dt);
       } else if (isHost) {
         moveStaff(p2, guestKeys.r - guestKeys.l, guestKeys.d - guestKeys.u, dt);
+        if (typeof guestKeys.x === 'number') {
+          DuoArena.applyClientPos(p2, Math.max(TILE * 0.4, Math.min(W - TILE * 0.4, guestKeys.x)), Math.max(TOP_Y + TILE * 1.2, Math.min(H - TILE * 0.6, guestKeys.y)), dt, 160);
+          if (typeof guestKeys.fx === 'number') { p2.fx = guestKeys.fx / 100; p2.fy = guestKeys.fy / 100; }
+        }
       } else if (p2.isBot) {
         updateBot(dt);
       }
 
       if (isHost) {
+        if (!step.fcDelta) step.fcDelta = DuoArena.createDeltaTracker(24);
         netAccum += dt;
-        if (netAccum >= 0.05) {
+        if (netAccum >= (DuoArena.Net.isP2P() ? 0.032 : 0.05)) {
           netAccum = 0;
-          DuoArena.Net.send({
+          var hb = step.fcDelta.tick();
+          var pkt = {
             type: 'fc_st', sc: score, sv: served, cb: combo, st: stress, tm: Math.round(timeLeft), fn: finished ? 1 : 0,
             p1: [Math.round(p1.x), Math.round(p1.y), p1.hold],
-            p2: [Math.round(p2.x), Math.round(p2.y), p2.hold],
-            cu: customers, mc: machines, sp: spills
-          });
+            p2: [Math.round(p2.x), Math.round(p2.y), p2.hold]
+          };
+          var cuSlim = customers.map(function (c) { return c ? [c.base, c.top, Math.round(c.t)] : null; });
+          if (hb || step.fcDelta.changed('cu', cuSlim)) pkt.cu = customers;
+          if (hb || step.fcDelta.changed('mc', machines)) pkt.mc = machines;
+          if (hb || step.fcDelta.changed('sp', spills)) pkt.sp = spills;
+          DuoArena.Net.send(pkt);
         }
       }
     }
@@ -1406,7 +1446,7 @@
       keys[e.code] = true;
       if (e.repeat || finished) return;
       if (isGuest) {
-        if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') DuoArena.Net.send({ type: 'fc_act' });
+        if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') DuoArena.Net.send({ type: 'fc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
         return;
       }
       if (e.code === 'Space' || e.code === 'KeyE') doAction(p1);
@@ -1422,13 +1462,13 @@
       btn.addEventListener('pointerleave', function () { keys[code] = false; });
     });
     var actBtn = container.querySelector('#fc-btn-act');
-    if (actBtn) actBtn.onclick = function () { actBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'fc_act' }); else doAction(p1); };
+    if (actBtn) actBtn.onclick = function () { actBtn.blur(); if (isGuest) DuoArena.Net.send({ type: 'fc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) }); else doAction(p1); };
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'fc_in') guestKeys = msg;
-        else if (isHost && msg.type === 'fc_act') doAction(p2);
+        else if (isHost && msg.type === 'fc_act') { if (typeof msg.x === 'number' && Math.hypot(msg.x - p2.x, msg.y - p2.y) < 160) { p2.x = msg.x; p2.y = msg.y; } if (typeof msg.fx === 'number') { p2.fx = msg.fx / 100; p2.fy = msg.fy / 100; } doAction(p2); }
         else if (msg.type === 'fc_restart') restart(false);
         else if (isGuest && msg.type === 'fc_st') {
           var nSc = msg.sc || 0, nSv = msg.sv || 0, nCb = msg.cb || 1, nSt = msg.st || 0, nTm = msg.tm || 0;

@@ -266,11 +266,8 @@
       }
 
       if (isGuest) {
-        netAcc += dt;
-        if (netAcc >= 0.04 && guestDir >= 0) {
-          netAcc = 0;
-          DuoArena.Net.send({ type: 'sn_in', dir: guestDir });
-        }
+        if (!stepPhysics.sendSn) stepPhysics.sendSn = DuoArena.createInputSender('sn_in', 160);
+        if (guestDir >= 0) stepPhysics.sendSn({ dir: guestDir });
         return;
       }
 
@@ -373,8 +370,10 @@
 
     function applyTurn(who, d) {
       if (isGuest) {
-        guestDir = d;
-        DuoArena.Net.send({ type: 'sn_in', dir: d });
+        if (guestDir !== d) {
+          guestDir = d;
+          DuoArena.Net.send({ type: 'sn_in', dir: d, force: 1 });
+        }
         return;
       }
       var target = who === 2 ? sn2 : sn1;
@@ -893,8 +892,9 @@
     function flap(who, fromNet) {
       if (winner || roundWait > 0) return;
       if (!fromNet && isGuest) {
-        if (b2 && b2.alive) b2.vy = -410;
-        DuoArena.Net.send({ type: 'fl_flap' });
+        if (b2 && b2.alive) { b2.vy = -410; b2.flapLock = 0.16; }
+        DuoArena.Perf.vibrate(10);
+        DuoArena.Net.send({ type: 'fl_flap', y: b2 ? Math.round(b2.y) : null, force: 1 });
         DuoArena.SFX.jump();
         return;
       }
@@ -944,11 +944,12 @@
         }
         [b1, b2].forEach(function (gb) {
           if (!gb || !gb.alive) return;
+          if (gb.flapLock > 0) gb.flapLock = Math.max(0, gb.flapLock - dt);
           gb.vy += 1160 * dt;
           gb.y = Math.max(BR, Math.min(H - BR, gb.y + gb.vy * dt));
-          if (typeof gb.ty === 'number') {
-            if (Math.abs(gb.ty - gb.y) > 95) gb.y = gb.ty;
-            else gb.y = DuoArena.smooth(gb.y, gb.ty, dt, 12);
+          if (!(gb.flapLock > 0) && typeof gb.ty === 'number') {
+            if (Math.abs(gb.ty - gb.y) > 105) gb.y = gb.ty;
+            else gb.y = DuoArena.smooth(gb.y, gb.ty, dt, 10);
           }
         });
         return;
@@ -1134,7 +1135,7 @@
             pipes = (msg.ps || []).map(function (p) { return { x: p[0], tx: p[0], gapY: p[1] }; });
           } else {
             b1.ty = msg.b1[0]; b1.vy = msg.b1[1]; b1.alive = !!msg.b1[2];
-            b2.ty = msg.b2[0]; b2.vy = msg.b2[1]; b2.alive = !!msg.b2[2];
+            b2.ty = msg.b2[0]; if (!(b2.flapLock > 0)) b2.vy = msg.b2[1]; b2.alive = !!msg.b2[2];
             var incoming = msg.ps || [];
             pipes = incoming.map(function (p) {
               var match = null;

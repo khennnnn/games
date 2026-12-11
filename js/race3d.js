@@ -27,27 +27,93 @@
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
     var keys = {};
 
-    // Deterministic procedural 3D circuit (curves + hills + boost pads + banana hazards)
+    // 3 Distinct Arcade 3D Circuits (Neon City, Sunset Coast, Midnight Snow Pass)
+    var TRACKS = [
+      {
+        name: 'Thành Phố Neon',
+        sky: ['#090b1a', '#3b0764', '#be185d', '#f97316'],
+        sun: ['#fef08a', '#f43f5e'], mtn: '#1e1b4b',
+        grass: ['#0f172a', '#1e1b4b'], road: ['#1e293b', '#172033'], rumble: ['#f97316', '#f8fafc'],
+        gen: function (i) {
+          var c = 0;
+          if (i > 24 && i < 68) c = 2.3;
+          else if (i > 84 && i < 130) c = -2.7;
+          else if (i > 148 && i < 190) c = 3.0;
+          else if (i > 205 && i < 244) c = -2.1;
+          return { curve: c, y: Math.sin(i * 0.08) * 480 + Math.cos(i * 0.04) * 280 };
+        }
+      },
+      {
+        name: 'Hoàng Hôn Ven Biển',
+        sky: ['#0c4a6e', '#0369a1', '#fb923c', '#fde047'],
+        sun: ['#fef9c3', '#fb923c'], mtn: '#0f766e',
+        grass: ['#d97706', '#b45309'], road: ['#334155', '#1e293b'], rumble: ['#ef4444', '#ffffff'],
+        gen: function (i) {
+          var c = 0;
+          if (i > 18 && i < 55) c = -3.1;
+          else if (i > 70 && i < 115) c = 2.6;
+          else if (i > 135 && i < 185) c = -2.4;
+          else if (i > 200 && i < 240) c = 3.2;
+          return { curve: c, y: Math.sin(i * 0.05) * 320 + Math.sin(i * 0.12) * 180 };
+        }
+      },
+      {
+        name: 'Đèo Tuyết Đêm',
+        sky: ['#020617', '#0f172a', '#1e3a8a', '#38bdf8'],
+        sun: ['#e0f2fe', '#7dd3fc'], mtn: '#1e293b',
+        grass: ['#cbd5e1', '#94a3b8'], road: ['#334155', '#475569'], rumble: ['#38bdf8', '#f8fafc'],
+        gen: function (i) {
+          var c = 0;
+          if (i > 20 && i < 62) c = 3.4;
+          else if (i > 76 && i < 120) c = -3.4;
+          else if (i > 138 && i < 176) c = 2.9;
+          else if (i > 192 && i < 245) c = -3.1;
+          return { curve: c, y: Math.cos(i * 0.07) * 620 + Math.sin(i * 0.14) * 220 };
+        }
+      }
+    ];
+    var trackIdx = 0;
     var segments = [];
-    for (var i = 0; i < TRACK_SEGS; i++) {
-      var curve = 0;
-      if (i > 24 && i < 68) curve = 2.3;
-      else if (i > 84 && i < 130) curve = -2.7;
-      else if (i > 148 && i < 190) curve = 3.0;
-      else if (i > 205 && i < 244) curve = -2.1;
-      var y = Math.sin(i * 0.08) * 480 + Math.cos(i * 0.04) * 280;
-      var boost = (i % 32 === 16) ? ((i % 2 === 0) ? -0.42 : 0.42) : null;
-      var hazard = (i > 18 && i % 43 === 21) ? ((i % 3 === 0) ? 0 : ((i % 2 === 0) ? 0.5 : -0.5)) : null;
-      segments.push({ idx: i, curve: curve, y: y, boost: boost, hazard: hazard });
+    var minimapPts = [];
+
+    function buildTrack(idx) {
+      trackIdx = ((idx || 0) % TRACKS.length + TRACKS.length) % TRACKS.length;
+      var tr = TRACKS[trackIdx];
+      segments = [];
+      minimapPts = [];
+      var mx = 0, my = 0, ma = 0;
+      for (var i = 0; i < TRACK_SEGS; i++) {
+        var g = tr.gen(i);
+        var boost = (i % 32 === 16) ? ((i % 2 === 0) ? -0.42 : 0.42) : null;
+        var hazard = (i > 18 && i % 43 === 21) ? ((i % 3 === 0) ? 0 : ((i % 2 === 0) ? 0.5 : -0.5)) : null;
+        segments.push({ idx: i, curve: g.curve, y: g.y, boost: boost, hazard: hazard });
+        ma += g.curve * 0.015;
+        mx += Math.cos(ma); my += Math.sin(ma);
+        minimapPts.push({ x: mx, y: my });
+      }
+      var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      for (var k = 0; k < minimapPts.length; k++) {
+        if (minimapPts[k].x < minX) minX = minimapPts[k].x;
+        if (minimapPts[k].x > maxX) maxX = minimapPts[k].x;
+        if (minimapPts[k].y < minY) minY = minimapPts[k].y;
+        if (minimapPts[k].y > maxY) maxY = minimapPts[k].y;
+      }
+      var span = Math.max(1, maxX - minX, maxY - minY);
+      var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      for (var m = 0; m < minimapPts.length; m++) {
+        minimapPts[m].x = (minimapPts[m].x - cx) / span;
+        minimapPts[m].y = (minimapPts[m].y - cy) / span;
+      }
     }
+    buildTrack(0);
 
     function makeCar(id, col, accent, laneX) {
       return {
         id: id, col: col, accent: accent,
         x: laneX, z: 0, tx: laneX, tz: 0,
-        spd: 0, maxSpd: 5200, steer: 0,
+        spd: 0, maxSpd: 5300, steer: 0,
         lap: 1, totalZ: 0,
-        nitro: 100, boostT: 0, spinT: 0,
+        nitro: 100, boostT: 0, spinT: 0, driftCharge: 0, drifting: 0,
         finished: false, finishT: 0
       };
     }
@@ -64,6 +130,7 @@
             '<span class="pill-stat">⚡ <strong id="nk-spd">0 km/h</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
+            '<button type="button" class="btn-sm" id="nk-track-btn">🛣️ 1/3</button>' +
             (mode === 'ai'
               ? '<button type="button" class="btn-sm" data-nkai="easy">Dễ</button>' +
                 '<button type="button" class="btn-sm active" data-nkai="medium">Vừa</button>' +
@@ -95,7 +162,7 @@
     var lastSpdDisp = -1, lastL1 = 0, lastL2 = 0;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#nk-wrap'), W, H, { hasControls: true, maxScale: 1.38 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#nk-wrap'), W, H, { hasControls: true, maxScale: 1.38, is3D: true });
     }
 
     function restart(broadcast) {
@@ -107,7 +174,8 @@
       l2El.textContent = 'Vòng 1/' + TOTAL_LAPS;
       spdEl.textContent = '0 km/h';
       overlay.classList.add('hidden');
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'nk_restart' });
+      var tb = container.querySelector('#nk-track-btn'); if (tb) tb.textContent = '🛣️ ' + (trackIdx + 1) + '/' + TRACKS.length;
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'nk_restart', tr: trackIdx });
     }
 
     function finishRace(w) {
@@ -153,8 +221,24 @@
       var seg = segments[segIdx];
       var spdPct = car.spd / car.maxSpd;
       var steerDir = (right ? 1 : 0) - (left ? 1 : 0);
-      car.steer += (steerDir - car.steer) * Math.min(1, dt * 12);
-      car.x += steerDir * 1.95 * spdPct * dt;
+      if (brake && steerDir !== 0 && spdPct > 0.55 && car.spinT <= 0) {
+        car.drifting = steerDir;
+        car.driftCharge = Math.min(2.0, (car.driftCharge || 0) + dt * 1.45);
+        car.spd = Math.max(car.spd, car.maxSpd * 0.72);
+      } else {
+        if ((car.driftCharge || 0) >= 0.75) {
+          var tier2 = car.driftCharge >= 1.55;
+          car.boostT = Math.max(car.boostT, tier2 ? 1.35 : 0.75);
+          car.nitro = Math.min(100, car.nitro + (tier2 ? 28 : 14));
+          car.spd = Math.max(car.spd, car.maxSpd * (tier2 ? 1.30 : 1.18));
+          DuoArena.SFX.gem();
+        }
+        car.driftCharge = 0;
+        car.drifting = 0;
+      }
+      var turnRate = car.drifting ? 2.45 : 1.95;
+      car.steer += (steerDir - car.steer) * Math.min(1, dt * 13);
+      car.x += steerDir * turnRate * spdPct * dt;
       car.x -= seg.curve * 0.27 * spdPct * spdPct * dt;
       car.x = Math.max(-1.6, Math.min(1.6, car.x));
 
@@ -224,16 +308,17 @@
         var n = !!(keys['Space'] || keys['ShiftLeft'] || keys['ShiftRight'] || keys['Enter']);
         stepCar(me, u, d, l, r, n, dt);
 
-        // Smooth 60fps interpolation for opponent
-        opp.x = DuoArena.smooth(opp.x, opp.tx, dt, 18);
-        var dzOpp = opp.tz - opp.z;
+        opp.x = DuoArena.smooth(opp.x, opp.tx, dt, 22);
+        var predZ = (opp.z + (opp.spd || 0) * dt) % TRACK_LEN;
+        var dzOpp = opp.tz - predZ;
         if (dzOpp < -TRACK_LEN * 0.5) dzOpp += TRACK_LEN;
         if (dzOpp > TRACK_LEN * 0.5) dzOpp -= TRACK_LEN;
-        opp.z = (opp.z + dzOpp * (1 - Math.exp(-18 * dt)) + TRACK_LEN) % TRACK_LEN;
+        opp.z = (predZ + dzOpp * (1 - Math.exp(-16 * dt)) + TRACK_LEN) % TRACK_LEN;
         opp.totalZ = (opp.lap - 1) * TRACK_LEN + opp.z;
 
         netAccum += dt;
-        if (netAccum >= 0.05) {
+        var nkRate = DuoArena.Net.isP2P() ? 0.032 : 0.05;
+        if (netAccum >= nkRate) {
           netAccum = 0;
           DuoArena.Net.send({
             type: 'nk_st',
@@ -319,23 +404,21 @@
       ctx.beginPath(); ctx.rect(vx, 0, vw, H); ctx.clip();
 
       var horizonY = H * 0.44;
-      // Synthwave Arcade Sunset Sky
+      var trTheme = TRACKS[trackIdx] || TRACKS[0];
       var sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-      sky.addColorStop(0, '#090b1a');
-      sky.addColorStop(0.55, '#3b0764');
-      sky.addColorStop(0.85, '#be185d');
-      sky.addColorStop(1, '#f97316');
+      sky.addColorStop(0, trTheme.sky[0]);
+      sky.addColorStop(0.55, trTheme.sky[1]);
+      sky.addColorStop(0.85, trTheme.sky[2]);
+      sky.addColorStop(1, trTheme.sky[3]);
       ctx.fillStyle = sky; ctx.fillRect(vx, 0, vw, horizonY);
 
-      // Retro striped sun
       var sunX = vx + vw * 0.5 - car.x * 28;
       var sunG = ctx.createLinearGradient(0, horizonY - 90, 0, horizonY);
-      sunG.addColorStop(0, '#fef08a'); sunG.addColorStop(1, '#f43f5e');
+      sunG.addColorStop(0, trTheme.sun[0]); sunG.addColorStop(1, trTheme.sun[1]);
       ctx.fillStyle = sunG;
       ctx.beginPath(); ctx.arc(sunX, horizonY - 12, 62, Math.PI, 0); ctx.fill();
 
-      // Mountain silhouette
-      ctx.fillStyle = '#1e1b4b';
+      ctx.fillStyle = trTheme.mtn;
       ctx.beginPath();
       ctx.moveTo(vx, horizonY);
       for (var mx = 0; mx <= vw + 80; mx += 70) {
@@ -468,6 +551,42 @@
       ctx.fillStyle = car.boostT > 0 ? '#38bdf8' : '#f59e0b';
       ctx.fillRect(vx + 64, 36, 86 * (car.nitro / 100), 10);
 
+      if ((car.driftCharge || 0) > 0.25) {
+        var sparkCol = car.driftCharge >= 1.55 ? '#f97316' : (car.driftCharge >= 0.75 ? '#38bdf8' : '#e2e8f0');
+        ctx.fillStyle = sparkCol;
+        var kx = vx + vw * 0.5, ky = H - 56;
+        for (var sp = 0; sp < 5; sp++) {
+          var sx = kx + (car.drifting > 0 ? -34 : 34) + (Math.random() - 0.5) * 18;
+          var sy = ky + (Math.random() - 0.5) * 12;
+          ctx.beginPath(); ctx.arc(sx, sy, 3 + Math.random() * 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (vw >= 420 && minimapPts.length > 0) {
+        var mmX = vx + vw - 70, mmY = 58, mmR = 36;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath(); ctx.roundRect(vx + vw - 118, 12, 104, 96, 12); ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (var mi = 0; mi < minimapPts.length; mi += 4) {
+          var px = mmX + minimapPts[mi].x * mmR * 1.4;
+          var py = mmY + minimapPts[mi].y * mmR * 1.4;
+          if (mi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+        var iMe = Math.floor(car.z / SEG_LEN) % TRACK_SEGS;
+        var iRiv = Math.floor(rival.z / SEG_LEN) % TRACK_SEGS;
+        var ptR = minimapPts[iRiv] || { x: 0, y: 0 };
+        var ptM = minimapPts[iMe] || { x: 0, y: 0 };
+        ctx.fillStyle = rival.col;
+        ctx.beginPath(); ctx.arc(mmX + ptR.x * mmR * 1.4, mmY + ptR.y * mmR * 1.4, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = car.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(mmX + ptM.x * mmR * 1.4, mmY + ptM.y * mmR * 1.4, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '700 9px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(trTheme.name, vx + vw - 66, 102);
+      }
+
       ctx.restore();
     }
 
@@ -523,10 +642,22 @@
       };
     });
 
+    var trackBtn = container.querySelector('#nk-track-btn');
+    if (trackBtn) {
+      trackBtn.onclick = function () {
+        trackBtn.blur();
+        if (isGuest) { DuoArena.toast('Chủ phòng chọn đường đua.'); return; }
+        buildTrack(trackIdx + 1);
+        DuoArena.SFX.click();
+        DuoArena.toast('🛣️ ' + TRACKS[trackIdx].name);
+        restart(true);
+      };
+    }
+
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (msg.type === 'nk_restart') restart(false);
+        if (msg.type === 'nk_restart') { if (typeof msg.tr === 'number') buildTrack(msg.tr); restart(false); }
         else if (msg.type === 'nk_win' && !winner) finishRace(msg.w);
         else if (msg.type === 'nk_st') {
           var opp = isGuest ? p1 : p2;

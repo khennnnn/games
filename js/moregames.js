@@ -698,19 +698,20 @@
       }
 
       if (isGuest) {
-        if (!stepPhysics.sendIn) stepPhysics.sendIn = DuoArena.createInputSender('sm_in', 180);
-        stepPhysics.sendIn({
+        if (!stepPhysics.sendIn) stepPhysics.sendIn = DuoArena.createInputSender('sm_in', 150);
+        var gi = {
           u: (keys['ArrowUp'] || keys['KeyW']) ? 1 : 0, d: (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0,
           l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0, r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0,
           dash: (keys['Space'] || keys['Enter']) ? 1 : 0
-        });
+        };
+        stepPhysics.sendIn(gi);
+        if (!winner) {
+          applyFighter(p2, gi, dt);
+          DuoArena.reconcile(p2, p2.tx, p2.ty, dt, !!(gi.u || gi.d || gi.l || gi.r || gi.dash), 170);
+        }
         if (typeof p1.tx === 'number') {
           if (Math.hypot(p1.tx - p1.x, p1.ty - p1.y) > 160) { p1.x = p1.tx; p1.y = p1.ty; }
-          else { p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 22); p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 22); }
-        }
-        if (typeof p2.tx === 'number') {
-          if (Math.hypot(p2.tx - p2.x, p2.ty - p2.y) > 160) { p2.x = p2.tx; p2.y = p2.ty; }
-          else { p2.x = DuoArena.smooth(p2.x, p2.tx, dt, 22); p2.y = DuoArena.smooth(p2.y, p2.ty, dt, 22); }
+          else { p1.x = DuoArena.smooth(p1.x, p1.tx, dt, 24); p1.y = DuoArena.smooth(p1.y, p1.ty, dt, 24); }
         }
         if (typeof ringR === 'number' && typeof stepPhysics.tRingR === 'number') {
           ringR = DuoArena.smooth(ringR, stepPhysics.tRingR, dt, 12);
@@ -789,10 +790,9 @@
 
     function drawSumo(p, col, rim) {
       ctx.save();
-      ctx.shadowColor = col; ctx.shadowBlur = p.dashTime > 0 ? 28 : 16;
+      DuoArena.drawGlow(ctx, p.x, p.y, col, p.dashTime > 0 ? PR + 26 : PR + 14);
       ctx.fillStyle = col; ctx.strokeStyle = p.dashTime > 0 ? '#fde047' : rim; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(p.x, p.y, PR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0;
       // Eyes pointing toward facing dir
       var ang = Math.atan2(p.fy, p.fx);
       var ex = p.x + Math.cos(ang) * 12, ey = p.y + Math.sin(ang) * 12;
@@ -1112,7 +1112,7 @@
 
       if (isHost) {
         netAccum += dt;
-        if (scoredNow || winner || netAccum >= 0.02) {
+        if (scoredNow || winner || netAccum >= (DuoArena.Net.isP2P() ? 0.016 : 0.028)) {
           netAccum = 0;
           DuoArena.Net.send({
             type: 'pg_st', s1: s1, s2: s2, win: winner, force: (scoredNow || winner) ? 1 : 0,

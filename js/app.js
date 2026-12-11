@@ -523,6 +523,7 @@
     ingameBar.classList.add('hidden');
     if (btnIngameShare) btnIngameShare.classList.add('hidden');
     btnIngameRestart.classList.add('hidden');
+    var nh = document.getElementById('btn-net-hud'); if (nh) nh.classList.add('hidden');
     document.title = BASE_TITLE;
     renderHub();
     if (!fromPop) {
@@ -593,8 +594,25 @@
     renderIngameModeSwitch(meta, mode);
 
     var opts = { mode: mode, netRole: netMeta ? netMeta.role : null, roomCode: netMeta ? netMeta.code : null };
+    var netHudBtn = document.getElementById('btn-net-hud');
+    var netHudLbl = document.getElementById('net-hud-label');
+    function refreshNetHud(tr, ping) {
+      if (!netHudBtn || !netHudLbl) return;
+      if (currentMode !== 'online' || !DuoArena.Net.connected) {
+        netHudBtn.classList.add('hidden');
+        return;
+      }
+      netHudBtn.classList.remove('hidden');
+      var isP2P = tr === 'p2p';
+      netHudBtn.classList.toggle('is-p2p', isP2P);
+      netHudBtn.classList.toggle('is-relay', !isP2P);
+      var ms = ping > 0 ? (' ' + ping + 'ms') : '';
+      netHudLbl.textContent = (isP2P ? '⚡ P2P' : '☁️ Relay') + ms;
+    }
     if (mode === 'online') {
       if (DuoArena.Comms) DuoArena.Comms.openSession(netMeta ? netMeta.code : DuoArena.Net.code, netMeta ? netMeta.role : DuoArena.Net.role);
+      DuoArena.Net.onTransport(refreshNetHud);
+      refreshNetHud(DuoArena.Net.transport, DuoArena.Net.pingMs);
       DuoArena.Net.onStatus(function (state, msg) {
         if (state === 'reconnecting') DuoArena.toast('📶 ' + (msg || 'Đang tự kết nối lại...'), true);
         else if (state === 'connected') DuoArena.toast('✅ ' + (msg || 'Đã khôi phục kết nối!'));
@@ -915,7 +933,7 @@
       mmEyebrow.textContent = 'GHÉP TRẬN NGẪU NHIÊN · MỌI TRÒ CHƠI';
       mmModalTitle.textContent = 'Chơi Ngẫu Nhiên';
       mmRadarIco.textContent = '🎲';
-      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong 53 game!';
+      mmSubEl.textContent = 'Sẽ ghép cùng người đang chờ bất kỳ trò nào, hoặc bốc ngẫu nhiên 1 trong 54 game!';
       btnMmPlayAi.textContent = '🤖 Bốc game & chơi với AI';
       btnMmAiLater.textContent = '🤖 Bốc game & chơi với AI';
       mmPromptDesc.textContent = 'Bạn có muốn bốc ngẫu nhiên 1 game để đấu với AI ngay không, hay tiếp tục chờ ghép người thật?';
@@ -1184,6 +1202,43 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
     else document.exitFullscreen().catch(function () {});
   };
+
+  // Wire Performance (Low-FX) toggle & Live Net HUD 1-tap P2P optimizer
+  var btnPerf = document.getElementById('btn-perf');
+  var btnPerfLabel = document.getElementById('btn-perf-label');
+  function syncPerfBtn() {
+    if (!btnPerf || !DuoArena.Perf) return;
+    var low = !!DuoArena.Perf.lowFx;
+    btnPerf.classList.toggle('active', low);
+    if (btnPerfLabel) btnPerfLabel.textContent = low ? 'Siêu mượt' : 'HD';
+  }
+  syncPerfBtn();
+  if (btnPerf && DuoArena.Perf) {
+    btnPerf.onclick = function () {
+      btnPerf.blur();
+      var low = DuoArena.Perf.toggle();
+      syncPerfBtn();
+      DuoArena.SFX.click();
+      DuoArena.toast(low ? '⚡ Đã bật chế độ Siêu Mượt 60fps (Giảm hiệu ứng nặng)' : '✨ Đã bật chế độ Đồ Họa HD');
+    };
+  }
+  var btnNetHudGlobal = document.getElementById('btn-net-hud');
+  if (btnNetHudGlobal) {
+    btnNetHudGlobal.onclick = function () {
+      btnNetHudGlobal.blur();
+      if (!DuoArena.Net.connected) return;
+      DuoArena.SFX.click();
+      if (DuoArena.Net.isP2P()) {
+        DuoArena.toast('⚡ Đang nối trực tiếp P2P UDP (' + (DuoArena.Net.pingMs || '<20') + 'ms) — Độ trễ tối ưu!');
+      } else {
+        DuoArena.Net.reconnectP2P();
+        DuoArena.toast('🔄 Đang thiết lập lại đường truyền P2P trực tiếp...');
+      }
+    };
+  }
+  document.addEventListener('fullscreenchange', function () {
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+  });
 
   onlineModal.addEventListener('click', function (e) { if (e.target === onlineModal) closeOnlineModal(true, false); });
   keysModal.addEventListener('click', function (e) { if (e.target === keysModal) closeKeysModal(false); });
