@@ -805,27 +805,25 @@
       draw();
     }
 
-    function onKeyDown(e) {
-      if (destroyed) return;
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code) !== -1) e.preventDefault();
-      keys[e.code] = true;
-      if (e.repeat || finished) return;
-      if (isGuest) {
-        if (['Space','KeyE','KeyF','Enter'].indexOf(e.code) !== -1) {
-          DuoArena.Net.send({ type: 'oc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
-        } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-          triggerDash(p2);
-          DuoArena.Net.send({ type: 'oc_dash', x: Math.round(p2.x), y: Math.round(p2.y) });
+    var ocKeyCtrl = DuoArena.createKeyInput(keys, {
+      onDown: function (code) {
+        if (destroyed || finished) return;
+        if (isGuest) {
+          if (['Space','KeyE','KeyF','Enter'].indexOf(code) !== -1) {
+            DuoArena.Net.send({ type: 'oc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
+          } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
+            triggerDash(p2);
+            DuoArena.Net.send({ type: 'oc_dash', x: Math.round(p2.x), y: Math.round(p2.y) });
+          }
+          return;
         }
-        return;
+        if (code === 'Space' || code === 'KeyE' || code === 'KeyF') doInteract(p1);
+        else if (code === 'ShiftLeft') triggerDash(p1);
+        else if (mode === 'local' && (code === 'Enter' || code === 'Slash')) doInteract(p2);
+        else if (mode === 'local' && code === 'ShiftRight') triggerDash(p2);
+        else if (mode !== 'local' && code === 'ShiftRight') triggerDash(p1);
       }
-      if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF') doInteract(p1);
-      else if (e.code === 'ShiftLeft') triggerDash(p1);
-      else if (mode === 'local' && (e.code === 'Enter' || e.code === 'Slash')) doInteract(p2);
-      else if (mode === 'local' && e.code === 'ShiftRight') triggerDash(p2);
-      else if (mode !== 'local' && e.code === 'ShiftRight') triggerDash(p1);
-    }
-    function onKeyUp(e) { keys[e.code] = false; }
+    });
 
     container.querySelectorAll('[data-ock]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
@@ -874,8 +872,6 @@
       });
     }
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', resize);
     resize();
     restart(false);
@@ -886,8 +882,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
+        ocKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
     };
@@ -1440,19 +1435,17 @@
       draw();
     }
 
-    function onKeyDown(e) {
-      if (destroyed) return;
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code) !== -1) e.preventDefault();
-      keys[e.code] = true;
-      if (e.repeat || finished) return;
-      if (isGuest) {
-        if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') DuoArena.Net.send({ type: 'fc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
-        return;
+    var fcKeyCtrl = DuoArena.createKeyInput(keys, {
+      onDown: function (code) {
+        if (destroyed || finished) return;
+        if (isGuest) {
+          if (code === 'Space' || code === 'KeyE' || code === 'Enter') DuoArena.Net.send({ type: 'fc_act', x: Math.round(p2.x), y: Math.round(p2.y), fx: Math.round(p2.fx * 100), fy: Math.round(p2.fy * 100) });
+          return;
+        }
+        if (code === 'Space' || code === 'KeyE') doAction(p1);
+        else if (mode === 'local' && code === 'Enter') doAction(p2);
       }
-      if (e.code === 'Space' || e.code === 'KeyE') doAction(p1);
-      else if (mode === 'local' && e.code === 'Enter') doAction(p2);
-    }
-    function onKeyUp(e) { keys[e.code] = false; }
+    });
 
     container.querySelectorAll('[data-fck]').forEach(function (btn) {
       var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
@@ -1487,8 +1480,6 @@
       });
     }
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', resize);
     resize();
     restart(false);
@@ -1499,8 +1490,7 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
+        fcKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
     };
@@ -1526,7 +1516,7 @@
     };
     var VALS = { K: 10000, R: 90, C: 48, H: 42, E: 22, A: 22, P: 12 };
 
-    var board = [], turn = 1, winner = 0, selected = -1, lastMove = null, inCheckSide = 0;
+    var board = [], turn = 1, winner = 0, selected = -1, lastMove = null, inCheckSide = 0, history = [];
     var cachedLegal = null;
     var aiTimer = null, destroyed = false;
 
@@ -1592,6 +1582,7 @@
           '<div class="subbar-group"><span class="status-banner p1" id="xq-status">Cờ Tướng 9×10 — Quân Đỏ đi trước</span></div>' +
           '<div class="subbar-group">' +
             '<span class="pill-stat">' + P.name(mode, 1, 'Đỏ') + ' vs ' + P.name(mode, 2, 'Đen') + '</span>' +
+            (mode !== 'online' ? '<button type="button" class="btn-sm" id="xq-undo">↩ Đi lại</button>' : '') +
             '<button type="button" class="btn-sm btn-go hidden" id="xq-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1767,6 +1758,10 @@
 
     function executeMove(mv, fromNet) {
       if (winner || !mv || !board[mv.from] || board[mv.from].s !== turn) return;
+      if (mode !== 'online') {
+        history.push({ b: board.map(function (x) { return x ? { s: x.s, t: x.t } : null; }), turn: turn, lm: lastMove, chk: inCheckSide });
+        if (history.length > 40) history.shift();
+      }
       var cap = !!board[mv.to];
       board = applySim(board, mv);
       lastMove = mv;
@@ -1844,6 +1839,10 @@
         pg.addColorStop(0, '#fffdf5'); pg.addColorStop(0.75, '#f8e6c1'); pg.addColorStop(1, '#d8b47c');
         ctx.fillStyle = pg;
         ctx.beginPath(); ctx.arc(px, py + lifted, 22.5, 0, Math.PI * 2); ctx.fill();
+        if (pc.t === 'K' && inCheckSide === pc.s) {
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(px, py + lifted, 26, 0, Math.PI * 2); ctx.stroke();
+        }
         ctx.strokeStyle = i === selected ? '#22c55e' : (pc.s === 1 ? '#b91c1c' : '#1e293b');
         ctx.lineWidth = i === selected ? 3.5 : 2.2; ctx.stroke();
         ctx.beginPath(); ctx.arc(px, py + lifted, 18.5, 0, Math.PI * 2);
@@ -1878,10 +1877,27 @@
 
     function restart(broadcast) {
       if (aiTimer) clearTimeout(aiTimer);
+      history = [];
       initBoard(); updateUI(); draw();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'xq_restart' });
     }
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
+    var undoBtn = container.querySelector('#xq-undo');
+    if (undoBtn) {
+      undoBtn.onclick = function () {
+        undoBtn.blur();
+        if (history.length === 0) { DuoArena.toast('Chưa có nước đi để hoàn tác.'); return; }
+        if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+        var steps = (mode === 'ai' && turn === 1 && history.length >= 2) ? 2 : 1;
+        var snap = null;
+        for (var u = 0; u < steps && history.length; u++) snap = history.pop();
+        if (snap) {
+          board = snap.b; turn = snap.turn; lastMove = snap.lm; inCheckSide = snap.chk;
+          winner = 0; selected = -1; cachedLegal = null;
+          DuoArena.SFX.click(); updateUI(); draw();
+        }
+      };
+    }
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
