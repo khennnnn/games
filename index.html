@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=31.3.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=32.1.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '31.3.0';
+      var BAKED_VER = '32.1.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -282,10 +282,6 @@
         <button type="button" class="filter-pill active" data-cat="all">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
           Tất cả <span>54</span>
-        </button>
-        <button type="button" class="filter-pill filter-pill-featured" data-cat="featured">
-          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L9 13l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L9 2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          Chủ lực <span>7</span>
         </button>
         <button type="button" class="filter-pill" data-cat="fav" id="filter-pill-fav">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 15.2s-5.8-3.6-5.8-7.8A3.4 3.4 0 0 1 9 5.1a3.4 3.4 0 0 1 5.8 2.3c0 4.2-5.8 7.8-5.8 7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>

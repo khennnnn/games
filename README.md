@@ -1,6 +1,54 @@
-# CHƠI ĐÊ — Chơi game đê (v31.3.0 · Hoàn Tất Toàn Diện Giai Đoạn 0–3 · 7 Game Chủ Lực)
+# CHƠI ĐÊ — Chơi game đê (v32.1.0)
 
-Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend riêng; giao diện dùng Google Fonts và chế độ Online dùng hạ tầng MQTT WSS / WebRTC STUN-TURN bên ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v32.1.0 — Phủ Kín Tạm Dừng 100% Game Thời Gian Thực & 54/54 Bảng Luật
+- **Tạm dừng đóng băng thật cho 25/25 game thời gian thực:**
+  - Tích hợp `DuoArena.Pause.isPaused()` (đóng băng vòng lặp, bộ đếm thời gian, vật lý và chống nhảy `dt` khi tiếp tục) cho toàn bộ **17 game thời gian thực còn lại** trên 6 mô-đun (`js/arcade.js`, `js/extragames.js`, `js/mastergames.js`, `js/moregames.js`, `js/partygames.js`, `js/progames.js`): *Air Hockey Neon, Đấu Tăng Chiến Thuật, Rắn Ánh Sáng, Bóng Chuyền Arcade, Rắn Săn Mồi Đấu Trường, Sút Luân Lưu, Bay Vượt Cột Song Đấu, Xếp Gạch Đối Kháng (Tetris), Carrom Mini, Ném Phi Tiêu 301, Đấu Sumo Võ Đài, Cyber Pong 2D, Kéo Co Tranh Tài, Đập Mục Tiêu Nhanh, Chuyển Bom Hẹn Giờ, Bắn Pháo Tọa Độ, Đấu Trường 2048* — nâng tổng số game đóng băng chuẩn lên **25/25** (100% game có vòng lặp `requestAnimationFrame`).
+  - Các game đánh theo lượt không có đồng hồ nền tiếp tục hiển thị minh bạch **Menu nhanh**.
+- **Hoàn phủ 54/54 thẻ Hướng dẫn luật & điều khiển (`DuoArena.GAME_GUIDES`):**
+  - Bổ sung đầy đủ 30 thẻ luật còn lại để **toàn bộ 54/54 trò chơi** khi bấm nút **`?`** đều hiển thị đúng mục tiêu, luật thắng/thua (nêu rõ biến thể đang áp dụng), phím P1/P2, điều khiển cảm ứng và mẹo chơi.
+
+---
+
+## Điểm mới nổi bật ở bản v32.0.0 — Chuẩn Hóa Luật Chơi & Xác Thực Online (Nhóm 46 Game Còn Lại)
+- **Bài UNO (`js/partygames.js` — Chuẩn Mattel):**
+  - Rút 1 lá hợp lệ được quyền **đánh ngay lá vừa rút** hoặc bấm **⏭️ Giữ lá & Qua lượt**.
+  - Bổ sung cơ chế **Thách đấu bắt lỗi Wild +4 (`🔍 Bắt lỗi +4`)**: nếu người đánh +4 vẫn còn lá cùng màu hiện tại, họ bị phạt rút 4 lá và nạn nhân giữ lượt; nếu đánh hợp lệ, người thách đấu sai bị phạt rút 6 lá.
+  - Bổ sung nút **🔥 HÔ UNO!** khi còn 2 lá (hoặc vừa xuống 1 lá) và nút **🚨 Bắt quên UNO! (+2 lá)** để đối thủ bắt phạt người quên hô UNO.
+- **Cờ Vua 8×8 (`js/mastergames.js` — Chuẩn FIDE):**
+  - Bổ sung hộp chọn **4 quân phong cấp** (`♕ Hậu`, `♖ Xe`, `♗ Tượng`, `♘ Mã`) khi Tốt lên hàng cuối (đồng bộ qua Online).
+  - Bổ sung **luật hòa lặp lại thế cờ 3 lần** (xét cả bàn cờ, quyền nhập thành, bắt tốt qua đường và lượt đi) và hoàn thiện **hòa thiếu lực lượng** (gồm cả `K+B vs K+B` cùng màu ô).
+  - Xác thực chặt chẽ mọi nước đi nhận qua mạng (`fromNet`) so với danh sách nước đi hợp lệ hiện tại.
+- **Carrom Mini (`js/mastergames.js` — Luật Cover Nữ Hoàng):**
+  - Triển khai **luật Cover Nữ Hoàng**: ăn Bi Đỏ Nữ Hoàng chưa cộng +3 điểm ngay mà phải bắn rơi thêm 1 bi nhà ở cùng cú đánh hoặc lượt ngay sau đó để giữ +3 điểm; nếu bắn trượt hoặc rơi bi Cái, Bi Đỏ tự động trả về tâm bàn.
+- **Cờ Caro 15×15 (`js/board.js`) & Cờ Đam 8×8 (`js/board.js`):**
+  - Cờ Caro nâng cấp thành **3 chế độ luật rõ ràng** (đồng bộ AI & Online): *Luật Việt (Đúng 5 · Chặn 2 đầu)*, *Gomoku Chuẩn (Đúng 5, 6+ không tính)* và *Gomoku Tự Do (≥5 quân)* — chấm dứt lỗi chuỗi 6+ vượt qua luật chặn 2 đầu.
+  - Cờ Đam bổ sung **hòa lặp thế cờ 3 lần** và xác thực chặt mọi nước đi nhận từ mạng (`fromNet`, bao gồm ăn bắt buộc và chuỗi ăn liên hoàn).
+- **Cờ Tướng 9×10 (`js/kitchenparty.js`):**
+  - Bổ sung xử lý **luật Trường Chiếu** (bên chiếu lặp cùng thế cờ 3 lần liên tiếp không ăn quân bị xử thua theo luật Liên đoàn Cờ Tướng châu Á), **hòa lặp thế cờ 3 lần**, **hòa 60 nước không ăn quân** và xác thực nước đi Online.
+- **Xì Dách 21 (`js/mastergames.js`):**
+  - Bổ sung **Chế độ Nhà Cái truyền thống (`👑 Nhà Cái`)** song song với **So Bài Tự Do**: Nhà Con rút/dằn trước (≥16đ), Nhà Cái đi sau cùng (dằn từ ≥15đ) và so bài 1-1 với từng nhà con (xoay vòng Nhà Cái mỗi ván ở Local/Online).
+- **Minh bạch tên game & Hướng dẫn luật chi tiết (`js/core.js`):**
+  - Đổi tên chính xác các game biến thể/arcade: **Air Hockey Neon**, **Cyber Pong 2D**, **Bóng Chuyền Arcade**, **Dò Mìn Song Đấu (Duel)**, **Carrom Mini (Cover Nữ Hoàng)**, **Cờ Đam 8×8 (Vua Ngắn)**.
+  - Bổ sung **17 thẻ Hướng dẫn luật (`DuoArena.GAME_GUIDES`)** cho nhóm cờ bàn, bài & biến thể (UNO, Cờ Vua, Carrom, Cờ Tướng, Caro, Cờ Đam, Xì Dách, Hải Chiến, Cờ Cá Ngựa, Ô Ăn Quan, Kalah, Phi Tiêu 301, Bắn Bóng, Air Hockey, Cyber Pong, Bóng Chuyền Arcade, Dò Mìn Duel).
+
+---
+
+## Điểm mới ở bản vá v31.3.1
+- **Sửa triệt để Lửa & Nước (`js/firewater.js`):**
+  - Bịt kín toàn bộ **46 cổng trượt dọc** trên 32 màn bằng khung tường đá nối sát trần (cổng trượt gọn vào trong hốc tường khi mở), loại bỏ hoàn toàn lỗi nhảy vượt tường/cổng mà không cần kích hoạt công tắc.
+  - Bịt kín **12 màn chắn nguyên tố** tầng trên lên sát trần (`y = 40, h = 280`).
+  - Hiệu chỉnh lực nhảy về `vy = -600` (độ cao tối đa ~118px — vẫn vượt mượt bậc thang 80px và hồ 120px, không còn nhảy quá cao bất thường).
+  - Rà soát và sửa thêm bố cục **Màn 3** (dời cổng `g1` vào hành lang có trần), **Màn 4** (tách bệ nâng khỏi bậc thang tĩnh), **Màn 6 & 14** (đảo vị trí cửa Lửa/Nước để bắt buộc giải cơ chế khóa), **Màn 15** (mở rộng quạt gió đỡ hộp không rớt khe) và nới thời gian công tắc hẹn giờ **Màn 22/31/32**.
+- **Sửa triệt để lỗi kẹt sau khi đặt bom ở Đặt Bom Kinh Điển (`js/supergames.js`):**
+  - Thay điều kiện xóa quyền đi xuyên bom từ kiểm tra tâm ô sang kiểm tra toàn bộ **hitbox 4 góc (`playerOverlapsTile`)**, chấm dứt hoàn toàn tình trạng đặt bom xong vừa bước nửa người ra mép ô thì bị khóa cứng không di chuyển được (áp dụng cho cả chơi Offline, AI, 1 máy, Bom đá trượt và máy Khách Online).
+- **Gỡ nhãn "Chủ lực" trên toàn bộ danh sách game (`index.html`, `js/app.js`, `js/core.js`):**
+  - Bỏ dòng chữ/huy hiệu `⭐ Chủ lực` trên thẻ game và nút lọc `Chủ lực` trên thanh lọc Trang chủ.
+- **Minh bạch hóa Tạm dừng (`js/core.js`, `js/app.js`):**
+  - Chỉ hiển thị trạng thái đóng băng & bật tự tạm dừng khi đổi tab ở 8 game đã tích hợp pause guard trong vòng lặp; các game còn lại hiển thị rõ là **Menu nhanh**.
+
+---
 
 ## Điểm mới nổi bật ở bản v31.3.0 — Giai đoạn 3 (P3: Thoát Khỏi Bà Ngoại 3D · Đua Xe 3D Turbo)
 - **6. Thoát Khỏi Bà Ngoại 3D (`granny` — `js/supergames.js`):**
