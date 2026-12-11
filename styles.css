@@ -4423,3 +4423,37 @@ body:not(.in-game) .settings-item,
 body:not(.in-game) .settings-toggle-row {
   background-color: var(--modal-box-bg);
 }
+
+/* =========================================================================
+   v33.0.0 STUDIO VISUAL POLISH — SINGLE-LINE CHAT TOAST & DELUXE CARD ART
+   ========================================================================= */
+.toast.toast-single {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+  pointer-events: auto;
+  cursor: pointer;
+  border-color: rgba(56, 189, 248, 0.72);
+}
+.toast.toast-single:hover {
+  filter: brightness(1.08);
+}
+.card-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 38%, rgba(2,6,23,0.34) 100%);
+  z-index: 1;
+}
+.card-art .cover-svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+.game-card:hover .card-art .cover-svg {
+  transform: scale(1.045);
+  filter: saturate(1.1) contrast(1.04);
+}
+.card-badges-top {
+  z-index: 2;
+}

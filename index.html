@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=32.1.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=33.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '32.1.0';
+      var BAKED_VER = '33.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -618,7 +618,7 @@
         aria-label="Nhập tin nhắn"
       />
       <button type="submit" class="chat-send-btn" id="btn-chat-send" title="Gửi">
-        <svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9l13-6-3.2 6 3.2 6-13-6Zm0 0h9.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 18 18" fill="none"><path d="M15.5 9l-13-6 3.2 6-3.2 6 13-6Zm0 0H5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </form>
     <audio id="remote-voice-audio" autoplay playsinline></audio>

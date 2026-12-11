@@ -1,6 +1,17 @@
-# CHƠI ĐÊ — Chơi game đê (v32.1.0)
+# CHƠI ĐÊ — Chơi game đê (v33.0.0)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend riêng; giao diện dùng Google Fonts và chế độ Online dùng hạ tầng MQTT WSS / WebRTC STUN-TURN bên ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v33.0.0 — Đại Tu Đồ Họa Nhân Vật, Ảnh Bìa & Tối Ưu Khung Chat
+- **Bộ vẽ nhân vật 2.5D có khớp & cel-shading (`DuoArena.Sprites` — `js/core.js`):**
+  - Loại bỏ hoàn toàn kiểu nhân vật hình tròn phẳng trên 9 trò chơi: **Bếp Loạn Đôi** (đầu bếp áo trắng 2 hàng cúc, khăn cổ, mũ bếp, tay chân cử động), **Quán Trà Sữa** (barista tạp dề mũ nồi + khách thú cưng có vai áo, mõm, tai vẫy & vương miện VIP), **Đặt Bom Kinh Điển** (Bomber giáp + thắt lưng + 4 mũ đặc trưng; 4 quái *Slime thạch, Ma áo choàng, Kỵ sĩ giáp kiếm khiên, Trùm Rồng Lửa vỗ cánh*), **Lửa & Nước** (thân áo, tay chân chạy nhảy, tóc ngọn lửa 3 chỏm & đuôi ngựa dòng nước), **Thoát Khỏi Bà Ngoại** (Bà Ngoại 3D/2.5D váy rách, búi tóc bạc, gậy đinh; người chơi hoodie + tia đèn pin), **Đào Vàng Đua** (ông lão yếm xanh, râu trắng xù, đèn pha mũ), **Đua Xe 3D Turbo** (xe Kart khí động học F1 đèn gầm neon + tay đua quàng khăn), **Đấu Sumo** (võ sĩ *rikishi* tay đẩy, đai *mawashi*, búi tóc *chonmage*) và **Bóng Chuyền Arcade** (VĐV áo số, băng đô, tóc & tay đập bóng).
+- **Đại tu ảnh bìa 54 game (`js/art.js`, `styles.css`):**
+  - Vẽ mới 17 poster minh họa studio độ chi tiết cao (*Sumo, Cyber Pong, Phi Tiêu 301, Chuyển Bom, Cờ Vua, UNO, Xì Dách, Carrom, Caro, Đấu Trí Màu Sắc, Cờ Thú, Tetris, Othello, Cờ Đam, Phản Xạ, Tính Nhẩm, Cờ Cá Ngựa*) và nâng cấp ánh sáng/gradient chiều sâu cho toàn bộ ảnh bìa nền phẳng còn lại, kèm lớp bóng kính & zoom mượt khi rê chuột trên thẻ game.
+- **Tối ưu Chat Online (`index.html`, `js/core.js`, `js/app.js`, `styles.css`):**
+  - Thông báo tin nhắn đến khi thu nhỏ khung chat nay chỉ hiển thị **1 dòng duy nhất mới nhất** (`replaceId: 'chat-latest'`, `white-space: nowrap; text-overflow: ellipsis`), tự ghi đè tin cũ, tự ẩn khi mở chat và cho phép chạm trực tiếp để mở khung chat.
+  - Chỉnh lại biểu tượng nút **Gửi tin nhắn (`#btn-chat-send`)** có chiều mũi tên hướng chuẩn sang phải (`→`).
+
+---
 
 ## Điểm mới nổi bật ở bản v32.1.0 — Phủ Kín Tạm Dừng 100% Game Thời Gian Thực & 54/54 Bảng Luật
 - **Tạm dừng đóng băng thật cho 25/25 game thời gian thực:**
