@@ -1,42 +1,45 @@
-# CHƠI ĐÊ — Bản PC Desktop v2.2.0 (56 Trò Chơi)
+# CHƠI ĐÊ v2.7.0
 
-Cổng **56 trò chơi** tối ưu cho trình duyệt **PC màn hình rộng** (HTML/CSS/JavaScript thuần, không cần cài đặt). Hỗ trợ **Chơi với AI**, **Chung 1 máy (2–4P)** và **Online 2–4 người** (MQTT WSS + WebRTC P2P UDP, kèm Chat chung & Phòng Mic mở).
+Bộ 56 trò chơi HTML, CSS và JavaScript. Trang chủ hiển thị các chế độ thực sự có trong từng trò: chơi với AI, chung một máy hoặc vào phòng online. Các trò có phòng hỗ trợ từ hai đến bốn người tùy trò.
 
+## Chạy game
 
-## Nâng cấp & Bản vá trong v2.2.0
-* **Âm thanh (`js/core.js`):** chuyển BGM sang bộ lập lịch look-ahead theo `AudioContext.currentTime` để giảm lệch nhịp khi trình duyệt tải nặng; dùng `latencyHint: interactive` có fallback; cân chỉnh compressor và bổ sung foley riêng cho móc câu, đá nặng, kho báu/tiền vàng. Các thanh âm lượng SFX/BGM và cài đặt mute hiện có vẫn được giữ nguyên.
-* **Liar’s Bar & Cò Quay Nga (`styles.css`):** nâng cấp bố cục quán rượu/bàn nỉ, ghế người chơi, khu bài trên tay, HUD và nút hành động; tối ưu bố cục theo kích thước màn hình và tôn trọng `prefers-reduced-motion`. Logic ván chơi và đồng bộ phòng hiện có được giữ lại.
-* **Đào Vàng (`js/supergames.js`, `styles.css`):** giao diện hầm mỏ phong cách miền Tây, HUD/điểm số, nút thả móc và ném mìn rõ ràng trên desktop. Giữ cơ chế móc xoay, kéo vật, kho báu, vật cản, dynamite, nâng cấp, chế độ cổ điển/chiến dịch và đồng bộ online sẵn có.
-* **Phòng 3–4 người (`js/core.js`):** kiểm tra backpressure theo từng kênh P2P của host-star thay vì chỉ kiểm tra một kênh; định tuyến input/mua vật phẩm Đào Vàng thẳng về host để tránh phát tán gói hành động qua MQTT tới mọi người chơi. Giữ nguyên schema và tên message hiện tại.
-* **Bảo toàn mã nguồn:** không xóa game/module gốc; các thay đổi giao diện được thêm theo selector riêng, các hàm SFX mới được thêm mà không đổi tên API SFX cũ.
+1. Giải nén toàn bộ ZIP.
+2. Trong thư mục chứa `index.html`, chạy `python -m http.server 3000` (hoặc mở thư mục bằng VS Code Live Server).
+3. Mở `http://localhost:3000/`. Để đưa game lên hosting, tải lên toàn bộ thư mục đã giải nén, bao gồm cả `js/` và `version.json`.
 
-## Cách chạy nhanh
-1. Giải nén toàn bộ thư mục.
-2. Mở trực tiếp `index.html` bằng Chrome, Edge hoặc Firefox (hoặc chạy qua VS Code Live Server / `python -m http.server`).
+Chế độ online cần kết nối tới dịch vụ phòng. Trình duyệt lưu yêu thích, thiết lập và tiến trình theo địa chỉ web. Dùng lại cùng địa chỉ khi nâng cấp để tiếp tục dùng dữ liệu đã lưu.
 
-## Phím tắt chung trên PC
-| Phím | Chức năng |
-| :--- | :--- |
-| `Esc` | Đóng hộp thoại / Mở menu Tạm dừng |
-| `P` | Tạm dừng / Tiếp tục trò chơi |
-| `/` | Nhảy nhanh vào ô tìm kiếm ở Trang chủ |
-| `M` | Bật / Tắt âm thanh |
-| `F` | Toàn màn hình (tự bỏ qua ở *Granny* & *Bếp Loạn Đôi* để tránh trùng phím trong trận) |
-| `T` | Bật / Tắt Phòng Cúp & Thành Tựu |
+## Điều khiển
 
-## Nâng cấp & Bản vá trong v2.1.0
-* **Engine & Đồ họa (`js/core.js`):**
-  * Bổ sung `DuoArena.setupHiDPI` & `DuoArena.createOffscreen` chuẩn Retina/HiDPI sắc nét.
-  * Nâng cấp bộ đệm **LRU (`Map`)** cho Emoji (`2–3×` DPR, 280 mục) và Glow (`2×` DPR, 140 mục), loại bỏ tình trạng xóa trắng cache đột ngột.
-  * Sửa 4 lỗi nét `stroke()` cắt ngang hình trong `DuoArena.Sprites` (mũ đầu bếp, miệng thú, kính phi công Bomber, ria mép Thợ đào vàng), thay emoji `💢` bằng `DuoArena.drawEmoji`, và cache toàn bộ gradient tĩnh theo `WeakMap`.
-  * Vá rò rỉ micro trong `VoiceRoom` khi đóng phòng lúc hộp thoại cấp quyền còn mở; vá lỗi gói tin coalesced ghi đè gói ưu tiên hoặc mất trường delta trong `DuoArena.Net.send`; vá vòng đời & timeout trong `createTurnIntro`.
-* **Giao diện, Khởi động & Phím tắt (`index.html`, `js/app.js`, `styles.css`, `js/art.js`):**
-  * Loại bỏ độ trễ khởi động 2 giây: tải trực tiếp `core.js`, `art.js`, `app.js` ngay lập tức và kiểm tra `version.json` bất đồng bộ ở nền.
-  * Vá xung đột phím `Ctrl/Cmd/Alt + F/P/T/M` và phím `F` trong trận.
-  * Tối ưu `renderHub()` với bộ đệm DOM thẻ (`hubCardCache`): bấm Yêu thích (♥) hoặc Xem thêm không còn dựng lại toàn bộ 56 ảnh bìa SVG.
-  * Chuẩn hóa toàn bộ trọng số chữ `900` → `800` khớp Google Fonts, tối ưu độ tương phản cho 2 thế giới sáng (`paper`, `pop`) và phân tầng rõ ràng `z-index` giữa Lobby, Chat Dock và các hộp thoại Tạm dừng/Cài đặt/Hướng dẫn/Phòng Cúp.
-* **Tối ưu 60fps & Dọn dẹp tài nguyên trên 14 module game (56 trò chơi):**
-  * Đồng bộ `{ alpha: false }` cho toàn bộ Canvas chính không trong suốt (`extragames.js`, `kitchenparty.js`, `mastergames.js`, `progames.js`) và nâng cấp HiDPI Retina cho 2 khung Tetris (`#tt-c1`, `#tt-c2`).
-  * Chuyển các lệnh `fillText` vẽ emoji trực tiếp trong vòng lặp render (`supergames.js`, `kitchenparty.js`, `race3d.js`, `tabletop.js`) sang bộ đệm sprite `DuoArena.drawEmoji`.
-  * Cache hóa các `CanvasGradient` tĩnh thay vì tạo mới mỗi khung hình ở *Bóng Chuyền*, *Sút Luân Lưu*, *Bếp Loạn Đôi*, *Cờ Tướng*, *Carrom*, *Phi Tiêu*, *Sumo*, *Bắn Pháo*, *Đua Xe 3D*, *Đào Vàng*, *Đặt Bom*, *Granny*, *Bắn Bóng* và *Cò Quay Nga*.
-  * Dọn dẹp triệt để mọi `setTimeout` khi khởi động lại hoặc thoát trò chơi (`battleship.js`, `board.js`, `casual.js`, `extragames.js`, `kitchenparty.js`, `mastergames.js`, `moregames.js`, `partygames.js`, `progames.js`, `tabletop.js`).
+- `Esc` đóng hộp thoại hoặc mở menu trận. `P` mở/đóng menu trận. Trận online tiếp tục khi menu mở.
+- `/` chuyển đến ô tìm kiếm ở Trang chủ. Có thể nhập tiếng Việt có dấu hoặc không dấu.
+- `M` bật/tắt âm thanh. `T` mở Phòng Cúp và Thành Tựu.
+- `F` bật/tắt toàn màn hình. Granny và Bếp Loạn Đôi dùng phím này trong trận.
+- Nút **HD / MƯỢT** trên thanh công cụ chuyển chế độ đồ họa. Nút **Hướng dẫn** hiển thị điều khiển riêng của trò đang mở.
+- Lửa & Nước có nút chạm cho hai người. Đua Xe 3D có nút chạm cho người điều khiển xe chính. Đào Vàng có nút thả móc và dùng vật phẩm trên màn hình.
+
+## Thay đổi và kiểm tra v2.7.0
+
+- Tiến trình cập nhật giữa các tab. Khi lưu, game đọc lại dữ liệu mới nhất và giữ kỷ lục của từng màn. Lửa & Nước tiếp tục nhận tiến trình phiên bản cũ. Xóa tiến trình riêng của trò sẽ xóa cả dấu hoàn thành cũ tương ứng.
+- Màn tải báo lỗi và cho thử lại nếu mô-đun thiếu hàm khởi tạo, lỗi mạng hoặc quá thời gian chờ. Nút Chơi lại và Tạm dừng xuất hiện khi trò đã mở.
+- Cờ Vua chỉ phân biệt thế lặp theo quyền bắt tốt qua đường khi nước bắt đó hợp lệ. AI sao chép riêng các quân di chuyển trong mỗi thế giả lập. Đã thử bắt tốt qua đường, nhập thành, chiếu bí và hòa do lặp ba lần.
+- Connect 4 xét thắng từ quân vừa hạ và tái sử dụng các đoạn bốn ô khi đánh giá bàn cờ. Đã thử thắng dọc, thắng chéo, cột đầy và so sánh nước đi cùng điểm đánh giá của AI trên tám thế.
+- 2048 đồng bộ hai bảng khi bắt đầu hoặc chơi lại phòng online. Các ô giữ nguyên phần tử giao diện trong suốt ván. Hai phiên Chromium đã thử tải lệch thời điểm, di chuyển và chơi lại.
+- Các nút giữ theo dõi đúng ngón đang điều khiển. Đã thử chạm hai ngón, mất tiêu điểm và kiểm tra bố cục của 56 trò ở chiều rộng 390 px.
+- Đã kiểm tra tĩnh 17 tệp JavaScript. Kiểm tra khởi động, nhập liệu, chơi lại và thoát trên 111 tổ hợp AI/chung máy theo dõi các lỗi JavaScript, vòng vẽ, bộ hẹn giờ và sự kiện cấp trang. Đã thử thêm hai luật Caro, một ván Othello đến khi kết thúc, và phòng UNO 3–4 người.
+
+## Thay đổi trong v2.6.0
+
+- Trình duyệt phát hiện sớm các tệp khởi động. Mô-đun trò chơi vẫn tải theo nhu cầu và chỉ tải trước khi con trỏ dừng trên thẻ. Tìm kiếm tái sử dụng dữ liệu đã chuẩn hóa. Phím Enter và Space thao tác đúng nút đang được chọn.
+- Canvas tôn trọng kích thước vùng chơi. Lửa & Nước và Đào Vàng tái sử dụng nền đã dựng ở các độ phân giải khác nhau. Chế độ Mượt giảm mật độ Canvas và hiệu ứng phụ.
+- Lửa & Nước tái sử dụng danh sách va chạm trong suốt màn. Nhấn nhảy rất nhanh vẫn được ghi nhận, kể cả khi nhấn và nhả giữa hai bước vật lý. Khách online gửi thời điểm nhấn qua kênh tin cậy. Đóng bản đồ sau khi thắng khôi phục bảng kết quả.
+- Đua Xe 3D tái sử dụng dữ liệu chiếu mặt đường giữa các khung hình và chỉ cập nhật đồng hồ khi số hiển thị đổi.
+- Liar’s Bar — Đấu trí che bài khi chuyển lượt chung máy. Cò quay pha lê hiển thị kết quả trên vòng quay điểm. Hai trò hỗ trợ AI, chơi chung máy và tạm dừng; hiệu ứng quay tuân theo cài đặt giảm chuyển động.
+- Thanh công cụ tự xuống hàng trên màn hình hẹp. Phím và nút giữ được nhả khi đổi tab hoặc mở menu tạm dừng.
+
+## Phạm vi kiểm tra
+
+- Chromium chạy qua thao tác mở, chơi lại và thoát của 111 tổ hợp AI/chung máy thuộc 56 trò.
+- Hai phiên Chromium xác nhận vào phòng Lửa & Nước, đồng bộ chuyển màn và nhận cú nhảy ngắn của khách.
+- Kiểm tra thêm tìm tiếng Việt không dấu, thao tác bằng bàn phím, bản đồ 32 màn, nút chạm, chế độ HD/MƯỢT và chuyển lượt kín bài.

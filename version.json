@@ -1,1 +1,4 @@
-{"version": "2.5.0", "note": "Flagship gameplay remaster"}
+{
+  "version": "2.7.0",
+  "note": "Rà soát mã, sửa lưu tiến trình và đồng bộ, tối ưu AI và giao diện 2048."
+}

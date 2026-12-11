@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="dns-prefetch" href="https://broker.emqx.io" />
   <link rel="dns-prefetch" href="https://broker.hivemq.com" />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style id="boot-cloak">
     html, body { margin: 0; background: #0e1420; color: #f1f5f9; }
     html[data-theme="midnight"], html[data-theme="midnight"] body { background: #0e1420; color: #f1f5f9; }
@@ -32,96 +32,31 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.5.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.7.0" />
   <script>
-    /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
-    (function () {
-      try {
-        var savedTheme = localStorage.getItem('duoarena_hub_theme');
-        if (savedTheme === 'arcade') savedTheme = 'sunset';
-        var activeTheme = (savedTheme === 'sunset' || savedTheme === 'neon') ? savedTheme : 'midnight';
-        document.documentElement.setAttribute('data-theme', activeTheme);
-        var mtc = document.getElementById('meta-theme-color');
-        if (mtc) mtc.setAttribute('content', activeTheme === 'sunset' ? '#1a1320' : (activeTheme === 'neon' ? '#070b18' : '#0e1420'));
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'midnight');
+    try {
+      var savedTheme = localStorage.getItem('duoarena_hub_theme');
+      if (savedTheme === 'arcade') savedTheme = 'sunset';
+      if (['midnight', 'sunset', 'neon'].includes(savedTheme)) {
+        document.documentElement.dataset.theme = savedTheme;
       }
-      var BAKED_VER = '2.5.0';
-      var isLocal = window.location.protocol === 'file:';
-      var revealed = false;
-
-      function reveal() {
-        if (revealed) return;
-        revealed = true;
-        document.documentElement.classList.remove('app-booting');
-      }
-
-      var mainCss = document.getElementById('main-stylesheet');
-      if (mainCss) {
-        if (mainCss.sheet) {
-          reveal();
-        } else {
-          mainCss.addEventListener('load', reveal);
-          mainCss.addEventListener('error', function () {
-            if (isLocal && mainCss.getAttribute('href') !== 'styles.css') {
-              mainCss.href = 'styles.css';
-            } else {
-              reveal();
-            }
-          });
-        }
-      } else {
-        reveal();
-      }
-      setTimeout(reveal, 1800);
-
-      function hotSwapCss(ver) {
-        if (isLocal || !ver || ver === BAKED_VER) return;
-        var nextLink = document.createElement('link');
-        nextLink.rel = 'stylesheet';
-        nextLink.href = 'styles.css?v=' + encodeURIComponent(ver);
-        nextLink.onload = function () {
-          if (mainCss && mainCss.parentNode) mainCss.parentNode.removeChild(mainCss);
-          nextLink.id = 'main-stylesheet';
-          mainCss = nextLink;
-        };
-        document.head.appendChild(nextLink);
-      }
-
-      window.__BAKED_VERSION = BAKED_VER;
-
-      if (isLocal) {
-        window.__APP_VERSION = 'local';
-        window.__APP_NOTE = '';
-        window.__versionPromise = Promise.resolve('local');
-        return;
-      }
-
-      /* Zero-delay instant boot: scripts load immediately with BAKED_VER; version.json syncs non-blocking in background */
-      window.__APP_VERSION = BAKED_VER;
-      window.__APP_NOTE = '';
-      window.__versionPromise = Promise.resolve(BAKED_VER);
-
-      fetch('version.json?_=' + Date.now(), {
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-      })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          if (!data || !data.version) return;
-          var ver = String(data.version).trim();
-          window.__APP_NOTE = data.note ? String(data.note) : '';
-          if (ver && ver !== BAKED_VER) hotSwapCss(ver);
-        })
-        .catch(function () {});
-    })();
+    } catch (error) {}
+    window.__BAKED_VERSION = '2.7.0';
+    window.__APP_VERSION = window.location.protocol === 'file:' ? 'local' : window.__BAKED_VERSION;
+    // Reveal the page even if a boot script is unavailable.
+    document.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.classList.remove('app-booting');
+    }, { once: true });
   </script>
+  <script defer src="js/core.js?v=2.7.0"></script>
+  <script defer src="js/art.js?v=2.7.0"></script>
+  <script defer src="js/app.js?v=2.7.0"></script>
 </head>
 <body>
   <!-- TOP NAVIGATION -->
   <header class="topbar" id="main-topbar">
     <div class="topbar-inner">
-      <button class="brand" id="btn-brand-home" type="button" title="Về trang chủ (Esc)">
+      <button class="brand" id="btn-brand-home" type="button" aria-label="Trang chủ CHƠI ĐÊ" title="Về trang chủ (Esc)">
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
             <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
@@ -172,7 +107,7 @@
             <span class="game-bar-dot" id="ingame-dot"></span>
             <strong id="ingame-title">Game</strong>
             <span class="world-badge hidden" id="ingame-world-badge"></span>
-            <span class="fps-badge hidden" id="fps-badge" title="Tốc độ khung hình thực tế">60 FPS</span>
+            <span class="fps-badge hidden" id="fps-badge" title="Nhịp khung hình của trình duyệt">— FPS</span>
           </div>
           <div class="mode-switch" id="ingame-mode-switch" role="group" aria-label="Chế độ chơi"></div>
         </div>
@@ -203,7 +138,7 @@
           <span id="btn-update-label">Cập nhật</span>
           <span class="update-dot" aria-hidden="true"></span>
         </button>
-        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX cho PC cấu hình thấp)">
+        <button type="button" class="perf-btn" id="btn-perf" aria-label="Ưu tiên hiệu năng" aria-pressed="false" title="Chuyển giữa HD và chế độ Mượt">
           <span aria-hidden="true">⚡</span>
           <span id="btn-perf-label">HD</span>
         </button>
@@ -634,24 +569,6 @@
   <!-- TOAST -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <script>
-    (function () {
-      var isLocal = window.location.protocol === 'file:';
-      /* Core + App boot immediately (~5.5x lighter); game modules load on-demand with hover prefetch */
-      var files = [
-        'js/core.js',
-        'js/art.js',
-        'js/app.js'
-      ];
-      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.5.0');
-      var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
-      files.forEach(function (src) {
-        var s = document.createElement('script');
-        s.src = src + qs;
-        s.async = false; // Download in parallel immediately, execute strictly in order
-        document.body.appendChild(s);
-      });
-    })();
-  </script>
+
 </body>
 </html>

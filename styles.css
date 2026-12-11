@@ -6133,4 +6133,154 @@ html.perf-lowfx body.in-game .game-subbar, html.perf-lowfx body.in-game .canvas-
 @media (max-width: 600px) { body.in-game .stage-view { border-radius: 10px; } body.in-game .pill-stat { padding: 4px 8px; } }
 
 /* Flagship remaster */
-.flagship-table{max-width:850px;margin:auto;padding:clamp(16px,4vw,36px);border:1px solid #64748b;border-radius:24px;background:linear-gradient(150deg,#173b42,#101827);color:#f8fafc;text-align:center;display:grid;gap:18px}.flagship-table header small{letter-spacing:.18em;color:#a5f3fc}.flagship-table h2{font-size:clamp(24px,4vw,40px);margin:8px 0}.flagship-score,.flagship-actions,.flagship-hand{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.flagship-score strong{padding:12px 24px;background:#10202c;border:1px solid #67e8f9;border-radius:12px;font-size:22px}.flagship-board{padding:24px 12px;border-radius:18px;background:radial-gradient(ellipse,#24594c,#102c2b);border:3px solid #b68b52}.flagship-hand{margin:18px 0}.flagship-table button{cursor:pointer;border:1px solid #a5f3fc;border-radius:12px;background:#164e63;color:white;padding:12px 20px;font-weight:800}.flagship-table button:disabled{opacity:.4;cursor:default}.flagship-hand button{background:#fff7df;color:#713f12;font-size:32px;min-width:58px;min-height:90px}.flagship-hand button[aria-pressed=true]{outline:3px solid #22d3ee;transform:translateY(-6px)}.flagship-message{min-height:2.5em;color:#fef3c7}.crystal-wheel{width:170px;aspect-ratio:1;margin:0 auto 16px;border:8px solid #a5f3fc;border-radius:50%;background:conic-gradient(#155e75 0deg 60deg,#0e7490 60deg 120deg,#155e75 120deg 180deg,#0e7490 180deg 240deg,#155e75 240deg 300deg,#0e7490 300deg);display:grid;place-items:center;font-size:75px;color:#cffafe}.fw-remastered .canvas-wrap{border:2px solid #64748b;border-radius:16px;overflow:hidden}.fw-remastered .pill-stat{font-variant-numeric:tabular-nums;border-color:#38bdf8}.gm-classic-shell .gm-brandbar{background:linear-gradient(90deg,#451a03,#78350f,#451a03);border-radius:12px;padding:10px;color:#fef3c7}
+/* Điểm số, quyền đi và bàn chơi của hai trò tabletop. */
+.flagship-table {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(14px, 4vw, 32px);
+  display: grid;
+  gap: 16px;
+  text-align: center;
+  color: #f8fafc;
+  border: 1px solid #456574;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top, #163b43, #111b2a 72%);
+}
+.flagship-table h2 { margin: 0 0 4px; font-size: clamp(24px, 4vw, 36px); }
+.flagship-table p { margin: 0; }
+.flagship-table header p, .flagship-board p { color: #d2e3e8; }
+.flagship-score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+}
+.flagship-score strong {
+  padding: 10px 8px;
+  border: 1px solid #41616a;
+  border-radius: 12px;
+  background: #10232d;
+  font-variant-numeric: tabular-nums;
+}
+.flagship-score .is-active { border-color: #67e8f9; background: #154253; }
+.flagship-board {
+  padding: clamp(12px, 4vw, 24px);
+  border: 2px solid #a98453;
+  border-radius: 16px;
+  background: radial-gradient(ellipse, #255447, #122b2b);
+}
+.flagship-wheel .flagship-board {
+  border-color: #467d9a;
+  background: radial-gradient(ellipse at center 26%, #104e69, #142033 75%);
+}
+.flagship-actions, .flagship-hand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.flagship-hand {
+  min-height: 100px;
+  padding-top: 14px;
+  gap: clamp(4px, 1vw, 10px);
+}
+.flagship-actions { min-height: 46px; }
+.flagship-table button {
+  cursor: pointer;
+  border: 1px solid #7dd3e4;
+  border-radius: 10px;
+  background: #164e63;
+  color: white;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-weight: 800;
+}
+.flagship-table button:disabled { opacity: .45; cursor: default; }
+.flagship-table button:focus-visible { outline-color: #fff; }
+.flagship-hand button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: clamp(40px, 11vw, 70px);
+  aspect-ratio: 5 / 7;
+  padding: 4px;
+  background: #fff5d9;
+  color: #78350f;
+  border-color: #e2c88a;
+  box-shadow: 0 3px 0 #573b26;
+  font: 800 clamp(20px, 4vw, 30px)/1.1 var(--font-mono);
+}
+.flagship-hand button span + span { font-size: .62em; color: #b45309; }
+.flagship-hand button[aria-pressed="true"] { background: #c9f8fd; border-color: #67e8f9; transform: translateY(-5px); }
+.flagship-message { min-height: 3em; color: #fef3c7; align-content: center; }
+.crystal-wheel-frame {
+  position: relative;
+  width: 168px;
+  margin: 0 auto 14px;
+}
+.crystal-wheel-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top: 16px solid #fde68a;
+}
+.crystal-wheel {
+  position: relative;
+  aspect-ratio: 1;
+  border: 5px solid #a5f3fc;
+  border-radius: 50%;
+  background: conic-gradient(#146859 0deg 60deg, #176852 60deg 120deg, #146859 120deg 180deg, #184a69 180deg 240deg, #205579 240deg 300deg, #184a69 300deg);
+}
+.crystal-wheel span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-content: center;
+  align-items: start;
+  padding-top: 14px;
+  transform: rotate(var(--sector));
+  font-weight: 800;
+}
+.crystal-wheel.is-spinning { transition: transform 500ms cubic-bezier(.16, .68, .21, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .crystal-wheel.is-spinning { transition: none; }
+}
+
+.fw-remastered .canvas-wrap { border: 2px solid #64748b; border-radius: 16px; }
+.fw-remastered .pill-stat { font-variant-numeric: tabular-nums; border-color: #38bdf8; }
+.fw-remastered .overlay-panel { max-height: 100%; overflow: auto; }
+.gm-classic-shell .gm-brandbar {
+  background: linear-gradient(90deg, #451a03, #78350f, #451a03);
+  border-radius: 12px;
+  padding: 10px;
+  color: #fef3c7;
+}
+#gm-touch { display: flex !important; }
+@media (pointer: coarse) {
+  .fw-remastered .touch-controls, #nk-wrap + .touch-controls-bar { display: flex !important; }
+  .fw-remastered .touch-btn { min-width: 40px; }
+  #nk-wrap + .touch-controls-bar button { touch-action: none; min-height: 44px; }
+}
+@media (max-width: 520px) {
+  body.in-game .mode-switch { flex-shrink: 1; flex-wrap: wrap; }
+  .fw-remastered .canvas-overlay { padding: 6px; }
+  .fw-remastered .overlay-panel { border-radius: 12px; padding: 10px; }
+  .fw-remastered .touch-controls, .fw-remastered .touch-pad { gap: 4px; }
+}
+
+@media (max-width: 820px) {
+  body.in-game .topbar-inner { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  body.in-game .topbar-actions { flex: 1 1 0; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+  body.in-game .topbar-center { overflow: visible; }
+  body.in-game .game-bar { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  body.in-game .brand-text, #btn-perf-label { display: none; }
+  body.in-game .icon-btn, body.in-game .perf-btn { height: 32px; min-width: 32px; }
+}
