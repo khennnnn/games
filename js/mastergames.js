@@ -26,6 +26,7 @@
     var board = new Array(64).fill(null); // { s: 1|2, t: 'P'|'N'|'B'|'R'|'Q'|'K', m: bool }
     var turn = 1, winner = 0, selected = -1, lastMove = null, epTarget = -1;
     var inCheckSide = 0, drawReason = '', halfMoveClock = 0, destroyed = false;
+    var posCounts = {}, pendingPromo = null;
     var cachedTurnMoves = null;
     var aiTimer = null;
 
@@ -38,12 +39,22 @@
             '<button type="button" class="btn-sm btn-go hidden" id="ch8-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
+        '<div class="uno-wild-picker hidden" id="ch8-promo" style="margin:6px auto;max-width:460px">' +
+          '<span>👑 Chọn quân phong cấp cho Tốt:</span>' +
+          '<div class="uno-wild-btns">' +
+            '<button type="button" class="btn-sm btn-go" data-chp="Q">♕ Hậu</button>' +
+            '<button type="button" class="btn-sm" data-chp="R">♖ Xe</button>' +
+            '<button type="button" class="btn-sm" data-chp="B">♗ Tượng</button>' +
+            '<button type="button" class="btn-sm" data-chp="N">♘ Mã</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="chess-wrap"><div class="chess-board" id="ch8-board"></div></div>' +
       '</div>';
 
     var statusEl = container.querySelector('#ch8-status');
     var sidesEl = container.querySelector('#ch8-sides');
     var rematchBtn = container.querySelector('#ch8-rematch');
+    var promoBox = container.querySelector('#ch8-promo');
     var boardEl = container.querySelector('#ch8-board');
 
     var cells = [];
@@ -72,6 +83,28 @@
         board[56 + c] = { s: 1, t: back[c], m: false };
       }
       selected = -1; lastMove = null; winner = 0; inCheckSide = 0; epTarget = -1; drawReason = ''; halfMoveClock = 0; cachedTurnMoves = null;
+      pendingPromo = null; posCounts = {};
+      var initKey = positionKey(board, 1, -1);
+      posCounts[initKey] = 1;
+    }
+
+    function positionKey(b, nextSide, epSq) {
+      var s = String(nextSide) + '|';
+      for (var i = 0; i < 64; i++) {
+        var p = b[i];
+        s += p ? (p.s + p.t) : '.';
+      }
+      // Castling rights signature
+      var cr = '';
+      if (b[60] && b[60].t === 'K' && !b[60].m) {
+        if (b[63] && b[63].t === 'R' && !b[63].m) cr += 'K';
+        if (b[56] && b[56].t === 'R' && !b[56].m) cr += 'Q';
+      }
+      if (b[4] && b[4].t === 'K' && !b[4].m) {
+        if (b[7] && b[7].t === 'R' && !b[7].m) cr += 'k';
+        if (b[0] && b[0].t === 'R' && !b[0].m) cr += 'q';
+      }
+      return s + '|' + cr + '|' + (typeof epSq === 'number' ? epSq : -1);
     }
 
     function isSquareAttacked(b, targetIdx, bySide) {
@@ -150,9 +183,12 @@
       pc.m = true;
       // En passant capture removes bypassed pawn
       if (mv.epCap >= 0) nb[mv.epCap] = null;
-      // Pawn promotion -> Queen
+      // Pawn promotion (supports Q / R / B / N)
       var toR = Math.floor(mv.to / 8);
-      if (pc.t === 'P' && (toR === 0 || toR === 7)) pc.t = 'Q';
+      if (pc.t === 'P' && (toR === 0 || toR === 7)) {
+        var pr = (mv.promo === 'R' || mv.promo === 'B' || mv.promo === 'N') ? mv.promo : 'Q';
+        pc.t = pr;
+      }
       nb[mv.to] = pc;
       if (mv.castle === 'K') {
         var rk = nb[mv.from + 3]; nb[mv.from + 3] = null;
@@ -170,9 +206,12 @@
         var p = b[i];
         if (!p || p.t === 'K') continue;
         if (p.t === 'P' || p.t === 'R' || p.t === 'Q') return false;
-        minors.push(p);
+        minors.push({ s: p.s, t: p.t, col: (Math.floor(i / 8) + (i % 8)) % 2 });
       }
-      return minors.length <= 1;
+      if (minors.length <= 1) return true;
+      // K+B vs K+B on the same square color is a FIDE dead draw
+      if (minors.length === 2 && minors[0].t === 'B' && minors[1].t === 'B' && minors[0].col === minors[1].col) return true;
+      return false;
     }
 
     function pseudoMoves(b, idx, epSq) {
@@ -317,24 +356,35 @@
     }
 
     function canInteract() {
-      return !winner && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
+      return !winner && !pendingPromo && (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === mySide));
     }
 
     function executeMove(mv, fromNet) {
-      if (winner || !mv || !board[mv.from] || board[mv.from].s !== turn) return;
-      var movedPc = board[mv.from];
-      var captured = !!board[mv.to] || mv.epCap >= 0;
+      if (winner || !mv || typeof mv.from !== 'number' || typeof mv.to !== 'number') return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
+      // Strict legal-move validation (including for all online incoming packets!)
+      var legalList = getTurnMoves();
+      var verified = legalList.find(function (m) { return m.from === mv.from && m.to === mv.to; });
+      if (!verified) return;
+      var moveObj = { from: verified.from, to: verified.to, epCap: verified.epCap, castle: verified.castle };
+      if (mv.promo === 'Q' || mv.promo === 'R' || mv.promo === 'B' || mv.promo === 'N') moveObj.promo = mv.promo;
+
+      var movedPc = board[moveObj.from];
+      var captured = !!board[moveObj.to] || moveObj.epCap >= 0;
       halfMoveClock = (captured || movedPc.t === 'P') ? 0 : (halfMoveClock + 1);
-      epTarget = (movedPc.t === 'P' && Math.abs(Math.floor(mv.to / 8) - Math.floor(mv.from / 8)) === 2)
-        ? ((mv.from + mv.to) >> 1) : -1;
-      board = applyMoveSim(board, mv);
-      lastMove = { from: mv.from, to: mv.to };
+      epTarget = (movedPc.t === 'P' && Math.abs(Math.floor(moveObj.to / 8) - Math.floor(moveObj.from / 8)) === 2)
+        ? ((moveObj.from + moveObj.to) >> 1) : -1;
+      board = applyMoveSim(board, moveObj);
+      lastMove = { from: moveObj.from, to: moveObj.to };
       selected = -1;
+      pendingPromo = null;
       cachedTurnMoves = null;
       if (captured) DuoArena.SFX.hit(); else DuoArena.SFX.move();
-      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ch8_mv', mv: mv });
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ch8_mv', mv: moveObj });
 
       var next = turn === 1 ? 2 : 1;
+      var pKey = positionKey(board, next, epTarget);
+      posCounts[pKey] = (posCounts[pKey] || 0) + 1;
       var nextMoves = legalMovesForSide(board, next, epTarget);
       inCheckSide = isInCheck(board, next) ? next : 0;
 
@@ -345,6 +395,10 @@
       } else if (isInsufficientMaterial(board)) {
         winner = 3;
         drawReason = 'Hòa cờ (Không đủ lực lượng chiếu bí)!';
+        DuoArena.SFX.win();
+      } else if (posCounts[pKey] >= 3) {
+        winner = 3;
+        drawReason = 'Hòa cờ (Lặp lại thế cờ 3 lần)!';
         DuoArena.SFX.win();
       } else if (halfMoveClock >= 100) {
         winner = 3;
@@ -368,6 +422,7 @@
 
     function render() {
       rematchBtn.classList.toggle('hidden', !winner);
+      if (promoBox) promoBox.classList.toggle('hidden', !pendingPromo);
       var tag1 = 'Trắng', tag2 = 'Đen';
       if (winner) {
         statusEl.textContent = winner === 3
@@ -411,7 +466,18 @@
       var idx = Number(btn.dataset.idx);
       if (selected >= 0) {
         var found = getTurnMoves().find(function (m) { return m.from === selected && m.to === idx; });
-        if (found) { executeMove(found, false); return; }
+        if (found) {
+          var mPc = board[found.from];
+          var dstR = Math.floor(found.to / 8);
+          if (mPc && mPc.t === 'P' && (dstR === 0 || dstR === 7)) {
+            pendingPromo = found;
+            DuoArena.SFX.click();
+            render();
+            return;
+          }
+          executeMove(found, false);
+          return;
+        }
       }
       if (board[idx] && board[idx].s === turn) {
         selected = selected === idx ? -1 : idx;
@@ -453,6 +519,15 @@
       }
     }
 
+    if (promoBox) {
+      promoBox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-chp]');
+        if (!b || !pendingPromo) return;
+        var mv = Object.assign({}, pendingPromo, { promo: b.dataset.chp });
+        pendingPromo = null;
+        executeMove(mv, false);
+      });
+    }
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true, true); };
 
     if (mode === 'online') {
@@ -882,6 +957,7 @@
 
     function loop(now) {
       if (destroyed) return;
+      if (DuoArena.Pause && DuoArena.Pause.isPaused()) { lastT = now; rafId = requestAnimationFrame(loop); return; }
       if (!lastT) lastT = now;
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
@@ -957,7 +1033,8 @@
 
     var discs = []; // { x, y, vx, vy, r, kind: 'p1'|'p2'|'queen'|'striker', alive }
     var s1 = 0, s2 = 0, firstTurn = 1, turn = 1, winner = 0, rollingTurn = true;
-    var moving = false, awaitingSettle = false, scoredThisShot = false, fouledThisShot = false;
+    var moving = false, awaitingSettle = false, scoredThisShot = false, ownPocketedThisShot = false, queenPocketedThisShot = false, fouledThisShot = false;
+    var queenPending = 0, queenCoveredBy = 0;
     var dragging = false, dragX = 0, dragY = 0;
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, aiTimer = null, settleSyncTimer = null, settleSyncTries = 0;
 
@@ -1021,6 +1098,23 @@
       if (settleSyncTimer) { clearTimeout(settleSyncTimer); settleSyncTimer = null; }
       settleSyncTries = 0;
       s1 = 0; s2 = 0; winner = 0; moving = false; awaitingSettle = false; dragging = false;
+      queenPending = 0; queenCoveredBy = 0;
+    }
+
+    function respawnQueen() {
+      var q = discs[1];
+      if (!q || q.kind !== 'queen') return;
+      q.alive = true; q.vx = 0; q.vy = 0; q.x = SZ / 2; q.y = SZ / 2;
+      for (var tries = 0; tries < 10; tries++) {
+        var ov = false;
+        for (var i = 0; i < discs.length; i++) {
+          if (i !== 1 && discs[i].alive && Math.hypot(discs[i].x - q.x, discs[i].y - q.y) < q.r + discs[i].r + 2) { ov = true; break; }
+        }
+        if (!ov) break;
+        var ang = tries * 0.9;
+        q.x = SZ / 2 + Math.cos(ang) * (24 + tries * 6);
+        q.y = SZ / 2 + Math.sin(ang) * (24 + tries * 6);
+      }
     }
 
     function canShoot() {
@@ -1034,7 +1128,8 @@
         statusEl.textContent = P.win(mode, winner, mySide, winner === 1 ? 'Cam' : 'Xanh', s1 + ' - ' + s2);
         statusEl.className = 'status-banner win';
       } else {
-        statusEl.textContent = P.turn(mode, turn, mySide, turn === 1 ? 'Cam' : 'Xanh', 'Kéo bi Cái trắng để bắn');
+        var qHint = queenPending === turn ? '👑 Bắn rơi 1 bi nhà để COVER Nữ Hoàng (+3đ)!' : 'Kéo bi Cái trắng để bắn';
+        statusEl.textContent = P.turn(mode, turn, mySide, turn === 1 ? 'Cam' : 'Xanh', qHint);
         statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
       }
     }
@@ -1043,7 +1138,7 @@
       if (moving || winner || rollingTurn) return;
       var st = striker();
       st.vx = vx; st.vy = vy;
-      moving = true; scoredThisShot = false; fouledThisShot = false; dragging = false;
+      moving = true; scoredThisShot = false; ownPocketedThisShot = false; queenPocketedThisShot = false; fouledThisShot = false; dragging = false;
       DuoArena.SFX.puck();
       if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'cm_shot', vx: Math.round(vx), vy: Math.round(vy), sx: Math.round(st.x), sy: Math.round(st.y) });
     }
@@ -1100,12 +1195,12 @@
               if (a.kind === 'striker') {
                 fouledThisShot = true; DuoArena.SFX.die();
               } else if (a.kind === 'queen') {
-                if (turn === 1) s1 += 3; else s2 += 3;
-                scoredThisShot = true; DuoArena.SFX.gem(); DuoArena.toast('👑 Ăn Bi Nữ Hoàng Đỏ (+3 điểm)!');
+                queenPocketedThisShot = true; queenPending = turn; scoredThisShot = true;
+                DuoArena.SFX.gem();
               } else if (a.kind === 'p1') {
-                s1 += 1; if (turn === 1) scoredThisShot = true; DuoArena.SFX.gem();
+                s1 += 1; if (turn === 1) { scoredThisShot = true; ownPocketedThisShot = true; } DuoArena.SFX.gem();
               } else if (a.kind === 'p2') {
-                s2 += 1; if (turn === 2) scoredThisShot = true; DuoArena.SFX.gem();
+                s2 += 1; if (turn === 2) { scoredThisShot = true; ownPocketedThisShot = true; } DuoArena.SFX.gem();
               }
               break;
             }
@@ -1132,10 +1227,11 @@
         }
       }
 
-      function sendHostSettle(withFoul) {
+      function sendHostSettle(withFoul, qMsg) {
         if (!isHost) return;
         DuoArena.Net.send({
           type: 'cm_settle', s1: s1, s2: s2, turn: turn, win: winner, foul: withFoul ? 1 : 0,
+          qp: queenPending, qcb: queenCoveredBy, qm: qMsg || '',
           ds: discs.map(function (d) { return [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10, d.alive ? 1 : 0]; })
         });
       }
@@ -1156,21 +1252,47 @@
           settleSyncTimer = setTimeout(askSettleSync, 1800);
           return;
         }
+        var qToast = '';
         if (fouledThisShot) {
           if (turn === 1) s1 = Math.max(0, s1 - 1); else s2 = Math.max(0, s2 - 1);
-          DuoArena.toast('⚠️ Rơi bi Cái! (-1 điểm & mất lượt)', true);
+          if (queenPending === turn) {
+            queenPending = 0;
+            respawnQueen();
+            qToast = '⚠️ Rơi bi Cái! Nữ Hoàng Đỏ trở về tâm bàn!';
+          }
+          DuoArena.toast(qToast || '⚠️ Rơi bi Cái! (-1 điểm & mất lượt)', true);
+        } else if (queenPending === turn) {
+          if (ownPocketedThisShot) {
+            if (turn === 1) s1 += 3; else s2 += 3;
+            queenCoveredBy = turn;
+            queenPending = 0;
+            scoredThisShot = true;
+            qToast = '👑 Cover Nữ Hoàng thành công! (+3 điểm)';
+            DuoArena.SFX.win();
+            DuoArena.toast(qToast);
+          } else if (queenPocketedThisShot) {
+            scoredThisShot = true;
+            qToast = '👑 Ăn Nữ Hoàng! Hãy bắn rơi 1 bi nhà ở lượt này để Cover (+3đ)!';
+            DuoArena.toast(qToast);
+          } else {
+            queenPending = 0;
+            respawnQueen();
+            scoredThisShot = false;
+            qToast = '👑 Chưa Cover được Nữ Hoàng — Bi Đỏ trở lại tâm bàn!';
+            DuoArena.toast(qToast, true);
+          }
         }
         var rem1 = discs.filter(function (d) { return d.alive && d.kind === 'p1'; }).length;
         var rem2 = discs.filter(function (d) { return d.alive && d.kind === 'p2'; }).length;
         var remQ = discs.filter(function (d) { return d.alive && d.kind === 'queen'; }).length;
-        if (((rem1 === 0 || rem2 === 0) && remQ === 0) || (rem1 === 0 && rem2 === 0)) {
+        if (queenPending === 0 && (((rem1 === 0 || rem2 === 0) && remQ === 0) || (rem1 === 0 && rem2 === 0))) {
           winner = s1 > s2 ? 1 : (s2 > s1 ? 2 : 3);
           DuoArena.SFX.win();
         } else {
           if (fouledThisShot || !scoredThisShot) turn = turn === 1 ? 2 : 1;
           placeStrikerForTurn();
         }
-        if (isHost) sendHostSettle(fouledThisShot);
+        if (isHost) sendHostSettle(fouledThisShot, qToast);
         updateHUD();
         if (!winner && mode === 'ai' && turn === 2) aiTimer = setTimeout(runAIShot, 520);
       }
@@ -1324,7 +1446,9 @@
             discs[di].x = msg.ds[di][0]; discs[di].y = msg.ds[di][1];
             discs[di].vx = 0; discs[di].vy = 0; discs[di].alive = !!msg.ds[di][2];
           }
-          if (msg.foul) DuoArena.toast('⚠️ Rơi bi Cái! (-1 điểm & mất lượt)', true);
+          queenPending = msg.qp || 0; queenCoveredBy = msg.qcb || 0;
+          if (msg.qm) DuoArena.toast(msg.qm, !!msg.foul);
+          else if (msg.foul) DuoArena.toast('⚠️ Rơi bi Cái! (-1 điểm & mất lượt)', true);
           s1 = msg.s1; s2 = msg.s2; turn = msg.turn;
           if (msg.win && !winner) { winner = msg.win; DuoArena.SFX.win(); }
           if (!winner) placeStrikerForTurn();
@@ -1335,6 +1459,7 @@
 
     function loop(now) {
       if (destroyed) return;
+      if (DuoArena.Pause && DuoArena.Pause.isPaused()) { lastT = now; rafId = requestAnimationFrame(loop); return; }
       if (!lastT) lastT = now;
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
@@ -1374,7 +1499,9 @@
     var scores = [0, 0, 0, 0];
     var WIN_TARGET = 5;
 
-    var deck = [], hands = [], stood = [], turn = 0, phase = 'play', winner = -1, passHidden = false, roundMsg = '';
+    var deck = [], hands = [], stood = [], seatOutcome = [], turn = 0, phase = 'play', winner = -1, passHidden = false, roundMsg = '';
+    var bankerMode = true; // true = Nhà Cái truyền thống, false = So bài tự do
+    var bankerIdx = 2; // In AI mode: last AI is Banker; in Local/Online: rotates each round
     var timers = [];
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
@@ -1424,7 +1551,8 @@
                 '<button type="button" class="btn-sm active" data-bjp="3">3P</button>' +
                 '<button type="button" class="btn-sm" data-bjp="4">4P</button>'
               : '') +
-            '<span class="pill-stat">Chạm <strong>' + WIN_TARGET + '</strong> ván thắng</span>' +
+            '<button type="button" class="btn-sm active" id="bj-mode-btn" title="Chuyển giữa chế độ Nhà Cái truyền thống và So bài tự do">👑 Nhà Cái</button>' +
+            '<span class="pill-stat">Chạm <strong>' + WIN_TARGET + '</strong> điểm</span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bj-next">Ván tiếp theo ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1441,6 +1569,7 @@
       '</div>';
 
     var statusEl = container.querySelector('#bj-status');
+    var modeBtn = container.querySelector('#bj-mode-btn');
     var tableEl = container.querySelector('#bj-table');
     var actionsEl = container.querySelector('#bj-actions');
     var hitBtn = container.querySelector('#bj-hit');
@@ -1459,52 +1588,106 @@
 
     function sendNet() {
       if (!isHost) return;
-      DuoArena.Net.send({ type: 'bj_st', hands: hands, stood: stood, turn: turn, phase: phase, scores: scores, winner: winner, roundMsg: roundMsg });
+      DuoArena.Net.send({
+        type: 'bj_st', hands: hands, stood: stood, turn: turn, phase: phase,
+        scores: scores, winner: winner, roundMsg: roundMsg,
+        bm: bankerMode ? 1 : 0, bi: bankerIdx, so: seatOutcome
+      });
+    }
+
+    function handScoreKey(ev) {
+      if (ev.bust) return -1;
+      return ev.rank * 100 + (ev.rank === 2 ? (22 - ev.pts) : ev.pts);
+    }
+
+    function turnOrderList() {
+      var ord = [];
+      for (var p = 0; p < numPlayers; p++) if (!bankerMode || p !== bankerIdx) ord.push(p);
+      if (bankerMode) ord.push(bankerIdx); // Nhà Cái luôn rút bài sau cùng!
+      return ord;
     }
 
     function settleRound() {
       phase = 'showdown';
       var evals = hands.map(evalHand);
-      var bestRank = -2, bestPts = -1, winners = [];
-      for (var p = 0; p < numPlayers; p++) {
-        var ev = evals[p];
-        if (ev.bust) continue;
-        var scoreKey = ev.rank * 100 + (ev.rank === 2 ? (22 - ev.pts) : ev.pts);
-        var bestKey = bestRank * 100 + bestPts;
-        if (scoreKey > bestKey) { bestRank = ev.rank; bestPts = ev.rank === 2 ? (22 - ev.pts) : ev.pts; winners = [p]; }
-        else if (scoreKey === bestKey) winners.push(p);
-      }
-      if (winners.length === 1) {
-        scores[winners[0]]++;
-        DuoArena.SFX.gem();
-        roundMsg = '🎉 ' + pName(winners[0]) + ' thắng ván này (' + evals[winners[0]].label + ')!';
-        statusEl.textContent = roundMsg;
-        statusEl.className = 'status-banner win';
-        if (scores[winners[0]] >= WIN_TARGET) {
-          winner = winners[0];
-          DuoArena.SFX.win();
-          roundMsg = '🏆 ' + pName(winner) + ' vô địch Xì Dách (' + scores[winner] + ' ván)!';
-          statusEl.textContent = roundMsg;
+      seatOutcome = new Array(numPlayers).fill('');
+
+      if (bankerMode) {
+        var bEv = evals[bankerIdx], bKey = handScoreKey(bEv);
+        var bWins = 0, bLosses = 0;
+        for (var p = 0; p < numPlayers; p++) {
+          if (p === bankerIdx) continue;
+          var cEv = evals[p], cKey = handScoreKey(cEv);
+          if (cEv.bust && bEv.bust) { seatOutcome[p] = '🤝 Hòa (Cùng Quắc)'; }
+          else if (cKey > bKey) { scores[p]++; bLosses++; seatOutcome[p] = '✅ Thắng Cái (+1)'; }
+          else if (cKey < bKey) { bWins++; seatOutcome[p] = '❌ Thua Cái'; }
+          else { seatOutcome[p] = '🤝 Hòa Cái'; }
         }
-      } else if (winners.length > 1) {
-        DuoArena.SFX.move();
-        roundMsg = '🤝 Hòa ván này!';
-        statusEl.textContent = roundMsg;
-        statusEl.className = 'status-banner';
+        if (bWins > bLosses) { scores[bankerIdx]++; seatOutcome[bankerIdx] = '👑 Nhà Cái thắng (' + bWins + '-' + bLosses + ') +1'; }
+        else if (bWins === bLosses) { seatOutcome[bankerIdx] = '🤝 Nhà Cái hòa (' + bWins + '-' + bLosses + ')'; }
+        else { seatOutcome[bankerIdx] = '💥 Nhà Cái thua (' + bWins + '-' + bLosses + ')'; }
+
+        var topScore = -1, topPlayers = [];
+        for (var q = 0; q < numPlayers; q++) {
+          if (scores[q] >= WIN_TARGET && scores[q] > topScore) { topScore = scores[q]; topPlayers = [q]; }
+          else if (scores[q] >= WIN_TARGET && scores[q] === topScore) topPlayers.push(q);
+        }
+        if (topPlayers.length >= 1) {
+          winner = topPlayers[0];
+          DuoArena.SFX.win();
+          roundMsg = '🏆 ' + pName(winner) + ' vô địch Xì Dách (' + scores[winner] + ' điểm)!';
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner win';
+        } else {
+          DuoArena.SFX.gem();
+          roundMsg = '👑 So bài với Nhà Cái (' + bEv.label + ') — ' + (bWins > bLosses ? (pName(bankerIdx) + ' thắng làng!') : 'Nhà Con thắng thế!');
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner win';
+        }
       } else {
-        DuoArena.SFX.die();
-        roundMsg = '💥 Cả làng đều Quắc — Hòa ván!';
-        statusEl.textContent = roundMsg;
-        statusEl.className = 'status-banner';
+        var bestKey = -1, winners = [];
+        for (var p2 = 0; p2 < numPlayers; p2++) {
+          var ev = evals[p2];
+          if (ev.bust) continue;
+          var sk = handScoreKey(ev);
+          if (sk > bestKey) { bestKey = sk; winners = [p2]; }
+          else if (sk === bestKey) winners.push(p2);
+        }
+        if (winners.length === 1) {
+          scores[winners[0]]++;
+          seatOutcome[winners[0]] = '🎉 Thắng ván (+1)';
+          DuoArena.SFX.gem();
+          roundMsg = '🎉 ' + pName(winners[0]) + ' thắng ván này (' + evals[winners[0]].label + ')!';
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner win';
+          if (scores[winners[0]] >= WIN_TARGET) {
+            winner = winners[0];
+            DuoArena.SFX.win();
+            roundMsg = '🏆 ' + pName(winner) + ' vô địch Xì Dách (' + scores[winner] + ' ván)!';
+            statusEl.textContent = roundMsg;
+          }
+        } else if (winners.length > 1) {
+          DuoArena.SFX.move();
+          roundMsg = '🤝 Hòa ván này!';
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner';
+        } else {
+          DuoArena.SFX.die();
+          roundMsg = '💥 Cả làng đều Quắc — Hòa ván!';
+          statusEl.textContent = roundMsg;
+          statusEl.className = 'status-banner';
+        }
       }
       render();
       if (isHost) sendNet();
     }
 
     function advanceTurn() {
+      var ord = turnOrderList();
+      var curPos = ord.indexOf(turn);
       var next = -1;
-      for (var p = turn + 1; p < numPlayers; p++) {
-        if (!stood[p]) { next = p; break; }
+      for (var i = curPos + 1; i < ord.length; i++) {
+        if (!stood[ord[i]]) { next = ord[i]; break; }
       }
       if (next === -1) {
         settleRound();
@@ -1535,11 +1718,16 @@
       }
     }
 
+    function minStandPts(pIdx) {
+      return (bankerMode && pIdx === bankerIdx) ? 15 : 16;
+    }
+
     function doStand(pIdx) {
       if (phase !== 'play' || pIdx !== turn || stood[pIdx]) return;
       var ev = evalHand(hands[pIdx]);
-      if (ev.pts < 16 && hands[pIdx].length < 5) {
-        if (!isAI(pIdx)) DuoArena.toast('Phải đủ từ 16 điểm trở lên mới được Dằn bài!', true);
+      var minP = minStandPts(pIdx);
+      if (ev.pts < minP && hands[pIdx].length < 5) {
+        if (!isAI(pIdx)) DuoArena.toast((bankerMode && pIdx === bankerIdx ? 'Nhà Cái phải đủ từ 15 điểm trở lên mới được Dằn bài!' : 'Nhà Con phải đủ từ 16 điểm trở lên mới được Dằn bài!'), true);
         return;
       }
       stood[pIdx] = true;
@@ -1550,7 +1738,8 @@
     function runAI() {
       if (phase !== 'play' || !isAI(turn)) return;
       var ev = evalHand(hands[turn]);
-      if (ev.pts < 16 || (ev.pts === 16 && hands[turn].length <= 2 && Math.random() < 0.55)) doHit(turn);
+      var minP = minStandPts(turn);
+      if (ev.pts < minP || (ev.pts === minP && hands[turn].length <= 2 && Math.random() < 0.55)) doHit(turn);
       else doStand(turn);
     }
 
@@ -1575,38 +1764,53 @@
       actionsEl.classList.toggle('hidden', passHidden || phase !== 'play');
       if (passHidden) passTitle.textContent = 'Chuyển máy cho ' + pName(turn);
 
+      if (modeBtn) {
+        modeBtn.textContent = bankerMode ? '👑 Chế độ: Nhà Cái' : '⚔️ Chế độ: So Bài Tự Do';
+        modeBtn.classList.toggle('active', bankerMode);
+      }
       var ok = canAct();
       var curEv = hands[turn] ? evalHand(hands[turn]) : { pts: 0 };
-      var canStandNow = ok && (curEv.pts >= 16 || (hands[turn] && hands[turn].length >= 5));
+      var reqP = minStandPts(turn);
+      var canStandNow = ok && (curEv.pts >= reqP || (hands[turn] && hands[turn].length >= 5));
       hitBtn.disabled = !ok;
       standBtn.disabled = !canStandNow;
-      standBtn.textContent = (!ok || canStandNow) ? '✋ Dằn bài (Chốt)' : '✋ Dằn bài (Cần ≥16đ)';
+      standBtn.textContent = (!ok || canStandNow) ? '✋ Dằn bài (Chốt)' : ('✋ Dằn bài (Cần ≥' + reqP + 'đ)');
 
       var html = '';
       for (var p = 0; p < numPlayers; p++) {
         var reveal = phase === 'showdown' || (mode === 'ai' && p === 0) || (mode === 'online' && p === myIdx) || (mode === 'local' && !passHidden && p === turn);
         var ev = evalHand(hands[p]);
+        var roleBadge = bankerMode ? (p === bankerIdx ? ' 👑 Cái' : ' · Con') : '';
+        var outTag = (phase === 'showdown' && seatOutcome[p]) ? (' · ' + seatOutcome[p]) : '';
         html += '<div class="bj-seat' + (p === turn && phase === 'play' ? ' active' : '') + (p === winner ? ' won' : '') + '">' +
-          '<div class="bj-seat-head"><strong>' + pName(p) + '</strong><span class="pill-stat">' + scores[p] + '/' + WIN_TARGET + ' ván</span></div>' +
+          '<div class="bj-seat-head"><strong>' + pName(p) + roleBadge + '</strong><span class="pill-stat">' + scores[p] + '/' + WIN_TARGET + ' đ</span></div>' +
           '<div class="bj-cards">' + (hands[p] || []).map(function (c) { return cardHTML(c, !reveal); }).join('') + '</div>' +
-          '<div class="bj-eval">' + (reveal ? ev.label : (stood[p] ? 'Đã dằn bài' : 'Đang giữ bài kín')) + '</div>' +
+          '<div class="bj-eval">' + (reveal ? (ev.label + outTag) : (stood[p] ? 'Đã dằn bài' : 'Đang giữ bài kín')) + '</div>' +
         '</div>';
       }
       tableEl.innerHTML = html;
     }
 
-    function dealRound() {
+    function dealRound(rotateBanker) {
       clearTimers();
       if (winner >= 0) { scores = [0, 0, 0, 0]; winner = -1; }
-      deck = makeDeck(); hands = []; stood = [];
+      if (mode === 'ai') bankerIdx = numPlayers - 1;
+      else if (rotateBanker) bankerIdx = (bankerIdx + 1) % numPlayers;
+      else bankerIdx = bankerIdx % numPlayers;
+      deck = makeDeck(); hands = []; stood = []; seatOutcome = [];
       for (var p = 0; p < numPlayers; p++) {
         var h = [deck.pop(), deck.pop()];
         hands.push(h);
         stood.push(evalHand(h).rank >= 3); // Instant Xì Dách / Xì Bàn stands automatically
       }
-      turn = 0; phase = 'play'; passHidden = false; roundMsg = '';
-      while (turn < numPlayers && stood[turn]) turn++;
-      if (turn >= numPlayers) { settleRound(); return; }
+      phase = 'play'; passHidden = false; roundMsg = '';
+      // In Banker Mode, if Banker has instant Xì Bàn / Xì Dách, showdown immediately!
+      if (bankerMode && stood[bankerIdx]) { settleRound(); return; }
+      var ord = turnOrderList();
+      var first = -1;
+      for (var i = 0; i < ord.length; i++) if (!stood[ord[i]]) { first = ord[i]; break; }
+      if (first === -1) { settleRound(); return; }
+      turn = first;
       render();
       if (isHost) sendNet();
       if (isAI(turn)) schedule(runAI, 620);
@@ -1630,8 +1834,17 @@
         DuoArena.toast('Đã gửi yêu cầu chia ván tiếp tới chủ phòng.');
         return;
       }
-      dealRound();
+      dealRound(true);
     };
+    if (modeBtn) {
+      modeBtn.onclick = function () {
+        modeBtn.blur();
+        if (mode === 'online' && !isHost) { DuoArena.toast('Chủ phòng đổi chế độ Nhà Cái / So bài tự do.'); return; }
+        bankerMode = !bankerMode;
+        DuoArena.SFX.click();
+        restart(true);
+      };
+    }
 
     function restart(broadcast) {
       scores = [0, 0, 0, 0]; winner = -1;
@@ -1653,10 +1866,13 @@
         else if (isHost && msg.type === 'bj_hit') doHit(1);
         else if (isHost && msg.type === 'bj_stand') doStand(1);
         else if (isHost && msg.type === 'bj_req_restart') restart(true);
-        else if (isHost && msg.type === 'bj_req_next' && phase === 'showdown') dealRound();
+        else if (isHost && msg.type === 'bj_req_next' && phase === 'showdown') dealRound(true);
         else if (!isHost && msg.type === 'bj_st') {
           hands = msg.hands || []; stood = msg.stood || []; turn = msg.turn || 0;
           phase = msg.phase || 'play'; scores = msg.scores || scores;
+          if (typeof msg.bm === 'number') bankerMode = !!msg.bm;
+          if (typeof msg.bi === 'number') bankerIdx = msg.bi;
+          if (Array.isArray(msg.so)) seatOutcome = msg.so;
           if (msg.winner >= 0 && winner < 0) DuoArena.SFX.win();
           winner = msg.winner;
           if (winner >= 0) {
@@ -2176,6 +2392,7 @@
 
     function loop(now) {
       if (destroyed) return;
+      if (DuoArena.Pause && DuoArena.Pause.isPaused()) { lastT = now; rafId = requestAnimationFrame(loop); return; }
       if (!lastT) lastT = now;
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;

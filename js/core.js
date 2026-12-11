@@ -184,7 +184,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ gỗ Sở Hà – Hán Giới chuẩn luật: Cản Mã, Mắt Tượng, Pháo ăn qua ngòi, cấm lộ mặt Tướng, AI chiến thuật & đấu Online.'
+      desc: 'Bàn cờ gỗ Sở Hà – Hán Giới chuẩn luật: Cản Mã, Mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng, xử thua Trường Chiếu lặp 3 lần & hòa 60 nước.'
     },
     {
       id: 'firewater',
@@ -199,14 +199,14 @@
     },
     {
       id: 'hockey',
-      title: 'Khúc Côn Cầu Băng',
+      title: 'Air Hockey Neon',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#38bdf8',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Sân băng trượt mượt mà chuẩn thi đấu với vật lý va chạm chuẩn xác, hỗ trợ Đấu máy, 1 máy và 2 máy.'
+      desc: 'Air Hockey đối kháng chạm 7 điểm trên mặt bàn neon với vật lý đĩa va chạm tốc độ cao, hỗ trợ Đấu máy, 1 máy và 2 máy.'
     },
     {
       id: 'tank',
@@ -232,14 +232,14 @@
     },
     {
       id: 'volley',
-      title: 'Bóng Chuyền Bãi Biển',
+      title: 'Bóng Chuyền Arcade',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#22d3ee',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Trận cầu bóng chuyền vật lý 2D đầy sôi động: bật nhảy đập bóng qua lưới, đỡ bóng phản công cực đã tay.'
+      desc: 'Bóng chuyền arcade vật lý 2D chạm 7 điểm: bật nhảy đập bóng qua lưới, đỡ bóng phản công nhanh gọn cho 1–2 người.'
     },
     {
       id: 'battleship',
@@ -261,7 +261,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ 15×15 phóng to sắc nét với quân phát sáng, tùy chọn luật chặn 2 đầu và AI phản công tức thì.'
+      desc: 'Bàn cờ 15×15 với 3 chế độ luật rõ ràng: Luật Việt (đúng 5 & chặn 2 đầu), Gomoku Chuẩn (đúng 5, 6+ không thắng) và Gomoku Tự Do (≥5 quân).'
     },
     {
       id: 'othello',
@@ -276,14 +276,14 @@
     },
     {
       id: 'checkers',
-      title: 'Cờ Đam 8×8',
+      title: 'Cờ Đam 8×8 (Vua Ngắn)',
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#f43f5e',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ đam kinh điển hỗ trợ ăn liên hoàn nhiều bước, phong Vua vương miện và AI Minimax thông minh.'
+      desc: 'Cờ Đam nhánh Anh/Mỹ (Vua đi chéo 1 ô): ăn bắt buộc, ăn liên hoàn nhiều bước, hòa lặp thế cờ 3 lần / 40 nước yên lặng & AI Minimax.'
     },
     {
       id: 'oanquan',
@@ -353,25 +353,25 @@
     },
     {
       id: 'pong',
-      title: 'Bóng Bàn Olympic',
+      title: 'Cyber Pong 2D',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#4ade80',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bóng bàn phản xạ tốc độ cao với vật lý xoáy bóng, tăng tốc theo từng cú đánh, hỗ trợ chuột, phím và AI 3 cấp độ.'
+      desc: 'Pong arcade phản xạ tốc độ cao chạm 7 điểm: thanh đỡ xoáy bóng, tăng tốc theo từng cú chạm, hỗ trợ chuột, phím và AI 3 cấp độ.'
     },
     {
       id: 'mines',
-      title: 'Dò Mìn Song Đấu',
+      title: 'Dò Mìn Song Đấu (Duel)',
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#f43f5e',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Săn 21 quả mìn ẩn trên lưới 9×9: đoán trúng mìn được +1 điểm và giữ lượt tiếp, so trí suy luận cùng AI hoặc bạn bè.'
+      desc: 'Biến thể Minesweeper đối kháng (Duel Mode) lưới 9×9, 21 mìn: bấm trúng mìn được +1 điểm & giữ lượt tiếp (khác bản cổ điển né mìn).'
     },
     {
       id: 'reaction',
@@ -529,14 +529,14 @@
     },
     {
       id: 'uno',
-      title: 'Bài UNO',
+      title: 'Bài UNO (Chuẩn Mattel)',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f43f5e',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Đánh bài đổi màu 2–4 người đủ lá +2, +4, Cấm lượt, Đổi chiều, có màn che kín bài khi chơi chung 1 máy.'
+      desc: 'Đánh bài 2–4 người chuẩn luật Mattel: được đánh ngay lá vừa rút nếu hợp lệ, thách đấu bắt lỗi Wild +4 (phạt 4/6 lá), hô UNO & bắt lỗi quên hô UNO (+2 lá)!'
     },
     {
       id: 'chain',
@@ -635,7 +635,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ gỗ óc chó chuẩn quốc tế: đủ luật chiếu, chiếu bí, nhập thành, phong Hậu và AI chiến thuật.'
+      desc: 'Cờ Vua chuẩn FIDE: đủ nhập thành, bắt tốt qua đường, chọn phong cấp 4 quân (Hậu/Xe/Tượng/Mã), hòa lặp 3 lần, hòa 50 nước & hòa thiếu lực lượng.'
     },
     {
       id: 'tetris',
@@ -650,25 +650,25 @@
     },
     {
       id: 'carrom',
-      title: 'Bắn Bi Bàn Gỗ',
+      title: 'Carrom Mini (Cover Nữ Hoàng)',
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#d97706',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Carrom vật lý 2D kéo-thả ngắm lực cực đã tay: đánh rơi bi màu của mình vào 4 lỗ góc, săn Nữ Hoàng đỏ +3 điểm.'
+      desc: 'Bản Carrom nhanh 5 bi mỗi bên với vật lý 2D và luật Cover Nữ Hoàng chuẩn: ăn Bi Đỏ phải bắn rơi thêm 1 bi nhà để giữ +3 điểm, trượt sẽ trả Bi Đỏ về tâm.'
     },
     {
       id: 'blackjack',
-      title: 'Xì Dách 21',
+      title: 'Xì Dách 21 (Nhà Cái & Đối Kháng)',
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#059669',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local', 'online'],
-      desc: 'Xì Dách chuẩn Việt 2–4 người trên bàn nỉ xanh: rút thêm hay dằn bài săn Xì Bàn, Xì Dách, Ngũ Linh.'
+      desc: 'Xì Dách chuẩn Việt 2–4 người có đủ 2 chế độ: Chế độ Nhà Cái truyền thống (Nhà Cái dằn từ 15đ, so từng tay) và So Bài Tự Do, đủ Xì Bàn/Xì Dách/Ngũ Linh.'
     },
     {
       id: 'snakes',
@@ -779,14 +779,19 @@
     }
   };
 
-  DuoArena.FEATURED_IDS = {
+  DuoArena.PAUSABLE_GAMES = {
     goldminer: 1, bomberman: 1, firewater: 1,
-    overcooked: 1, feedcups: 1, granny: 1, neonkart: 1
+    overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
+    hockey: 1, tank: 1, tron: 1, volley: 1,
+    snake: 1, penalty: 1, flappy: 1,
+    tetris: 1, carrom: 1, darts: 1,
+    sumo: 1, pong: 1, tug: 1, whack: 1,
+    hotbomb: 1, artillery: 1, race2048: 1
   };
   DuoArena.GAMES.forEach(function (g) {
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
     if (!g.players) g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
-    g.featured = !!DuoArena.FEATURED_IDS[g.id];
+    g.featured = false;
   });
 
   DuoArena.findGameMeta = function (id) {
@@ -1716,9 +1721,9 @@
       isPaused: function () { return active && canFreeze && paused; },
       isMenuOpen: function () { return active && paused; },
       canFreeze: function () { return canFreeze; },
-      setActive: function (isActive, mode) {
+      setActive: function (isActive, mode, gameId) {
         active = !!isActive;
-        canFreeze = mode !== 'online';
+        canFreeze = (mode !== 'online') && !!(gameId && DuoArena.PAUSABLE_GAMES && DuoArena.PAUSABLE_GAMES[gameId]);
         paused = false;
         notify();
       },
@@ -4475,6 +4480,382 @@
       p2: 'Mũi tên lái · Enter Nitro · / dùng Vật phẩm (1 máy chia đôi màn hình)',
       touch: 'Cụm phím Trái / Phải / Ga / Drift / Nitro và nút 🎁 Vật phẩm (E)',
       tip: 'Giữ Ga (W/↑) đúng giây cuối 1 → GO để kích hoạt Rocket Start! Tìm làn đường tắt màu vàng ở các khúc cua gắt để rút ngắn khoảng cách.'
+    },
+    uno: {
+      goal: 'Đánh hết bài trên tay trước các đối thủ theo luật Mattel chuẩn (khớp màu, khớp số/ký hiệu hoặc lá đổi màu).',
+      winRule: 'Người đánh hết lá cuối cùng thắng. Nhớ bấm 🔥 HÔ UNO trước khi đánh xuống 1 lá (quên bị đối thủ bắt phạt +2 lá!).',
+      p1: 'Chạm lá bài phát sáng để đánh · Bấm chồng bài để rút 1 lá (lá vừa rút hợp lệ được đánh ngay hoặc bấm Qua lượt)',
+      p2: 'Chế độ 1 máy có màn che kín bài giữa các lượt chuyển máy',
+      touch: 'Chạm trực tiếp vào lá bài, nút 🔥 HÔ UNO, 🚨 Bắt quên UNO hoặc 🔍 Bắt lỗi +4',
+      tip: 'Wild +4 có thể bị đối thủ thách đấu: nếu bạn đánh +4 khi trên tay vẫn còn lá trùng màu hiện tại và bị bắt lỗi, bạn sẽ phải rút 4 lá; ngược lại người bắt lỗi sai sẽ rút 6 lá!'
+    },
+    chess: {
+      goal: 'Chiếu bí Vua đối phương theo luật Cờ Vua FIDE 8×8 (đủ nhập thành, bắt tốt qua đường, phong cấp 4 quân).',
+      winRule: 'Chiếu bí để thắng. Hòa khi hết nước đi hợp lệ (Stalemate), lặp lại thế cờ 3 lần, 50 nước không ăn quân/đi tốt hoặc thiếu lực lượng (K vs K, K+N/B vs K, K+B vs K+B cùng màu ô).',
+      p1: 'Chạm quân cờ rồi chạm ô đích hợp lệ · Khi Tốt lên hàng cuối, chọn phong Hậu / Xe / Tượng / Mã',
+      p2: 'Hai bên luân phiên đi trên cùng bàn cờ (hoặc đấu Online 2 máy có đổi màu quân khi chơi lại)',
+      touch: 'Chạm quân cần đi và chạm ô đích được đánh dấu',
+      tip: 'Luôn kiểm tra kỹ thế lặp 3 lần nếu bạn đang có lợi thế vật chất để tránh bị đối thủ cầm hòa!'
+    },
+    carrom: {
+      goal: 'Bản Carrom Mini (5 bi mỗi bên + 1 Nữ Hoàng Đỏ): dùng bi Cái trắng đẩy rơi hết bi màu của mình vào 4 lỗ góc.',
+      winRule: 'Mỗi bi màu +1đ, rơi bi Cái bị phạt -1đ & mất lượt. Luật Cover Nữ Hoàng: ăn Bi Đỏ xong phải bắn rơi thêm 1 bi nhà ở cùng cú đánh hoặc lượt ngay sau đó để nhận +3đ; nếu trượt, Bi Đỏ trả về tâm bàn.',
+      p1: 'Chạm kéo ngược từ bi Cái trắng để ngắm hướng & lực, thả tay để bắn',
+      p2: 'Luân phiên bắn; đánh rơi bi nhà (không phạm lỗi) được tiếp tục giữ lượt',
+      touch: 'Kéo-thả trực tiếp trên màn hình cảm ứng',
+      tip: 'Hãy đẩy 1 bi nhà tới sát lỗ góc trước khi ăn Nữ Hoàng Đỏ để đảm bảo cú bắn kế tiếp Cover thành công ngay!'
+    },
+    xiangqi: {
+      goal: 'Chiếu bí Tướng đối phương trên bàn 9×10 Sở Hà – Hán Giới chuẩn luật Cờ Tướng.',
+      winRule: 'Chiếu hết hoặc đối thủ không còn nước hợp lệ sẽ thắng. Phạm luật Trường Chiếu (chiếu lặp cùng thế cờ 3 lần liên tiếp) bị xử thua; lặp yên lặng 3 lần hoặc 60 nước không ăn quân xử hòa.',
+      p1: 'Chạm quân cờ và chọn điểm giao lộ đích hợp lệ (đủ luật cản Mã, mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng)',
+      p2: 'Hỗ trợ hoàn tác nước đi ở chế độ Đấu máy / 1 máy',
+      touch: 'Chạm trực tiếp trên bàn cờ',
+      tip: 'Chú ý không lặp đi lặp lại một chuỗi chiếu duy nhất 3 lần nếu bạn không có nước đổi đòn, tránh bị xử thua do luật Trường Chiếu!'
+    },
+    caro: {
+      goal: 'Tạo hàng 5 quân liên tiếp theo ngang, dọc hoặc chéo trên bàn 15×15.',
+      winRule: 'Có 3 chế độ luật bấm chọn trên thanh công cụ: Luật Việt (đúng 5 quân & không bị chặn 2 đầu), Gomoku Chuẩn (đúng 5 quân, 6+ không thắng) và Gomoku Tự Do (≥5 quân).',
+      p1: 'Chạm vào ô trống để đánh X hoặc O',
+      p2: 'Hai người lần lượt đi trên bàn 15×15 (luật được đồng bộ tự động ở chế độ Online)',
+      touch: 'Chạm trực tiếp vào ô bàn cờ',
+      tip: 'Ở Luật Việt và Gomoku Chuẩn, hàng 6 quân liên tiếp (overline) không được tính thắng — hãy canh chuẩn đúng 5 quân thoáng đầu!'
+    },
+    checkers: {
+      goal: 'Ăn hết quân hoặc chặn hết nước đi hợp lệ của đối phương theo luật Cờ Đam Anh/Mỹ (Vua ngắn đi chéo 1 ô).',
+      winRule: 'Bắt buộc ăn quân (và ăn liên hoàn nhiều bước nếu có). Hòa khi lặp lại thế cờ 3 lần hoặc 40 lượt đi Vua không ăn quân.',
+      p1: 'Chạm quân có viền sáng và chạm ô chéo đích (quân bắt buộc ăn sẽ được viền cam)',
+      p2: 'Quân thường đi tiến, lên hàng cuối phong Vua đi lùi/tiến 1 ô chéo',
+      touch: 'Chạm trực tiếp trên bàn cờ',
+      tip: 'Tận dụng luật ăn bắt buộc để dụ đối phương lao vào bẫy ăn chuỗi 2–3 quân liên tiếp!'
+    },
+    blackjack: {
+      goal: 'Đạt tổng điểm gần 21 nhất (hoặc săn Xì Bàn AA, Xì Dách A+10/J/Q/K, Ngũ Linh 5 lá ≤21) trong 2–4 người.',
+      winRule: 'Chế độ Nhà Cái (mặc định): Nhà Con dằn từ ≥16đ, Nhà Cái chơi cuối dằn từ ≥15đ rồi so từng tay 1-1. Có nút chuyển sang So Bài Tự Do trên thanh công cụ.',
+      p1: 'Bấm 🃏 Rút thêm lá hoặc ✋ Dằn bài (tối đa 5 lá; 2–3 lá Át tính 11/10/1, 4–5 lá Át tính 1)',
+      p2: 'Chế độ 1 máy có màn che kín bài khi chuyển lượt và xoay vòng Nhà Cái mỗi ván',
+      touch: 'Chạm nút Rút thêm / Dằn bài',
+      tip: 'Trong Chế độ Nhà Cái, ai chạm 5 điểm trước là nhà vô địch — Nhà Cái ăn điểm khi thắng nhiều nhà con hơn số nhà con thua.'
+    },
+    battleship: {
+      goal: 'Bố trí hạm đội 5 tàu (5-4-3-3-2) trên lưới 10×10 và bắn chìm toàn bộ hạm đội địch trước.',
+      winRule: 'Biến thể bắn nối lượt: mỗi khi bắn TRÚNG tàu địch, bạn được giữ lượt bắn tiếp ngay lập tức cho đến khi bắn trượt.',
+      p1: 'Giai đoạn xếp tàu: chạm ô đặt tàu, bấm Xoay (R) để đổi ngang/dọc · Giai đoạn chiến đấu: chạm ô bên lưới địch để khai hỏa',
+      p2: 'Chế độ 1 máy tự động che màn hình giữa hai lượt chuyển máy',
+      touch: 'Chạm trực tiếp lên lưới 10×10',
+      tip: 'Khi bắn trúng một ô, hãy bắn dò 4 hướng xung quanh theo ô bàn cờ để nhanh chóng xác định hướng tàu địch.'
+    },
+    ludo: {
+      goal: 'Đưa toàn bộ quân ngựa chạy hết vòng 40 ô vào chuồng đích trước các đối thủ (2–4 người).',
+      winRule: 'Biến thể Nhanh (2 quân/nhà): tung ra 6 để xuất chuồng và nhận thêm lượt; đá quân đối thủ (ngoài ô an toàn) hoặc về đích cũng được thưởng thêm lượt.',
+      p1: 'Bấm Tung xúc xắc rồi chọn quân ngựa sáng để di chuyển',
+      p2: 'Hỗ trợ 2–4 người chơi chung 1 máy hoặc đấu 1–3 AI',
+      touch: 'Chạm nút xúc xắc và quân ngựa',
+      tip: 'Cố gắng giữ quân ở các ô an toàn khi gần khu vực xuất chuồng của đối thủ để tránh bị đá về chuồng!'
+    },
+    oanquan: {
+      goal: 'Rải sỏi từng bước trên 10 ô dân & 2 ô Quan (mặc định 5 dân/ô) để ăn nhiều quân nhất.',
+      winRule: 'Ăn theo chuỗi ô trống kế tiếp; nếu bên mình hết dân ở đầu lượt thì tự tiếp tế 5 quân từ kho (vay nếu thiếu). Trận kết thúc khi 2 ô Quan đều trống.',
+      p1: 'Chạm chọn ô dân bên mình rồi chọn hướng rải Trái / Phải',
+      p2: 'So tổng điểm (Quan = 10đ, dân = 1đ) khi ván kết thúc',
+      touch: 'Chạm ô dân và mũi tên hướng rải',
+      tip: 'Đếm số viên để vòng cuối dừng đúng trước một ô trống sát ô Quan đầy sỏi!'
+    },
+    mancala: {
+      goal: 'Luật Kalah 4-seed quốc tế (6 hố mỗi bên, 4 sỏi/hố): tích lũy nhiều sỏi nhất vào Kho lớn bên phải của mình.',
+      winRule: 'Rơi viên cuối vào Kho nhà được đi tiếp lượt; rơi vào hố nhà đang trống có sỏi đối diện sẽ cướp sạch cả 2 hố. Hết sỏi một bên thì bên kia quét hết sỏi còn lại.',
+      p1: 'Chạm một hố có sỏi bên phía bạn để rải ngược chiều kim đồng hồ (tự bỏ qua Kho đối thủ)',
+      p2: 'Bên có nhiều sỏi hơn trong Kho lớn khi kết thúc thắng',
+      touch: 'Chạm trực tiếp vào hố sỏi',
+      tip: 'Mở màn bằng hố thứ 3 từ trái sang sẽ rơi viên cuối đúng vào Kho nhà để đi tiếp ngay!'
+    },
+    darts: {
+      goal: 'Biến thể Straight-Out 301: mỗi lượt ném 3 phi tiêu trừ điểm từ 301 về đúng 0 trước đối thủ.',
+      winRule: 'Ném lố dưới 0 (Bust) sẽ trả điểm về đầu lượt và mất các tiêu còn lại trong lượt đó. Không yêu cầu Double-out.',
+      p1: 'Bấm/Chạm 2 nhịp để khóa trục ngang và trục dọc trên bia phi tiêu',
+      p2: 'Hỗ trợ 2–4 người chơi',
+      touch: 'Chạm màn hình 2 nhịp để ném',
+      tip: 'Khi còn điểm lẻ thấp, nhắm chính xác vòng đơn thay vì mạo hiểm vào vòng Triple để tránh bị Bust!'
+    },
+    bubbleshooter: {
+      goal: 'Biến thể Puzzle Bobble đối kháng 2 khung lục giác: bắn ghép 3+ bóng cùng màu để xóa bóng và đẩy hàng áp lực sang đối thủ.',
+      winRule: 'Đánh rơi chùm bóng treo tạo combo gửi bóng áp lực; ai để bóng chạm vạch đáy trước sẽ thua.',
+      p1: 'A/D hoặc ←/→ chỉnh góc ngắm · Space/W/Click để bắn',
+      p2: 'Chế độ 1 máy: P1 (A/D + W/Space) · P2 (←/→ + ↑/Enter)',
+      touch: 'Chạm/kéo ngắm góc và thả để bắn',
+      tip: 'Bắn nảy tường để cắt phần gốc treo chùm bóng lớn — vừa dọn bảng nhanh vừa ép đối thủ dồn dập!'
+    },
+    hockey: {
+      goal: 'Air Hockey Neon đối kháng trên mặt bàn phẳng: đẩy đĩa puck vào khung thành đối phương.',
+      winRule: 'Ai ghi trước 7 điểm sẽ giành chiến thắng chung cuộc.',
+      p1: 'Di chuyển chuột / chạm kéo tay đẩy bên sân mình (hoặc WASD ở chế độ 1 máy)',
+      p2: 'Chế độ 1 máy: P2 dùng Mũi tên hoặc chạm nửa sân bên phải',
+      touch: 'Chạm và kéo tay đẩy trực tiếp trên sân',
+      tip: 'Đập chéo vào thành bàn để tạo cú đánh bật tường góc hiểm khó đỡ!'
+    },
+    pong: {
+      goal: 'Cyber Pong 2D phản xạ tốc độ cao: điều khiển thanh đỡ đánh trả bóng qua lại.',
+      winRule: 'Ai ghi trước 7 điểm thắng trận; bóng tăng tốc dần sau mỗi cú đánh trúng.',
+      p1: 'W/S hoặc di chuột lên xuống để đỡ bóng',
+      p2: 'Chế độ 1 máy: P2 dùng phím ↑/↓',
+      touch: 'Vuốt lên/xuống bên phần sân của bạn',
+      tip: 'Đón bóng bằng mép trên hoặc mép dưới thanh đỡ để tạo góc xoáy gắt!'
+    },
+    volley: {
+      goal: 'Bóng Chuyền Arcade vật lý 2D: bật nhảy đánh bóng qua lưới sao cho bóng chạm đất bên sân đối phương.',
+      winRule: 'Ai chạm 7 điểm trước sẽ thắng (luật Arcade nhanh gọn, không giới hạn số chạm).',
+      p1: 'A/D di chuyển · W bật nhảy',
+      p2: 'Chế độ 1 máy: P2 dùng ←/→ và ↑',
+      touch: 'Nút cảm ứng Trái / Phải / Nhảy bên dưới',
+      tip: 'Canh thời điểm bật nhảy ngay khi bóng rơi gần đỉnh lưới để đập chéo góc cực nhanh!'
+    },
+    mines: {
+      goal: 'Dò Mìn Song Đấu (Duel Mode) trên lưới 9×9 chứa 21 quả mìn: suy luận số chỉ dẫn để SĂN MÌN ghi điểm!',
+      winRule: 'Khác bản cổ điển: mở TRÚNG MÌN được +1 điểm và GIỮ LƯỢT đi tiếp; mở ô trống/số sẽ đổi lượt. Ai chạm 11 mìn trước thắng!',
+      p1: 'Chạm ô nghi ngờ có mìn để ghi điểm hoặc mở ô số để lấy manh mối',
+      p2: 'Hai người chơi luân phiên trên cùng một bảng 9×9',
+      touch: 'Chạm trực tiếp vào ô lưới',
+      tip: 'Đừng mở bừa khi số gợi ý đã lộ rõ vị trí mìn cho đối thủ — hãy nhắm ăn chuỗi nhiều mìn liên tiếp!'
+    },
+    tank: {
+      goal: 'Đấu Tăng Arcade 1v1: điều khiển xe tăng bắn đạn nảy tường, nhặt vật phẩm (Khiên, Bắn nhanh, Đạn tốc độ) và hạ gục xe tăng đối phương.',
+      winRule: 'Ai thắng đủ số hiệp mục tiêu trước sẽ giành chiến thắng chung cuộc.',
+      p1: 'WASD di chuyển & xoay nòng · Space bắn đạn',
+      p2: 'Mũi tên di chuyển · Enter bắn đạn (1 máy)',
+      touch: 'Cụm nút hướng & nút Bắn cảm ứng bên dưới',
+      tip: 'Tận dụng đạn nảy góc tường để bắn lén đối thủ đang núp sau vật cản!'
+    },
+    tron: {
+      goal: 'Rắn Ánh Sáng (Light Cycles): điều khiển xe mô tô phát sáng để lại vệt năng lượng, ép đối thủ đâm vào tường hoặc vệt sáng.',
+      winRule: 'Ai trụ lại sau cùng thắng hiệp; chạm đủ số điểm hiệp mục tiêu để vô địch.',
+      p1: 'WASD đổi hướng · Space kích hoạt Turbo tăng tốc',
+      p2: 'Mũi tên đổi hướng · Enter kích hoạt Turbo (1 máy)',
+      touch: 'Nút hướng cảm ứng & nút Turbo',
+      tip: 'Không thể quay đầu 180° ngược chiều chạy; hãy chiếm khu vực trung tâm rồi khép vòng vây!'
+    },
+    othello: {
+      goal: 'Đặt quân Đen/Trắng lên bàn 8×8 sao cho kẹp được ít nhất 1 quân đối phương để lật toàn bộ hàng bị kẹp theo luật Othello chuẩn.',
+      winRule: 'Nếu không còn nước đi hợp lệ sẽ tự động nhường lượt. Trận kết thúc khi cả 2 bên hết nước đi — bên nhiều quân hơn thắng.',
+      p1: 'Chạm vào ô có dấu gợi ý số quân sẽ lật',
+      p2: 'Hai bên luân phiên trên bàn 8×8',
+      touch: 'Chạm trực tiếp vào ô hợp lệ',
+      tip: 'Ưu tiên chiếm 4 ô GÓC vì quân ở góc không bao giờ bị lật lại!'
+    },
+    dots: {
+      goal: 'Nối Ô Vuông (Dots & Boxes): lần lượt vẽ 1 cạnh nối hai chấm kề nhau để khép kín ô vuông 1×1.',
+      winRule: 'Khép kín ô vuông nào bạn ghi 1 điểm ô đó và ĐƯỢC ĐI TIẾP ngay. Khi kín toàn bộ bảng, bên chiếm nhiều ô hơn thắng.',
+      p1: 'Chạm vào cạnh trống giữa 2 chấm để nối',
+      p2: 'Hỗ trợ chọn kích thước bảng 6×6 hoặc 8×8',
+      touch: 'Chạm trực tiếp vào đoạn thẳng nối chấm',
+      tip: 'Tránh vẽ cạnh thứ 3 của một ô vuông trừ khi buộc phải hy sinh chuỗi ngắn nhất!'
+    },
+    memory: {
+      goal: 'Lật Thẻ Song Đấu (24 thẻ / 12 cặp): ghi nhớ vị trí biểu tượng để tìm các cặp giống nhau.',
+      winRule: 'Lật đúng cặp được +1 điểm và GIỮ LƯỢT đi tiếp; lật sai sẽ úp lại và đổi lượt. Ai có nhiều cặp hơn khi hết bài thắng.',
+      p1: 'Chạm lần lượt 2 thẻ úp để lật',
+      p2: 'Hai người lần lượt mở thẻ trên cùng bảng',
+      touch: 'Chạm trực tiếp vào thẻ',
+      tip: 'Ghi nhớ cả những thẻ đối thủ vừa lật trượt để ăn chuỗi liên tiếp ở lượt mình!'
+    },
+    connect4: {
+      goal: 'Cờ Bốn Hàng 7×6: thả quân cờ từ trên xuống cột trống để tạo hàng 4 quân liên tiếp theo ngang, dọc hoặc chéo.',
+      winRule: 'Ai nối đủ 4 quân liên tiếp trước thắng; đầy cả 42 ô mà chưa có 4 hàng sẽ hòa.',
+      p1: 'Chạm vào cột muốn thả quân (quân tự rơi xuống ô thấp nhất còn trống)',
+      p2: 'Hai bên luân phiên thả quân Đỏ / Vàng',
+      touch: 'Chạm trực tiếp vào cột bất kỳ',
+      tip: 'Kiểm soát cột giữa giúp tạo nhiều thế đe dọa chéo 2 hướng cùng lúc!'
+    },
+    coganh: {
+      goal: 'Cờ Gánh Việt Nam 5×5: di chuyển quân từng bước dọc theo các đường nối trên bàn để Gánh (kẹp giữa 2 quân địch) hoặc Vây chẹt chuyển hóa toàn bộ quân địch.',
+      winRule: 'Bên biến toàn bộ 16 quân trên bàn thành màu của mình (hoặc chặn đối phương hết nước đi) sẽ thắng.',
+      p1: 'Chạm quân mình rồi chạm nút giao lộ kề nối thẳng để di chuyển',
+      p2: 'Đặt quân vào giữa 2 quân địch đối xứng sẽ "gánh" đổi màu cả hai; bao vây hết đường thở sẽ "chẹt" đổi màu cả cụm',
+      touch: 'Chạm quân và chạm giao lộ đích',
+      tip: 'Tận dụng các giao lộ có đường chéo (8 hướng) để tạo đòn gánh bất ngờ!'
+    },
+    sumo: {
+      goal: 'Đấu Sumo Võ Đài Arcade: húc và dùng cú Dash đẩy đối thủ rơi khỏi vòng võ đài đang thu hẹp dần.',
+      winRule: 'Ai đẩy đối thủ ra khỏi vòng (hoặc trụ lại sau cùng) thắng hiệp; chạm đủ điểm hiệp để vô địch.',
+      p1: 'WASD di chuyển · Space húc Dash tăng lực va chạm',
+      p2: 'Mũi tên di chuyển · Enter húc Dash (1 máy)',
+      touch: 'Nút hướng & nút Dash cảm ứng bên dưới',
+      tip: 'Canh lúc đối thủ đang lao sát mép vòng rồi né ngang và Dash ngược hướng để tiễn họ ra ngoài!'
+    },
+    reaction: {
+      goal: 'Phản Xạ Siêu Tốc: chờ tín hiệu XANH sáng lên rồi bấm phím/chạm nhanh nhất tính theo mili-giây (ms).',
+      winRule: 'Bấm sớm trước khi có tín hiệu bị phạt mất điểm hiệp. Ai chạm đủ số hiệp thắng trước vô địch.',
+      p1: 'Phím A hoặc Space (hoặc chạm vùng bên trái)',
+      p2: 'Phím L hoặc Enter (hoặc chạm vùng bên phải ở chế độ 1 máy)',
+      touch: 'Chạm trực tiếp vào vùng nút của bạn ngay khi màn hình đổi xanh',
+      tip: 'Giữ tay sát nút nhưng đừng đoán mò — bấm sớm khi nền còn đỏ sẽ bị tính phạm quy ngay!'
+    },
+    tug: {
+      goal: 'Kéo Co Tranh Tài: bấm nhịp liên tục để kéo sợi dây vượt vạch chiến thắng về phía mình, kết hợp tung Siêu Lực khi đầy thanh.',
+      winRule: 'Kéo vạch tâm dây qua mốc bên mình để thắng hiệp.',
+      p1: 'Bấm liên tục phím A / Space (hoặc chạm nút Kéo bên trái)',
+      p2: 'Bấm liên tục phím L / Enter (hoặc chạm nút Kéo bên phải ở chế độ 1 máy)',
+      touch: 'Chạm liên tục vào nút Kéo trên màn hình',
+      tip: 'Giữ nhịp bấm đều tay và kích hoạt bứt tốc đúng lúc dây gần mốc để dứt điểm!'
+    },
+    uttt: {
+      goal: 'Caro Siêu Cấp (Ultimate Tic-Tac-Toe): 9 bàn 3×3 lồng trong 1 bàn lớn 3×3.',
+      winRule: 'Ô nhỏ bạn vừa đánh sẽ quy định bàn 3×3 kế tiếp mà đối thủ bắt buộc phải đi (nếu bàn đích đã xong thì được chọn bàn mở bất kỳ). Thắng 3 bàn nhỏ thành hàng ngang/dọc/chéo để thắng toàn ván.',
+      p1: 'Chạm vào ô trống trong bàn 3×3 đang phát sáng viền',
+      p2: 'Hai người lần lượt đánh X / O',
+      touch: 'Chạm trực tiếp vào ô trong vùng sáng',
+      tip: 'Đừng chỉ nhìn bàn nhỏ hiện tại — hãy tính xem ô bạn đánh sẽ gửi đối thủ tới bàn nào!'
+    },
+    hex: {
+      goal: 'Cờ Lục Giác Hex: xây dựng một chuỗi ô liên kết liền mạch nối hai cạnh đối diện cùng màu của bạn.',
+      winRule: 'Cờ Hex không bao giờ hòa trên bàn tiêu chuẩn — ai nối thông hai cạnh màu của mình trước thắng.',
+      p1: 'Chạm vào ô lục giác trống để đặt quân',
+      p2: 'Đỏ nối Trên ↔ Dưới, Xanh nối Trái ↔ Phải',
+      touch: 'Chạm trực tiếp vào ô lục giác',
+      tip: 'Sử dụng thế "cầu nối" (hai ô cách nhau 1 bước chéo) để giữ kết nối không thể bị cắt đứt!'
+    },
+    whack: {
+      goal: 'Đập Mục Tiêu Nhanh (60 giây): phản xạ bấm trúng mục tiêu phát sáng (+1đ), kim cương (+3đ) và né bom (-2đ).',
+      winRule: 'Hết 60 giây ai ghi tổng điểm cao hơn sẽ thắng.',
+      p1: 'Click chuột hoặc chạm trực tiếp vào mục tiêu đang hiện',
+      p2: 'Thi đấu điểm trực tiếp với AI, 1 máy hoặc Online',
+      touch: 'Chạm nhanh vào các mục tiêu xuất hiện trên lưới',
+      tip: 'Ưu tiên kim cương (+3đ) và tuyệt đối tránh bấm nhầm bom (-2đ) vào 10 giây cuối!'
+    },
+    snake: {
+      goal: 'Rắn Săn Mồi Đấu Trường (Battle Snake · 90 giây hoặc chạm 15 điểm): ăn táo/vật phẩm dài ra và ép đối thủ va tường hoặc thân rắn.',
+      winRule: 'Chạm 15 điểm trước hoặc có điểm cao hơn khi hết 90 giây; va tường/thân rắn bị phạt và hồi sinh.',
+      p1: 'WASD điều khiển hướng rắn',
+      p2: 'Mũi tên điều khiển hướng rắn (1 máy)',
+      touch: 'Cụm phím mũi tên cảm ứng bên dưới',
+      tip: 'Cắt đầu hướng đối thủ đang lao tới mồi vàng để vừa ăn điểm vừa làm họ đâm thân!'
+    },
+    penalty: {
+      goal: 'Sút Luân Lưu (5 lượt + Sudden Death): luân phiên chọn 1 trong 5 góc khung thành để Sút bóng và Đổ người cản phá.',
+      winRule: 'Thắng sớm khi đối thủ không còn đủ lượt gỡ hòa; nếu hòa sau 5 lượt sẽ đá luân lưu từng quả (Sudden Death) tới khi phân định.',
+      p1: 'Chọn 1 trong 5 góc khung thành (phím 1–5 hoặc chạm trực tiếp góc sút/cản)',
+      p2: 'Chế độ 1 máy luân phiên chọn kín góc sút và góc cản',
+      touch: 'Chạm trực tiếp vào góc khung thành muốn sút hoặc bắt',
+      tip: 'Thay đổi nhịp sút góc cao/thấp bất ngờ để đánh lừa hướng đoán của thủ môn!'
+    },
+    flappy: {
+      goal: 'Bay Vượt Cột Song Đấu (Flappy Race): giữ nhịp vỗ cánh luồn qua khe cột neon và vượt đối thủ.',
+      winRule: 'Biến thể đua đối kháng: ai chạm 3 điểm thắng hiệp trước sẽ vô địch.',
+      p1: 'Space / W hoặc chạm màn hình để vỗ cánh bay lên',
+      p2: 'Mũi tên lên / Enter (chế độ 1 máy)',
+      touch: 'Chạm vào nửa màn hình hoặc nút Vỗ cánh',
+      tip: 'Vỗ những nhịp ngắn, đều thay vì bấm liên tục để giữ độ cao ổn định trước khe hẹp!'
+    },
+    nim: {
+      goal: 'Bốc Đá Chiến Thuật (Nim 1–3–5–7): mỗi lượt chọn 1 hàng và bốc ít nhất 1 viên đá bất kỳ trong hàng đó.',
+      winRule: 'Hỗ trợ 2 luật chọn trên thanh công cụ: Luật Thường (bốc viên cuối THẮNG) và Luật Misère (bốc viên cuối THUA).',
+      p1: 'Chạm chọn các viên đá trong cùng 1 hàng rồi bấm Xác nhận bốc',
+      p2: 'Hai bên luân phiên bốc đá; AI tính theo thuật toán Nim-sum XOR',
+      touch: 'Chạm trực tiếp vào viên đá muốn bốc',
+      tip: 'Bí quyết thắng Luật Thường là đưa tổng XOR (Nim-sum) số đá các hàng về đúng 0 sau lượt đi của bạn!'
+    },
+    mathduel: {
+      goal: 'Tính Nhẩm Tốc Độ: giải nhanh các phép tính cộng, trừ, nhân trước đối thủ.',
+      winRule: 'Trả lời đúng nhanh hơn ghi +1 điểm; ai chạm 7 điểm trước giành chiến thắng.',
+      p1: 'Chọn 1 trong 4 đáp án hiển thị (hoặc phím 1–4)',
+      p2: 'Thi đấu tốc độ cùng AI, 1 máy hoặc Online',
+      touch: 'Chạm trực tiếp vào ô đáp án đúng',
+      tip: 'Với phép nhân lớn, kiểm tra chữ số hàng đơn vị trước để loại nhanh các đáp án nhiễu!'
+    },
+    colorrush: {
+      goal: 'Đấu Trí Màu Sắc (Hiệu ứng Stroop): đọc kỹ yêu cầu ở mỗi lượt (chọn MÀU MỰC hay NGHĨA CHỮ) rồi bấm đáp án đúng.',
+      winRule: 'Đúng cộng điểm, sai mất lượt/trừ điểm; ai chạm mốc điểm thắng trước vô địch.',
+      p1: 'Bấm vào nút màu tương ứng đúng với yêu cầu của câu hỏi',
+      p2: 'Thi đấu phản xạ cùng AI, 1 máy hoặc Online',
+      touch: 'Chạm trực tiếp vào nút màu',
+      tip: 'Đọc dòng yêu cầu trước khi nhìn chữ để không bị não đánh lừa giữa màu chữ và nghĩa chữ!'
+    },
+    rps: {
+      goal: 'Oẳn Tù Tì 5 Nguyên Tố (hoặc 3 món cổ điển): chọn nguyên tố khắc chế đối thủ theo vòng tương khắc cân bằng (mỗi món thắng 2, thua 2).',
+      winRule: 'Hòa đánh lại hiệp; ai thắng đủ số hiệp mục tiêu trước giành chiến thắng.',
+      p1: 'Chọn biểu tượng trên màn hình (chế độ 1 máy có phím chọn kín cho 2 người)',
+      p2: 'Hỗ trợ chuyển đổi nhanh giữa 5 Nguyên Tố và 3 món Kéo–Búa–Bao cổ điển',
+      touch: 'Chạm trực tiếp vào biểu tượng muốn ra',
+      tip: 'Quan sát thói quen ra bài 2 hiệp trước của đối thủ để bắt bài khắc chế!'
+    },
+    chain: {
+      goal: 'Phản Ứng Dây Chuyền (Chain Reaction 7×7): đặt hạt năng lượng vào ô trống hoặc ô màu mình; khi đạt ngưỡng (Góc 2 · Cạnh 3 · Trong 4) ô sẽ nổ lan sang các ô kề và chiếm màu đối phương.',
+      winRule: 'Sau lượt đầu tiên, ai xóa sạch toàn bộ hạt của các đối thủ khác trên bàn sẽ thắng.',
+      p1: 'Chạm vào ô trống hoặc ô đã mang màu của bạn để thêm hạt',
+      p2: 'Hỗ trợ 2–4 người chơi (Local, AI hoặc Online 2P)',
+      touch: 'Chạm trực tiếp vào ô trên lưới 7×7',
+      tip: 'Chiếm các ô GÓC và CẠNH sớm vì chúng chỉ cần 2–3 hạt để kích hoạt chuỗi nổ dây chuyền toàn bản đồ!'
+    },
+    greedy: {
+      goal: 'Xí Ngầu Tham Lam (Greedy Dice · chạm 100 điểm): tung 2 xúc xắc liên tục để tích điểm lượt, quyết định Dừng lưu điểm hay Tung tiếp ăn lớn.',
+      winRule: 'Ra Đôi được nhân thưởng; nhưng nếu ra mặt 1 sẽ mất trắng điểm đang tích trong lượt hiện tại (ra đôi 1 mất điểm nặng). Ai chạm 100 điểm trước thắng.',
+      p1: 'Bấm Tung Xúc Xắc hoặc bấm Chốt Điểm để lưu điểm lượt vào tổng điểm',
+      p2: 'Hỗ trợ 2–4 người chơi',
+      touch: 'Chạm nút Tung / Chốt Điểm',
+      tip: 'Khi điểm tích trong lượt đã đạt 18–25 điểm, hãy cân nhắc Chốt Điểm an toàn thay vì mạo hiểm dính mặt 1!'
+    },
+    hotbomb: {
+      goal: 'Chuyển Bom Hẹn Giờ (Hot Potato): quả bom đang đếm ngược ngẫu nhiên — giải nhanh câu hỏi/thao tác ngắn để chuyền bom sang người kế tiếp!',
+      winRule: 'Người đang cầm bom khi đồng hồ nổ sẽ bị loại (hoặc mất mạng); người sống sót cuối cùng thắng.',
+      p1: 'Bấm nhanh đáp án đúng để chuyền bom đi ngay',
+      p2: 'Hỗ trợ 2–4 người chơi',
+      touch: 'Chạm trực tiếp vào đáp án trên màn hình',
+      tip: 'Khi tiếng tích tắc dồn dập và bom đỏ rực, ưu tiên chọn chính xác vì bấm sai sẽ làm rút ngắn ngòi nổ!'
+    },
+    quoridor: {
+      goal: 'Cờ Chặn Tường 9×9 (Quoridor 2P): đưa quân của bạn sang hàng đích đối diện trước đối thủ trong khi sử dụng 10 thanh tường để cản đường.',
+      winRule: 'Mỗi lượt đi quân 1 ô (có thể nhảy qua quân đối thủ hoặc nhảy chéo khi bị tường chặn sau lưng) HOẶC đặt 1 tường (không được bịt kín hoàn toàn lối tới đích).',
+      p1: 'Chạm ô sáng để di chuyển · Chuyển chế độ Đặt Tường Ngang/Dọc rồi chạm khe tường',
+      p2: 'Mỗi người có đúng 10 thanh tường trong cả ván',
+      touch: 'Chạm trực tiếp vào ô đi hoặc khe đặt tường',
+      tip: 'Giữ lại 2–3 thanh tường cho giai đoạn cuối để bẻ hướng đối thủ khi họ chỉ còn cách đích 2 bước!'
+    },
+    jungle: {
+      goal: 'Cờ Thú (Đấu Thú Kỳ 7×9): điều khiển 8 linh thú (Voi 8 > Sư Tử 7 > Hổ 6 > Báo 5 > Sói 4 > Chó 3 > Mèo 2 > Chuột 1) tiến vào Hang địch.',
+      winRule: 'Chuột (1) ăn được Voi (8) và lội được Sông; Hổ & Sư Tử nhảy vượt Sông (nếu không bị Chuột cản giữa sông); quân vào Bẫy địch bị hạ lực về 0. Vào Hang địch hoặc ăn hết quân địch thắng.',
+      p1: 'Chạm quân thú của bạn rồi chạm ô sáng hợp lệ để di chuyển hoặc ăn quân',
+      p2: 'Hai bên luân phiên trên bàn 7×9',
+      touch: 'Chạm trực tiếp trên bàn cờ',
+      tip: 'Dùng Chuột đứng canh giữa sông để khóa đường nhảy của Hổ/Sư Tử và khắc chế Voi đối phương!'
+    },
+    artillery: {
+      goal: 'Bắn Pháo Tọa Độ (Artillery): chỉnh Góc bắn và Lực bắn theo hướng Gió trên địa hình phá hủy được để hạ gục pháo đài đối phương.',
+      winRule: 'Ai làm cạn thanh máu (HP) pháo đối phương trước thắng.',
+      p1: 'Chỉnh thanh/phím Góc (↑/↓), Lực (←/→) rồi bấm Space / nút Khai Hỏa',
+      p2: 'Luân phiên bắn; hướng và tốc độ Gió thay đổi sau mỗi lượt',
+      touch: 'Kéo thanh chỉnh Góc & Lực rồi chạm nút Bắn',
+      tip: 'Nhìn mũi tên Gió ở trên cùng: gió ngược cần tăng lực hoặc hạ góc thấp hơn 45° để đạn không bị thổi ngược!'
+    },
+    mastermind: {
+      goal: 'Đoán Mã Bí Mật (Mastermind · 4 ô / 6 màu, cho phép lặp màu): giải ra đúng tổ hợp 4 màu ẩn trong số lượt giới hạn.',
+      winRule: 'Mỗi lượt hệ thống chấm số chốt Đen (đúng màu & đúng vị trí) và chốt Trắng (đúng màu nhưng sai vị trí). Giải đúng cả 4 ô trước khi hết lượt sẽ thắng.',
+      p1: 'Chọn màu điền vào 4 ô của hàng hiện tại rồi bấm Kiểm Tra',
+      p2: 'Chế độ 1 máy / Online cho phép tự đặt mã bí mật thách đố bạn bè',
+      touch: 'Chạm chọn màu và bấm Kiểm Tra',
+      tip: 'Lượt đầu thử kiểu 2 cặp màu (ví dụ A-A-B-B) giúp nhanh chóng loại trừ hoặc xác định các màu có mặt!'
+    },
+    race2048: {
+      goal: 'Đấu Trường 2048 (150 giây): thi ghép hai ô cùng số trên 2 bảng 4×4 song song để đua tổng điểm cao hơn.',
+      winRule: 'Hết 150 giây (hoặc khi một bên đầy bàn hết nước đi), người có điểm cao hơn thắng.',
+      p1: 'WASD hoặc phím mũi tên (hoặc vuốt) để trượt và gộp các ô số',
+      p2: 'Chế độ 1 máy: P1 (WASD) · P2 (Mũi tên)',
+      touch: 'Vuốt 4 hướng trực tiếp trên bảng 4×4',
+      tip: 'Luôn dồn ô số lớn nhất vào một góc cố định và giữ hàng cạnh góc luôn đầy để không bị trôi góc!'
+    },
+    tetris: {
+      goal: 'Xếp Gạch Đối Kháng (Tetris Battle 10×20): xoay & xếp khối gạch ăn hàng; xóa từ 2 hàng trở lên cùng lúc sẽ đẩy hàng rác sang sân đối thủ!',
+      winRule: 'Ai khiến khung gạch của đối thủ tràn đầy đỉnh trước sẽ giành chiến thắng.',
+      p1: 'A/D di chuyển · W xoay · S rơi nhanh · Space thả cứng tức thì',
+      p2: 'Chế độ 1 máy: P2 dùng ←/→, ↑ xoay, ↓ rơi nhanh, Enter thả cứng',
+      touch: 'Cụm nút Trái / Phải / Xoay / Thả nhanh bên dưới',
+      tip: 'Chừa trống 1 cột dọc ngoài cùng chờ thanh chữ I để ăn Tetris 4 hàng gửi đợt rác cực mạnh!'
+    },
+    snakes: {
+      goal: 'Rắn Leo Thang (Snakes & Ladders 100 ô): tung xúc xắc đua từ ô 1 lên đúng ô 100, tận dụng Thang leo tắt và tránh đầu Rắn tụt hạng.',
+      winRule: 'Biến thể chuẩn: tung ra 6 được thưởng thêm lượt; nếu đi vượt quá ô 100 sẽ bật ngược số bước dư lại — phải dừng ĐÚNG ô 100 mới thắng!',
+      p1: 'Bấm nút Tung Xúc Xắc khi tới lượt',
+      p2: 'Hỗ trợ 2–4 người chơi (Local, AI hoặc Online 2P)',
+      touch: 'Chạm trực tiếp vào nút Xúc Xắc',
+      tip: 'Cẩn thận khi ở các ô 95–99: tung số lớn sẽ bị bật ngược dễ rơi vào miệng Rắn gần đích!'
     }
   };
 

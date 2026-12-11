@@ -1817,7 +1817,7 @@
       var pass = {};
       for (var k = 0; k < players.length; k++) {
         var o = players[k];
-        if (o.alive && Math.floor(o.x / TILE) === c && Math.floor(o.y / TILE) === r) pass[o.id] = true;
+        if (o.alive && playerOverlapsTile(o, c, r, 16)) pass[o.id] = true;
       }
       var isRemote = !customOpts && pl.remote && remoteActive < 2;
       bombs.push({
@@ -1950,6 +1950,12 @@
       return null;
     }
 
+    function playerOverlapsTile(pl, c, r, rad) {
+      var r0 = rad || 16;
+      var x0 = c * TILE, y0 = r * TILE;
+      return (pl.x + r0 > x0) && (pl.x - r0 < x0 + TILE) && (pl.y + r0 > y0) && (pl.y - r0 < y0 + TILE);
+    }
+
     function canStand(c, r, plId) {
       if (cellAt(c, r) !== 0) return false;
       var bm = bombAtCell(c, r);
@@ -2024,9 +2030,10 @@
         }
       }
 
-      var pc = Math.floor(pl.x / TILE), pr = Math.floor(pl.y / TILE);
       for (var b = 0; b < bombs.length; b++) {
-        if (bombs[b].pass[pl.id] && (Math.floor(bombs[b].x / TILE) !== pc || Math.floor(bombs[b].y / TILE) !== pr)) {
+        if (!bombs[b].pass[pl.id]) continue;
+        var bc = Math.floor(bombs[b].x / TILE), br = Math.floor(bombs[b].y / TILE);
+        if (!playerOverlapsTile(pl, bc, br, rad)) {
           delete bombs[b].pass[pl.id];
         }
       }
@@ -2547,6 +2554,9 @@
             bm.c = Math.floor(bm.x / TILE); bm.r = Math.floor(bm.y / TILE);
             bm.x = (bm.c + 0.5) * TILE; bm.y = (bm.r + 0.5) * TILE;
             bm.vx = 0; bm.vy = 0;
+            for (var kp = 0; kp < players.length; kp++) {
+              if (players[kp].alive && playerOverlapsTile(players[kp], bm.c, bm.r, 16)) bm.pass[players[kp].id] = true;
+            }
           } else {
             bm.x = nbx; bm.y = nby;
             bm.c = Math.floor(bm.x / TILE); bm.r = Math.floor(bm.y / TILE);
@@ -3072,7 +3082,7 @@
             var pass = {};
             var pm = a[4] || 0;
             for (var pk = 0; pk < players.length; pk++) if (pm & (1 << pk)) pass[players[pk].id] = true;
-            if (players[1] && bc === p1c && br === p1r) pass[players[1].id] = true;
+            if (players[1] && playerOverlapsTile(players[1], bc, br, 16)) pass[players[1].id] = true;
             return { x: a[0], y: a[1], c: bc, r: br, fuse: a[2] / 10, pierce: !!a[3], remote: !!a[5], pass: pass };
           });
           var hadFlames = flames.length > 0;

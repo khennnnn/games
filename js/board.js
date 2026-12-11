@@ -20,7 +20,14 @@
 
     var grid = new Array(N * N).fill(0);
     var firstTurn = 1, turn = 1, winner = 0, winLine = [], lastIdx = -1;
-    var blockRule = true, rollingTurn = true;
+    // ruleMode: 'vn_block' (Đúng 5 & không bị chặn 2 đầu) | 'exact5' (Đúng 5 quân) | 'freestyle' (≥5 quân tự do)
+    var ruleMode = 'vn_block', rollingTurn = true;
+    var RULE_MODES = ['vn_block', 'exact5', 'freestyle'];
+    var RULE_LABELS = {
+      vn_block: 'Luật Việt (Đúng 5 · Chặn 2 đầu)',
+      exact5: 'Gomoku Chuẩn (Đúng 5 quân)',
+      freestyle: 'Gomoku Tự Do (≥5 quân)'
+    };
     var aiTimer = null;
 
     container.innerHTML =
@@ -28,7 +35,7 @@
         '<div class="game-subbar">' +
           '<div class="subbar-group"><span class="status-banner p1" id="cr-status">Lượt X</span></div>' +
           '<div class="subbar-group">' +
-            '<button type="button" class="btn-sm active" id="cr-rule">Luật chặn 2 đầu: BẬT</button>' +
+            '<button type="button" class="btn-sm active" id="cr-rule">' + RULE_LABELS.vn_block + '</button>' +
             '<span class="pill-stat">' + DuoArena.Players.name(mode, 1, 'X') + ' · ' + DuoArena.Players.name(mode, 2, 'O') + '</span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="cr-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
@@ -66,14 +73,19 @@
         while (r1 >= 0 && r1 < N && c1 >= 0 && c1 < N && grid[r1 * N + c1] === p) { line.push(r1 * N + c1); r1 += dr; c1 += dc; }
         var r2 = r - dr, c2 = c - dc;
         while (r2 >= 0 && r2 < N && c2 >= 0 && c2 < N && grid[r2 * N + c2] === p) { line.unshift(r2 * N + c2); r2 -= dr; c2 -= dc; }
-        if (line.length >= 5) {
-          if (blockRule && line.length === 5) {
+        if (ruleMode === 'freestyle') {
+          if (line.length >= 5) return line;
+        } else if (ruleMode === 'exact5') {
+          if (line.length === 5) return line;
+        } else {
+          // vn_block: strictly 5 in a row AND not blocked at both ends (6+ overline does not bypass)
+          if (line.length === 5) {
             var opp = p === 1 ? 2 : 1;
             var blk1 = (r1 >= 0 && r1 < N && c1 >= 0 && c1 < N && grid[r1 * N + c1] === opp);
             var blk2 = (r2 >= 0 && r2 < N && c2 >= 0 && c2 < N && grid[r2 * N + c2] === opp);
             if (blk1 && blk2) continue;
+            return line;
           }
-          return line;
         }
       }
       return null;
@@ -91,7 +103,9 @@
         while (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === p) { cnt++; rr -= dr; cc -= dc; }
         if (rr >= 0 && rr < N && cc >= 0 && cc < N && grid[rr * N + cc] === 0) open++;
         if (cnt >= 5) {
-          if (blockRule && cnt === 5 && open === 0) total += 40;
+          if (ruleMode === 'freestyle') total += 100000;
+          else if (cnt > 5) total += 15; // Overline does not win in exact5 / vn_block
+          else if (ruleMode === 'vn_block' && open === 0) total += 40;
           else total += 100000;
         }
         else if (cnt === 4 && open === 2) total += 15000;
@@ -123,7 +137,9 @@
     }
 
     function playCell(idx, fromNet) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= N * N) return;
       if (winner || rollingTurn || grid[idx] !== 0) return;
+      if (fromNet && mode === 'online' && turn === myMark) return;
       if (!fromNet && mode === 'online' && turn !== myMark) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
       grid[idx] = turn; lastIdx = idx;
@@ -167,16 +183,18 @@
       turn = startTurn || firstTurn;
       winner = 0; winLine = []; lastIdx = -1;
       render();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cr_restart', startTurn: turn, blockRule: blockRule });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cr_restart', startTurn: turn, ruleMode: ruleMode });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
         aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 260);
       }
     }
 
-    function applyBlockRule(val) {
-      blockRule = !!val;
-      ruleBtn.classList.toggle('active', blockRule);
-      ruleBtn.textContent = 'Luật chặn 2 đầu: ' + (blockRule ? 'BẬT' : 'TẮT');
+    function applyRuleMode(val) {
+      if (typeof val === 'boolean') val = val ? 'vn_block' : 'freestyle';
+      if (RULE_MODES.indexOf(val) === -1) val = 'vn_block';
+      ruleMode = val;
+      ruleBtn.classList.toggle('active', ruleMode !== 'freestyle');
+      ruleBtn.textContent = RULE_LABELS[ruleMode];
     }
 
     var turnIntro = DuoArena.createTurnIntro({
@@ -185,9 +203,9 @@
       prefix: 'cr',
       p1Label: DuoArena.Players.name(mode, 1, 'X'),
       p2Label: DuoArena.Players.name(mode, 2, 'O'),
-      extraPayload: function () { return { blockRule: blockRule }; },
+      extraPayload: function () { return { ruleMode: ruleMode }; },
       onDone: function (w, msg) {
-        if (msg && typeof msg.blockRule === 'boolean') applyBlockRule(msg.blockRule);
+        if (msg && msg.ruleMode) applyRuleMode(msg.ruleMode);
         firstTurn = w;
         rollingTurn = false;
         restart(false, w);
@@ -196,9 +214,11 @@
 
     ruleBtn.onclick = function () {
       ruleBtn.blur();
-      applyBlockRule(!blockRule);
+      var nextM = RULE_MODES[(RULE_MODES.indexOf(ruleMode) + 1) % RULE_MODES.length];
+      applyRuleMode(nextM);
       DuoArena.SFX.click();
-      if (mode === 'online') DuoArena.Net.send({ type: 'cr_rule', blockRule: blockRule });
+      DuoArena.toast('Đã đổi sang: ' + RULE_LABELS[ruleMode]);
+      if (mode === 'online') DuoArena.Net.send({ type: 'cr_rule', ruleMode: ruleMode });
     };
     rematchBtn.onclick = function () { rematchBtn.blur(); firstTurn = turnIntro.alternate(true); restart(true, firstTurn); };
 
@@ -207,11 +227,11 @@
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
         if (msg.type === 'cr_rule') {
-          applyBlockRule(msg.blockRule);
-          DuoArena.toast('Luật chặn 2 đầu đã ' + (blockRule ? 'BẬT' : 'TẮT') + '.');
-        } else if (msg.type === 'cr_move') playCell(msg.idx, true);
+          applyRuleMode(msg.ruleMode !== undefined ? msg.ruleMode : msg.blockRule);
+          DuoArena.toast('Luật Caro: ' + RULE_LABELS[ruleMode]);
+        } else if (msg.type === 'cr_move') playCell(Number(msg.idx), true);
         else if (msg.type === 'cr_restart') {
-          if (typeof msg.blockRule === 'boolean') applyBlockRule(msg.blockRule);
+          if (msg.ruleMode !== undefined || typeof msg.blockRule === 'boolean') applyRuleMode(msg.ruleMode !== undefined ? msg.ruleMode : msg.blockRule);
           if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); }
           restart(false, msg.startTurn);
         }
@@ -645,18 +665,27 @@
       return best;
     }
 
-    function executeMove(mv, fromNet) {
-      if (winner || !mv || ownerOf(board[mv.from]) !== turn) return;
-      var wasMan = !isKing(board[mv.from]);
-      var sim = applyMoveSim(board, mv);
-      board = sim.board;
-      quietMoves = (mv.cap >= 0 || wasMan) ? 0 : (quietMoves + 1);
-      if (mv.cap >= 0) DuoArena.SFX.hit(); else DuoArena.SFX.move();
-      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ck_move', mv: mv });
+    var ckPosCounts = {};
+    function ckBoardKey(b, nextSide) { return nextSide + '|' + b.join(','); }
 
-      if (mv.cap >= 0 && !sim.crowned && pieceCaptures(board, mv.to).length > 0) {
-        chainPiece = mv.to;
-        selected = mv.to;
+    function executeMove(mv, fromNet) {
+      if (winner || !mv || typeof mv.from !== 'number' || typeof mv.to !== 'number') return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
+      // Strict legal move validation (mandatory captures, chainPiece, turn, piece ownership)
+      var validList = legalMoves(board, turn, chainPiece);
+      var verified = validList.find(function (m) { return m.from === mv.from && m.to === mv.to; });
+      if (!verified) return;
+
+      var wasMan = !isKing(board[verified.from]);
+      var sim = applyMoveSim(board, verified);
+      board = sim.board;
+      quietMoves = (verified.cap >= 0 || wasMan) ? 0 : (quietMoves + 1);
+      if (verified.cap >= 0) DuoArena.SFX.hit(); else DuoArena.SFX.move();
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'ck_move', mv: verified });
+
+      if (verified.cap >= 0 && !sim.crowned && pieceCaptures(board, verified.to).length > 0) {
+        chainPiece = verified.to;
+        selected = verified.to;
         render();
         if (mode === 'ai' && turn === 2) {
           aiTimer = setTimeout(runAITurn, 340);
@@ -667,11 +696,14 @@
       chainPiece = -1;
       selected = -1;
       var next = turn === 1 ? 2 : 1;
+      var ckKey = ckBoardKey(board, next);
+      ckPosCounts[ckKey] = (ckPosCounts[ckKey] || 0) + 1;
       if (legalMoves(board, next, -1).length === 0) {
         winner = turn;
         DuoArena.SFX.win();
-      } else if (quietMoves >= 40) {
+      } else if (quietMoves >= 40 || ckPosCounts[ckKey] >= 3) {
         winner = 3;
+        DuoArena.toast(ckPosCounts[ckKey] >= 3 ? '🤝 Hòa cờ (Lặp lại thế cờ 3 lần)!' : '🤝 Hòa cờ (40 lượt không ăn quân/đi tốt)!');
         DuoArena.SFX.win();
       } else {
         turn = next;
@@ -761,7 +793,9 @@
     function restart(broadcast, startTurn) {
       if (aiTimer) clearTimeout(aiTimer);
       initBoard();
+      ckPosCounts = {};
       turn = (startTurn === 1 || startTurn === 2) ? startTurn : firstTurn;
+      ckPosCounts[ckBoardKey(board, turn)] = 1;
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ck_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {

@@ -134,7 +134,7 @@
     if (activeCategory === 'all') {
       base = DuoArena.GAMES;
     } else if (activeCategory === 'featured') {
-      base = DuoArena.GAMES.filter(function (g) { return !!g.featured; });
+      base = DuoArena.GAMES.slice();
     } else if (activeCategory === 'fav') {
       var favs = DuoArena.Store ? DuoArena.Store.getFavs() : [];
       base = DuoArena.GAMES.filter(function (g) { return favs.indexOf(g.id) !== -1; });
@@ -422,7 +422,6 @@
           '<div class="card-badges-top">' +
             '<div class="card-badges-left">' +
               '<span class="card-world-pill">' + worldMeta.icon + ' ' + worldMeta.label + '</span>' +
-              (g.featured ? '<span class="card-featured-pill">⭐ Chủ lực</span>' : '') +
               (function () {
                 if (!DuoArena.Progress) return '';
                 var sm = DuoArena.Progress.getSummary(g.id);
@@ -705,7 +704,7 @@
       var fn = fnName && DuoArena[fnName];
       if (typeof fn === 'function') {
         stageContainer.innerHTML = '';
-        if (DuoArena.Pause) DuoArena.Pause.setActive(true, mode);
+        if (DuoArena.Pause) DuoArena.Pause.setActive(true, mode, meta.id);
         if (DuoArena.BGM) DuoArena.BGM.play(meta.id);
         currentInstance = fn(stageContainer, opts);
         if (DuoArena.Store) DuoArena.Store.incPlayCount();
@@ -1001,9 +1000,20 @@
   function openPauseModal(silent) {
     if (!currentGameId || !currentInstance || !pauseModal) return;
     var meta = DuoArena.getGameMeta(currentGameId);
-    if (pauseEyebrow) pauseEyebrow.textContent = (currentMode === 'online' ? 'MENU TRẬN ONLINE' : 'TẠM DỪNG TRÒ CHƠI') + ' · ' + meta.title.toUpperCase();
-    if (pauseTitle) pauseTitle.textContent = currentMode === 'online' ? 'Menu nhanh' : 'Đang tạm dừng';
-    if (pauseOnlineNote) pauseOnlineNote.classList.toggle('hidden', currentMode !== 'online');
+    var freezes = !!(DuoArena.Pause && DuoArena.Pause.canFreeze());
+    if (pauseEyebrow) pauseEyebrow.textContent = (freezes ? 'TẠM DỪNG TRÒ CHƠI' : (currentMode === 'online' ? 'MENU TRẬN ONLINE' : 'MENU NHANH')) + ' · ' + meta.title.toUpperCase();
+    if (pauseTitle) pauseTitle.textContent = freezes ? 'Đang tạm dừng' : 'Menu nhanh';
+    if (pauseOnlineNote) {
+      if (currentMode === 'online') {
+        pauseOnlineNote.textContent = 'Đang ở chế độ Online — trận đấu vẫn chạy trực tiếp để tránh lệch đồng bộ với đối thủ.';
+        pauseOnlineNote.classList.remove('hidden');
+      } else if (!freezes) {
+        pauseOnlineNote.textContent = 'Trò chơi này mở Menu nhanh (không đóng băng đồng hồ nền nếu có); dùng cho Chơi lại, Cài đặt hoặc về Trang chủ.';
+        pauseOnlineNote.classList.remove('hidden');
+      } else {
+        pauseOnlineNote.classList.add('hidden');
+      }
+    }
     if (DuoArena.Pause) DuoArena.Pause.setPaused(true);
     pauseModal.classList.remove('hidden');
     if (!silent) DuoArena.SFX.click();
@@ -1476,7 +1486,7 @@
 
   // Auto-pause offline games cleanly when switching browser tabs
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && currentGameId && currentInstance && currentMode !== 'online') {
+    if (document.hidden && currentGameId && currentInstance && DuoArena.Pause && DuoArena.Pause.canFreeze()) {
       if (DuoArena.Settings && DuoArena.Settings.get('autoPauseOnBlur')) {
         if (pauseModal && pauseModal.classList.contains('hidden')) {
           openPauseModal(true);

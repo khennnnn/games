@@ -2921,8 +2921,15 @@
     var VALS = { K: 10000, R: 90, C: 48, H: 42, E: 22, A: 22, P: 12 };
 
     var board = [], turn = 1, winner = 0, selected = -1, lastMove = null, inCheckSide = 0, history = [];
+    var xqPosCounts = {}, xqCheckStreak = { 1: 0, 2: 0 }, xqQuietHalf = 0, xqEndReason = '';
     var cachedLegal = null;
     var aiTimer = null, destroyed = false;
+
+    function xqBoardKey(b, nextSide) {
+      var s = nextSide + '|';
+      for (var i = 0; i < 90; i++) s += b[i] ? (b[i].s + b[i].t) : '.';
+      return s;
+    }
 
     // Pre-bake rich Rosewood Xiangqi board onto offscreen canvas
     var boardCache = document.createElement('canvas');
@@ -3161,24 +3168,56 @@
     }
 
     function executeMove(mv, fromNet) {
-      if (winner || !mv || !board[mv.from] || board[mv.from].s !== turn) return;
+      if (winner || !mv || typeof mv.from !== 'number' || typeof mv.to !== 'number') return;
+      if (fromNet && mode === 'online' && turn === mySide) return;
+      // Strict legal move validation (including all incoming online moves!)
+      var verified = getTurnLegal().find(function (m) { return m.from === mv.from && m.to === mv.to; });
+      if (!verified) return;
+
       if (mode !== 'online') {
-        history.push({ b: board.map(function (x) { return x ? { s: x.s, t: x.t } : null; }), turn: turn, lm: lastMove, chk: inCheckSide });
+        history.push({
+          b: board.map(function (x) { return x ? { s: x.s, t: x.t } : null; }),
+          turn: turn, lm: lastMove, chk: inCheckSide,
+          cs: { 1: xqCheckStreak[1], 2: xqCheckStreak[2] }, qh: xqQuietHalf
+        });
         if (history.length > 40) history.shift();
       }
-      var cap = !!board[mv.to];
-      board = applySim(board, mv);
-      lastMove = mv;
+      var cap = !!board[verified.to];
+      board = applySim(board, verified);
+      lastMove = verified;
       selected = -1;
       cachedLegal = null;
+      xqQuietHalf = cap ? 0 : (xqQuietHalf + 1);
       if (cap) DuoArena.SFX.hit(); else DuoArena.SFX.move();
-      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'xq_mv', mv: mv });
+      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'xq_mv', mv: verified });
 
       var next = turn === 1 ? 2 : 1;
       var nextMoves = legalMoves(board, next);
       inCheckSide = isInCheck(board, next) ? next : 0;
+      if (inCheckSide === next && !cap) xqCheckStreak[turn] = (xqCheckStreak[turn] || 0) + 1;
+      else xqCheckStreak[turn] = 0;
+
+      var pk = xqBoardKey(board, next);
+      xqPosCounts[pk] = (xqPosCounts[pk] || 0) + 1;
+
       if (nextMoves.length === 0) {
         winner = turn;
+        xqEndReason = '';
+        DuoArena.SFX.win();
+      } else if (xqPosCounts[pk] >= 3) {
+        if (xqCheckStreak[turn] >= 3) {
+          // Asian Xiangqi Federation rule: Perpetual Check loses!
+          winner = next;
+          xqEndReason = (turn === 1 ? 'Đỏ' : 'Đen') + ' phạm luật Trường Chiếu (chiếu lặp 3 lần) — xử thua!';
+          DuoArena.toast('⚠️ ' + xqEndReason, true);
+        } else {
+          winner = 3;
+          xqEndReason = 'Hòa cờ (Lặp lại thế cờ 3 lần)!';
+        }
+        DuoArena.SFX.win();
+      } else if (xqQuietHalf >= 120) {
+        winner = 3;
+        xqEndReason = 'Hòa cờ (60 nước liên tiếp không ăn quân)!';
         DuoArena.SFX.win();
       } else {
         turn = next;
@@ -3200,7 +3239,9 @@
     function updateUI() {
       rematchBtn.classList.toggle('hidden', !winner);
       if (winner) {
-        statusEl.textContent = P.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Đen');
+        statusEl.textContent = winner === 3
+          ? (xqEndReason || 'Hòa cờ!')
+          : (xqEndReason || P.win(mode, winner, mySide, winner === 1 ? 'Đỏ' : 'Đen'));
         statusEl.className = 'status-banner win';
       } else {
         var hint = inCheckSide === turn ? 'CHIẾU TƯỚNG!' : '';
@@ -3282,7 +3323,10 @@
     function restart(broadcast) {
       if (aiTimer) clearTimeout(aiTimer);
       history = [];
-      initBoard(); updateUI(); draw();
+      xqPosCounts = {}; xqCheckStreak = { 1: 0, 2: 0 }; xqQuietHalf = 0; xqEndReason = '';
+      initBoard();
+      xqPosCounts[xqBoardKey(board, 1)] = 1;
+      updateUI(); draw();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'xq_restart' });
     }
     rematchBtn.onclick = function () { rematchBtn.blur(); restart(true); };
@@ -3297,6 +3341,9 @@
         for (var u = 0; u < steps && history.length; u++) snap = history.pop();
         if (snap) {
           board = snap.b; turn = snap.turn; lastMove = snap.lm; inCheckSide = snap.chk;
+          if (snap.cs) xqCheckStreak = snap.cs;
+          if (typeof snap.qh === 'number') xqQuietHalf = snap.qh;
+          xqPosCounts = {}; xqEndReason = '';
           winner = 0; selected = -1; cachedLegal = null;
           DuoArena.SFX.click(); updateUI(); draw();
         }

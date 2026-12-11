@@ -505,6 +505,10 @@
     var deck = [], discard = [], hands = [];
     var activeCol = 'r', turn = 0, dir = 1, winner = -1, lastNote = '';
     var pendingWildIdx = -1, passHidden = false;
+    var drawnPlayableIdx = -1; // Mattel rule: if drawn card is playable, player may play it or pass
+    var pendingW4 = null; // { from, victim, hadMatch, col }
+    var armedUno = [false, false, false, false];
+    var unoVulnerable = -1; // player index who dropped to 1 card without calling UNO
     var timers = [];
 
     function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
@@ -541,7 +545,7 @@
     container.innerHTML =
       '<div class="game-shell">' +
         '<div class="game-subbar">' +
-          '<div class="subbar-group"><span class="status-banner p1" id="un-status">Bài UNO</span></div>' +
+          '<div class="subbar-group"><span class="status-banner p1" id="un-status">Bài UNO (Chuẩn Mattel)</span></div>' +
           '<div class="subbar-group">' +
             (mode !== 'online'
               ? '<button type="button" class="btn-sm" data-unp="2">2P</button>' +
@@ -562,6 +566,18 @@
             '<div class="uno-top-wrap">' +
               '<div class="uno-card big" id="un-top"></div>' +
               '<span class="uno-col-chip" id="un-col-chip">Màu: Đỏ</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="uno-action-bar" id="un-act-bar" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0">' +
+            '<button type="button" class="btn-sm btn-go hidden" id="un-pass-drawn">⏭️ Giữ lá vừa rút &amp; Qua lượt</button>' +
+            '<button type="button" class="btn-sm hidden" id="un-call-uno" style="background:#ea580c;color:#fff;border-color:#fde047;font-weight:800">🔥 HÔ UNO!</button>' +
+            '<button type="button" class="btn-sm hidden" id="un-catch-uno" style="background:#dc2626;color:#fff;border-color:#fca5a5;font-weight:800">🚨 Bắt quên UNO! (+2 lá)</button>' +
+          '</div>' +
+          '<div class="uno-wild-picker hidden" id="un-w4-box" style="border-color:rgba(239,68,68,0.6)">' +
+            '<span id="un-w4-msg">Đối thủ vừa đánh Wild +4! Bạn có nghi họ vẫn còn lá cùng màu?</span>' +
+            '<div class="uno-wild-btns">' +
+              '<button type="button" class="btn-sm btn-go" id="un-w4-accept">✋ Chấp nhận rút 4 lá</button>' +
+              '<button type="button" class="btn-sm" id="un-w4-challenge" style="background:#dc2626;color:#fff;border-color:#fca5a5">🔍 Bắt lỗi +4 (Đúng: họ rút 4 · Sai: bạn rút 6)</button>' +
             '</div>' +
           '</div>' +
           '<div class="uno-wild-picker hidden" id="un-wild">' +
@@ -593,8 +609,14 @@
     var topEl = container.querySelector('#un-top');
     var colChipEl = container.querySelector('#un-col-chip');
     var wildBox = container.querySelector('#un-wild');
+    var w4Box = container.querySelector('#un-w4-box');
+    var w4Msg = container.querySelector('#un-w4-msg');
+    var passDrawnBtn = container.querySelector('#un-pass-drawn');
+    var callUnoBtn = container.querySelector('#un-call-uno');
+    var catchUnoBtn = container.querySelector('#un-catch-uno');
     var handWrap = container.querySelector('#un-hand-wrap');
     var handTitle = container.querySelector('#un-hand-title');
+    var handHint = container.querySelector('#un-hand-hint');
     var handEl = container.querySelector('#un-hand');
     var passBox = container.querySelector('#un-pass');
     var passTitle = container.querySelector('#un-pass-title');
@@ -610,13 +632,20 @@
     function viewerIdx() {
       if (mode === 'online') return myIdx;
       if (mode === 'ai') return 0;
+      if (pendingW4) return pendingW4.victim;
       return turn;
     }
 
     function canLocalPlay() {
-      if (winner >= 0 || passHidden || pendingWildIdx >= 0) return false;
+      if (winner >= 0 || passHidden || pendingWildIdx >= 0 || pendingW4) return false;
       if (mode === 'online') return turn === myIdx;
       return !isAI(turn);
+    }
+
+    function canLocalRespondW4() {
+      if (winner >= 0 || passHidden || !pendingW4) return false;
+      if (mode === 'online') return pendingW4.victim === myIdx;
+      return !isAI(pendingW4.victim);
     }
 
     function syncNetState() {
@@ -624,7 +653,9 @@
       DuoArena.Net.send({
         type: 'un_st',
         hands: hands, top: topCard(), deckLen: deck.length,
-        activeCol: activeCol, turn: turn, dir: dir, winner: winner, note: lastNote
+        activeCol: activeCol, turn: turn, dir: dir, winner: winner,
+        drawnIdx: drawnPlayableIdx, w4: pendingW4 ? { from: pendingW4.from, victim: pendingW4.victim, col: pendingW4.col } : null,
+        armed: armedUno, vuln: unoVulnerable, note: lastNote
       });
       lastNote = '';
     }
@@ -634,6 +665,7 @@
     }
 
     function finishTurn(step, msgText) {
+      drawnPlayableIdx = -1;
       lastNote = msgText || lastNote;
       if (msgText) DuoArena.toast(msgText);
       var prevTurn = turn;
@@ -641,24 +673,100 @@
       if (mode === 'local' && winner < 0 && turn !== prevTurn) passHidden = true;
       render();
       if (isHost) syncNetState();
-      if (winner < 0 && isAI(turn)) schedule(runAI, 680);
+      if (winner < 0 && isAI(turn)) schedule(runAI, 720);
+    }
+
+    function callUno(pIdx) {
+      if (winner >= 0 || pIdx < 0 || pIdx >= numPlayers) return;
+      if (unoVulnerable === pIdx) {
+        unoVulnerable = -1;
+        armedUno[pIdx] = true;
+        DuoArena.SFX.gem();
+        lastNote = '🔥 ' + playerLabel(pIdx, mode, isHost, numPlayers) + ' đã kịp hô UNO!';
+        DuoArena.toast(lastNote);
+        render();
+        if (isHost) syncNetState();
+      } else if (hands[pIdx] && hands[pIdx].length <= 2) {
+        armedUno[pIdx] = true;
+        DuoArena.SFX.gem();
+        DuoArena.toast('🔥 ' + playerLabel(pIdx, mode, isHost, numPlayers) + ' hô UNO!');
+        render();
+        if (isHost) syncNetState();
+      }
+    }
+
+    function catchUno(catcherIdx) {
+      if (winner >= 0 || unoVulnerable < 0 || unoVulnerable === catcherIdx) return;
+      var culprit = unoVulnerable;
+      unoVulnerable = -1;
+      armedUno[culprit] = false;
+      for (var i = 0; i < 2; i++) { var c = drawOne(); if (c) hands[culprit].push(c); }
+      DuoArena.SFX.hit();
+      lastNote = '🚨 ' + playerLabel(catcherIdx, mode, isHost, numPlayers) + ' bắt quả tang ' + playerLabel(culprit, mode, isHost, numPlayers) + ' quên hô UNO (+2 lá)!';
+      DuoArena.toast(lastNote, true);
+      render();
+      if (isHost) syncNetState();
+    }
+
+    function resolveW4(victimIdx, doChallenge) {
+      if (!pendingW4 || pendingW4.victim !== victimIdx || winner >= 0) return;
+      var w4 = pendingW4;
+      pendingW4 = null;
+      if (!doChallenge) {
+        for (var i = 0; i < 4; i++) { var c = drawOne(); if (c) hands[victimIdx].push(c); }
+        DuoArena.SFX.explode();
+        finishTurn(2, '+4! ' + playerLabel(victimIdx, mode, isHost, numPlayers) + ' chấp nhận rút 4 lá & mất lượt!');
+      } else if (w4.hadMatch) {
+        for (var j = 0; j < 4; j++) { var c2 = drawOne(); if (c2) hands[w4.from].push(c2); }
+        armedUno[w4.from] = false;
+        if (unoVulnerable === w4.from) unoVulnerable = -1;
+        DuoArena.SFX.gem();
+        finishTurn(1, '🔍 Bắt lỗi THÀNH CÔNG! ' + playerLabel(w4.from, mode, isHost, numPlayers) + ' còn cùng màu nên bị phạt rút 4 lá!');
+      } else {
+        for (var k = 0; k < 6; k++) { var c3 = drawOne(); if (c3) hands[victimIdx].push(c3); }
+        DuoArena.SFX.explode();
+        finishTurn(2, '❌ Bắt lỗi SAI! ' + playerLabel(w4.from, mode, isHost, numPlayers) + ' đánh +4 hợp lệ — ' + playerLabel(victimIdx, mode, isHost, numPlayers) + ' rút 6 lá!');
+      }
     }
 
     function applyPlay(pIdx, cardIdx, chosenColor) {
-      if (winner >= 0 || pIdx !== turn) return;
+      if (winner >= 0 || pIdx !== turn || pendingW4) return;
+      if (drawnPlayableIdx >= 0 && cardIdx !== drawnPlayableIdx) return; // Must play the drawn card or pass
       var hand = hands[pIdx];
       var card = hand && hand[cardIdx];
       if (!card || !canPlay(card)) return;
+      if (card.c === 'w' && ['r','b','g','y'].indexOf(chosenColor) === -1) chosenColor = 'r';
 
+      // Clear any previous turn's uncaught UNO once next player acts
+      if (unoVulnerable >= 0 && unoVulnerable !== pIdx) unoVulnerable = -1;
+
+      var hadMatchingColorBefore = hand.some(function (c, i) { return i !== cardIdx && c.c === activeCol; });
       hand.splice(cardIdx, 1);
       discard.push(card);
-      activeCol = card.c === 'w' ? (chosenColor || 'r') : card.c;
+      activeCol = card.c === 'w' ? chosenColor : card.c;
+      drawnPlayableIdx = -1;
       DuoArena.SFX.flip();
 
       if (hand.length === 1) {
-        DuoArena.SFX.gem();
-        DuoArena.toast('🔥 UNO!! ' + playerLabel(pIdx, mode, isHost, numPlayers) + ' chỉ còn 1 lá!');
+        if (armedUno[pIdx]) {
+          unoVulnerable = -1;
+          DuoArena.SFX.gem();
+          lastNote = '🔥 UNO!! ' + playerLabel(pIdx, mode, isHost, numPlayers) + ' đã hô UNO an toàn!';
+          DuoArena.toast(lastNote);
+        } else {
+          unoVulnerable = pIdx;
+          // Give AI a fair window to catch forgotten human UNO on its turn
+          if (mode === 'ai' && pIdx === 0) {
+            schedule(function () {
+              if (unoVulnerable === 0 && winner < 0 && Math.random() < 0.72) catchUno(1);
+            }, 1900);
+          }
+        }
+      } else {
+        armedUno[pIdx] = false;
+        if (unoVulnerable === pIdx) unoVulnerable = -1;
       }
+
       if (hand.length === 0) {
         winner = pIdx;
         DuoArena.SFX.win();
@@ -671,7 +779,7 @@
         finishTurn(2, '⊘ Cấm lượt người kế tiếp!');
       } else if (card.v === '⇄') {
         if (numPlayers === 2) {
-          finishTurn(2, '⇄ Đổi chiều — Bạn được đi tiếp!');
+          finishTurn(2, '⇄ Đổi chiều — Được đánh tiếp!');
         } else {
           dir = -dir;
           finishTurn(1, '⇄ Đổi chiều đánh bài!');
@@ -683,41 +791,92 @@
         finishTurn(2, '+2! ' + playerLabel(nxt2, mode, isHost, numPlayers) + ' rút 2 lá & mất lượt!');
       } else if (card.v === '+4') {
         var nxt4 = nextPlayerIdx(1);
-        for (var b = 0; b < 4; b++) { var c4 = drawOne(); if (c4) hands[nxt4].push(c4); }
-        DuoArena.SFX.explode();
-        finishTurn(2, '+4! ' + playerLabel(nxt4, mode, isHost, numPlayers) + ' rút 4 lá & mất lượt!');
+        pendingW4 = { from: pIdx, victim: nxt4, hadMatch: hadMatchingColorBefore, col: activeCol };
+        if (mode === 'local') passHidden = true;
+        DuoArena.SFX.warning();
+        lastNote = '+4! ' + playerLabel(nxt4, mode, isHost, numPlayers) + ' có thể Chấp nhận rút 4 hoặc Bắt lỗi!';
+        DuoArena.toast(lastNote);
+        render();
+        if (isHost) syncNetState();
+        if (isAI(nxt4)) {
+          schedule(function () {
+            if (!pendingW4 || pendingW4.victim !== nxt4) return;
+            // AI challenges ~42% of the time
+            resolveW4(nxt4, Math.random() < 0.42);
+          }, 850);
+        }
       } else {
         finishTurn(1, '');
       }
     }
 
     function applyDraw(pIdx) {
-      if (winner >= 0 || pIdx !== turn) return;
+      if (winner >= 0 || pIdx !== turn || pendingW4 || drawnPlayableIdx >= 0) return;
+      if (unoVulnerable >= 0 && unoVulnerable !== pIdx) unoVulnerable = -1;
       var c = drawOne();
-      if (c) hands[pIdx].push(c);
+      if (!c) { finishTurn(1, 'Hết bộ bài rút — Qua lượt.'); return; }
+      hands[pIdx].push(c);
+      armedUno[pIdx] = false;
       DuoArena.SFX.move();
-      finishTurn(1, playerLabel(pIdx, mode, isHost, numPlayers) + ' rút 1 lá.');
+
+      // Mattel Rule: if the newly drawn card is playable, player may immediately play it or pass!
+      if (canPlay(c)) {
+        drawnPlayableIdx = hands[pIdx].length - 1;
+        if (isAI(pIdx)) {
+          render();
+          if (isHost) syncNetState();
+          schedule(function () {
+            if (winner >= 0 || turn !== pIdx || drawnPlayableIdx < 0) return;
+            var bestCol = pickBestColorFor(hands[pIdx]);
+            if (hands[pIdx].length === 2 && Math.random() < 0.78) armedUno[pIdx] = true;
+            applyPlay(pIdx, drawnPlayableIdx, bestCol);
+          }, 560);
+        } else {
+          lastNote = playerLabel(pIdx, mode, isHost, numPlayers) + ' rút được lá hợp lệ — Có thể đánh ngay hoặc Qua lượt!';
+          DuoArena.toast(lastNote);
+          render();
+          if (isHost) syncNetState();
+        }
+      } else {
+        finishTurn(1, playerLabel(pIdx, mode, isHost, numPlayers) + ' rút 1 lá.');
+      }
+    }
+
+    function applyPassDrawn(pIdx) {
+      if (winner >= 0 || pIdx !== turn || drawnPlayableIdx < 0) return;
+      finishTurn(1, playerLabel(pIdx, mode, isHost, numPlayers) + ' giữ lá vừa rút & qua lượt.');
+    }
+
+    function pickBestColorFor(hand) {
+      var colCounts = { r: 0, b: 0, g: 0, y: 0 };
+      (hand || []).forEach(function (c) { if (colCounts[c.c] !== undefined) colCounts[c.c]++; });
+      return ['r','b','g','y'].sort(function (a, b) { return colCounts[b] - colCounts[a]; })[0];
     }
 
     function runAI() {
-      if (winner >= 0 || !isAI(turn)) return;
+      if (winner >= 0 || !isAI(turn) || pendingW4) return;
+      if (unoVulnerable >= 0 && unoVulnerable !== turn && Math.random() < 0.7) {
+        catchUno(turn);
+      }
       var hand = hands[turn];
+      var hasActiveCol = hand.some(function (c) { return c.c === activeCol; });
       var playable = [];
-      for (var i = 0; i < hand.length; i++) if (canPlay(hand[i])) playable.push(i);
+      for (var i = 0; i < hand.length; i++) {
+        if (!canPlay(hand[i])) continue;
+        // AI avoids illegally bluffing +4 most of the time (only 12% bluff chance)
+        if (hand[i].v === '+4' && hasActiveCol && Math.random() > 0.12) continue;
+        playable.push(i);
+      }
       if (playable.length === 0) { applyDraw(turn); return; }
 
-      // Prefer non-wild action cards or matching numbers before using wilds
       playable.sort(function (ia, ib) {
         var a = hand[ia], b = hand[ib];
         var sa = a.c === 'w' ? 1 : ((a.v === '+2' || a.v === '⊘' || a.v === '⇄') ? 3 : 2);
         var sb = b.c === 'w' ? 1 : ((b.v === '+2' || b.v === '⊘' || b.v === '⇄') ? 3 : 2);
         return sb - sa;
       });
-      var pickIdx = playable[0];
-      var colCounts = { r: 0, b: 0, g: 0, y: 0 };
-      hand.forEach(function (c) { if (colCounts[c.c] !== undefined) colCounts[c.c]++; });
-      var bestCol = ['r','b','g','y'].sort(function (a, b) { return colCounts[b] - colCounts[a]; })[0];
-      applyPlay(turn, pickIdx, bestCol);
+      if (hand.length === 2 && Math.random() < 0.74) armedUno[turn] = true; // 26% chance AI forgets UNO so player can catch!
+      applyPlay(turn, playable[0], pickBestColorFor(hand));
     }
 
     function render() {
@@ -730,8 +889,11 @@
       if (winner >= 0) {
         statusEl.textContent = '🏆 ' + playerLabel(winner, mode, isHost, numPlayers) + ' hết bài & chiến thắng!';
         statusEl.className = 'status-banner win';
+      } else if (pendingW4) {
+        statusEl.textContent = '⚠️ ' + playerLabel(pendingW4.victim, mode, isHost, numPlayers) + ' đối mặt Wild +4!';
+        statusEl.className = 'status-banner p2';
       } else {
-        statusEl.textContent = 'Lượt: ' + playerLabel(turn, mode, isHost, numPlayers);
+        statusEl.textContent = 'Lượt: ' + playerLabel(turn, mode, isHost, numPlayers) + (drawnPlayableIdx >= 0 ? ' (Lá vừa rút đánh được!)' : '');
         statusEl.className = 'status-banner ' + (turn % 2 === 0 ? 'p1' : 'p2');
       }
 
@@ -748,34 +910,50 @@
       deckCntEl.textContent = 'Rút (' + (deck.length || 0) + ')';
 
       var vIdx = viewerIdx();
-      // Opponents row
       var opHtml = '';
       for (var p = 0; p < numPlayers; p++) {
         if (p === vIdx && !passHidden) continue;
         var cnt = hands[p] ? hands[p].length : 0;
+        var vulnTag = unoVulnerable === p ? ' · ⚠️ QUÊN UNO!' : (cnt === 1 ? ' · UNO!' : '');
         opHtml += '<div class="uno-opp' + (p === turn && winner < 0 ? ' active' : '') + '">' +
           '<span class="ludo-pdot" style="background:' + P_META[p].col + '"></span>' +
           '<strong>' + playerLabel(p, mode, isHost, numPlayers) + '</strong>' +
-          '<span class="uno-opp-cnt' + (cnt === 1 ? ' uno-alert' : '') + '">' + cnt + ' lá' + (cnt === 1 ? ' · UNO!' : '') + '</span>' +
+          '<span class="uno-opp-cnt' + (cnt === 1 ? ' uno-alert' : '') + '">' + cnt + ' lá' + vulnTag + '</span>' +
         '</div>';
       }
       oppsEl.innerHTML = opHtml;
 
       var ok = canLocalPlay();
-      drawBtn.disabled = !ok;
+      drawBtn.disabled = !ok || drawnPlayableIdx >= 0;
       wildBox.classList.toggle('hidden', pendingWildIdx < 0);
       passBox.classList.toggle('hidden', !passHidden);
       handWrap.classList.toggle('hidden', passHidden);
 
+      var showW4 = canLocalRespondW4();
+      w4Box.classList.toggle('hidden', !showW4);
+      if (showW4) {
+        w4Msg.textContent = playerLabel(pendingW4.from, mode, isHost, numPlayers) + ' đánh Wild +4 (đổi sang ' + colObj.name + '). Bạn muốn Chấp nhận hay Bắt lỗi?';
+      }
+
+      passDrawnBtn.classList.toggle('hidden', !(ok && drawnPlayableIdx >= 0));
+      var myHand = hands[vIdx] || [];
+      var canSelfUno = winner < 0 && !passHidden && ((ok && myHand.length === 2 && !armedUno[vIdx]) || unoVulnerable === vIdx);
+      callUnoBtn.classList.toggle('hidden', !canSelfUno);
+      var canCatch = winner < 0 && !passHidden && unoVulnerable >= 0 && unoVulnerable !== vIdx;
+      catchUnoBtn.classList.toggle('hidden', !canCatch);
+
       if (passHidden) {
-        passTitle.textContent = 'Chuyển máy cho ' + playerLabel(turn, mode, isHost, numPlayers);
+        var nextWho = pendingW4 ? pendingW4.victim : turn;
+        passTitle.textContent = 'Chuyển máy cho ' + playerLabel(nextWho, mode, isHost, numPlayers);
         return;
       }
 
-      handTitle.textContent = 'Bài của ' + playerLabel(vIdx, mode, isHost, numPlayers) + ' (' + (hands[vIdx] ? hands[vIdx].length : 0) + ' lá)';
-      var myHand = hands[vIdx] || [];
+      handTitle.textContent = 'Bài của ' + playerLabel(vIdx, mode, isHost, numPlayers) + ' (' + myHand.length + ' lá)' + (armedUno[vIdx] && myHand.length <= 2 ? ' · 🔥 Đã hô UNO' : '');
+      if (handHint) {
+        handHint.textContent = drawnPlayableIdx >= 0 ? 'Đánh lá vừa rút đang sáng hoặc bấm Qua lượt' : (myHand.length === 2 && ok ? 'Nhớ bấm 🔥 HÔ UNO trước khi đánh xuống 1 lá!' : 'Chạm lá phát sáng để đánh');
+      }
       handEl.innerHTML = myHand.map(function (c, idx) {
-        var playable = ok && canPlay(c);
+        var playable = ok && canPlay(c) && (drawnPlayableIdx < 0 || idx === drawnPlayableIdx);
         return '<button type="button" class="uno-card' + (playable ? ' playable' : '') + '" data-unci="' + idx + '" style="background:' + (COL_MAP[c.c] || '#334155') + '"' + (playable ? '' : ' disabled') + '>' +
           '<span>' + c.v + '</span>' +
         '</button>';
@@ -815,9 +993,41 @@
 
     drawBtn.onclick = function () {
       drawBtn.blur();
-      if (!canLocalPlay()) return;
+      if (!canLocalPlay() || drawnPlayableIdx >= 0) return;
       if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_draw' });
       else applyDraw(turn);
+    };
+
+    passDrawnBtn.onclick = function () {
+      passDrawnBtn.blur();
+      if (!canLocalPlay() || drawnPlayableIdx < 0) return;
+      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_pass_drawn' });
+      else applyPassDrawn(turn);
+    };
+
+    callUnoBtn.onclick = function () {
+      callUnoBtn.blur();
+      var v = viewerIdx();
+      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_call_uno' });
+      else callUno(v);
+    };
+
+    catchUnoBtn.onclick = function () {
+      catchUnoBtn.blur();
+      var v = viewerIdx();
+      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_catch_uno' });
+      else catchUno(v);
+    };
+
+    container.querySelector('#un-w4-accept').onclick = function () {
+      if (!canLocalRespondW4()) return;
+      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_w4_resp', ch: 0 });
+      else resolveW4(pendingW4.victim, false);
+    };
+    container.querySelector('#un-w4-challenge').onclick = function () {
+      if (!canLocalRespondW4()) return;
+      if (mode === 'online' && !isHost) DuoArena.Net.send({ type: 'un_w4_resp', ch: 1 });
+      else resolveW4(pendingW4.victim, true);
     };
 
     container.querySelector('#un-pass-go').onclick = function () {
@@ -829,6 +1039,7 @@
     function restart(broadcast) {
       clearTimers();
       pendingWildIdx = -1; passHidden = false; winner = -1; dir = 1; turn = 0;
+      drawnPlayableIdx = -1; pendingW4 = null; armedUno = [false, false, false, false]; unoVulnerable = -1;
       if (mode === 'online' && !isHost) {
         if (broadcast) { DuoArena.Net.send({ type: 'un_req_restart' }); DuoArena.toast('Đã gửi yêu cầu chia bài mới tới chủ phòng.'); }
         return;
@@ -860,8 +1071,12 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (isHost && msg.type === 'un_sync_req') syncNetState();
-        else if (isHost && msg.type === 'un_play') applyPlay(1, msg.ci, msg.col);
+        else if (isHost && msg.type === 'un_play') applyPlay(1, Number(msg.ci), msg.col);
         else if (isHost && msg.type === 'un_draw') applyDraw(1);
+        else if (isHost && msg.type === 'un_pass_drawn') applyPassDrawn(1);
+        else if (isHost && msg.type === 'un_call_uno') callUno(1);
+        else if (isHost && msg.type === 'un_catch_uno') catchUno(1);
+        else if (isHost && msg.type === 'un_w4_resp') resolveW4(1, !!msg.ch);
         else if (isHost && msg.type === 'un_req_restart') restart(true);
         else if (!isHost && msg.type === 'un_st') {
           hands = msg.hands || [];
@@ -869,6 +1084,10 @@
           deck = new Array(msg.deckLen || 0);
           activeCol = msg.activeCol || 'r';
           turn = msg.turn || 0; dir = msg.dir || 1;
+          drawnPlayableIdx = typeof msg.drawnIdx === 'number' ? msg.drawnIdx : -1;
+          pendingW4 = msg.w4 || null;
+          if (Array.isArray(msg.armed)) armedUno = msg.armed;
+          unoVulnerable = typeof msg.vuln === 'number' ? msg.vuln : -1;
           if (msg.winner >= 0 && winner < 0) DuoArena.SFX.win();
           winner = msg.winner;
           pendingWildIdx = -1;
@@ -1693,6 +1912,7 @@
 
     function loop(now) {
       if (destroyed) return;
+      if (DuoArena.Pause && DuoArena.Pause.isPaused()) { lastT = now; rafId = requestAnimationFrame(loop); return; }
       if (!lastT) lastT = now;
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
