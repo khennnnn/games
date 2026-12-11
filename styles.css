@@ -1058,8 +1058,9 @@ kbd {
 }
 .call-action-btn svg { width: 13px; height: 13px; }
 .call-action-btn:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
-.call-action-btn.active {
-  background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.55); color: #fecdd3;
+.call-action-btn.active,
+.call-action-btn.in-call {
+  background: rgba(244, 63, 94, 0.24); border-color: rgba(244, 63, 94, 0.65); color: #fecdd3;
 }
 
 .chat-mini-btn {
@@ -1071,31 +1072,6 @@ kbd {
 .chat-mini-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
 .chat-mini-btn.muted { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
 
-.call-strip {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 12px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.18));
-  border-bottom: 1px solid rgba(52, 211, 153, 0.35);
-  font-size: 12px; font-weight: 700; color: #ecfdf5;
-}
-.call-strip-btns { display: inline-flex; gap: 6px; }
-.call-strip.ringing {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.34), rgba(56, 189, 248, 0.28));
-  border-bottom-color: rgba(52, 211, 153, 0.65);
-  animation: callRingPulse 1s ease-in-out infinite;
-}
-@keyframes callRingPulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.22); }
-}
-.btn-call-accept {
-  border: none; border-radius: 7px; padding: 4px 10px;
-  background: #10b981; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
-}
-.btn-call-hangup {
-  border: none; border-radius: 7px; padding: 4px 10px;
-  background: #f43f5e; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
-}
 
 .chat-quick-bar {
   display: flex; gap: 5px; padding: 7px 10px;
@@ -3257,109 +3233,6 @@ body.in-game[data-world="paper"] .stage-loading {
   border-color: rgba(30, 41, 59, 0.16);
 }
 
-/* =========================================================================
-   ONLINE 2-PLAYER READY / START GATE
-   ========================================================================= */
-.ready-gate {
-  min-height: min(480px, 68vh);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 12px;
-}
-.ready-gate-card {
-  width: 100%;
-  max-width: 470px;
-  padding: 28px 24px;
-  border-radius: 24px;
-  background: rgba(12, 20, 36, 0.94);
-  border: 1.5px solid rgba(56, 189, 248, 0.34);
-  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.48);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  color: #f8fafc;
-}
-.ready-gate-ico {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  font-size: 32px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.34);
-}
-.ready-gate-room {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(251, 146, 60, 0.16);
-  border: 1px solid rgba(251, 146, 60, 0.4);
-  color: #fed7aa;
-}
-.ready-gate-card h3 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  color: #f8fafc;
-}
-.ready-gate-sub {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #cbd5e1;
-}
-.ready-gate-players {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 6px 0;
-}
-.ready-player {
-  padding: 12px 10px;
-  border-radius: 14px;
-  background: rgba(30, 41, 59, 0.85);
-  border: 1.5px solid rgba(148, 163, 184, 0.24);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-.ready-player.is-ready {
-  border-color: #34d399;
-  background: rgba(16, 185, 129, 0.18);
-}
-.ready-player-role {
-  font-size: 12px;
-  font-weight: 700;
-  color: #cbd5e1;
-}
-.ready-player-st {
-  font-size: 13px;
-  font-weight: 800;
-  color: #f8fafc;
-}
-.ready-player.is-ready .ready-player-st {
-  color: #6ee7b7;
-}
-.ready-gate-btn {
-  width: 100%;
-  margin-top: 4px;
-  padding: 13px 20px;
-  font-size: 15px;
-}
-.ready-gate-btn:disabled {
-  opacity: 0.78;
-  cursor: default;
-  filter: none;
-}
 
 /* Explicit contrast lock for dark overlays/modals/toasts when inside light in-game worlds */
 body.in-game .modal-card,
@@ -3583,12 +3456,7 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
   .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 900px), (pointer: coarse) {
-  .touch-controls { display: flex; align-items: center; width: 100%; }
-}
-@media (pointer: coarse) {
-  .chat-input, .room-code-input, .quick-join-input, .hub-search-input { font-size: 16px; }
-}
+/* PC Desktop Edition: mobile touch-controls disabled */
 
 @media (max-width: 860px) {
   .bs-layout { grid-template-columns: 1fr; }
@@ -3860,24 +3728,7 @@ body.in-game[data-game="hex"] .hex-tile.free:hover { fill: #fde68a; stroke: #d97
   .r2-grid { gap: 6px; padding: 7px; }
 }
 
-@media (max-width: 390px) {
-  .brand-text strong { font-size: 13.5px; }
-  .card-mode-btn { padding: 6px 3px; font-size: 11px; gap: 3px; }
-  .card-mode-btn svg { width: 12px; height: 12px; }
-  .touch-btn { width: 39px; height: 40px; font-size: 15px; }
-  .touch-dpad { grid-template-columns: repeat(3, 37px); grid-template-rows: repeat(2, 37px); gap: 4px; }
-  .touch-dpad .touch-btn { width: 37px; height: 37px; font-size: 14px; }
-  .touch-controls.dual-dpad .touch-dpad { grid-template-columns: repeat(3, 31px); grid-template-rows: repeat(2, 31px); gap: 2.5px; }
-  .touch-controls.dual-dpad .touch-dpad .touch-btn { width: 31px; height: 31px; font-size: 12px; }
-  .touch-fire-mini { width: 30px; height: 44px; font-size: 13px; }
-  .touch-controls.dual-tetris .touch-btn { width: 32px; height: 38px; font-size: 13px; }
-  .oq-board { gap: 3px; padding: 5px; grid-template-rows: repeat(2, 76px); }
-  .oq-stone { width: 6px; height: 6px; }
-  .oq-stone.mandarin { width: 13px; height: 13px; }
-  .mc-board { gap: 2.5px; padding: 5px; grid-template-rows: repeat(2, 74px); }
-  .mc-gem { width: 5.5px; height: 5.5px; }
-  .mc-cnt { font-size: 11px; padding: 1px 4px; }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .quick-join-dot, .call-live-dot, .ld-tok-pulse, .hb-bomb.ticking, .hb-bomb.hot, .call-strip.ringing {
@@ -3968,21 +3819,6 @@ html[data-theme="neon"] {
 .game-card .card-art {
   overflow: hidden;
 }
-.game-card .card-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 46%);
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-.game-card:hover .card-art svg {
-  transform: scale(1.04);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.game-card .card-art svg {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 .canvas-wrap {
   box-shadow: 0 30px 68px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -4071,7 +3907,8 @@ html[data-theme="neon"] {
 /* Low-FX Ultra-Smooth Mode disables heavy blur & ambient animations on weak GPUs */
 html.perf-lowfx .topbar,
 html.perf-lowfx .modal-backdrop,
-html.perf-lowfx .chat-drawer {
+html.perf-lowfx .game-subbar,
+html.perf-lowfx .chat-dock {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -4088,14 +3925,7 @@ html.perf-lowfx .game-card:hover {
 /* =========================================================================
    v27.0.0 VISUAL POLISH — CRISP ARCADE STAGE, GAME CARDS & SUBBARS
    ========================================================================= */
-.game-card {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.game-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(96, 165, 250, 0.45);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(96, 165, 250, 0.2);
-}
+
 .canvas-wrap canvas {
   border-radius: 14px;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(148, 163, 184, 0.18);
@@ -4158,24 +3988,6 @@ html.perf-lowfx .game-card:hover {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-.card-featured-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92));
-  border: 1px solid rgba(254, 240, 138, 0.65);
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
-}
-.filter-pill-featured:not(.active) {
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fde68a;
 }
 .search-kbd {
   min-width: 20px;
@@ -4457,3 +4269,303 @@ body:not(.in-game) .settings-toggle-row {
 .card-badges-top {
   z-index: 2;
 }
+
+/* =========================================================================
+   v34.0.0 DESKTOP PC EDITION — DROP MOBILE TOUCH BARS & TABLETOP GAMES UI
+   ========================================================================= */
+.touch-controls,
+.touch-controls-bar,
+.gm-touch-bar {
+  display: none !important;
+}
+
+.stage-view {
+  max-width: 1460px;
+}
+
+/* Buckshot Roulette (Cò Quay Nga) Desktop Controls */
+.bs-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  align-items: center;
+}
+.bs-action-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.bs-btn-opp {
+  background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+  border: 1px solid #fca5a5 !important;
+  min-width: 220px;
+}
+.bs-btn-self {
+  border: 1px solid rgba(56, 189, 248, 0.55) !important;
+  color: #bae6fd !important;
+  min-width: 260px;
+}
+.bs-btn-opp kbd,
+.bs-btn-self kbd {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.bs-inv-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 44px;
+  align-items: center;
+}
+.bs-inv-empty {
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.bs-item-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  color: #fef3c7;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.bs-item-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  background: rgba(120, 53, 15, 0.55);
+}
+.bs-item-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.bs-item-ico { font-size: 17px; }
+
+/* Liar's Bar (Quán Rượu Nói Dối) Desktop Stage */
+.lb-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 25%, #2a1812, #120b0c 70%);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+.lb-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+}
+.lb-seat {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lb-seat.active {
+  border-color: #facc15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+}
+.lb-seat.dead {
+  opacity: 0.45;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.lb-seat-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.lb-seat-top span:last-child {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.lb-revolver-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.lb-ch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #334155;
+  border: 1px solid #64748b;
+  display: inline-block;
+}
+.lb-ch-dot.fired {
+  background: #ef4444;
+  border-color: #fca5a5;
+}
+.lb-center-table {
+  padding: 18px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(22, 78, 58, 0.52), rgba(9, 25, 20, 0.82));
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  text-align: center;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.lb-pile-info {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+.lb-reveal-cards {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.lb-card-show {
+  width: 56px;
+  height: 76px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 900;
+  border: 2.5px solid #fff;
+}
+.lb-card-show.back { background: #1e293b; border-color: #f59e0b; color: #fde047; }
+.lb-card-show.truth { background: #15803d; border-color: #86efac; color: #fff; }
+.lb-card-show.lie { background: #dc2626; border-color: #fca5a5; color: #fff; }
+.lb-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.uno-card.lb-selected {
+  transform: translateY(-10px) scale(1.06);
+  box-shadow: 0 0 0 3px #fde047, 0 12px 22px rgba(250, 204, 21, 0.35);
+}
+
+/* PC Trophy Room Modal */
+.trophies-card { max-width: 600px; }
+.trophy-sec-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  margin: 4px 0 8px;
+}
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.trophy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.trophy-row strong {
+  font-family: var(--font-mono);
+  color: #fde047;
+  white-space: nowrap;
+}
+.trophy-ach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.trophy-ach-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(192, 132, 252, 0.38);
+}
+.trophy-ach-item div { display: flex; flex-direction: column; }
+.trophy-ach-item strong { font-size: 13px; color: #fef08a; }
+.trophy-ach-item small { font-size: 11.5px; color: var(--text-soft); }
+.trophy-empty {
+  font-size: 12.5px;
+  color: var(--text-soft);
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+/* =========================================================================
+   v35.0.0 MULTI-PLAYER 2-4P ONLINE LOBBY & OPEN-MIC / LOCAL MUTE CHAT UI
+   ========================================================================= */
+.lobby-roster {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.35);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.lobby-roster-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11.5px; font-weight: 800; color: #7dd3fc; margin-bottom: 2px;
+}
+.lobby-slot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+}
+.lobby-slot.filled { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #ecfdf5; }
+.lobby-slot.empty { background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(148, 163, 184, 0.28); color: #94a3b8; }
+.lobby-slot-ok { font-size: 11px; color: #4ade80; }
+
+.chat-members {
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+  background: rgba(11, 18, 32, 0.92); display: flex; flex-direction: column; gap: 6px;
+}
+.chat-members-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #7dd3fc; }
+.chat-members-head small { font-weight: 600; color: #94a3b8; font-size: 10px; }
+.chat-members-empty { font-size: 11.5px; color: #94a3b8; text-align: center; padding: 4px 0; }
+.chat-member-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 8px; border-radius: 9px;
+  background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.chat-member-row.speaking { border-color: #22c55e; background: rgba(22, 163, 74, 0.18); }
+.chat-member-name { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #f8fafc; }
+.chat-mic-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; display: inline-block; }
+.chat-mic-dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.chat-member-ctrls { display: inline-flex; align-items: center; gap: 5px; }
+.chat-mute-btn {
+  width: 28px; height: 26px; border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0; font-size: 13px; cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.chat-mute-btn:hover { border-color: #38bdf8; }
+.chat-mute-btn.is-muted { background: rgba(220, 38, 38, 0.25); border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
+
+.trophy-grid { max-height: 220px; overflow-y: auto; padding-right: 4px; }

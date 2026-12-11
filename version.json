@@ -1,4 +1,4 @@
 {
-  "version": "33.0.0",
-  "note": "CHƠI ĐÊ v33.0.0 (Đại Tu Đồ Họa Nhân Vật 2.5D, Ảnh Bìa Poster & Tối Ưu Chat): 1) Xây dựng bộ vẽ nhân vật 2.5D có khớp cel-shading (DuoArena.Sprites) thay thế hoàn toàn nhân vật hình tròn phẳng ở 9 game chủ chốt (Đầu bếp Bếp Loạn Đôi, Nhân viên & Khách thú cưng Quán Trà Sữa, Bomber & 4 Quái/Trùm Rồng Đặt Bom, Lửa & Nước đầy đủ thân/tóc lửa-nước, Bà Ngoại 3D/2.5D, Ông Lão Đào Vàng, Xe Kart F1 & Tay đua Đua Xe 3D, Võ sĩ Sumo & VĐV Bóng Chuyền); 2) Đại tu ảnh bìa 54 game (17 poster vẽ mới hoàn toàn + nâng cấp ánh sáng/gradient chiều sâu cho toàn bộ ảnh bìa phẳng & hiệu ứng bóng gương trên thẻ game); 3) Thông báo tin nhắn Chat chỉ hiển thị duy nhất 1 dòng mới nhất (tự thay thế tin cũ, cắt gọn 1 dòng, bấm vào mở khung chat); 4) Đổi chiều mũi tên nút gửi tin nhắn hướng sang phải (→)."
+  "version": "1.0.0",
+  "note": "CHƠI ĐÊ PC v1.0.0 — Bỏ hoàn toàn phím tắt R reset ngoài ý muốn; vá đồng bộ ghế Matchmaking (seatIndex), tối ưu Chat/Voice không giật DOM khi bấm Mute, vá XSS danh sách phòng chờ, sửa AI & đồng bộ Online cho 15+ trò chơi và tinh gọn giao diện PC."
 }

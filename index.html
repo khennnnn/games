@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=33.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=1.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '33.0.0';
+      var BAKED_VER = '1.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -155,7 +155,7 @@
         </span>
         <span class="brand-text">
           <strong>CHƠI ĐÊ</strong>
-          <span>54 game giải trí</span>
+          <span>56 game giải trí</span>
         </span>
       </button>
 
@@ -196,13 +196,13 @@
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="net-hud-pill hidden" id="btn-net-hud" title="Trạng thái kết nối 2 máy (Bấm để tối ưu lại đường truyền P2P trực tiếp)">
+        <button type="button" class="net-hud-pill hidden" id="btn-net-hud" title="Trạng thái kết nối Online (Bấm để tối ưu lại đường truyền P2P trực tiếp)">
           <span class="net-hud-dot" aria-hidden="true"></span>
           <span id="net-hud-label">☁️ Relay</span>
         </button>
-        <button type="button" class="chat-toggle-btn hidden" id="btn-chat-toggle" title="Mở Chat &amp; Gọi thoại">
+        <button type="button" class="chat-toggle-btn hidden" id="btn-chat-toggle" title="Mở Chat chung &amp; Mic phòng">
           <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5A2.5 2.5 0 0 1 13.5 13H8l-3.5 3v-3.2A2.5 2.5 0 0 1 4 10.5v-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          <span>Chat &amp; Gọi</span>
+          <span>Chat &amp; Mic</span>
           <span class="chat-unread-badge hidden" id="chat-unread-badge">0</span>
           <span class="call-live-dot hidden" id="call-live-dot" aria-hidden="true"></span>
         </button>
@@ -212,7 +212,7 @@
         <button type="button" class="icon-btn hidden" id="btn-ingame-pause" title="Tạm dừng / Menu trận (P)">
           <svg viewBox="0 0 20 20" fill="none"><rect x="5.5" y="4.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="11.3" y="4.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>
         </button>
-        <button type="button" class="icon-btn hidden" id="btn-ingame-restart" title="Chơi lại (R)">
+        <button type="button" class="icon-btn hidden" id="btn-ingame-restart" title="Chơi lại">
           <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <button type="button" class="update-btn has-update hidden" id="btn-update" title="Cập nhật lên phiên bản mới">
@@ -220,17 +220,20 @@
           <span id="btn-update-label">Cập nhật</span>
           <span class="update-dot" aria-hidden="true"></span>
         </button>
-        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX 60fps cho máy yếu &amp; điện thoại)">
+        <button type="button" class="perf-btn" id="btn-perf" title="Bật/Tắt chế độ Hiệu Năng Cao (Low-FX 60fps cho PC cấu hình thấp)">
           <span aria-hidden="true">⚡</span>
           <span id="btn-perf-label">HD</span>
         </button>
-        <button type="button" class="theme-btn" id="btn-theme" title="Đổi giao diện Web (Đêm · Hoàng hôn)">
+        <button type="button" class="theme-btn" id="btn-theme" title="Đổi giao diện Web (Đêm · Hoàng hôn · Arcade 3D)">
           <span id="btn-theme-icon" aria-hidden="true">🌙</span>
           <span id="btn-theme-label">Đêm</span>
         </button>
         <button type="button" class="icon-btn" id="btn-sound" title="Bật/Tắt âm thanh (M)">
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-on"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.3a6.5 6.5 0 0 1 0 9.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg viewBox="0 0 20 20" fill="none" id="icon-sound-off" class="hidden"><path d="M9.5 4.5L5.5 8H3v4h2.5l4 3.5v-11zM13 8l4 4m0-4l-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-trophies" title="Phòng Cúp, Kỷ lục &amp; Thành tựu (T)">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M6 3.5h8v4.2a4 4 0 0 1-8 0V3.5ZM6 5H3.5v1.6A2.9 2.9 0 0 0 6 9.4M14 5h2.5v1.6a2.9 2.9 0 0 1-2.5 2.8M10 11.8V15m-3 1.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <button type="button" class="icon-btn" id="btn-settings" title="Cài đặt âm thanh &amp; hiệu ứng">
           <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.7" stroke="currentColor" stroke-width="1.7"/><path d="M10 3.2v1.6M10 15.2v1.6M3.2 10h1.6M15.2 10h1.6M5.2 5.2l1.1 1.1M13.7 13.7l1.1 1.1M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -252,7 +255,7 @@
         <div class="hero-copy">
           <div class="hero-eyebrow">
             <span class="hero-pill-dot"></span>
-            <span>54 GAME · 1–4 NGƯỜI · ĐẤU AI &amp; ONLINE</span>
+            <span>56 GAME PC · CHƠI VỚI AI · CHUNG 1 MÁY · ONLINE 2–4P</span>
             <span class="hero-play-stat hidden" id="hero-play-stat"></span>
           </div>
           <h1><span>CHƠI ĐÊ</span></h1>
@@ -263,7 +266,7 @@
             <span class="hero-act-ico">🎲</span>
             <span>
               <strong>Chơi Ngẫu Nhiên</strong>
-              <small>Ghép trận ngẫu nhiên trong 54 game</small>
+              <small>Ghép trận ngẫu nhiên trong 56 game</small>
             </span>
           </button>
           <div class="hero-theme-seg" id="hero-theme-bar" role="group" aria-label="Chọn giao diện web">
@@ -281,7 +284,7 @@
       <div class="filter-pills" id="hub-filters">
         <button type="button" class="filter-pill active" data-cat="all">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          Tất cả <span>54</span>
+          Tất cả <span>56</span>
         </button>
         <button type="button" class="filter-pill" data-cat="fav" id="filter-pill-fav">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 15.2s-5.8-3.6-5.8-7.8A3.4 3.4 0 0 1 9 5.1a3.4 3.4 0 0 1 5.8 2.3c0 4.2-5.8 7.8-5.8 7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -289,7 +292,7 @@
         </button>
         <button type="button" class="filter-pill" data-cat="party">
           <svg viewBox="0 0 18 18" fill="none"><circle cx="6" cy="6.5" r="2.2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6.5" r="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.2-2 1.6-3.2 3.5-3.2 1.2 0 2.2.4 3 1.2.8-.8 1.8-1.2 3-1.2 1.9 0 3.3 1.2 3.5 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Nhóm 2–4P <span>10</span>
+          Nhóm 2–4P <span>12</span>
         </button>
         <button type="button" class="filter-pill" data-cat="action">
           <svg viewBox="0 0 18 18" fill="none"><path d="M10 2L4.5 10H9l-1 6 5.5-8H9l1-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -306,7 +309,7 @@
       </div>
       <div class="hub-search">
         <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8.2" cy="8.2" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M12.2 12.2L15.5 15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <input type="search" id="hub-search-input" class="hub-search-input" placeholder="Tìm nhanh trong 54 game..." autocomplete="off" spellcheck="false" aria-label="Tìm kiếm trò chơi" />
+        <input type="search" id="hub-search-input" class="hub-search-input" placeholder="Tìm nhanh trong 56 game..." autocomplete="off" spellcheck="false" aria-label="Tìm kiếm trò chơi" />
         <kbd class="search-kbd" id="hub-search-kbd" aria-hidden="true">/</kbd>
         <button type="button" id="hub-search-clear" class="hub-search-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
       </div>
@@ -327,8 +330,8 @@
     <div class="modal-card online-card">
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow" id="online-game-tag">CHẾ ĐỘ 2 MÁY (ONLINE)</span>
-          <h2 id="online-modal-title">Kết nối 2 máy</h2>
+          <span class="modal-eyebrow" id="online-game-tag">PHÒNG ONLINE (2 NGƯỜI)</span>
+          <h2 id="online-modal-title">Phòng Online 2 người</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-online" aria-label="Đóng">✕</button>
       </div>
@@ -361,8 +364,12 @@
             </div>
             <div class="online-status-line" id="host-status">
               <span class="spinner"></span>
-              <span>Đang chờ người chơi thứ 2...</span>
+              <span>Đang chờ bạn bè nhập mã vào phòng...</span>
             </div>
+            <div class="lobby-roster hidden" id="host-lobby-roster"></div>
+            <button type="button" class="btn-primary btn-full hidden" id="btn-host-start-match" style="margin-top:8px" disabled>
+              ▶ Bắt đầu trận (1/4 người)
+            </button>
           </div>
         </div>
 
@@ -393,14 +400,15 @@
 
           <div class="online-status-line hidden" id="guest-status">
             <span class="spinner"></span>
-            <span id="guest-status-text">Đang tìm phòng...</span>
+            <span id="guest-status-text">Đang vào phòng...</span>
           </div>
+          <div class="lobby-roster hidden" id="guest-lobby-roster"></div>
         </div>
       </div>
 
       <div class="online-error hidden" id="online-error"></div>
-      <div class="online-tip">
-        Mẹo trên iPhone/Android: Bấm <strong>Gửi link cho bạn bè</strong> để gửi qua Zalo/Messenger ngay trong trình duyệt. Nếu lỡ thoát app để gửi, chỉ cần quay lại tab này là phòng tự khôi phục đúng mã cũ!
+      <div class="online-tip" id="online-modal-tip">
+        Lưu ý: Phòng Online hiện hỗ trợ tối đa <strong>2 người chơi (1 Chủ phòng + 1 Khách)</strong> kết nối P2P trực tiếp. Với các game hỗ trợ <strong>3–4 người</strong>, hãy chọn chế độ <strong>Chơi với AI</strong> hoặc <strong>Chung 1 máy</strong>!
       </div>
     </div>
   </div>
@@ -458,11 +466,25 @@
       <p class="pause-note hidden" id="pause-online-note">Đang ở chế độ Online — trận đấu vẫn chạy trực tiếp để tránh lệch đồng bộ với đối thủ.</p>
       <div class="pause-actions">
         <button type="button" class="btn-primary btn-full" id="btn-pause-resume">▶ Tiếp tục chơi (P)</button>
-        <button type="button" class="btn-secondary btn-full" id="btn-pause-restart">🔄 Chơi lại ván / màn này (R)</button>
+        <button type="button" class="btn-secondary btn-full" id="btn-pause-restart">🔄 Chơi lại ván / màn này</button>
         <button type="button" class="btn-secondary btn-full" id="btn-pause-settings">⚙️ Cài đặt âm thanh &amp; hiệu ứng</button>
         <button type="button" class="btn-secondary btn-full" id="btn-pause-guide">❓ Hướng dẫn &amp; phím điều khiển</button>
         <button type="button" class="btn-secondary btn-full btn-danger-soft" id="btn-pause-home">🏠 Về Trang chủ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- PC TROPHY & RECORDS MODAL (v34.0.0) -->
+  <div class="modal-backdrop hidden" id="trophies-modal" role="dialog" aria-modal="true" aria-labelledby="trophies-modal-title">
+    <div class="modal-card trophies-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">HỒ SƠ NGƯỜI CHƠI PC</span>
+          <h2 id="trophies-modal-title">🏆 Phòng Cúp &amp; Thành Tựu</h2>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-trophies" aria-label="Đóng">✕</button>
+      </div>
+      <div class="trophies-body" id="trophies-body"></div>
     </div>
   </div>
 
@@ -471,7 +493,7 @@
     <div class="modal-card settings-card">
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v31</span>
+          <span class="modal-eyebrow">CÀI ĐẶT NHANH · CHƠI ĐÊ v1.0</span>
           <h2 id="settings-modal-title">Âm thanh &amp; Trải nghiệm</h2>
         </div>
         <button type="button" class="modal-close" id="btn-close-settings" aria-label="Đóng">✕</button>
@@ -510,7 +532,7 @@
         <label class="settings-toggle-row">
           <div>
             <strong>⚡ Chế độ Siêu mượt 60fps (Low-FX)</strong>
-            <span>Giảm hiệu ứng ánh sáng nặng cho điện thoại &amp; máy yếu</span>
+            <span>Giảm hiệu ứng ánh sáng nặng cho máy PC cấu hình thấp</span>
           </div>
           <input type="checkbox" id="set-low-fx" />
         </label>
@@ -518,7 +540,7 @@
         <label class="settings-toggle-row">
           <div>
             <strong>⏸ Tự tạm dừng khi chuyển tab</strong>
-            <span>Tự động dừng đồng hồ khi bạn rời tab (chế độ Đấu máy / 1 máy)</span>
+            <span>Tự động dừng đồng hồ khi bạn rời tab (chế độ Chơi với AI / Chung 1 máy)</span>
           </div>
           <input type="checkbox" id="set-auto-pause" checked />
         </label>
@@ -546,14 +568,13 @@
         <div class="keys-row"><span>Tạm dừng / Menu trong trận</span><kbd>P</kbd></div>
         <div class="keys-row"><span>Đóng hộp thoại / Mở Tạm dừng</span><kbd>Esc</kbd></div>
         <div class="keys-row"><span>Tìm kiếm nhanh ở Trang chủ</span><kbd>/</kbd></div>
-        <div class="keys-row"><span>Chơi lại ván / màn hiện tại</span><kbd>R</kbd></div>
         <div class="keys-row"><span>Âm thanh / Toàn màn hình</span><span><kbd>M</kbd> · <kbd>F</kbd></span></div>
-        <div class="keys-row"><span>Hải Chiến — Đặt &amp; Xoay tàu</span><span><strong>Chạm / Click</strong> · <strong>Nút Xoay</strong></span></div>
-        <div class="keys-row"><span>Lửa &amp; Nước (1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
-        <div class="keys-row"><span>Đấu Tăng &amp; Rắn Ánh Sáng (1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Hải Chiến — Đặt &amp; Xoay tàu</span><span><strong>Click trái</strong> đặt · <strong>Chuột phải / Nút Xoay</strong> xoay</span></div>
+        <div class="keys-row"><span>Lửa &amp; Nước (Chung 1 máy)</span><span><kbd>← → ↑</kbd> · <kbd>A D W</kbd></span></div>
+        <div class="keys-row"><span>Đấu Tăng &amp; Rắn Ánh Sáng (Chung 1 máy)</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
         <div class="keys-row"><span>Bóng Chuyền, Sumo &amp; Bóng Bàn</span><span><kbd>WASD</kbd>+<kbd>Space</kbd> · <kbd>Mũi tên</kbd>+<kbd>Enter</kbd></span></div>
-        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co (1 máy)</span><span>Người chơi 1: <kbd>A</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm 2 bên)</span></div>
-        <div class="keys-row"><span>Rắn Săn Mồi &amp; Bay Vượt Cột (1 máy)</span><span>Người chơi 1: <kbd>WASD</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>Mũi tên</kbd>/<kbd>Enter</kbd></span></div>
+        <div class="keys-row"><span>Phản Xạ &amp; Kéo Co (Chung 1 máy)</span><span>Người chơi 1: <kbd>A</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>L</kbd>/<kbd>Enter</kbd> (hoặc chạm 2 bên)</span></div>
+        <div class="keys-row"><span>Rắn Săn Mồi &amp; Bay Vượt Cột (Chung 1 máy)</span><span>Người chơi 1: <kbd>WASD</kbd>/<kbd>Space</kbd> · Người chơi 2: <kbd>Mũi tên</kbd>/<kbd>Enter</kbd></span></div>
       </div>
     </div>
   </div>
@@ -573,33 +594,26 @@
     </div>
   </div>
 
-  <!-- IN-GAME CHAT & VOICE CALL DOCK (Online 2-Machine Mode) -->
-  <aside class="chat-dock hidden" id="chat-dock" aria-label="Chat và gọi thoại trong phòng">
+  <!-- IN-GAME GROUP CHAT & OPEN-MIC VOICE ROOM DOCK (2-4P Online) -->
+  <aside class="chat-dock hidden" id="chat-dock" aria-label="Chat chung và Mic phòng">
     <div class="chat-dock-head">
       <div class="chat-dock-title">
         <span class="quick-join-dot" aria-hidden="true"></span>
         <strong id="chat-room-label">Phòng ------</strong>
       </div>
       <div class="chat-dock-tools">
-        <button type="button" class="call-action-btn" id="btn-voice-call" title="Gọi thoại trực tiếp">
-          <svg viewBox="0 0 18 18" fill="none"><path d="M4.2 3.2h2.4l1.1 3-1.5 1.2a9.2 9.2 0 0 0 4.4 4.4l1.2-1.5 3 1.1v2.4a1.4 1.4 0 0 1-1.5 1.4A11.5 11.5 0 0 1 2.8 4.7 1.4 1.4 0 0 1 4.2 3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-          <span id="btn-voice-label">Gọi thoại</span>
+        <button type="button" class="call-action-btn" id="btn-voice-toggle" title="Bật hoặc Tắt Micro của bạn">
+          <span id="btn-voice-ico" aria-hidden="true">🔇</span>
+          <span id="btn-voice-label">Bật Mic</span>
         </button>
-        <button type="button" class="chat-mini-btn hidden" id="btn-voice-mute" title="Bật / Tắt Micro">🎙️</button>
         <button type="button" class="chat-mini-btn" id="btn-chat-minimize" title="Thu gọn cửa sổ chat">—</button>
       </div>
     </div>
 
-    <div class="call-strip hidden" id="call-strip">
-      <span class="call-strip-text" id="call-strip-text">Đang kết nối thoại...</span>
-      <div class="call-strip-btns">
-        <button type="button" class="btn-call-accept hidden" id="btn-call-accept">Nghe</button>
-        <button type="button" class="btn-call-hangup" id="btn-call-hangup">Tắt</button>
-      </div>
-    </div>
+    <div class="chat-members hidden" id="chat-members" aria-label="Thành viên phòng &amp; tắt tiếng/chat riêng"></div>
 
     <div class="chat-quick-bar" id="chat-quick-bar">
-      <button type="button" class="chat-chip" data-qmsg="👋 Chào bạn!">👋 Chào!</button>
+      <button type="button" class="chat-chip" data-qmsg="👋 Chào cả phòng!">👋 Chào!</button>
       <button type="button" class="chat-chip" data-qmsg="🔥 Hay quá!">🔥 Hay quá</button>
       <button type="button" class="chat-chip" data-qmsg="😂 Haha!">😂 Haha</button>
       <button type="button" class="chat-chip" data-qmsg="👏 Đỉnh thật!">👏 Đỉnh</button>
@@ -614,14 +628,13 @@
         id="chat-input"
         class="chat-input"
         maxlength="200"
-        placeholder="Nhắn tin cho đối thủ..."
+        placeholder="Nhắn tin cho cả phòng..."
         aria-label="Nhập tin nhắn"
       />
       <button type="submit" class="chat-send-btn" id="btn-chat-send" title="Gửi">
         <svg viewBox="0 0 18 18" fill="none"><path d="M15.5 9l-13-6 3.2 6-3.2 6 13-6Zm0 0H5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </form>
-    <audio id="remote-voice-audio" autoplay playsinline></audio>
   </aside>
 
   <!-- RANDOM FIRST-PLAYER OVERLAY -->
