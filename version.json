@@ -1,4 +1,4 @@
 {
-  "version": "2.1.0",
-  "note": "CHƠI ĐÊ PC v2.1.0 — Khởi động tức thì (bỏ độ trễ 2s); chuẩn hóa HiDPI/Retina & { alpha: false } toàn diện 14 module game; bộ đệm LRU 2–3× sắc nét cho Emoji/Glow; sửa 4 lỗi nét cắt trong Sprites & cache gradient WeakMap; vá rò rỉ mic VoiceRoom, lỗi ghi đè gói tin delta & createTurnIntro; tối ưu Hub Card Cache không dựng lại 56 SVG; vá phím Ctrl+F/P/T/M, KeyF, dọn sạch mọi setTimeout khi thoát trận."
+  "version": "2.2.0",
+  "note": "CHƠI ĐÊ PC v2.2.0 — nâng cấp bộ lập lịch BGM look-ahead, cân chỉnh compressor/latency và foley Đào Vàng; đại tu giao diện Cò Quay Nga, Liar’s Bar và Đào Vàng; vá định tuyến input Đào Vàng về host, kiểm soát backpressure theo từng peer trong phòng 3–4 người. Giữ nguyên toàn bộ 56 trò chơi và các module gốc."
 }

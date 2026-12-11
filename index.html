@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.1.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=2.2.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '2.1.0';
+      var BAKED_VER = '2.2.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -643,7 +643,7 @@
         'js/art.js',
         'js/app.js'
       ];
-      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.1.0');
+      var ver = isLocal ? 'local' : (window.__APP_VERSION || window.__BAKED_VERSION || '2.2.0');
       var qs = isLocal ? '' : ('?v=' + encodeURIComponent(ver));
       files.forEach(function (src) {
         var s = document.createElement('script');

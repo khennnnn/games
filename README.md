@@ -1,6 +1,14 @@
-# CHƠI ĐÊ — Bản PC Desktop v2.1.0 (56 Trò Chơi)
+# CHƠI ĐÊ — Bản PC Desktop v2.2.0 (56 Trò Chơi)
 
 Cổng **56 trò chơi** tối ưu cho trình duyệt **PC màn hình rộng** (HTML/CSS/JavaScript thuần, không cần cài đặt). Hỗ trợ **Chơi với AI**, **Chung 1 máy (2–4P)** và **Online 2–4 người** (MQTT WSS + WebRTC P2P UDP, kèm Chat chung & Phòng Mic mở).
+
+
+## Nâng cấp & Bản vá trong v2.2.0
+* **Âm thanh (`js/core.js`):** chuyển BGM sang bộ lập lịch look-ahead theo `AudioContext.currentTime` để giảm lệch nhịp khi trình duyệt tải nặng; dùng `latencyHint: interactive` có fallback; cân chỉnh compressor và bổ sung foley riêng cho móc câu, đá nặng, kho báu/tiền vàng. Các thanh âm lượng SFX/BGM và cài đặt mute hiện có vẫn được giữ nguyên.
+* **Liar’s Bar & Cò Quay Nga (`styles.css`):** nâng cấp bố cục quán rượu/bàn nỉ, ghế người chơi, khu bài trên tay, HUD và nút hành động; tối ưu bố cục theo kích thước màn hình và tôn trọng `prefers-reduced-motion`. Logic ván chơi và đồng bộ phòng hiện có được giữ lại.
+* **Đào Vàng (`js/supergames.js`, `styles.css`):** giao diện hầm mỏ phong cách miền Tây, HUD/điểm số, nút thả móc và ném mìn rõ ràng trên desktop. Giữ cơ chế móc xoay, kéo vật, kho báu, vật cản, dynamite, nâng cấp, chế độ cổ điển/chiến dịch và đồng bộ online sẵn có.
+* **Phòng 3–4 người (`js/core.js`):** kiểm tra backpressure theo từng kênh P2P của host-star thay vì chỉ kiểm tra một kênh; định tuyến input/mua vật phẩm Đào Vàng thẳng về host để tránh phát tán gói hành động qua MQTT tới mọi người chơi. Giữ nguyên schema và tên message hiện tại.
+* **Bảo toàn mã nguồn:** không xóa game/module gốc; các thay đổi giao diện được thêm theo selector riêng, các hàm SFX mới được thêm mà không đổi tên API SFX cũ.
 
 ## Cách chạy nhanh
 1. Giải nén toàn bộ thư mục.
