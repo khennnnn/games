@@ -2,7 +2,7 @@
 <html lang="vi" class="app-booting">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CHƠI ĐÊ — Chơi game đê</title>
   <meta name="description" content="Chơi game đê" />
   <meta name="theme-color" id="meta-theme-color" content="#0e1420" />
@@ -32,7 +32,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=29.0.0" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=30.0.0" />
   <script>
     /* FOUC-proof loader: CSS loads immediately in <head>, version.json syncs JS & any newer CSS */
     (function () {
@@ -46,7 +46,7 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'midnight');
       }
-      var BAKED_VER = '29.0.0';
+      var BAKED_VER = '30.0.0';
       var isLocal = window.location.protocol === 'file:';
       var revealed = false;
 
@@ -189,6 +189,7 @@
             <span class="game-bar-dot" id="ingame-dot"></span>
             <strong id="ingame-title">Game</strong>
             <span class="world-badge hidden" id="ingame-world-badge"></span>
+            <span class="fps-badge hidden" id="fps-badge" title="Tốc độ khung hình thực tế">60 FPS</span>
           </div>
           <div class="mode-switch" id="ingame-mode-switch" role="group" aria-label="Chế độ chơi"></div>
         </div>
@@ -246,6 +247,7 @@
           <div class="hero-eyebrow">
             <span class="hero-pill-dot"></span>
             <span>54 GAME · 1–4 NGƯỜI · ĐẤU AI &amp; ONLINE</span>
+            <span class="hero-play-stat hidden" id="hero-play-stat"></span>
           </div>
           <h1><span>CHƠI ĐÊ</span></h1>
           <p class="hero-desc">Chơi game đê</p>
@@ -275,6 +277,10 @@
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
           Tất cả <span>54</span>
         </button>
+        <button type="button" class="filter-pill filter-pill-featured" data-cat="featured">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L9 13l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L9 2.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Chủ lực <span>8</span>
+        </button>
         <button type="button" class="filter-pill" data-cat="fav" id="filter-pill-fav">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 15.2s-5.8-3.6-5.8-7.8A3.4 3.4 0 0 1 9 5.1a3.4 3.4 0 0 1 5.8 2.3c0 4.2-5.8 7.8-5.8 7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           Yêu thích <span id="fav-count">0</span>
@@ -299,6 +305,7 @@
       <div class="hub-search">
         <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8.2" cy="8.2" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M12.2 12.2L15.5 15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <input type="search" id="hub-search-input" class="hub-search-input" placeholder="Tìm nhanh trong 54 game..." autocomplete="off" spellcheck="false" aria-label="Tìm kiếm trò chơi" />
+        <kbd class="search-kbd" id="hub-search-kbd" aria-hidden="true">/</kbd>
         <button type="button" id="hub-search-clear" class="hub-search-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
       </div>
     </section>
@@ -448,6 +455,7 @@
       </div>
       <div class="keys-list">
         <div class="keys-row"><span>Về Trang chủ / Đóng hộp thoại</span><kbd>Esc</kbd></div>
+        <div class="keys-row"><span>Tìm kiếm nhanh ở Trang chủ</span><kbd>/</kbd></div>
         <div class="keys-row"><span>Chơi lại ván / màn hiện tại</span><kbd>R</kbd></div>
         <div class="keys-row"><span>Âm thanh / Toàn màn hình</span><span><kbd>M</kbd> · <kbd>F</kbd></span></div>
         <div class="keys-row"><span>Hải Chiến — Đặt &amp; Xoay tàu</span><span><strong>Chạm / Click</strong> · <strong>Nút Xoay</strong></span></div>

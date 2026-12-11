@@ -1,6 +1,23 @@
-# CHƠI ĐÊ — Chơi game đê (v29.0.0)
+# CHƠI ĐÊ — Chơi game đê (v30.0.0)
 
 Cổng **54 trò chơi** web tĩnh thuần HTML/CSS/JavaScript (không cần build, không cần backend, không phụ thuộc CDN ngoài), hỗ trợ **Chơi Online xuyên mọi nhà mạng**, **WebRTC P2P trực tiếp 60fps**, **Ghép trận ngẫu nhiên**, **1–4 người chơi**, **đấu AI** và **Chat + Gọi thoại 2 lớp**.
+
+## Điểm mới nổi bật ở bản v30.0.0 (Đại Tu Toàn Diện 54 Game · Đồ Họa Chủ Lực Sát Game Gốc · Lõi Engine Hoàn Hảo)
+- **Chuẩn hóa 100% Lõi Engine, Phím Unikey/Chat & Chống Dính Cảm Ứng (`js/core.js` + toàn bộ 54 game):**
+  - Bổ sung bộ công cụ lõi **`DuoArena.createTimerBag()`** (thu dọn sạch 100% `setTimeout`/`setInterval` khi thoát game), **`DuoArena.bindHoldButton()`** (chống dính nút cảm ứng qua `pointercancel` + `lostpointercapture` + `blur` trên toàn bộ game hành động), **`DuoArena.FX`** (`drawSparkle`, `createShaker`) và thêm 4 hiệu ứng Studio Foley (`combo`, `warning`, `splash`, `heartbeat`).
+  - Thay thế dứt điểm **5 bộ lắng nghe `keydown` thô cuối cùng** (*Đào Vàng, Rắn Săn Mồi, Flappy, Phản Xạ, Kéo Co*) sang `DuoArena.createKeyInput` — **100% 54/54 game** tuyệt đối an toàn với khung Chat và bộ gõ Unikey/Telex.
+  - Bổ sung đồng bộ **yêu cầu Chơi lại từ máy Khách Online** cho *Lửa & Nước*, *Chuyền Bom Hẹn Giờ* và *Đập Mục Tiêu Nhanh*; sửa đồng nhất nhãn thời gian động (`60s` Đập Mục Tiêu, `150s` Đấu Trường 2048, `90s` Rắn Săn Mồi).
+- **Đại tu Đồ họa & Cơ chế Sát Game Gốc cho nhóm Game Chủ Lực:**
+  - **Đua Xe 3D Turbo (`js/race3d.js`):** Nâng cấp **Drift 3 cấp Ultra-Turbo** (Xanh → Cam → Tím Ultra) kèm vệt lốp cháy đen, **Hộp Vật Phẩm `?`** (Khiên Bảo Vệ 8s / Full Nitro Surge), nghiêng thân xe theo lực cua & đèn phanh phát sáng, mây trôi parallax, biển quảng cáo 3D hai bên đường, **đồng hồ vòng tua RPM cung tròn**, thanh tiến độ vòng đua và biểu ngữ **🏁 VÒNG CUỐI CÙNG!**.
+  - **Đào Vàng Classic Deluxe (`js/supergames.js`):** Thêm thanh tiến độ mục tiêu thưởng `$250` tích hợp ngay trong bảng gỗ cổ điển, kim cương lấp lánh 4 tia và chuyển sang điều khiển `createKeyInput` chuẩn.
+  - **Bomberman 2.5D Deluxe (`js/supergames.js`):** Nâng cấp **ngọn lửa chữ thập 3 tầng nối liền mượt chuẩn bản gốc**, vệt gió khi đá bom trượt và **bản đồ nguy hiểm nổ dây chuyền** giúp AI Bot né chuỗi bom thông minh hơn.
+  - **Thoát Khỏi Bà Ngoại 3D (`js/supergames.js`):** Tích hợp **âm thanh nhịp tim sinh tồn** đập nhanh dần khi Bà Ngoại áp sát và **la bàn định hướng Cửa Chính** ngay trên HUD 3D.
+  - **Overcooked! 2 & Feed the Cups (`js/kitchenparty.js`):** Thêm **đường ngắm parabol nét đứt khi chuẩn bị ném nguyên liệu (`Q`)**, viền đỏ cảnh báo sớm bếp sắp cháy, âm thanh combo leo thang, biểu cảm cảm xúc khách hàng (`💢` / ánh sao VIP) và sóng loang phản quang dễ nhận diện vết nước tràn.
+  - **Bắn Bóng 3D (`js/supergames.js`):** Chuẩn hóa chuyển động chữ nổi theo `dt` thực (chuẩn mượt 120Hz/144Hz), thêm chuỗi **Combo Streak (`🔥x2/x3/...`)** và phản quang thủy tinh 2 lớp.
+  - **Lửa & Nước (`js/firewater.js`), Đấu Tăng & Bóng Chuyền (`js/arcade.js`), Rắn Săn Mồi & Flappy (`js/extragames.js`):** Vương miện lửa bập bùng & sóng nước trên nhân vật, mặt hồ dung nham/nước gợn sóng động, giật nòng + tia lửa nòng xe tăng, rung đàn hồi cột lưới bóng chuyền, thân rắn nối liền mượt mà và mây parallax trong Flappy.
+- **Trải nghiệm Web & Sảnh Hub thế hệ mới (`index.html`, `styles.css`, `js/app.js`):**
+  - Thêm bộ lọc **⭐ Chủ lực (8 game)** & huy hiệu vàng nổi bật trên thẻ game chủ lực.
+  - Thêm phím tắt **`/`** nhảy nhanh vào ô tìm kiếm, bộ đếm **số trận đã chơi**, **đồng hồ FPS thực tế** trong trận và tối ưu `viewport` thân thiện thiết bị di động.
 
 ## Điểm mới nổi bật ở bản v29.0.0 (Âm Thanh Foley Studio · 0% shadowBlur · Dây Đào Vàng Full Màn Hình · Đại Tu 54 Game)
 - **Động cơ âm thanh Web Audio Foley Studio (`js/core.js` — `DuoArena.SFX`):**
