@@ -383,18 +383,186 @@
     }
   }
 
+  /* Persistent DOM Card Cache: builds each game's heavy SVG cover ONCE; fav toggle & Load More never rebuild all 56 SVGs! */
+  var hubCardCache = {};
+  var renderedHubIds = [];
+  var lastHubFilterKey = '';
+
+  function progressPillText(gameId) {
+    if (!DuoArena.Progress) return null;
+    var sm = DuoArena.Progress.getSummary(gameId);
+    if (sm.stars > 0) return { text: '★ ' + sm.stars, title: 'Tổng sao đã đạt' };
+    if (sm.cleared > 0) return { text: sm.cleared + ' màn', title: 'Số màn đã vượt' };
+    if (sm.wins > 0) return { text: '🏆 ' + sm.wins, title: 'Số trận thắng' };
+    return null;
+  }
+
+  function syncCardDynamicState(entry, g, isFav) {
+    if (entry.favBtn) {
+      entry.favBtn.classList.toggle('active', isFav);
+      entry.favBtn.title = isFav ? 'Bỏ yêu thích' : 'Thêm vào Yêu thích';
+      entry.favBtn.textContent = isFav ? '♥' : '♡';
+    }
+    if (entry.progPill) {
+      var info = progressPillText(g.id);
+      if (info) {
+        entry.progPill.textContent = info.text;
+        entry.progPill.title = info.title;
+        entry.progPill.classList.remove('hidden');
+      } else {
+        entry.progPill.classList.add('hidden');
+      }
+    }
+  }
+
+  function getOrCreateHubCard(g, isFav) {
+    if (hubCardCache[g.id]) {
+      syncCardDynamicState(hubCardCache[g.id], g, isFav);
+      return hubCardCache[g.id].card;
+    }
+
+    var card = document.createElement('article');
+    card.className = 'game-card world-' + (g.world || 'cyber');
+    card.style.setProperty('--card-accent', g.accent);
+    card.tabIndex = 0;
+
+    var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
+    var miniIcon = DuoArena.ICONS[g.id] || '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4.5" width="13" height="9" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7.5v3M5 9h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.8" cy="8.3" r="0.9" fill="currentColor"/><circle cx="13.2" cy="9.8" r="0.9" fill="currentColor"/></svg>';
+    var worldMeta = DuoArena.WORLDS[g.world] || { icon: '🕹️', label: 'Arcade' };
+    var maxOnline = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(g.id) : 2;
+    var isFourP = String(g.players || '').indexOf('4') !== -1;
+
+    var modesHtml = g.modes.map(function (mId) {
+      var m = DuoArena.MODES[mId];
+      var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
+      var lbl = mId === 'online' ? (maxOnline > 2 ? 'Online 2–4P' : 'Online 2P') : m.label;
+      var tip = mId === 'ai'
+        ? (isFourP ? 'Chơi cùng 1–3 AI trên máy' : 'Chơi cùng / đấu với AI')
+        : (mId === 'local'
+          ? (isFourP ? 'Chơi chung 2–4 người trên cùng 1 máy tính' : 'Chơi chung 2 người trên cùng 1 máy tính')
+          : (maxOnline > 2 ? 'Tạo hoặc nhập mã vào thẳng phòng Online 2–4 người!' : 'Tạo hoặc nhập mã vào thẳng phòng Online 2 người!'));
+      return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '" title="' + tip + '">' + m.icon + '<span>' + lbl + '</span></button>';
+    }).join('');
+
+    card.innerHTML =
+      '<div class="card-art">' + artHtml +
+        '<div class="card-badges-top">' +
+          '<div class="card-badges-left">' +
+            '<span class="card-world-pill">' + worldMeta.icon + ' ' + worldMeta.label + '</span>' +
+            '<span class="card-progress-pill hidden"></span>' +
+          '</div>' +
+          '<button type="button" class="card-fav-btn" data-fav-id="' + g.id + '" aria-label="Yêu thích">♡</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-title-row">' +
+          '<div class="card-title-left"><span class="card-mini-icon">' + miniIcon + '</span><h3>' + g.title + '</h3></div>' +
+          '<span class="card-players-tag' + (g.category === 'party' ? ' party' : '') + '" title="' + (maxOnline > 2 ? 'Hỗ trợ 2–4 người cả Chơi với AI, Chung 1 máy và Phòng Online!' : 'Hỗ trợ 1–2 người chơi') + '">' + (g.players || '2P') + '</span>' +
+        '</div>' +
+        '<p class="card-desc">' + g.desc + '</p>' +
+        '<div class="card-modes">' + modesHtml + '</div>' +
+      '</div>';
+
+    var favBtn = card.querySelector('[data-fav-id]');
+    var progPill = card.querySelector('.card-progress-pill');
+    var entry = { card: card, favBtn: favBtn, progPill: progPill };
+    hubCardCache[g.id] = entry;
+    syncCardDynamicState(entry, g, isFav);
+
+    card.addEventListener('pointerenter', function () {
+      if (DuoArena.Modules) DuoArena.Modules.prefetch(g.id);
+    }, { once: true });
+    card.addEventListener('click', function () {
+      DuoArena.SFX.click();
+      openMatchmaking(g.id);
+    });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); DuoArena.SFX.click(); openMatchmaking(g.id); }
+    });
+
+    if (favBtn) {
+      favBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!DuoArena.Store) return;
+        var added = DuoArena.Store.toggleFav(g.id);
+        DuoArena.SFX.click();
+        DuoArena.toast(added ? ('♥ Đã lưu ' + g.title + ' vào Yêu thích!') : ('Đã bỏ ' + g.title + ' khỏi Yêu thích.'));
+        var curFavs = DuoArena.Store.getFavs();
+        if (favCountEl) favCountEl.textContent = String(curFavs.length);
+        syncCardDynamicState(entry, g, added);
+        if (activeCategory === 'fav') renderHub();
+      });
+    }
+
+    card.querySelectorAll('[data-launch-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        DuoArena.SFX.click();
+        launchGame(g.id, btn.dataset.launchMode);
+      });
+    });
+
+    return card;
+  }
+
+  function renderHubMoreBar(listLen, shownLen, isSearching) {
+    if (!hubMoreWrap) return;
+    var remaining = listLen - shownLen;
+    if (isSearching || listLen <= INITIAL_VISIBLE) {
+      hubMoreWrap.classList.add('hidden');
+      hubMoreWrap.innerHTML = '';
+      return;
+    }
+    hubMoreWrap.classList.remove('hidden');
+    hubMoreWrap.innerHTML =
+      '<div class="hub-more-actions">' +
+        (remaining > 0
+          ? '<button type="button" class="btn-load-more" id="btn-hub-more">' +
+              '<span>Xem thêm (' + Math.min(STEP_VISIBLE, remaining) + '/' + remaining + ')</span>' +
+              '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</button>'
+          : '') +
+        (shownLen > INITIAL_VISIBLE
+          ? '<button type="button" class="btn-collapse-more" id="btn-hub-collapse">Thu gọn ▲</button>'
+          : '') +
+      '</div>';
+
+    var moreBtn = hubMoreWrap.querySelector('#btn-hub-more');
+    if (moreBtn) {
+      moreBtn.onclick = function () {
+        DuoArena.SFX.click();
+        visibleCount += STEP_VISIBLE;
+        renderHub();
+      };
+    }
+    var colBtn = hubMoreWrap.querySelector('#btn-hub-collapse');
+    if (colBtn) {
+      colBtn.onclick = function () {
+        DuoArena.SFX.click();
+        visibleCount = INITIAL_VISIBLE;
+        renderHub();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+  }
+
   function renderHub() {
     var favs = DuoArena.Store ? DuoArena.Store.getFavs() : [];
+    var favMap = {};
+    for (var fi = 0; fi < favs.length; fi++) favMap[favs[fi]] = true;
     if (favCountEl) favCountEl.textContent = String(favs.length);
     syncPlayStat();
     renderRecentStrip();
 
     var list = filteredGames();
-    var isSearching = !!normalizeVi(searchQuery);
+    var normQ = normalizeVi(searchQuery);
+    var isSearching = !!normQ;
     var shown = isSearching ? list : list.slice(0, visibleCount);
-    gamesGrid.innerHTML = '';
+    var filterKey = activeCategory + '|' + normQ;
 
     if (shown.length === 0) {
+      renderedHubIds = [];
+      lastHubFilterKey = filterKey;
       gamesGrid.innerHTML =
         '<div class="hub-empty">' +
           '<strong>' + (activeCategory === 'fav' ? 'Bạn chưa thả tim trò chơi nào' : 'Không tìm thấy trò chơi phù hợp') + '</strong>' +
@@ -404,132 +572,43 @@
       return;
     }
 
-    var hubFrag = document.createDocumentFragment();
-    shown.forEach(function (g, idx) {
-      var card = document.createElement('article');
-      card.className = 'game-card world-' + (g.world || 'cyber');
-      card.style.setProperty('--card-accent', g.accent);
-      card.tabIndex = 0;
-
-      var artHtml = DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
-      var miniIcon = DuoArena.ICONS[g.id] || '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4.5" width="13" height="9" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7.5v3M5 9h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.8" cy="8.3" r="0.9" fill="currentColor"/><circle cx="13.2" cy="9.8" r="0.9" fill="currentColor"/></svg>';
-      var worldMeta = DuoArena.WORLDS[g.world] || { icon: '🕹️', label: 'Arcade' };
-      var isFav = favs.indexOf(g.id) !== -1;
-
-      var maxOnline = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(g.id) : 2;
-      var isFourP = String(g.players || '').indexOf('4') !== -1;
-      var modesHtml = g.modes.map(function (mId) {
-        var m = DuoArena.MODES[mId];
-        var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
-        var lbl = mId === 'online' ? (maxOnline > 2 ? 'Online 2–4P' : 'Online 2P') : m.label;
-        var tip = mId === 'ai'
-          ? (isFourP ? 'Chơi cùng 1–3 AI trên máy' : 'Chơi cùng / đấu với AI')
-          : (mId === 'local'
-            ? (isFourP ? 'Chơi chung 2–4 người trên cùng 1 máy tính' : 'Chơi chung 2 người trên cùng 1 máy tính')
-            : (maxOnline > 2 ? 'Tạo hoặc nhập mã vào thẳng phòng Online 2–4 người!' : 'Tạo hoặc nhập mã vào thẳng phòng Online 2 người!'));
-        return '<button type="button" class="' + cls + '" data-launch-mode="' + mId + '" title="' + tip + '">' + m.icon + '<span>' + lbl + '</span></button>';
-      }).join('');
-
-      card.innerHTML =
-        '<div class="card-art">' + artHtml +
-          '<div class="card-badges-top">' +
-            '<div class="card-badges-left">' +
-              '<span class="card-world-pill">' + worldMeta.icon + ' ' + worldMeta.label + '</span>' +
-              (function () {
-                if (!DuoArena.Progress) return '';
-                var sm = DuoArena.Progress.getSummary(g.id);
-                if (sm.stars > 0) return '<span class="card-progress-pill" title="Tổng sao đã đạt">★ ' + sm.stars + '</span>';
-                if (sm.cleared > 0) return '<span class="card-progress-pill" title="Số màn đã vượt">' + sm.cleared + ' màn</span>';
-                if (sm.wins > 0) return '<span class="card-progress-pill" title="Số trận thắng">🏆 ' + sm.wins + '</span>';
-                return '';
-              })() +
-            '</div>' +
-            '<button type="button" class="card-fav-btn' + (isFav ? ' active' : '') + '" data-fav-id="' + g.id + '" title="' + (isFav ? 'Bỏ yêu thích' : 'Thêm vào Yêu thích') + '" aria-label="Yêu thích">' + (isFav ? '♥' : '♡') + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="card-body">' +
-          '<div class="card-title-row">' +
-            '<div class="card-title-left"><span class="card-mini-icon">' + miniIcon + '</span><h3>' + g.title + '</h3></div>' +
-            '<span class="card-players-tag' + (g.category === 'party' ? ' party' : '') + '" title="' + (maxOnline > 2 ? 'Hỗ trợ 2–4 người cả Chơi với AI, Chung 1 máy và Phòng Online!' : 'Hỗ trợ 1–2 người chơi') + '">' + (g.players || '2P') + '</span>' +
-          '</div>' +
-          '<p class="card-desc">' + g.desc + '</p>' +
-          '<div class="card-modes">' + modesHtml + '</div>' +
-        '</div>';
-
-      card.addEventListener('pointerenter', function () {
-        if (DuoArena.Modules) DuoArena.Modules.prefetch(g.id);
-      }, { once: true });
-      card.addEventListener('click', function () {
-        DuoArena.SFX.click();
-        openMatchmaking(g.id);
-      });
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); DuoArena.SFX.click(); openMatchmaking(g.id); }
-      });
-
-      var favBtn = card.querySelector('[data-fav-id]');
-      if (favBtn) {
-        favBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (!DuoArena.Store) return;
-          var added = DuoArena.Store.toggleFav(g.id);
-          DuoArena.SFX.click();
-          DuoArena.toast(added ? ('♥ Đã lưu ' + g.title + ' vào Yêu thích!') : ('Đã bỏ ' + g.title + ' khỏi Yêu thích.'));
-          renderHub();
-        });
-      }
-
-      card.querySelectorAll('[data-launch-mode]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          DuoArena.SFX.click();
-          launchGame(g.id, btn.dataset.launchMode);
-        });
-      });
-
-      hubFrag.appendChild(card);
-    });
-    gamesGrid.appendChild(hubFrag);
-
-    if (hubMoreWrap) {
-      var remaining = list.length - shown.length;
-      if (isSearching || list.length <= INITIAL_VISIBLE) {
-        hubMoreWrap.classList.add('hidden');
-        hubMoreWrap.innerHTML = '';
-      } else {
-        hubMoreWrap.classList.remove('hidden');
-        hubMoreWrap.innerHTML =
-          '<div class="hub-more-actions">' +
-            (remaining > 0
-              ? '<button type="button" class="btn-load-more" id="btn-hub-more">' +
-                  '<span>Xem thêm</span>' +
-                  '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-                '</button>'
-              : '') +
-            (shown.length > INITIAL_VISIBLE
-              ? '<button type="button" class="btn-collapse-more" id="btn-hub-collapse">Thu gọn ▲</button>'
-              : '') +
-          '</div>';
-
-        var moreBtn = hubMoreWrap.querySelector('#btn-hub-more');
-        if (moreBtn) {
-          moreBtn.onclick = function () {
-            DuoArena.SFX.click();
-            visibleCount += STEP_VISIBLE;
-            renderHub();
-          };
-        }
-        var colBtn = hubMoreWrap.querySelector('#btn-hub-collapse');
-        if (colBtn) {
-          colBtn.onclick = function () {
-            DuoArena.SFX.click();
-            visibleCount = INITIAL_VISIBLE;
-            renderHub();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          };
-        }
+    // Fast-path incremental append on "Xem thêm" or in-place sync when filter didn't change
+    var canAppendOnly = (filterKey === lastHubFilterKey) && renderedHubIds.length > 0 && shown.length >= renderedHubIds.length;
+    if (canAppendOnly) {
+      for (var k = 0; k < renderedHubIds.length; k++) {
+        if (shown[k].id !== renderedHubIds[k]) { canAppendOnly = false; break; }
       }
     }
+
+    if (canAppendOnly) {
+      // Sync dynamic badges (stars/wins/favs) on existing cards in O(n) without touching DOM structure
+      for (var u = 0; u < renderedHubIds.length; u++) {
+        var gu = shown[u];
+        if (hubCardCache[gu.id]) syncCardDynamicState(hubCardCache[gu.id], gu, !!favMap[gu.id]);
+      }
+      if (shown.length > renderedHubIds.length) {
+        var addFrag = document.createDocumentFragment();
+        for (var a = renderedHubIds.length; a < shown.length; a++) {
+          var ga = shown[a];
+          addFrag.appendChild(getOrCreateHubCard(ga, !!favMap[ga.id]));
+          renderedHubIds.push(ga.id);
+        }
+        gamesGrid.appendChild(addFrag);
+      }
+    } else {
+      gamesGrid.textContent = '';
+      var hubFrag = document.createDocumentFragment();
+      renderedHubIds = [];
+      for (var i = 0; i < shown.length; i++) {
+        var g = shown[i];
+        hubFrag.appendChild(getOrCreateHubCard(g, !!favMap[g.id]));
+        renderedHubIds.push(g.id);
+      }
+      gamesGrid.appendChild(hubFrag);
+      lastHubFilterKey = filterKey;
+    }
+
+    renderHubMoreBar(list.length, shown.length, isSearching);
   }
 
   var fpsRaf = 0, fpsFrames = 0, fpsLast = 0;
@@ -1704,6 +1783,8 @@
       if (currentGameId) { navigateToHub(); return; }
     }
     if (typing) return;
+    // Never intercept native browser shortcuts (Ctrl/Cmd/Alt + F/P/T/M/R/etc.)!
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     var code = DuoArena.resolveKey(e).code;
     if (code === 'KeyP' && currentGameId && currentInstance && onlineModal.classList.contains('hidden') && keysModal.classList.contains('hidden') && (!settingsModal || settingsModal.classList.contains('hidden'))) {
       e.preventDefault();
@@ -1726,7 +1807,12 @@
     }
     if (code === 'KeyT') { openTrophiesModal(); return; }
     if (code === 'KeyM') { DuoArena.SFX.toggleMute(); return; }
-    if (code === 'KeyF') { document.getElementById('btn-fullscreen').click(); return; }
+    if (code === 'KeyF') {
+      // Avoid conflict with in-game KeyF controls (Granny lure / Overcooked interact)
+      if (currentGameId === 'granny' || currentGameId === 'overcooked') return;
+      document.getElementById('btn-fullscreen').click();
+      return;
+    }
   });
 
   if (btnTheme) btnTheme.onclick = function () { btnTheme.blur(); cycleHubTheme(); };

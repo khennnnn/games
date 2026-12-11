@@ -137,7 +137,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) claimEdge(mv.type, mv.idx, true);
         }, 240);
@@ -245,7 +245,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'dt_restart', startTurn: turn, size: B });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) claimEdge(mv.type, mv.idx, true);
         }, 280);
@@ -331,7 +331,8 @@
     var pendingNetFlips = [];
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    var destroyed = false;
+    function schedule(fn, ms) { if (destroyed) return 0; var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); if (!destroyed) fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function makeShuffledDeck() {
@@ -579,7 +580,7 @@
 
     return {
       restart: function () { if (winner && (mode !== 'online' || isHost)) firstTurn = turnIntro.alternate(true); restart(true); },
-      destroy: function () { clearTimers(); turnIntro.destroy(); }
+      destroy: function () { destroyed = true; clearTimers(); turnIntro.destroy(); }
     };
   };
 })();

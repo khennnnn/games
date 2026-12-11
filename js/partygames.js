@@ -48,7 +48,7 @@
     var timers = [];
     var autoMoveTimer = null;
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; if (autoMoveTimer) { clearTimeout(autoMoveTimer); autoMoveTimer = null; } }
 
     container.innerHTML =
@@ -286,7 +286,7 @@
           } else if (moves.length === 1 && canLocalControl()) {
             // Auto-move single legal choice for snappy flow!
             hintEl.textContent = 'Ra ' + dice + ' — Tự động đi quân duy nhất!';
-            autoMoveTimer = setTimeout(function () { autoMoveTimer = null; executeMove(turn, moves[0], false); }, 360);
+            if (autoMoveTimer) clearTimeout(autoMoveTimer); autoMoveTimer = setTimeout(function () { autoMoveTimer = null; executeMove(turn, moves[0], false); }, 360);
           }
         }
       }
@@ -413,7 +413,7 @@
           parts.push(
             '<g class="ld-tok' + (isMov ? ' clickable' : '') + '" data-ldp-tok="' + tp + '" data-ldt="' + tt + '">' +
               '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + P_META[tp].col + '" stroke="' + (isMov ? '#fde047' : P_META[tp].rim) + '" stroke-width="' + (isMov ? 3.5 : 2.5) + '"/>' +
-              '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="JetBrains Mono, monospace">' + (tt + 1) + '</text>' +
+              '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="JetBrains Mono, monospace">' + (tt + 1) + '</text>' +
             '</g>'
           );
         }
@@ -512,7 +512,7 @@
     var unoVulnerable = -1; // player index who dropped to 1 card without calling UNO
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function buildDeck() {
@@ -1142,7 +1142,7 @@
     var pendingNet = [];
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function neighbors(idx) {
@@ -1426,7 +1426,7 @@
     var pendingNet = [];
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     container.innerHTML =
@@ -1972,7 +1972,7 @@
           DuoArena.toast('💥 BÙM!! ' + playerLabel(holder, mode, isHost, numPlayers) + ' mất 1 tim!', true);
           render(false);
           if (isHost) sendNet();
-          pauseTimer = setTimeout(function () {
+          if (pauseTimer) clearTimeout(pauseTimer); pauseTimer = setTimeout(function () {
             if (!destroyed) startFuse(false);
           }, 1450);
         }

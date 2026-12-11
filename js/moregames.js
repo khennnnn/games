@@ -153,7 +153,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
           if (pick >= 0) playCol(pick, true);
         }, 260);
@@ -192,7 +192,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'c4_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var pick = minimax(grid.slice(), 5, -Infinity, Infinity, true).col;
           if (pick >= 0) playCol(pick, true);
         }, 280);
@@ -414,7 +414,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) executeMove(mv.from, mv.to, true);
         }, 360);
@@ -505,7 +505,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cg_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) executeMove(mv.from, mv.to, true);
         }, 360);
@@ -802,20 +802,25 @@
       ctx.restore();
     }
 
-    function render() {
-      // Warm dark cedar hall floor around Dohyo
-      var fl = ctx.createRadialGradient(CX, CY, 120, CX, CY, 520);
+    var _smOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var smFloorCache = _smOff.canvas;
+    (function bakeSumoFloor() {
+      var sc = _smOff.ctx;
+      var fl = sc.createRadialGradient(CX, CY, 120, CX, CY, 520);
       fl.addColorStop(0, '#462d1c'); fl.addColorStop(1, '#1c120b');
-      ctx.fillStyle = fl; ctx.fillRect(0, 0, W, H);
+      sc.fillStyle = fl; sc.fillRect(0, 0, W, H);
+      sc.strokeStyle = 'rgba(251, 191, 36, 0.08)'; sc.lineWidth = 1.5;
+      for (var gy = 60; gy < H; gy += 60) { sc.beginPath(); sc.moveTo(0, gy); sc.lineTo(W, gy); sc.stroke(); }
+    })();
+    var sumoClayGrad = ctx.createRadialGradient(CX - 30, CY - 30, 20, CX, CY, 258);
+    sumoClayGrad.addColorStop(0, '#ecd3a3'); sumoClayGrad.addColorStop(0.75, '#d7b274'); sumoClayGrad.addColorStop(1, '#b6894b');
 
-      // Subtle tatami plank seams
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.08)'; ctx.lineWidth = 1.5;
-      for (var gy = 60; gy < H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    function render() {
+      ctx.drawImage(smFloorCache, 0, 0, W, H);
 
       // Golden clay Dohyo sand ring
       ctx.save();
-      var clay = ctx.createRadialGradient(CX - 30, CY - 30, 20, CX, CY, ringR);
-      clay.addColorStop(0, '#ecd3a3'); clay.addColorStop(0.75, '#d7b274'); clay.addColorStop(1, '#b6894b');
+      var clay = sumoClayGrad;
       ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
       ctx.beginPath(); ctx.arc(CX + 4, CY + 8, ringR + 10, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = clay;
@@ -1116,10 +1121,10 @@
       }
     }
 
-    var pongBgCache = document.createElement('canvas');
-    pongBgCache.width = W; pongBgCache.height = H;
+    var _pgOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var pongBgCache = _pgOff.canvas;
     (function bakePongTable() {
-      var pc = pongBgCache.getContext('2d');
+      var pc = _pgOff.ctx;
       var tb = pc.createLinearGradient(0, 0, W, H);
       tb.addColorStop(0, '#0c4a8a'); tb.addColorStop(0.5, '#0f5ca8'); tb.addColorStop(1, '#0a3d73');
       pc.fillStyle = tb; pc.fillRect(0, 0, W, H);
@@ -1131,7 +1136,7 @@
     })();
 
     function render() {
-      ctx.drawImage(pongBgCache, 0, 0);
+      ctx.drawImage(pongBgCache, 0, 0, W, H);
 
       ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillText(String(s1), W * 0.25, H / 2);
@@ -1322,7 +1327,7 @@
       s1 = 0; s2 = 0; turn = startTurn || firstTurn; winner = 0;
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'mn_init', mines: mineList, startTurn: turn });
-      if (!rollingTurn && mode === 'ai' && turn === 2) aiTimer = setTimeout(runAITurn, 420);
+      if (!rollingTurn && mode === 'ai' && turn === 2) if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAITurn, 420);
     }
 
     function floodSafe(startIdx) {
@@ -1396,7 +1401,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(runAITurn, 420);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAITurn, 420);
       }
     }
 
@@ -1503,7 +1508,7 @@
     var guestSent = false;
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     container.innerHTML =
@@ -2082,7 +2087,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) playMove(mv.s, mv.c, true);
         }, 320);
@@ -2133,7 +2138,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ut_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) playMove(mv.s, mv.c, true);
         }, 320);
@@ -2325,7 +2330,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv >= 0) playTile(mv, true);
         }, 260);
@@ -2408,7 +2413,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'hx_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv >= 0) playTile(mv, true);
         }, 280);

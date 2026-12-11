@@ -103,7 +103,7 @@
     var winner = -1, destroyed = false, rafId = 0, lastT = 0, animT = 0, bsNetLock = false;
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function pLabel(idx) {
@@ -497,10 +497,10 @@
     }
 
     // Pre-bake Noir Underground Club Table (60fps zero-overhead static backdrop!)
-    var tableBgCache = document.createElement('canvas');
-    tableBgCache.width = W; tableBgCache.height = H;
+    var _bsOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var tableBgCache = _bsOff.canvas;
     (function bakeBuckshotTable() {
-      var bc = tableBgCache.getContext('2d');
+      var bc = _bsOff.ctx;
       var bg = bc.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 560);
       bg.addColorStop(0, '#2e2119'); bg.addColorStop(0.55, '#140e0c'); bg.addColorStop(1, '#060507');
       bc.fillStyle = bg; bc.fillRect(0, 0, W, H);
@@ -540,7 +540,7 @@
       var shk = (DuoArena.Settings && DuoArena.Settings.shakeScale) ? DuoArena.Settings.shakeScale() : 1;
       if (shakeMag > 0.2 && shk > 0) ctx.translate((Math.random() - 0.5) * shakeMag * shk, (Math.random() - 0.5) * shakeMag * shk);
 
-      ctx.drawImage(tableBgCache, 0, 0);
+      ctx.drawImage(tableBgCache, 0, 0, W, H);
 
       // Menacing Dealer Silhouette & Glowing Eyes in top shadow
       ctx.save();
@@ -557,20 +557,32 @@
       ctx.restore();
 
       // Draw Dealer / Opponent CRT Panel (Top) & Player CRT Panel (Bottom)
+      if (!drawTable._grads) {
+        var pg = ctx.createLinearGradient(0, -36, 0, 36);
+        pg.addColorStop(0, 'rgba(15, 23, 42, 0.94)'); pg.addColorStop(1, 'rgba(7, 10, 18, 0.96)');
+        var wg = ctx.createLinearGradient(-126, -15, -126, 17);
+        wg.addColorStop(0, '#b45309'); wg.addColorStop(0.45, '#78350f'); wg.addColorStop(1, '#3b1806');
+        var rg = ctx.createLinearGradient(0, -14, 0, 14);
+        rg.addColorStop(0, '#64748b'); rg.addColorStop(0.4, '#334155'); rg.addColorStop(1, '#0f172a');
+        var bg = ctx.createLinearGradient(0, -11, 0, 11);
+        bg.addColorStop(0, '#cbd5e1'); bg.addColorStop(0.35, '#64748b'); bg.addColorStop(1, '#1e293b');
+        drawTable._grads = { panel: pg, wood: wg, rec: rg, bar: bg };
+      }
       function drawSeat(idx, cy) {
         var isTurn = turn === idx && phase === 'play';
         ctx.save();
-        var panelG = ctx.createLinearGradient(W / 2 - 235, cy - 36, W / 2 - 235, cy + 36);
-        panelG.addColorStop(0, 'rgba(15, 23, 42, 0.94)'); panelG.addColorStop(1, 'rgba(7, 10, 18, 0.96)');
-        ctx.fillStyle = panelG;
+        ctx.translate(W / 2, cy);
+        ctx.fillStyle = drawTable._grads.panel;
         ctx.strokeStyle = isTurn ? (idx === 0 ? '#f97316' : '#ef4444') : 'rgba(148,163,184,0.28)';
         ctx.lineWidth = isTurn ? 2.8 : 1.5;
-        ctx.beginPath(); ctx.roundRect(W / 2 - 235, cy - 34, 470, 68, 14); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-235, -34, 470, 68, 14); ctx.fill(); ctx.stroke();
+        ctx.translate(-W / 2, -cy);
 
-        // Name + Cuff indicator
+        // Name + Cuff indicator (cached avatar emoji!)
+        DuoArena.drawEmoji(ctx, idx === 1 ? '💀' : '🤠', W / 2 - 208, cy - 13, 15);
         ctx.fillStyle = isTurn ? '#fde047' : '#e2e8f0';
-        ctx.font = '900 14px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText((idx === 1 ? '💀 ' : '🤠 ') + pLabel(idx) + (cuffed[idx] ? '  ⛓️ BỊ CÒNG' : ''), W / 2 - 216, cy - 13);
+        ctx.font = '800 14px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(pLabel(idx) + (cuffed[idx] ? '  [BỊ CÒNG]' : ''), W / 2 - 194, cy - 13);
 
         // Retro CRT Defibrillator Screen + Glowing Green HP Bars
         ctx.fillStyle = '#04120c'; ctx.strokeStyle = 'rgba(34, 197, 94, 0.35)'; ctx.lineWidth = 1.2;
@@ -631,24 +643,18 @@
       // Ground contact shadow
       ctx.fillStyle = 'rgba(0,0,0,0.52)';
       ctx.beginPath(); ctx.roundRect(-124, -8, bLen + 148, 30, 8); ctx.fill();
-      // Walnut Wooden Buttstock with grain highlight
-      var woodG = ctx.createLinearGradient(-126, -15, -126, 17);
-      woodG.addColorStop(0, '#b45309'); woodG.addColorStop(0.45, '#78350f'); woodG.addColorStop(1, '#3b1806');
-      ctx.fillStyle = woodG; ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2.2;
+      // Walnut Wooden Buttstock with grain highlight (cached gradients!)
+      ctx.fillStyle = drawTable._grads.wood; ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(-126, -11); ctx.lineTo(-42, -9); ctx.lineTo(-42, 10); ctx.lineTo(-126, 17); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#18181b'; ctx.fillRect(-128, -11, 7, 28); // rubber recoil pad
       // Brushed Steel Receiver & Trigger Guard
-      var recG = ctx.createLinearGradient(0, -14, 0, 14);
-      recG.addColorStop(0, '#64748b'); recG.addColorStop(0.4, '#334155'); recG.addColorStop(1, '#0f172a');
-      ctx.fillStyle = recG; ctx.beginPath(); ctx.roundRect(-46, -13, 72, 26, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = drawTable._grads.rec; ctx.beginPath(); ctx.roundRect(-46, -13, 72, 26, 4); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(-26, 14, 8, 0, Math.PI); ctx.stroke(); // trigger guard
       ctx.fillStyle = '#090d16'; ctx.fillRect(-14, -8, 26, 12); // ejection breech
       if (recoil > 4) { ctx.fillStyle = '#facc15'; ctx.fillRect(-10, -6, 14, 8); }
       // Twin Steel Barrels + Vented Rib + Brass Bead Sight
-      var barG = ctx.createLinearGradient(0, -11, 0, 11);
-      barG.addColorStop(0, '#cbd5e1'); barG.addColorStop(0.35, '#64748b'); barG.addColorStop(1, '#1e293b');
-      ctx.fillStyle = barG; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.fillStyle = drawTable._grads.bar; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
       ctx.fillRect(26, -10, bLen, 11); ctx.strokeRect(26, -10, bLen, 11);
       ctx.fillStyle = '#1e293b'; ctx.fillRect(26, 1, bLen - 14, 8); ctx.strokeRect(26, 1, bLen - 14, 8);
       if (!sawed) {
@@ -659,7 +665,7 @@
       ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
       for (var grv = 44; grv <= 80; grv += 6) { ctx.beginPath(); ctx.moveTo(grv, 2); ctx.lineTo(grv, 11); ctx.stroke(); }
       if (sawed) {
-        ctx.fillStyle = '#ef4444'; ctx.font = '900 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#ef4444'; ctx.font = '800 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('⚡ x2 DMG', 62, -19);
       }
       ctx.restore();
@@ -670,7 +676,7 @@
       ctx.beginPath(); ctx.roundRect(68, H / 2 - 64, 140, 128, 14); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fde047'; ctx.font = '800 11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('BĂNG ĐẠN HIỆN TẠI', 138, H / 2 - 44);
-      ctx.fillStyle = '#f8fafc'; ctx.font = '900 24px JetBrains Mono, monospace';
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 24px JetBrains Mono, monospace';
       ctx.fillText(shells.length + ' VIÊN', 138, H / 2 - 14);
       // Draw mini shell dots for remaining count
       var dotStep = 14, dStart = 138 - ((shells.length - 1) * dotStep) / 2;
@@ -682,7 +688,7 @@
       ctx.fillText('Đầu đợt: ' + initLive + ' Đỏ · ' + initBlank + ' Xanh', 138, H / 2 + 32);
       if (peekInfo && (mode !== 'online' || peekInfo.viewer === mySide)) {
         ctx.fillStyle = peekInfo.live ? '#ef4444' : '#38bdf8';
-        ctx.font = '900 11.5px Plus Jakarta Sans, sans-serif';
+        ctx.font = '800 11.5px Plus Jakarta Sans, sans-serif';
         ctx.fillText('SOI: ' + (peekInfo.live ? 'ĐẠN THẬT!' : 'ĐẠN GIẢ!'), 138, H / 2 + 52);
       }
       ctx.restore();
@@ -693,7 +699,7 @@
       ctx.beginPath(); ctx.roundRect(W - 208, H / 2 - 52, 140, 104, 14); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#94a3b8'; ctx.font = '800 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('TỶ SỐ HIỆP', W - 138, H / 2 - 32);
-      ctx.fillStyle = '#fde047'; ctx.font = '900 26px JetBrains Mono, monospace';
+      ctx.fillStyle = '#fde047'; ctx.font = '800 26px JetBrains Mono, monospace';
       ctx.fillText(roundWins[0] + ' – ' + roundWins[1], W - 138, H / 2 - 2);
       ctx.fillStyle = '#cbd5e1'; ctx.font = '700 11px Plus Jakarta Sans, sans-serif';
       ctx.fillText('Tự bắn Giả = Giữ lượt', W - 138, H / 2 + 28);
@@ -727,7 +733,7 @@
         ctx.save();
         ctx.fillStyle = 'rgba(9, 13, 22, 0.92)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(W / 2 - 270, H / 2 - 66, 540, 132, 16); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.font = '900 19px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047'; ctx.font = '800 19px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(bannerText, W / 2, H / 2 - 34);
         ctx.fillStyle = '#cbd5e1'; ctx.font = '700 13px Plus Jakarta Sans, sans-serif';
         ctx.fillText(bannerSub, W / 2, H / 2 - 8);
@@ -747,7 +753,7 @@
       for (var f = 0; f < floats.length; f++) {
         var fl = floats[f];
         ctx.globalAlpha = Math.max(0, fl.life / fl.max);
-        ctx.font = '900 20px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+        ctx.font = '800 20px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = '#09090b'; ctx.fillText(fl.text, fl.x + 2, fl.y + 2);
         ctx.fillStyle = fl.col; ctx.fillText(fl.text, fl.x, fl.y);
       }
@@ -940,7 +946,7 @@
     var turn = 0, winner = -1, phase = 'play', passHidden = false, roundLog = '', lbNetLock = false;
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
     function isAI(p) { return mode === 'ai' && p > 0; }
     function pName(p) {

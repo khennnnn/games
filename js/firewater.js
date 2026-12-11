@@ -87,11 +87,10 @@
     var netTick = 0;
     var destroyed = false;
 
-    // Static offscreen cache for crisp 60-144 FPS
-    var bgCache = document.createElement('canvas');
-    bgCache.width = W;
-    bgCache.height = H;
-    var bgCtx = bgCache.getContext('2d');
+    // Static HiDPI offscreen cache for crisp 60-144 FPS
+    var _fwOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var bgCache = _fwOff.canvas;
+    var bgCtx = _fwOff.ctx;
 
     var keys = {};
     var remoteInput = { l: false, r: false, u: false, d: false, x: null, y: null, f: 1 };
@@ -971,14 +970,17 @@
     }
 
     function render(now) {
-      ctx.drawImage(bgCache, 0, 0);
+      ctx.drawImage(bgCache, 0, 0, W, H);
 
-      // Fans (animated vertical air streaks)
+      // Fans (animated vertical air streaks — gradient cached per fan!)
       lv.fans.forEach(function (f) {
-        var grad = ctx.createLinearGradient(f.x, f.baseY, f.x, f.y);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.3)');
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
-        ctx.fillStyle = grad;
+        if (!f._grad) {
+          var fg = ctx.createLinearGradient(f.x, f.baseY, f.x, f.y);
+          fg.addColorStop(0, 'rgba(56, 189, 248, 0.3)');
+          fg.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+          f._grad = fg;
+        }
+        ctx.fillStyle = f._grad;
         ctx.fillRect(f.x, f.y, f.w, f.h);
         ctx.fillStyle = '#475569';
         ctx.fillRect(f.x, f.baseY - 10, f.w, 10);

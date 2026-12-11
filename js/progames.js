@@ -206,7 +206,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () { executeAction(pickAIMove(), true); }, 360);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () { executeAction(pickAIMove(), true); }, 360);
       }
     }
 
@@ -286,9 +286,9 @@
       var p1x = PAD + p1.c * STEP + TILE / 2, p1y = PAD + p1.r * STEP + TILE / 2;
       var p2x = PAD + p2.c * STEP + TILE / 2, p2y = PAD + p2.r * STEP + TILE / 2;
       parts.push('<circle cx="' + p1x + '" cy="' + p1y + '" r="16" fill="#ea580c" stroke="' + (turn === 1 && !winner ? '#fde047' : '#fed7aa') + '" stroke-width="3.5" pointer-events="none"/>');
-      parts.push('<text x="' + p1x + '" y="' + (p1y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" pointer-events="none">▲</text>');
+      parts.push('<text x="' + p1x + '" y="' + (p1y + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" pointer-events="none">▲</text>');
       parts.push('<circle cx="' + p2x + '" cy="' + p2y + '" r="16" fill="#0284c7" stroke="' + (turn === 2 && !winner ? '#fde047' : '#bae6fd') + '" stroke-width="3.5" pointer-events="none"/>');
-      parts.push('<text x="' + p2x + '" y="' + (p2y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" pointer-events="none">▼</text>');
+      parts.push('<text x="' + p2x + '" y="' + (p2y + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" pointer-events="none">▼</text>');
 
       parts.push('</svg>');
       boardEl.innerHTML = parts.join('');
@@ -328,7 +328,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'qr_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () { executeAction(pickAIMove(), true); }, 380);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () { executeAction(pickAIMove(), true); }, 380);
       }
     }
 
@@ -537,7 +537,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) executeMove(mv.from, mv.to, true);
         }, 360);
@@ -613,7 +613,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'jg_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) executeMove(mv.from, mv.to, true);
         }, 380);
@@ -688,7 +688,7 @@
       '</div>';
 
     var canvas = container.querySelector('#ar-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var hp1El = container.querySelector('#ar-hp1');
     var hp2El = container.querySelector('#ar-hp2');
     var windEl = container.querySelector('#ar-wind');
@@ -894,7 +894,7 @@
         }
         updateHUD();
         if (!winner && mode === 'ai' && turn === 2) {
-          aiTimer = setTimeout(solveAIShot, 650);
+          if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(solveAIShot, 650);
         }
       }
     }
@@ -918,21 +918,25 @@
       ctx.restore();
     }
 
-    function render() {
-      // Dramatic golden sunset canyon sky
-      var sky = ctx.createLinearGradient(0, 0, 0, H);
+    var _arOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var arSkyCache = _arOff.canvas;
+    (function bakeArtSky() {
+      var ac = _arOff.ctx;
+      var sky = ac.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.42, '#7c2d52'); sky.addColorStop(0.76, '#ea580c'); sky.addColorStop(1, '#fde047');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-
-      // Setting sun halo
-      var sunG = ctx.createRadialGradient(W * 0.52, H * 0.48, 12, W * 0.52, H * 0.48, 150);
+      ac.fillStyle = sky; ac.fillRect(0, 0, W, H);
+      var sunG = ac.createRadialGradient(W * 0.52, H * 0.48, 12, W * 0.52, H * 0.48, 150);
       sunG.addColorStop(0, 'rgba(254, 249, 195, 0.92)'); sunG.addColorStop(0.5, 'rgba(251, 146, 60, 0.25)'); sunG.addColorStop(1, 'transparent');
-      ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(W * 0.52, H * 0.48, 150, 0, Math.PI * 2); ctx.fill();
+      ac.fillStyle = sunG; ac.beginPath(); ac.arc(W * 0.52, H * 0.48, 150, 0, Math.PI * 2); ac.fill();
+    })();
+    var arEarthGrad = ctx.createLinearGradient(0, 150, 0, H);
+    arEarthGrad.addColorStop(0, '#5c3a21'); arEarthGrad.addColorStop(0.55, '#3b2416'); arEarthGrad.addColorStop(1, '#1f130c');
+
+    function render() {
+      ctx.drawImage(arSkyCache, 0, 0, W, H);
 
       // Layered terracotta earth terrain
-      var earth = ctx.createLinearGradient(0, 150, 0, H);
-      earth.addColorStop(0, '#5c3a21'); earth.addColorStop(0.55, '#3b2416'); earth.addColorStop(1, '#1f130c');
-      ctx.fillStyle = earth;
+      ctx.fillStyle = arEarthGrad;
       ctx.beginPath(); ctx.moveTo(0, H);
       for (var x = 0; x < W; x += 2) ctx.lineTo(x, terrain[x]);
       ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
@@ -1344,7 +1348,7 @@
           if (oppGuesses.length < 10) {
             phase = 'wait_ai';
             if (aiTimer) clearTimeout(aiTimer);
-            aiTimer = setTimeout(function () {
+            if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
               runAIStep();
               if (phase !== 'over') {
                 winner = 3; phase = 'over'; DuoArena.SFX.move();
@@ -1366,7 +1370,7 @@
       if (mode === 'ai' && phase === 'play') {
         aiBusy = true; render();
         if (aiTimer) clearTimeout(aiTimer);
-        aiTimer = setTimeout(runAIStep, 420);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIStep, 420);
       }
     }
 

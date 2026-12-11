@@ -61,7 +61,7 @@
       '</div>';
 
     var canvas = container.querySelector('#sn-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#sn-overlay');
     var s1El = container.querySelector('#sn-s1');
     var s2El = container.querySelector('#sn-s2');
@@ -303,10 +303,10 @@
       });
     }
 
-    var snBgCache = document.createElement('canvas');
-    snBgCache.width = W; snBgCache.height = H;
+    var _snOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var snBgCache = _snOff.canvas;
     (function bakeSnBg() {
-      var bc = snBgCache.getContext('2d');
+      var bc = _snOff.ctx;
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
           bc.fillStyle = (r + c) % 2 === 0 ? '#c3dfc6' : '#b5d6b9';
@@ -372,7 +372,7 @@
     }
 
     function render(now) {
-      ctx.drawImage(snBgCache, 0, 0);
+      ctx.drawImage(snBgCache, 0, 0, W, H);
 
       foods.forEach(function (f) {
         var cx = f.x * CELL + CELL / 2, cy = f.y * CELL + CELL / 2;
@@ -542,7 +542,7 @@
       '</div>';
 
     var canvas = container.querySelector('#pn-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var s1El = container.querySelector('#pn-s1');
     var s2El = container.querySelector('#pn-s2');
     var roundEl = container.querySelector('#pn-round');
@@ -688,38 +688,33 @@
       }
     }
 
-    function render() {
-      // Twilight Stadium Sky + Grandstand Backdrop (Zero glare, ultra legible!)
-      var sky = ctx.createLinearGradient(0, 0, 0, 290);
+    var _pnOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var pnBgCache = _pnOff.canvas;
+    (function bakePnBg() {
+      var pc = _pnOff.ctx;
+      var sky = pc.createLinearGradient(0, 0, 0, 290);
       sky.addColorStop(0, '#132642'); sky.addColorStop(0.58, '#23466e'); sky.addColorStop(1, '#3b6a94');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 290);
+      pc.fillStyle = sky; pc.fillRect(0, 0, W, 290);
+      pc.fillStyle = 'rgba(15, 23, 42, 0.36)'; pc.fillRect(0, 212, W, 78);
+      pc.fillStyle = 'rgba(254, 243, 199, 0.14)';
+      pc.beginPath(); pc.arc(130, 42, 54, 0, Math.PI * 2); pc.arc(W - 130, 42, 54, 0, Math.PI * 2); pc.fill();
+      pc.fillStyle = '#157347'; pc.fillRect(0, 290, W, H - 290);
+      pc.fillStyle = '#11603b'; pc.fillRect(0, 326, W, 38); pc.fillRect(0, 402, W, 42);
+      pc.strokeStyle = 'rgba(255,255,255,0.68)'; pc.lineWidth = 3;
+      pc.beginPath(); pc.moveTo(0, 290); pc.lineTo(W, 290); pc.stroke();
+      pc.strokeRect(120, 290, W - 240, 145);
+      pc.fillStyle = 'rgba(15, 23, 42, 0.24)'; pc.fillRect(190, 70, 520, 220);
+      pc.strokeStyle = 'rgba(226, 232, 240, 0.26)'; pc.lineWidth = 1.5;
+      for (var nx = 190; nx <= 710; nx += 26) { pc.beginPath(); pc.moveTo(nx, 70); pc.lineTo(nx, 290); pc.stroke(); }
+      for (var ny = 70; ny <= 290; ny += 24) { pc.beginPath(); pc.moveTo(190, ny); pc.lineTo(710, ny); pc.stroke(); }
+      pc.strokeStyle = 'rgba(15,23,42,0.35)'; pc.lineWidth = 11;
+      pc.beginPath(); pc.moveTo(192, 292); pc.lineTo(192, 72); pc.lineTo(712, 72); pc.lineTo(712, 292); pc.stroke();
+      pc.strokeStyle = '#f8fafc'; pc.lineWidth = 8;
+      pc.beginPath(); pc.moveTo(190, 290); pc.lineTo(190, 70); pc.lineTo(710, 70); pc.lineTo(710, 290); pc.stroke();
+    })();
 
-      // Subtle stadium stands silhouette
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-      ctx.fillRect(0, 212, W, 78);
-      ctx.fillStyle = 'rgba(254, 243, 199, 0.14)';
-      ctx.beginPath(); ctx.arc(130, 42, 54, 0, Math.PI * 2); ctx.arc(W - 130, 42, 54, 0, Math.PI * 2); ctx.fill();
-
-      // Rich deep emerald stadium pitch
-      ctx.fillStyle = '#157347'; ctx.fillRect(0, 290, W, H - 290);
-      ctx.fillStyle = '#11603b';
-      ctx.fillRect(0, 326, W, 38); ctx.fillRect(0, 402, W, 42);
-      ctx.strokeStyle = 'rgba(255,255,255,0.68)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, 290); ctx.lineTo(W, 290); ctx.stroke();
-      ctx.strokeRect(120, 290, W - 240, 145);
-
-      // Goal interior subtle shadow + crisp net
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
-      ctx.fillRect(190, 70, 520, 220);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.26)'; ctx.lineWidth = 1.5;
-      for (var nx = 190; nx <= 710; nx += 26) { ctx.beginPath(); ctx.moveTo(nx, 70); ctx.lineTo(nx, 290); ctx.stroke(); }
-      for (var ny = 70; ny <= 290; ny += 24) { ctx.beginPath(); ctx.moveTo(190, ny); ctx.lineTo(710, ny); ctx.stroke(); }
-      ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.lineWidth = 11;
-      ctx.beginPath(); ctx.moveTo(192, 292); ctx.lineTo(192, 72); ctx.lineTo(712, 72); ctx.lineTo(712, 292); ctx.stroke();
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(190, 290); ctx.lineTo(190, 70); ctx.lineTo(710, 70); ctx.lineTo(710, 290); ctx.stroke();
-      ctx.restore();
+    function render() {
+      ctx.drawImage(pnBgCache, 0, 0, W, H);
 
       // High-contrast frosted target zone badges (100% readable!)
       if (phase === 'choose' || phase === 'local_keeper') {
@@ -897,7 +892,7 @@
       '</div>';
 
     var canvas = container.querySelector('#fl-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#fl-overlay');
     var s1El = container.querySelector('#fl-s1');
     var s2El = container.querySelector('#fl-s2');
@@ -1068,10 +1063,10 @@
       }
     }
 
-    var flSkyCache = document.createElement('canvas');
-    flSkyCache.width = W; flSkyCache.height = H;
+    var _flOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var flSkyCache = _flOff.canvas;
     (function bakeFlSky() {
-      var fc = flSkyCache.getContext('2d');
+      var fc = _flOff.ctx;
       var bg = fc.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#3877b0'); bg.addColorStop(0.65, '#7cc0e8'); bg.addColorStop(1, '#cdebf8');
       fc.fillStyle = bg; fc.fillRect(0, 0, W, H);
@@ -1122,7 +1117,7 @@
     }
 
     function render() {
-      ctx.drawImage(flSkyCache, 0, 0);
+      ctx.drawImage(flSkyCache, 0, 0, W, H);
       // Parallax drifting foreground clouds
       var cDrift = (flAnimT * 22) % (W + 180);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
@@ -1347,7 +1342,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) takeStones(mv.row, mv.take, true);
         }, 420);
@@ -1407,7 +1402,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'nm_restart', startTurn: turn, misere: misere });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var mv = pickAIMove();
           if (mv) takeStones(mv.row, mv.take, true);
         }, 420);
@@ -1472,7 +1467,7 @@
     var pendingNetPits = [];
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     container.innerHTML =
@@ -1730,7 +1725,7 @@
     var lock1 = false, lock2 = false, roundResolved = false;
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function makeQuestion() {
@@ -1999,7 +1994,7 @@
     var lock1 = false, lock2 = false, resolved = false;
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function makeRound() {

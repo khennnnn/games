@@ -839,8 +839,14 @@
       ctx.fillStyle = '#1e293b'; ctx.fillRect(-24, 9, 48, 7);
       ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(-17, 5, 9, 10, 3); ctx.roundRect(8, 5, 9, 10, 3); ctx.fill(); ctx.stroke();
-      var cg = ctx.createLinearGradient(0, -18, 0, 14);
-      cg.addColorStop(0, accent); cg.addColorStop(0.45, col); cg.addColorStop(1, '#0f172a');
+      if (!drawKartSprite._cg) drawKartSprite._cg = {};
+      var cgKey = col + '|' + accent;
+      var cg = drawKartSprite._cg[cgKey];
+      if (!cg) {
+        cg = ctx.createLinearGradient(0, -18, 0, 14);
+        cg.addColorStop(0, accent); cg.addColorStop(0.45, col); cg.addColorStop(1, '#0f172a');
+        drawKartSprite._cg[cgKey] = cg;
+      }
       ctx.fillStyle = cg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-34, 11); ctx.lineTo(-29, -8); ctx.lineTo(-18, -16); ctx.lineTo(18, -16); ctx.lineTo(29, -8); ctx.lineTo(34, 11); ctx.closePath();
       ctx.fill(); ctx.stroke();
@@ -860,10 +866,17 @@
       var scarfW = Math.sin(animT * 26) * 4;
       ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(4 + leanX * 0.6, -24); ctx.quadraticCurveTo(16 + leanX, -22 + scarfW, 24 + leanX, -15 + scarfW); ctx.stroke();
-      var helG = ctx.createRadialGradient(-4 + leanX, -38, 2, leanX, -33, 14);
-      helG.addColorStop(0, '#ffffff'); helG.addColorStop(0.4, col); helG.addColorStop(1, '#0f172a');
+      if (!drawKartSprite._hg) drawKartSprite._hg = {};
+      var helG = drawKartSprite._hg[col];
+      if (!helG) {
+        helG = ctx.createRadialGradient(-4, -5, 2, 0, 0, 14);
+        helG.addColorStop(0, '#ffffff'); helG.addColorStop(0.4, col); helG.addColorStop(1, '#0f172a');
+        drawKartSprite._hg[col] = helG;
+      }
+      ctx.save(); ctx.translate(leanX, -33);
       ctx.fillStyle = helG; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.ellipse(leanX, -33, 13.5, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath(); ctx.roundRect(-8 + leanX, -37, 16, 5.5, 2.5); ctx.fill();
       if (boosting) {
@@ -928,7 +941,7 @@
       var bx = x - sw * 0.5, by = y - sh * 1.25;
       ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1.5, rw * 0.014);
       ctx.beginPath(); ctx.roundRect(bx, by, sw, sh * 0.55, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '900 ' + Math.max(9, Math.round(sh * 0.38)) + 'px Plus Jakarta Sans, sans-serif';
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 ' + Math.max(9, Math.round(sh * 0.38)) + 'px Plus Jakarta Sans, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(dir > 0 ? '>>>' : '<<<', x, by + sh * 0.28);
     }
@@ -947,15 +960,25 @@
       var boostFov = car.boostT > 0 ? 0.08 : (car.spd / car.maxSpd) * 0.04;
       var camD = CAM_D - boostFov;
 
-      var sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-      sky.addColorStop(0, trTheme.sky[0]); sky.addColorStop(0.5, trTheme.sky[1]);
-      sky.addColorStop(0.84, trTheme.sky[2]); sky.addColorStop(1, trTheme.sky[3]);
+      if (!renderViewport._sky) renderViewport._sky = {};
+      var sky = renderViewport._sky[trackIdx];
+      if (!sky) {
+        sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+        sky.addColorStop(0, trTheme.sky[0]); sky.addColorStop(0.5, trTheme.sky[1]);
+        sky.addColorStop(0.84, trTheme.sky[2]); sky.addColorStop(1, trTheme.sky[3]);
+        renderViewport._sky[trackIdx] = sky;
+      }
       ctx.fillStyle = sky; ctx.fillRect(vx, 0, vw, horizonY + 4);
 
       var sunX = vx + vw * 0.5 - car.x * 32;
       DuoArena.drawGlow(ctx, sunX, horizonY - 12, trTheme.sun[1], 110);
-      var sunG = ctx.createLinearGradient(0, horizonY - 86, 0, horizonY);
-      sunG.addColorStop(0, trTheme.sun[0]); sunG.addColorStop(1, trTheme.sun[1]);
+      if (!renderViewport._sun) renderViewport._sun = {};
+      var sunG = renderViewport._sun[trackIdx];
+      if (!sunG) {
+        sunG = ctx.createLinearGradient(0, horizonY - 86, 0, horizonY);
+        sunG.addColorStop(0, trTheme.sun[0]); sunG.addColorStop(1, trTheme.sun[1]);
+        renderViewport._sun[trackIdx] = sunG;
+      }
       ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(sunX, horizonY - 10, 56, Math.PI, 0); ctx.fill();
 
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -1080,7 +1103,7 @@
           ctx.fillRect(pt.sx - pt.rw * 1.18 - pw, pt.sy - ah, pw, ah);
           ctx.fillRect(pt.sx + pt.rw * 1.18, pt.sy - ah, pw, ah);
           ctx.fillStyle = '#0f172a'; ctx.fillRect(pt.sx - pt.rw * 1.18 - pw, pt.sy - ah, pt.rw * 2.36 + pw * 2, Math.max(8, ah * 0.24));
-          ctx.fillStyle = '#fde047'; ctx.font = '900 ' + Math.max(8, Math.round(ah * 0.15)) + 'px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fde047'; ctx.font = '800 ' + Math.max(8, Math.round(ah * 0.15)) + 'px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText('NEON KART · START / FINISH', pt.sx, pt.sy - ah + ah * 0.12);
         }
 
@@ -1105,7 +1128,7 @@
           ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(ix, pt.sy + 1, isz * 0.7, isz * 0.25, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, isz * 0.12);
           ctx.beginPath(); ctx.roundRect(ix - isz * 0.55, pt.sy - isz * 1.25 + ibob, isz * 1.1, isz * 1.1, 3); ctx.fill(); ctx.stroke();
-          if (isz > 12) { ctx.fillStyle = '#78350f'; ctx.font = '900 ' + Math.round(isz * 0.75) + 'px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', ix, pt.sy - isz * 0.68 + ibob); }
+          if (isz > 12) { ctx.fillStyle = '#78350f'; ctx.font = '800 ' + Math.round(isz * 0.75) + 'px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', ix, pt.sy - isz * 0.68 + ibob); }
         }
 
         if (sg.hazard !== null && pt.rw > 24) {
@@ -1186,7 +1209,7 @@
         ctx.save(); ctx.globalAlpha = Math.min(1, car.itemMsgT * 1.5);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.beginPath(); ctx.roundRect(vx + vw * 0.5 - 120, H - 156, 240, 30, 15); ctx.fill();
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#fef08a'; ctx.font = '900 13px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fef08a'; ctx.font = '800 13px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(car.itemMsg, vx + vw * 0.5, H - 141); ctx.restore();
       }
 
@@ -1197,7 +1220,7 @@
       var rpmFrac = Math.min(1, car.spd / (car.maxSpd * 1.35));
       ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'; ctx.beginPath(); ctx.roundRect(vx + 14, 14, 212, 82, 14); ctx.fill();
       ctx.strokeStyle = car.col; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = rk === 1 ? '#fde047' : '#cbd5e1'; ctx.font = '900 22px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = rk === 1 ? '#fde047' : '#cbd5e1'; ctx.font = '800 22px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.fillText('#' + rk + '/' + totR, vx + 22, 40);
       var gCx = vx + 44, gCy = 68, gR = 16;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(gCx, gCy, gR, Math.PI, 0); ctx.stroke();
@@ -1214,14 +1237,15 @@
       // Held Item Box beside HUD
       ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.beginPath(); ctx.roundRect(vx + 234, 14, 54, 54, 12); ctx.fill();
       ctx.strokeStyle = car.heldItem ? ITEMS_META[car.heldItem].col : 'rgba(148,163,184,0.4)'; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(car.heldItem ? ITEMS_META[car.heldItem].icon : '?', vx + 261, 38);
+      if (car.heldItem) { DuoArena.drawEmoji(ctx, ITEMS_META[car.heldItem].icon, vx + 261, 38, 24); }
+      else { ctx.fillStyle = '#94a3b8'; ctx.font = '800 22px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', vx + 261, 38); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#cbd5e1'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif'; ctx.fillText((mode === 'local' && car.id === 2) ? '[/]' : '[E]', vx + 261, 59);
 
       var aheadSeg = segments[(baseIdx + 14) % TRACK_SEGS];
       if (Math.abs(aheadSeg.curve) >= 2.1 && car.spd > 1500) {
         ctx.fillStyle = 'rgba(250, 204, 21, 0.92)'; ctx.beginPath(); ctx.roundRect(vx + vw * 0.5 - 64, 14, 128, 30, 999); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 13px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(aheadSeg.curve > 0 ? 'CUA PHẢI >>>' : '<<< CUA TRÁI', vx + vw * 0.5, 29);
       }
 
@@ -1264,7 +1288,7 @@
         var num = Math.ceil(countdown);
         ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = num === 1 ? '#22c55e' : '#fde047';
-        ctx.font = '900 96px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 96px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(num), W / 2, H / 2);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '700 15px Plus Jakarta Sans, sans-serif';
         ctx.fillText('💡 Giữ Ga (W/↑) ở giây cuối để kích hoạt ROCKET START!', W / 2, H / 2 + 68);
@@ -1273,7 +1297,7 @@
         ctx.save(); ctx.globalAlpha = Math.min(1, finalLapT * 1.4);
         ctx.fillStyle = 'rgba(220, 38, 38, 0.88)'; ctx.beginPath(); ctx.roundRect(W / 2 - 150, 92, 300, 48, 14); ctx.fill();
         ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 24px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 24px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('🏁 VÒNG CUỐI CÙNG!', W / 2, 116); ctx.restore();
       }
     }

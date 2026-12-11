@@ -270,10 +270,10 @@
       if (trail.length > 16) trail.shift();
     }
 
-    var iceCache = document.createElement('canvas');
-    iceCache.width = W; iceCache.height = H;
+    var _iceOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var iceCache = _iceOff.canvas;
     (function bakeIce() {
-      var ic = iceCache.getContext('2d');
+      var ic = _iceOff.ctx;
       var ice = ic.createLinearGradient(0, 0, 0, H);
       ice.addColorStop(0, '#d2e4f0'); ice.addColorStop(0.5, '#e0eef7'); ice.addColorStop(1, '#c4dae9');
       ic.fillStyle = ice; ic.fillRect(0, 0, W, H);
@@ -299,7 +299,7 @@
     })();
 
     function render() {
-      ctx.drawImage(iceCache, 0, 0);
+      ctx.drawImage(iceCache, 0, 0, W, H);
       if (goalFlash > 0) {
         ctx.save(); ctx.globalAlpha = goalFlash * 0.28; ctx.fillStyle = goalFlashCol;
         ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -857,10 +857,10 @@
       ctx.restore();
     }
 
-    var tankBgCache = document.createElement('canvas');
-    tankBgCache.width = W; tankBgCache.height = H;
+    var _tankOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var tankBgCache = _tankOff.canvas;
     (function bakeTankBg() {
-      var tc = tankBgCache.getContext('2d');
+      var tc = _tankOff.ctx;
       var sandBg = tc.createLinearGradient(0, 0, W, H);
       sandBg.addColorStop(0, '#e3cfa9'); sandBg.addColorStop(1, '#caa777');
       tc.fillStyle = sandBg; tc.fillRect(0, 0, W, H);
@@ -871,7 +871,7 @@
     })();
 
     function render(now) {
-      ctx.drawImage(tankBgCache, 0, 0);
+      ctx.drawImage(tankBgCache, 0, 0, W, H);
 
       MAPS[mapIdx].walls.forEach(function (w) {
         ctx.fillStyle = 'rgba(92, 55, 24, 0.18)';
@@ -1290,10 +1290,10 @@
       ctx.restore();
     }
 
-    var tronBgCache = document.createElement('canvas');
-    tronBgCache.width = W; tronBgCache.height = H;
+    var _tronOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var tronBgCache = _tronOff.canvas;
     (function bakeTronBg() {
-      var tc = tronBgCache.getContext('2d');
+      var tc = _tronOff.ctx;
       tc.fillStyle = '#141c2c'; tc.fillRect(0, 0, W, H);
       tc.strokeStyle = 'rgba(148, 163, 184, 0.09)'; tc.lineWidth = 1;
       for (var gx = 30; gx < W; gx += 30) { tc.beginPath(); tc.moveTo(gx, 0); tc.lineTo(gx, H); tc.stroke(); }
@@ -1302,7 +1302,7 @@
     })();
 
     function render() {
-      ctx.drawImage(tronBgCache, 0, 0);
+      ctx.drawImage(tronBgCache, 0, 0, W, H);
 
       drawTrail(p1.trail, '#f97316', '#fb923c', p1.alive);
       drawTrail(p2.trail, '#38bdf8', '#7dd3fc', p2.alive);
@@ -1700,29 +1700,27 @@
       });
     }
 
-    function render() {
-      // Sunset Beach Sky
-      var bg = ctx.createLinearGradient(0, 0, 0, FLOOR);
+    var _volOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var volBgCache = _volOff.canvas;
+    (function bakeVolBg() {
+      var vc = _volOff.ctx;
+      var bg = vc.createLinearGradient(0, 0, 0, FLOOR);
       bg.addColorStop(0, '#1e2952'); bg.addColorStop(0.52, '#883a5e'); bg.addColorStop(0.84, '#eb7f4e'); bg.addColorStop(1, '#fcd34d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-      // Glowing setting sun over ocean horizon
-      ctx.save();
-      var sun = ctx.createRadialGradient(W / 2, FLOOR - 95, 14, W / 2, FLOOR - 95, 145);
+      vc.fillStyle = bg; vc.fillRect(0, 0, W, H);
+      var sun = vc.createRadialGradient(W / 2, FLOOR - 95, 14, W / 2, FLOOR - 95, 145);
       sun.addColorStop(0, 'rgba(254, 249, 195, 0.95)'); sun.addColorStop(0.45, 'rgba(251, 146, 60, 0.35)'); sun.addColorStop(1, 'transparent');
-      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(W / 2, FLOOR - 95, 145, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // Distant ocean strip
-      ctx.fillStyle = '#0e4f70'; ctx.fillRect(0, FLOOR - 34, W, 34);
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.32)'; ctx.fillRect(W * 0.34, FLOOR - 26, W * 0.32, 4);
-      ctx.fillRect(W * 0.4, FLOOR - 15, W * 0.2, 3);
-
-      // Warm golden beach sand floor
-      var sand = ctx.createLinearGradient(0, FLOOR, 0, H);
+      vc.fillStyle = sun; vc.beginPath(); vc.arc(W / 2, FLOOR - 95, 145, 0, Math.PI * 2); vc.fill();
+      vc.fillStyle = '#0e4f70'; vc.fillRect(0, FLOOR - 34, W, 34);
+      vc.fillStyle = 'rgba(253, 224, 71, 0.32)'; vc.fillRect(W * 0.34, FLOOR - 26, W * 0.32, 4);
+      vc.fillRect(W * 0.4, FLOOR - 15, W * 0.2, 3);
+      var sand = vc.createLinearGradient(0, FLOOR, 0, H);
       sand.addColorStop(0, '#f0c27b'); sand.addColorStop(1, '#c88c46');
-      ctx.fillStyle = sand; ctx.fillRect(0, FLOOR, W, H - FLOOR);
-      ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, FLOOR, W, 4);
+      vc.fillStyle = sand; vc.fillRect(0, FLOOR, W, H - FLOOR);
+      vc.fillStyle = '#fef3c7'; vc.fillRect(0, FLOOR, W, 4);
+    })();
+
+    function render() {
+      ctx.drawImage(volBgCache, 0, 0, W, H);
 
       // Score watermark
       ctx.font = '800 92px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

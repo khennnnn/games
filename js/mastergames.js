@@ -412,7 +412,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           if (destroyed || winner || turn !== 2) return;
           var pick = minimax(board, 2, -Infinity, Infinity, true, epTarget).move;
           if (pick) executeMove(pick, true);
@@ -800,8 +800,12 @@
             '</div>') +
       '</div>';
 
-    var c1 = container.querySelector('#tt-c1').getContext('2d');
-    var c2 = container.querySelector('#tt-c2').getContext('2d');
+    var ttCv1 = container.querySelector('#tt-c1');
+    var ttCv2 = container.querySelector('#tt-c2');
+    var c1 = ttCv1.getContext('2d', { alpha: false });
+    var c2 = ttCv2.getContext('2d', { alpha: false });
+    DuoArena.setupHiDPI(ttCv1, c1, CW, CH, { skipStyle: true });
+    DuoArena.setupHiDPI(ttCv2, c2, CW, CH, { skipStyle: true });
     var s1El = container.querySelector('#tt-s1');
     var s2El = container.querySelector('#tt-s2');
     var l1El = container.querySelector('#tt-l1');
@@ -1054,7 +1058,7 @@
       '</div>';
 
     var canvas = container.querySelector('#cm-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var s1El = container.querySelector('#cm-s1');
     var s2El = container.querySelector('#cm-s2');
     var statusEl = container.querySelector('#cm-status');
@@ -1294,35 +1298,36 @@
         }
         if (isHost) sendHostSettle(fouledThisShot, qToast);
         updateHUD();
-        if (!winner && mode === 'ai' && turn === 2) aiTimer = setTimeout(runAIShot, 520);
+        if (!winner && mode === 'ai' && turn === 2) if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIShot, 520);
       }
     }
 
-    function render() {
-      // Rich wooden outer frame
-      ctx.fillStyle = '#5c3418'; ctx.fillRect(0, 0, SZ, SZ);
-      // Warm maple playing surface
-      var surf = ctx.createRadialGradient(SZ/2, SZ/2, 40, SZ/2, SZ/2, 340);
+    var _cmOff = DuoArena.createOffscreen(SZ, SZ, { alpha: false });
+    var cmBgCache = _cmOff.canvas;
+    (function bakeCarromBoard() {
+      var cc = _cmOff.ctx;
+      cc.fillStyle = '#5c3418'; cc.fillRect(0, 0, SZ, SZ);
+      var surf = cc.createRadialGradient(SZ / 2, SZ / 2, 40, SZ / 2, SZ / 2, 340);
       surf.addColorStop(0, '#f8ebd2'); surf.addColorStop(1, '#e7cf9e');
-      ctx.fillStyle = surf;
-      ctx.beginPath(); ctx.roundRect(PAD, PAD, SZ - PAD * 2, SZ - PAD * 2, 16); ctx.fill();
-      ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 3; ctx.stroke();
-
-      // Center decorative ring & baselines
-      ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(SZ / 2, SZ / 2, 68, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(SZ / 2, SZ / 2, 18, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(PAD + 70, PAD + 78); ctx.lineTo(SZ - PAD - 70, PAD + 78);
-      ctx.moveTo(PAD + 70, SZ - PAD - 78); ctx.lineTo(SZ - PAD - 70, SZ - PAD - 78);
-      ctx.stroke();
-
-      // 4 corner pockets
+      cc.fillStyle = surf;
+      cc.beginPath(); cc.roundRect(PAD, PAD, SZ - PAD * 2, SZ - PAD * 2, 16); cc.fill();
+      cc.strokeStyle = '#8b5a2b'; cc.lineWidth = 3; cc.stroke();
+      cc.strokeStyle = 'rgba(180, 83, 9, 0.35)'; cc.lineWidth = 2;
+      cc.beginPath(); cc.arc(SZ / 2, SZ / 2, 68, 0, Math.PI * 2); cc.stroke();
+      cc.beginPath(); cc.arc(SZ / 2, SZ / 2, 18, 0, Math.PI * 2); cc.stroke();
+      cc.beginPath();
+      cc.moveTo(PAD + 70, PAD + 78); cc.lineTo(SZ - PAD - 70, PAD + 78);
+      cc.moveTo(PAD + 70, SZ - PAD - 78); cc.lineTo(SZ - PAD - 70, SZ - PAD - 78);
+      cc.stroke();
       POCKETS.forEach(function (pk) {
-        ctx.fillStyle = '#1c120a';
-        ctx.beginPath(); ctx.arc(pk[0], pk[1], POCKET_R, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5; ctx.stroke();
+        cc.fillStyle = '#1c120a';
+        cc.beginPath(); cc.arc(pk[0], pk[1], POCKET_R, 0, Math.PI * 2); cc.fill();
+        cc.strokeStyle = '#92400e'; cc.lineWidth = 2.5; cc.stroke();
       });
+    })();
+
+    function render() {
+      ctx.drawImage(cmBgCache, 0, 0, SZ, SZ);
 
       // Aim guide while dragging striker
       if (dragging && canShoot()) {
@@ -1410,7 +1415,7 @@
       placeStrikerForTurn();
       updateHUD();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cm_restart', startTurn: turn });
-      if (!rollingTurn && mode === 'ai' && turn === 2) aiTimer = setTimeout(runAIShot, 520);
+      if (!rollingTurn && mode === 'ai' && turn === 2) if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIShot, 520);
     }
 
     var turnIntro = DuoArena.createTurnIntro({
@@ -1511,7 +1516,7 @@
     var bankerIdx = 2; // In AI mode: last AI is Banker; in Local/Online: rotates each round
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function makeDeck() {
@@ -1933,7 +1938,7 @@
     var pendingNet = [];
     var timers = [];
 
-    function schedule(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function schedule(fn, ms) { var id = setTimeout(function () { var ix = timers.indexOf(id); if (ix !== -1) timers.splice(ix, 1); fn(); }, ms); timers.push(id); return id; }
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     container.innerHTML =
@@ -2104,7 +2109,7 @@
         var cpt = cellCenter(pos[tp]);
         var ox = (tp % 2 === 0 ? -9 : 9), oy = (tp < 2 ? -6 : 9);
         parts.push('<circle cx="' + (cpt.x + ox) + '" cy="' + (cpt.y + oy) + '" r="11" fill="' + P4_COL[tp] + '" stroke="#fff" stroke-width="2.8"/>');
-        parts.push('<text x="' + (cpt.x + ox) + '" y="' + (cpt.y + oy + 4) + '" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="JetBrains Mono, monospace">' + (tp + 1) + '</text>');
+        parts.push('<text x="' + (cpt.x + ox) + '" y="' + (cpt.y + oy + 4) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="JetBrains Mono, monospace">' + (tp + 1) + '</text>');
       }
       parts.push('</svg>');
       boardEl.innerHTML = parts.join('');
@@ -2190,7 +2195,7 @@
       '</div>';
 
     var canvas = container.querySelector('#dr-canvas');
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var statusEl = container.querySelector('#dr-status');
     var leftEl = container.querySelector('#dr-left');
     var scoresEl = container.querySelector('#dr-scores');
@@ -2279,7 +2284,7 @@
       }
       updateUI();
 
-      pauseTimer = setTimeout(function () {
+      if (pauseTimer) clearTimeout(pauseTimer); pauseTimer = setTimeout(function () {
         if (destroyed || winner >= 0) return;
         if (dartsLeft <= 0) {
           turn = (turn + 1) % numPlayers;
@@ -2299,7 +2304,7 @@
     }
 
     function runAIThrow() {
-      pauseTimer = setTimeout(function () {
+      if (pauseTimer) clearTimeout(pauseTimer); pauseTimer = setTimeout(function () {
         if (destroyed || winner >= 0 || !isAI(turn)) return;
         // Aim near Triple-20 (top) or Bullseye if close
         var targetX = CX, targetY = scores[turn] <= 50 ? CY : (CY - R * 0.58);
@@ -2322,33 +2327,33 @@
       }
     }
 
-    function render() {
-      var pubBg = ctx.createRadialGradient(CX, CY, 60, CX, CY, 310);
+    var _drOff = DuoArena.createOffscreen(SZ, SZ, { alpha: false });
+    var drBgCache = _drOff.canvas;
+    (function bakeDartboard() {
+      var dc = _drOff.ctx;
+      var pubBg = dc.createRadialGradient(CX, CY, 60, CX, CY, 310);
       pubBg.addColorStop(0, '#243552'); pubBg.addColorStop(1, '#0f172a');
-      ctx.fillStyle = pubBg; ctx.fillRect(0, 0, SZ, SZ);
-      // Outer matte black number ring
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(CX, CY, R + 32, 0, Math.PI * 2); ctx.fill();
-
+      dc.fillStyle = pubBg; dc.fillRect(0, 0, SZ, SZ);
+      dc.fillStyle = '#1e293b'; dc.beginPath(); dc.arc(CX, CY, R + 32, 0, Math.PI * 2); dc.fill();
       var step = (Math.PI * 2) / 20;
       for (var i = 0; i < 20; i++) {
         var a0 = -Math.PI / 2 - step / 2 + i * step, a1 = a0 + step;
         var even = i % 2 === 0;
-        // Main wedge
-        ctx.fillStyle = even ? '#1e293b' : '#faf3e0';
-        ctx.beginPath(); ctx.moveTo(CX, CY); ctx.arc(CX, CY, R, a0, a1); ctx.closePath(); ctx.fill();
-        // Double outer ring
-        ctx.fillStyle = even ? '#dc2626' : '#16a34a';
-        ctx.beginPath(); ctx.arc(CX, CY, R, a0, a1); ctx.arc(CX, CY, R * 0.91, a1, a0, true); ctx.closePath(); ctx.fill();
-        // Triple inner ring
-        ctx.beginPath(); ctx.arc(CX, CY, R * 0.63, a0, a1); ctx.arc(CX, CY, R * 0.54, a1, a0, true); ctx.closePath(); ctx.fill();
-        // Number label
+        dc.fillStyle = even ? '#1e293b' : '#faf3e0';
+        dc.beginPath(); dc.moveTo(CX, CY); dc.arc(CX, CY, R, a0, a1); dc.closePath(); dc.fill();
+        dc.fillStyle = even ? '#dc2626' : '#16a34a';
+        dc.beginPath(); dc.arc(CX, CY, R, a0, a1); dc.arc(CX, CY, R * 0.91, a1, a0, true); dc.closePath(); dc.fill();
+        dc.beginPath(); dc.arc(CX, CY, R * 0.63, a0, a1); dc.arc(CX, CY, R * 0.54, a1, a0, true); dc.closePath(); dc.fill();
         var am = (a0 + a1) / 2;
-        ctx.fillStyle = '#f8fafc'; ctx.font = '800 14px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(SECTORS[i]), CX + Math.cos(am) * (R + 17), CY + Math.sin(am) * (R + 17));
+        dc.fillStyle = '#f8fafc'; dc.font = '800 14px "JetBrains Mono", monospace'; dc.textAlign = 'center'; dc.textBaseline = 'middle';
+        dc.fillText(String(SECTORS[i]), CX + Math.cos(am) * (R + 17), CY + Math.sin(am) * (R + 17));
       }
-      // Bull & Bullseye
-      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(CX, CY, R * 0.145, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(CX, CY, R * 0.065, 0, Math.PI * 2); ctx.fill();
+      dc.fillStyle = '#16a34a'; dc.beginPath(); dc.arc(CX, CY, R * 0.145, 0, Math.PI * 2); dc.fill();
+      dc.fillStyle = '#dc2626'; dc.beginPath(); dc.arc(CX, CY, R * 0.065, 0, Math.PI * 2); dc.fill();
+    })();
+
+    function render() {
+      ctx.drawImage(drBgCache, 0, 0, SZ, SZ);
 
       // Stuck dart pins
       pins.forEach(function (p) {

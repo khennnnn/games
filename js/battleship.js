@@ -162,6 +162,7 @@
     var aiQueue = [];
     var aiTimer = null;
     var passTimer = null;
+    var destroyed = false;
 
     function buildAxisMarkup(prefix, isRadar) {
       return (
@@ -467,7 +468,7 @@
         p2 = randomFleet();
         phase = 'battle'; turn = firstTurn;
         renderState();
-        if (turn === 2) aiTimer = setTimeout(aiTurn, 540);
+        if (turn === 2) { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540); }
       } else if (mode === 'local') {
         if (phase === 'place1') {
           placingIdx = 0; horiz = true;
@@ -544,14 +545,14 @@
         }, 600);
       } else if (mode === 'ai') {
         turn = 2; renderState();
-        aiTimer = setTimeout(aiTurn, 540);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540);
       } else {
         turn = nextTurn; renderState();
       }
     }
 
     function aiTurn() {
-      if (phase !== 'battle' || turn !== 2) return;
+      if (destroyed || phase !== 'battle' || turn !== 2) return;
       var idx = -1;
       while (aiQueue.length > 0) {
         var cand = aiQueue.shift();
@@ -612,7 +613,7 @@
       }
       if (res.won) { endGame(2); return; }
       renderState();
-      if (res.hit) aiTimer = setTimeout(aiTurn, 540);
+      if (res.hit) { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540); }
       else { turn = 1; renderState(); }
     }
 
@@ -744,6 +745,7 @@
     return {
       restart: function () { restart(true, phase === 'over'); },
       destroy: function () {
+        destroyed = true;
         if (aiTimer) clearTimeout(aiTimer);
         if (passTimer) clearTimeout(passTimer);
         turnIntro.destroy();

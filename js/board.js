@@ -156,7 +156,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 200);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 200);
       }
     }
 
@@ -188,7 +188,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'cr_restart', startTurn: turn, ruleMode: ruleMode });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 260);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () { playCell(aiBestMove(), true); }, 260);
       }
     }
 
@@ -411,7 +411,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var pick = minimax(board, 3, -Infinity, Infinity, true).idx;
           if (pick >= 0) playMove(pick, true);
         }, 300);
@@ -462,7 +462,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ot_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(function () {
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(function () {
           var pick = minimax(board, 3, -Infinity, Infinity, true).idx;
           if (pick >= 0) playMove(pick, true);
         }, 320);
@@ -695,7 +695,7 @@
         selected = verified.to;
         render();
         if (mode === 'ai' && turn === 2) {
-          aiTimer = setTimeout(runAITurn, 340);
+          if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAITurn, 340);
         }
         return;
       }
@@ -718,7 +718,7 @@
       render();
 
       if (!winner && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(runAITurn, 320);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAITurn, 320);
       }
     }
 
@@ -806,7 +806,7 @@
       render();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'ck_restart', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
-        aiTimer = setTimeout(runAITurn, 340);
+        if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAITurn, 340);
       }
     }
 
@@ -857,8 +857,14 @@
     var pendingNetMoves = [];
     var timers = [];
 
+    var destroyed = false;
     function schedule(fn, ms) {
-      var id = setTimeout(fn, ms);
+      if (destroyed) return 0;
+      var id = setTimeout(function () {
+        var idx = timers.indexOf(id);
+        if (idx !== -1) timers.splice(idx, 1);
+        if (!destroyed) fn();
+      }, ms);
       timers.push(id);
       return id;
     }
@@ -1194,7 +1200,7 @@
     turnIntro.start();
     return {
       restart: function () { if (winner) firstTurn = turnIntro.alternate(true); restart(true, firstTurn); },
-      destroy: function () { clearTimers(); turnIntro.destroy(); }
+      destroy: function () { destroyed = true; clearTimers(); turnIntro.destroy(); }
     };
   };
 })();
