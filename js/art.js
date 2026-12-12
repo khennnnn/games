@@ -8,8 +8,12 @@
      Crafted with rich lighting, depth shadows, atmospheric layers & crisp icons.
      ========================================================================= */
   DuoArena.SVG_ART = {
-    buckshot: function () { return '<svg class="cover-svg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="270" fill="#102a32"/><circle cx="240" cy="120" r="76" fill="#164e63" stroke="#67e8f9" stroke-width="8"/><path d="M240 50L270 120L240 190L210 120Z" fill="#a5f3fc"/><text x="240" y="245" text-anchor="middle" fill="#fef3c7" font-size="25" font-weight="bold">CRYSTAL WHEEL</text></svg>'; },
-    liarsbar: function () { return '<svg class="cover-svg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="270" fill="#102a32"/><rect x="130" y="48" width="95" height="145" rx="12" fill="#fff7df" transform="rotate(-12 178 120)"/><rect x="250" y="48" width="95" height="145" rx="12" fill="#fff7df" transform="rotate(12 298 120)"/><text x="175" y="130" fill="#713f12" font-size="48">A</text><text x="280" y="130" fill="#713f12" font-size="48">Q</text><text x="240" y="245" text-anchor="middle" fill="#fef3c7" font-size="25" font-weight="bold">LIAR’S BAR</text></svg>'; },
+    buckshot: function () {
+      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/buckshot-thumb.webp 400w, assets/atelier/buckshot-wide.webp 1440w" src="assets/atelier/buckshot-wide.webp">';
+    },
+    liarsbar: function () {
+      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/liarsbar-thumb.webp 400w, assets/atelier/liarsbar-wide.webp 1440w" src="assets/atelier/liarsbar-wide.webp">';
+    },
     neonkart: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +

@@ -258,7 +258,7 @@
 
     function resize() {
       var wrap = container.querySelector('#gm-wrap');
-      DuoArena.fitCanvas(canvas, ctx, wrap, W, H, { maxScale: 1.38, desktopReserve: 210 });
+      DuoArena.fitCanvas(canvas, ctx, wrap, W, H, { maxScale: 1.38, fitControls: true });
       var dpr = Math.min(2, canvas.width / W);
       if (Math.round(W * dpr) !== bgCache.width) {
         var layer = DuoArena.createOffscreen(W, H, { alpha: false, dpr: dpr });

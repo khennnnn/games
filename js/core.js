@@ -82,8 +82,8 @@
     feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
     bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
     xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-    buckshot: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 11.5L5.5 9.5H15.5V7.5H6L3 8.5L2.5 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13.5" cy="12.5" r="1.5" fill="currentColor"/></svg>',
-    liarsbar: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="5.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7.2" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="10.8" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="9" cy="12.5" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="6" cy="10.8" r="1.1" stroke="currentColor" stroke-width="1.1"/><circle cx="6" cy="7.2" r="1.1" stroke="currentColor" stroke-width="1.1"/></svg>'
+    buckshot: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7.2"/><path d="M9 4l3.6 5L9 14 5.4 9zM1.8 9h3.6m7.2 0h3.6M9 2v2m0 10v2"/></svg>',
+    liarsbar: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7.5 3.4l8.8 1.3-1.8 12-8.8-1.3zM5 13l-2 .4L1.7 2.5l8.6-1.2.2 2.4M11.3 7.2l1.6 3-2.5 2.4-1.5-3z"/></svg>',
   };
 
   DuoArena.MODES = {
@@ -95,38 +95,45 @@
   /* 12 Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
   DuoArena.ONLINE_4P_GAMES = {
     uno: 4, ludo: 4, chain: 4, greedy: 4, hotbomb: 4,
-    blackjack: 4, snakes: 4, darts: 4, bomberman: 4, overcooked: 4, feedcups: 4
+    sanphui:4, daovui:4, tauhoa:4, blackjack: 4, snakes: 4, darts: 4, bomberman: 4, overcooked: 4, feedcups: 4
   };
   DuoArena.getOnlineMaxPlayers = function (gameId) {
     return DuoArena.ONLINE_4P_GAMES[gameId] || 2;
   };
 
-  /* 56 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
+  /* 59 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
      Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
+  DuoArena.clubGames = ['sanphui','daovui','tauhoa'];
   DuoArena.GAMES = [
+    {id:'sanphui', title:'Sân Phủi', category:'party', categoryLabel:'Bóng đá', players:'1–4P', accent:'#24e2ac',
+      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
+    {id:'daovui', title:'Đảo Náo Loạn', category:'party', categoryLabel:'Đối kháng', players:'1–4P', accent:'#ff69b4',
+      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Cúp năm thử thách. Nhảy qua thanh quay, giành vương miện, chiếm ô, đua và trụ lại trên sàn sập.'},
+    {id:'tauhoa', title:'Chuyến Tàu Hỗn Loạn', category:'party', categoryLabel:'Phối hợp', players:'1–4P', accent:'#ffb649',
+      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Cùng khai thác gỗ và đá, xây cầu, nối ray, tiếp nước cho tàu qua bốn vùng đất ngẫu nhiên.'},
     {
       id: 'buckshot',
       title: 'Cò quay pha lê',
       category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
+      categoryLabel: 'Cơ khí',
       players: '2P',
-      accent: '#dc2626',
+      accent: '#49e7da',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local'],
-      desc: 'Vòng quay điểm ảo: chọn nhận điểm chắc chắn hoặc quay pha lê. Chạm 5 điểm để thắng.'
+      desc: 'Chọn lấy 1 điểm hoặc quay đĩa thiên văn để nhận 0 hay 2 điểm. Ai đạt 5 điểm trước sẽ thắng.'
     },
     {
       id: 'liarsbar',
       title: 'Liar’s Bar — Đấu trí',
       category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
+      categoryLabel: 'Đấu trí',
       players: '2P',
-      accent: '#f59e0b',
+      accent: '#e9ae68',
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local'],
-      desc: 'Đấu trí úp bài và bắt nói dối. Chạm 5 điểm để thắng.'
+      desc: 'Úp 1–3 lá theo hạng mục tiêu. Bắt đúng lời nói dối để ghi điểm và giành lượt mở bài.'
     },
     {
       id: 'neonkart',
@@ -750,7 +757,7 @@
     othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
     dots: 'paper', mastermind: 'paper', race2048: 'paper',
     battleship: 'naval', mines: 'naval', artillery: 'naval',
-    hockey: 'stadium', pong: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
+    sanphui:'stadium', daovui:'cyber', tauhoa:'wood', hockey: 'stadium', pong: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
     jungle: 'jungle', firewater: 'jungle',
     tank: 'cyber', tron: 'cyber', snake: 'cyber', flappy: 'cyber', tug: 'cyber', reaction: 'cyber', whack: 'cyber', chain: 'cyber',
     connect4: 'pop', uttt: 'pop', hex: 'pop', mathduel: 'pop', colorrush: 'pop', rps: 'pop', hotbomb: 'pop',
@@ -821,6 +828,7 @@
   };
 
   DuoArena.PAUSABLE_GAMES = {
+    sanphui:1, daovui:1, tauhoa:1,
     buckshot: 1, liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
@@ -1181,6 +1189,11 @@
       : (cfg.desktopReserve || 106);
     var maxW = wrap.clientWidth || W;
     var maxH = Math.max(260, window.innerHeight - reserve);
+    if (cfg.fitControls || (cfg.hasControls && wrap.nextElementSibling?.classList.contains('touch-controls') && wrap.nextElementSibling.offsetHeight)) {
+      var controls = wrap.nextElementSibling;
+      var below = controls && controls.offsetHeight ? controls.offsetHeight + 24 : 8;
+      maxH = Math.max(150, window.innerHeight - wrap.getBoundingClientRect().top - window.scrollY - below);
+    }
     var baseMax = cfg.maxScale || 1.55;
     var maxScale = isFs ? Math.max(baseMax, 2.4) : baseMax;
     var scale = Math.min(maxW / W, maxH / H, maxScale);
@@ -1423,9 +1436,18 @@
   DuoArena.unlockAudio = unlockAudio;
 
   var activeSfx = 0;
+  var voices = new Set();
+  function silenceVoices(group) {
+    group.forEach(function (node) {
+      try { node.stop(); node.disconnect(); } catch (ignore) {}
+    });
+    group.clear();
+  }
   function trackSfx(source, nodes) {
     activeSfx++;
+    voices.add(source);
     source.onended = function () {
+      voices.delete(source);
       activeSfx = Math.max(0, activeSfx - 1);
       nodes.forEach(function (node) { try { node.disconnect(); } catch (e) {} });
     };
@@ -1489,7 +1511,7 @@
     if (on && off) { on.classList.toggle('hidden', muted); off.classList.toggle('hidden', !muted); }
     if (btn) btn.classList.toggle('muted', muted);
     if (masterBus && masterBus.gain && audioCtx) {
-      masterBus.gain.setTargetAtTime(muted ? 0 : masterVol, audioCtx.currentTime, 0.02);
+      masterBus.gain.setTargetAtTime(muted || document.hidden ? 0 : masterVol, audioCtx.currentTime, 0.02);
     }
     if (bgmBus && bgmBus.gain && audioCtx) {
       var targetBgm = (muted || !bgmEnabled || document.hidden) ? 0 : (bgmVol * (bgmDucked ? 0.12 : 0.42));
@@ -1531,6 +1553,31 @@
   }
 
   DuoArena.SFX = {
+    bootBall: function () { noise(.1,'lowpass',1200,240,.24);tone(170,.12,'sine',.2,46); },
+    terraces: function () { noise(.6,'bandpass',750,1600,.15); noise(.6,'bandpass',1400,550,.13,.38); tone(1830,.24,'sine',.03,2100); },
+    whistle: function () { tone(660,.54,'triangle',.08,630); tone(790,.5,'sine',.075,735,.03); noise(.5,'highpass',3700,1700,.04); },
+    stopEffects: function () { silenceVoices(voices); },
+    elementJump: function (kind) {
+      if (kind === 'fire') {
+        noise(.19,'bandpass',650,2900,.11);
+        tone(155,.16,'triangle',.075,510);
+      } else {
+        tone(360,.135,'sine',.12,875);
+        tone(525,.11,'sine',.06,1100,.055);
+      }
+    },
+    land: function (kind, speed) {
+      var gain = Math.min(1,speed / 600);
+      tone(152,.09,'sine',gain*.09,62);
+      noise(.1,'bandpass',kind === 'fire' ? 1200 : 2300,300,.08*gain);
+    },
+    skid: function () {
+      noise(.23,'bandpass',900,1700,.12,0,2);
+      tone(740,.18,'sine',.014,520);
+    },
+    kitchenBell: function () {
+      tone(1319,.45,'sine',.08); tone(1976,.36,'sine',.038,0,.03);
+    },
     isMuted: function () { return muted; },
     getVolume: function () { return masterVol; },
     setVolume: function (v) {
@@ -1810,6 +1857,7 @@
      ========================================================================= */
   DuoArena.BGM = (function () {
     var TRACKS = {
+      sanphui: {bpm:132}, daovui: {bpm:148}, tauhoa: {bpm:112},
       goldminer: {
         bpm: 118, wave: 'triangle', bassWave: 'sine', vol: 0.16,
         mel: [261.6, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7, 0, 293.7, 349.2, 440.0, 392.0, 329.6, 293.7, 261.6, 0],
@@ -1840,16 +1888,8 @@
         mel: [554.4, 0, 0, 523.3, 0, 0, 466.2, 0, 0, 0, 440.0, 0, 0, 415.3, 0, 0],
         bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
       },
-      buckshot: {
-        bpm: 84, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.12,
-        mel: [146.8, 0, 0, 155.6, 0, 0, 146.8, 0, 130.8, 0, 0, 116.5, 0, 0, 110.0, 0],
-        bass: [73.4, 0, 73.4, 0, 0, 0, 77.8, 0, 65.4, 0, 65.4, 0, 0, 0, 55.0, 0]
-      },
-      liarsbar: {
-        bpm: 92, wave: 'triangle', bassWave: 'sine', vol: 0.13,
-        mel: [220.0, 0, 261.6, 0, 246.9, 220.0, 0, 196.0, 220.0, 0, 293.7, 0, 261.6, 0, 246.9, 0],
-        bass: [110.0, 0, 0, 110.0, 98.0, 0, 0, 98.0, 87.3, 0, 0, 87.3, 82.4, 0, 98.0, 0]
-      },
+      buckshot: {bpm:72},
+      liarsbar: {bpm:82},
       neonkart: {
         bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
         mel: [330.0, 0, 392.0, 440.0, 493.9, 0, 440.0, 392.0, 523.3, 0, 493.9, 440.0, 392.0, 440.0, 493.9, 0],
@@ -1871,7 +1911,13 @@
     var LOOKAHEAD_SECONDS = 0.14;
     var SCHEDULER_MS = 25;
 
-    function bgmNote(ctx, freq, dur, wave, vol, when) {
+    var music = new Set();
+    var roomGain = null;
+    function trackMusic(node) {
+      music.add(node);
+      node.onended = function () { music.delete(node); node.disconnect(); };
+    }
+    function bgmNote(ctx, freq, dur, wave, vol, when, endFreq) {
       if (!freq || !bgmBus) return;
       try {
         // Schedule against the audio clock, not the (jitter-prone) browser timer clock.
@@ -1881,6 +1927,7 @@
         var gain = ctx.createGain();
         osc.type = wave || 'triangle';
         osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
         flt.type = 'lowpass';
         flt.frequency.setValueAtTime(wave === 'sawtooth' || wave === 'square' ? 1350 : 2400, now);
         gain.gain.setValueAtTime(0.0001, now);
@@ -1888,19 +1935,106 @@
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         osc.connect(flt);
         flt.connect(gain);
-        gain.connect(bgmBus);
+        gain.connect(roomGain || bgmBus);
+        trackMusic(osc);
         osc.start(now);
         osc.stop(now + dur + 0.03);
       } catch (e) {}
     }
 
     function stop() {
+      if (roomGain) {
+        var closing = roomGain, now = closing.context.currentTime;
+        closing.gain.setTargetAtTime(0, now, .018);
+        music.forEach(function (voice) { voice.stop(now+.09); });
+        music.clear();
+        roomGain = null;
+        setTimeout(function () { closing.disconnect(); }, 110);
+      } else silenceVoices(music);
       token++;
       if (timer) { clearInterval(timer); timer = null; }
       activeId = null;
       stepIdx = 0;
       nextNoteTime = 0;
       stepSeconds = 0;
+    }
+
+    function texture(ctx, when, pitch, length, volume) {
+      if (!noiseBuf) return;
+      var src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), env = ctx.createGain();
+      src.buffer = noiseBuf; src.loop = true;
+      filter.type = 'bandpass'; filter.frequency.value = pitch; filter.Q.value = .68;
+      env.gain.setValueAtTime(.0001,when);
+      env.gain.linearRampToValueAtTime(volume,when + length * .2);
+      env.gain.exponentialRampToValueAtTime(.0001,when + length);
+      src.connect(filter); filter.connect(env); env.connect(roomGain || bgmBus);
+      trackMusic(src); src.start(when); src.stop(when + length);
+    }
+
+    // Eight bars, with separate percussion, harmony and response phrases.
+    var scores = {
+      buckshot: { roots:[38,38,34,36,38,41,36,33], thirds:[3,3,4,4,3,4,4,4], phrase:[24,0,0,19,0,26,0,0] },
+      liarsbar: { roots:[45,41,38,40,45,43,41,40], thirds:[3,4,3,4,3,4,4,4], phrase:[0,19,0,0,15,0,14,0] },
+      sanphui:{roots:[41,36,43,45,41,43,40,45],thirds:[4,4,4,3,4,4,3,3],phrase:[19,0,19,12,0,14,16,0]},
+      daovui:{roots:[43,45,38,43,40,36,38,43],thirds:[4,3,4,4,3,4,4,4],phrase:[19,12,0,24,19,0,26,24]},
+      tauhoa:{roots:[38,43,38,45,47,43,45,38],thirds:[4,4,4,4,3,4,4,4],phrase:[12,0,16,19,24,19,16,0]},
+      neonkart: { roots:[45,41,48,43,45,41,43,40], thirds:[3,4,4,4,3,4,4,4], phrase:[12,0,19,15,0,22,19,0] },
+      firewater: { roots:[38,34,41,36,38,33,34,36], thirds:[3,4,4,4,3,3,4,4], phrase:[19,0,0,24,0,0,26,0] },
+      overcooked: { roots:[43,40,36,38,43,45,38,43], thirds:[4,3,4,4,4,3,4,4], phrase:[12,19,0,24,0,19,14,0] }
+    };
+    function arrange(ctx, id, score, when) {
+      var bar = (stepIdx >> 3) % 8, beat = stepIdx % 8;
+      var root = score.roots[bar], third = score.thirds[bar];
+      var d = stepSeconds;
+      function note(delta,len,type,vol,offset) {
+        var hz = 440 * Math.pow(2,(root + delta - 69) / 12);
+        bgmNote(ctx,hz,len*d,type,vol,when+(offset||0)*d);
+      }
+      var lead = score.phrase[beat];
+      if (lead === 15) lead = third + 12;
+      if (bar % 2 && beat === 6) lead = third + 12;
+      if (bar >= 4 && beat === 3) lead = 24 + third;
+      if (id === 'buckshot') {
+        if (!beat) {
+          note(0,10,'sine',.12); note(7,9,'sine',.045,.2);
+          texture(ctx,when,280,3.9,.045);
+        }
+        if (lead && (bar%2 || beat!==3)) {
+          note(lead,4,'sine',.062); note(lead+12,2,'sine',.013);
+          note(lead,3,'sine',.015,.8);
+        }
+        if (!(beat%2)) texture(ctx,when,beat%4?2100:1300,.07,.028);
+      } else if (id === 'liarsbar') {
+        if (!beat) {
+          note(0,5,'triangle',.083); note(12,6,'sine',.034);
+          texture(ctx,when,175,3.5,.056);
+        }
+        if (beat===3 || beat===6) {
+          note(7,2,'sine',.055); note(12+third,1.8,'triangle',.034,.08);
+          texture(ctx,when,840,.28,.036);
+        }
+        if (lead && bar%4!==3) note(lead+12,2.7,'sine',.042,.16);
+      } else if (id === 'firewater') {
+        if (!beat) {
+          note(0,10,'sine',.19); note(12+third,9,'sine',.075,.1); note(19,9,'sine',.07,.3);
+          texture(ctx,when,450,3.1,.058);
+        }
+        if (lead) {
+          note(lead,4,'sine',.11); note(lead+12,1.4,'sine',.032);
+          note(lead,2,'sine',.032,1.5);
+        }
+      } else if (id === 'neonkart' || id === 'sanphui') {
+        if (!(beat%2)) bgmNote(ctx,154,.16,'sine',.32,when,41);
+        else { note(-12,1.5,'triangle',.22); texture(ctx,when,7800,.058,.085); }
+        if (beat%4===2) texture(ctx,when,1650,.13,.16);
+        if (lead) { note(lead,1.42,'triangle',.13); note(lead-12,1.8,'sawtooth',.046); }
+        if (beat===0 || beat===5) { note(third,2.8,'sine',.08); note(7,2.8,'sine',.08); }
+      } else {
+        if (!(beat%4)) note(beat ? 7 : 0,2.5,'triangle',.19);
+        if (beat%4===2) { note(12+third,.85,'triangle',.1); note(19,.9,'triangle',.08); }
+        if (beat%2) texture(ctx,when+d*.13,5100,.09,.08);
+        if (lead) note(lead,1.4,'sine',.145,beat%2 ? .14 : 0);
+      }
     }
 
     function scheduleAhead(myToken, tr) {
@@ -1912,11 +2046,18 @@
         return;
       }
       ensureAudioNodes(ctx);
+      if (!roomGain && (activeId === 'buckshot' || activeId === 'liarsbar')) {
+        roomGain = ctx.createGain();
+        roomGain.gain.setValueAtTime(0, ctx.currentTime);
+        roomGain.gain.setTargetAtTime(1, ctx.currentTime, .23);
+        roomGain.connect(bgmBus);
+      }
       while (nextNoteTime < ctx.currentTime + LOOKAHEAD_SECONDS) {
-        var i = stepIdx % tr.mel.length;
+        var i = scores[activeId] ? 0 : stepIdx % tr.mel.length;
         var durSec = stepSeconds * 0.84;
-        if (tr.mel[i]) bgmNote(ctx, tr.mel[i], durSec, tr.wave, tr.vol, nextNoteTime);
-        if (tr.bass[i]) bgmNote(ctx, tr.bass[i], durSec * 1.12, tr.bassWave, tr.vol * 0.78, nextNoteTime);
+        if (scores[activeId]) arrange(ctx, activeId, scores[activeId], nextNoteTime);
+        else if (tr.mel[i]) bgmNote(ctx, tr.mel[i], durSec, tr.wave, tr.vol, nextNoteTime);
+        if (!scores[activeId] && tr.bass[i]) bgmNote(ctx, tr.bass[i], durSec * 1.12, tr.bassWave, tr.vol * 0.78, nextNoteTime);
         stepIdx++;
         nextNoteTime += stepSeconds;
       }
@@ -1943,7 +2084,10 @@
       syncMuteUI();
     }
 
-    document.addEventListener('visibilitychange', syncMuteUI);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { silenceVoices(music); silenceVoices(voices); }
+      syncMuteUI();
+    });
 
     return {
       play: play,
@@ -2208,7 +2352,7 @@
 
   // Continuous world-state snapshots & continuous movement axes: sent over WebRTC P2P Unordered UDP (0 HoL blocking!)
   var FAST_STATE_TYPES = {
-    hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
+    club_state:1, club_input:1, hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
     fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1, sm_st: 1, sm_in: 1,
     sn_st: 1, sn_in: 1, fl_st: 1, tt_sync: 1, gm_st: 1, gm_in: 1, bm_st: 1, bm_in: 1,
     gr_st: 1, gr_in: 1, oc_st: 1, oc_in: 1, fc_st: 1, fc_in: 1, nk_st: 1, bb_st: 1,
@@ -2223,8 +2367,9 @@
   };
   // 3-4P Guest -> Host-only messages: routed directly over Star WebRTC P2P (zero MQTT relay hop!)
   var HOST_ONLY_TYPES = {
+    club_input: 1, club_again: 1,
     gm_in: 1, gm_shop_buy: 1,
-    oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
+    oc_again: 1, oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
     fc_in: 1, fc_act: 1, fc_dash: 1,
     bm_in: 1, bm_bomb: 1, bm_det: 1,
     lb_play: 1, lb_liar: 1, lb_sync_req: 1, lb_req_restart: 1,
@@ -2808,8 +2953,34 @@
     onPeerLeft: function (fn) { this._peerLeftHandler = fn; },
     onRoster: function (fn) { this._rosterHandler = fn; },
     isInRoom: function () { return !!(this._roomTopic && (this.connected || this._lobbyOpen)); },
+    isClub: function () { return DuoArena.clubGames.includes(this.gameId); },
+    clubReady: function () {
+      return this.peers.length >= 2 && this.peers.every(function(p){return !p.seat || p.ready;});
+    },
+    changeClubSeat: function (choice, sid) {
+      if (!this._lobbyOpen || !this.isClub()) return;
+      if (this.role === 'guest') return this.send({type:'club_choice',choice:choice});
+      var player = this.peers.find(p => p.sid === (sid || this._sid));
+      if (!player) return;
+      if (choice === 'ready') player.ready = !player.ready;
+      else {
+        if (choice === 'team') player.team = 1 - (player.team ?? player.seat%2);
+        if (choice === 'color') {
+          var oldColor = player.color ?? player.seat, newColor = (oldColor+1)%4;
+          var swap = this.peers.find(p => (p.color ?? p.seat) === newColor);
+          if (swap) swap.color = oldColor;
+          player.color = newColor;
+        }
+        if (choice === 'field' && !player.seat) player.field = ((player.field || 0)+1)%3;
+        if (choice === 'face') player.face = ((player.face ?? player.seat)+1)%4;
+        player.ready = false;
+      }
+      var peers = this._publicPeers();
+      this._publishRaw(this._roomTopic,{type:'__roster',peers:peers,maxPlayers:4});
+      this._hostCb.onRoster(peers,4);
+    },
     _publicPeers: function () {
-      return (this.peers || []).map(function (p) { return { seat: p.seat, sid: p.sid, name: p.name }; });
+      return (this.peers || []).map(function (p) { return {seat:p.seat,sid:p.sid,name:p.name,ready:p.ready,team:p.team,color:p.color,face:p.face,field:p.field}; });
     },
     isP2P: function () {
       if (this.role === 'host' && this.playerCount > 2) {
@@ -2871,8 +3042,6 @@
       this._dcReady = false;
       this.transport = 'relay';
       if (!keepPendingIce) this._dcPendingIce = [];
-      this._rxSeq = {};
-      this._txSeq = {};
       this._emitTransport();
     },
 
@@ -2981,7 +3150,7 @@
           }
           return;
         }
-        if (isFast && typeof data._q === 'number') {
+        if (FAST_STATE_TYPES[data.type] && typeof data._q === 'number') {
           var qk = data.type + '_' + srcSeat;
           var prevQ = self._rxSeq[qk] || 0;
           if (data._q <= prevQ && (prevQ - data._q) < 10000) return;
@@ -3086,11 +3255,12 @@
       var self = this;
       if (typeof RTCPeerConnection === 'undefined' || !self.connected || !sdp || self.role !== 'guest') return;
       if (typeof targetSeat === 'number' && targetSeat !== self.seatIndex) return;
-      var keepIce = (typeof offerId === 'number' && offerId === self._dcOfferVer) || self._dcPendingIce.length > 0;
+      if (typeof offerId === 'number' && offerId < self._dcOfferVer) return;
+      var keepIce = offerId === self._dcOfferVer;
       self._cleanupP2P(keepIce);
       if (typeof offerId === 'number') self._dcOfferVer = offerId;
       var sess = self._session;
-      var curOffer = self._dcOfferVer;
+      var curOffer = self._activeOffer = self._dcOfferVer;
       try {
         var pc = new RTCPeerConnection(useTurn ? VOICE_ICE : P2P_DIRECT_ICE);
         self._dcPc = pc;
@@ -3153,7 +3323,7 @@
           this._dcOfferVer = offerId;
           this._dcPendingIce = [];
         }
-        if (this._dcPc && this._dcPc.remoteDescription) {
+        if (this._dcPc && this._dcPc.remoteDescription && this._activeOffer === offerId) {
           try { this._dcPc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
         } else {
           this._dcPendingIce.push(cand);
@@ -3180,7 +3350,8 @@
 
       // Attach monotonic sequence number to fast state packets for drop-stale protection (both P2P & MQTT!)
       var wirePayload = payload;
-      if (preferFast && t) {
+      // Both reliable button edges and movement use one input sequence.
+      if (preferFast || t === 'club_input' || t === 'oc_in' || t === 'fw_input' || t === 'fc_in') {
         var q = (this._txSeq[t] || 0) + 1;
         this._txSeq[t] = q;
         wirePayload = Object.assign({ _q: q }, payload);
@@ -3414,7 +3585,8 @@
             self._lastPeerAt = Date.now();
             if (self._hostWaiting && self._hostCb && typeof self._hostCb.onReady === 'function') {
               self._hostCb.onReady(self.code, true);
-            } else if (self._guestWaiting) {
+              if (self._lobbyOpen && self._hostCb.onRoster) self._hostCb.onRoster(self._publicPeers(), self.maxPlayers);
+            } else if (self._guestWaiting || (self.role === 'guest' && self._lobbyOpen)) {
               self._publishRaw(self._roomTopic, { type: '__hello', v: 4 });
             } else if (self.connected) {
               self._publishRaw(self._roomTopic, { type: '__ping', t: Date.now() });
@@ -3430,6 +3602,10 @@
             if (self._hostWaiting && self._hostCb && typeof self._hostCb.onError === 'function') {
               self._hostWaiting = false;
               self._hostCb.onError('Mất kết nối mạng — kiểm tra Wi-Fi/4G rồi bấm Tạo lại.');
+            } else if (self._lobbyOpen && self._guestCb) {
+              var lobbyCallbacks = self._guestCb;
+              self.disconnect(true);
+              if (lobbyCallbacks.onError) lobbyCallbacks.onError('Mất kết nối phòng. Hãy vào lại bằng mã của bạn.');
             } else if (self.connected) {
               self._stopHeartbeat();
               var was = self.connected;
@@ -3547,6 +3723,9 @@
       }
 
       if (this._hostWaiting && this.role === 'host') {
+        if (data.type === 'club_choice' && this.isClub()) {
+          this.changeClubSeat(data.choice,env._s); return;
+        }
         if (data.type === '__hello') {
           if (this.maxPlayers <= 2) {
             this._hostWaiting = false;
@@ -3588,7 +3767,8 @@
                 this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đầy!' });
                 return;
               }
-              this.peers.push({ seat: assignedSeat, sid: env._s, name: 'Khách ' + assignedSeat });
+              var seatColor = this.isClub() ? [0,1,2,3].find(c => !this.peers.some(p => (p.color ?? p.seat) === c)) : undefined;
+              this.peers.push({ seat: assignedSeat, sid: env._s, name: 'Khách ' + assignedSeat, color:seatColor });
               this.peers.sort(function (a, b) { return a.seat - b.seat; });
             }
             var pub = this._publicPeers();
@@ -3633,6 +3813,11 @@
             if (typeof this._rosterHandler === 'function') this._rosterHandler(this.peers);
             return;
           }
+          if (data.type === '__welcome' && data.resume && data.targetSid === this._sid && this.isClub()) {
+            this.seatIndex = data.seat;
+            data.playerCount = data.peers.length;
+            data.type = '__start_match';
+          }
           if (data.type === '__start_match') {
             this._lobbyOpen = false;
             this._matchStarted = true;
@@ -3666,6 +3851,15 @@
       if (!this.connected) return;
 
       if (this.role === 'host' && data.type === '__hello') {
+        var returning = this.isClub() && this.peers.find(p => p.seat && p.sid === env._s);
+        if (returning) {
+          this._cleanupPeerSlot(returning.seat,false);
+          delete this._dcPeers[returning.seat];
+          delete this._rxSeq['club_input_'+returning.seat];
+          this._publishRaw(this._roomTopic,{type:'__welcome',resume:true,targetSid:env._s,seat:returning.seat,
+            gameId:this.gameId,code:this.code,maxPlayers:4,peers:this._publicPeers()});
+          return;
+        }
         if (this.maxPlayers > 2) {
           this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Trận đấu trong phòng này đã bắt đầu.' });
         } else {
@@ -3702,6 +3896,13 @@
         return;
       }
       if (data.type === '__sys_leave') {
+        if (this.isClub() && data._fromSeat > 0) {
+          this._cleanupPeerSlot(data._fromSeat,false);
+          delete this._dcPeers[data._fromSeat];
+          this._refreshHostTransport();
+          if (this._peerLeftHandler) this._peerLeftHandler(data._fromSeat);
+          return;
+        }
         if (this.playerCount > 2 && data._fromSeat > 0) {
           this._cleanupPeerSlot(data._fromSeat, false);
           if (this._dcPeers) delete this._dcPeers[data._fromSeat];
@@ -3825,6 +4026,8 @@
     },
 
     disconnect: function (silent) {
+      // Preserve packet order across WebRTC renegotiation within a room.
+      this._rxSeq = {}; this._txSeq = {}; this._rxRates = {}; this._dcOfferVer = 0;
       this._session++;
       this.cancelMatchmaking();
       this._clearJoinTimers();
@@ -3871,12 +4074,13 @@
 
     startLobbyMatch: function () {
       if (this.role !== 'host' || !this._lobbyOpen || !this.peers || this.peers.length < 2) return false;
+      if (this.isClub() && !this.clubReady()) return false;
       var seatMap = {};
       var compacted = [];
       for (var i = 0; i < this.peers.length; i++) {
         var p = this.peers[i];
         seatMap[p.sid] = i;
-        compacted.push({ seat: i, sid: p.sid, name: i === 0 ? 'Chủ phòng' : ('Khách ' + i) });
+        compacted.push(Object.assign({},p,{seat:i,face:p.face??p.seat,team:p.team??p.seat%2,color:p.color??p.seat,name:i===0?'Chủ phòng':'Khách '+i}));
       }
       this.peers = compacted;
       this.seatIndex = 0;
@@ -3977,6 +4181,7 @@
 
       self.disconnect(true);
       self._sid = genSid();
+      try { self._sid = sessionStorage.getItem('club-seat-'+code) || self._sid; } catch (_) {}
       self.role = 'guest';
       self.code = code;
       self.gameId = expectedGameId || null;
@@ -4005,6 +4210,16 @@
           { seat: 0, sid: 'host', name: 'Chủ phòng' },
           { seat: self.seatIndex, sid: self._sid, name: 'Khách ' + self.seatIndex }
         ];
+        if (self.isClub()) {
+          try { sessionStorage.setItem('club-seat-'+code,self._sid); } catch (_) {}
+          if (data.resume) {
+            self.connected = self._matchStarted = true;
+            self.playerCount = self.peers.length;
+            self._startHeartbeat(); self._announceGuestP2PReady();
+            cb.onConnected({role:'guest',seatIndex:self.seatIndex,playerCount:self.playerCount,gameId:self.gameId,code:code});
+            return;
+          }
+        }
         if (self.maxPlayers > 2) {
           self._lobbyOpen = true;
           self._peerLeftCleanly = false;
@@ -4740,6 +4955,7 @@
      ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
      ========================================================================= */
   DuoArena.GAME_MODULES = {
+    sanphui:'js/club.js', daovui:'js/club.js', tauhoa:'js/club.js',
     buckshot: 'js/tabletop.js',
     liarsbar: 'js/tabletop.js',
     neonkart: 'js/race3d.js',
@@ -5055,8 +5271,32 @@
      PER-GAME CONTROLS, RULES & TIPS REGISTRY (7 Flagship Games · Phase 0)
      ========================================================================= */
   DuoArena.GAME_GUIDES = {
-    buckshot: { goal: 'Vòng quay điểm ảo: chọn nhận điểm chắc chắn hoặc quay pha lê. Chạm 5 điểm để thắng.', winRule: 'Đạt 5 điểm trước.', p1: 'Dùng chuột hoặc chạm nút.', p2: 'Luân phiên trên cùng máy.' },
-    liarsbar: { goal: 'Đấu trí úp bài và bắt nói dối. Chạm 5 điểm để thắng.', winRule: 'Đạt 5 điểm trước.', p1: 'Dùng chuột hoặc chạm nút.', p2: 'Luân phiên trên cùng máy.' },
+    sanphui: {
+      goal:'Đưa bóng vào khung thành đối phương trên sân cỏ, phố đêm hoặc bãi biển.',
+      winRule:'Ghi nhiều bàn hơn trong 3 phút.',
+      p1:'WASD · Giữ Space rồi nhả để sút · E chuyền · Q lướt cướp bóng',
+      p2:'Phím mũi tên · Enter sút · Dấu chấm chuyền · Dấu phẩy lướt',
+      touch:'Kéo cần để chạy. Giữ nút Sút để lấy lực.',
+      tip:'Ở phòng 2 người, chọn cùng đội để đá với AI hoặc khác đội để đấu 1v1.'
+    },
+    daovui: {
+      goal:'Vượt sàn sập, né thanh xoay, tranh vương miện, phủ màu và đua vượt rào.',
+      winRule:'Mỗi vòng được 5, 3, 2 hoặc 1 điểm theo thứ hạng. Tổng điểm cao nhất giành cúp.',
+      p1:'WASD · Space nhảy · E đẩy · Q lướt',
+      p2:'Phím mũi tên · Enter nhảy · Dấu chấm đẩy · Dấu phẩy lướt',
+      touch:'Kéo cần để chạy và chạm các nút hành động.',
+      tip:'Đẩy người đội vương miện khi ở gần để giành lại.'
+    },
+    tauhoa: {
+      goal:'Chia nhau lấy gỗ, đá, nối ray ở ô vàng và làm mát đầu máy trước khi nhiệt đạt 100%.',
+      winRule:'Đưa tàu tới ga cuối trên cả 4 bản đồ mà không hết ray hoặc quá nhiệt.',
+      p1:'WASD · Space làm việc · E lấy nước ở ao rồi E cạnh tàu · Q lướt',
+      p2:'Phím mũi tên · Enter làm việc · Dấu chấm tiếp nước · Dấu phẩy lướt',
+      touch:'Kéo cần di chuyển. Dùng Làm việc gần tài nguyên hoặc ô vàng.',
+      tip:'Mỗi cầu cần 2 gỗ và 1 đá. Khi chơi với AI, bạn phụ trách bắc cầu.'
+    },
+    buckshot: { goal:'Chọn nhận 1 điểm hoặc quay đĩa pha lê. Kim trên đỉnh chỉ vào ô 0 hoặc 2.',winRule:'Đạt 5 điểm trước.',p1:'Chọn một trong hai nút dưới mặt đồng hồ.',p2:'Hai người luân phiên trên cùng máy.' },
+    liarsbar: { goal:'Úp 1–3 lá và tuyên bố chúng đúng hạng mục tiêu. J thay được mọi hạng.',winRule:'Người bắt đúng hoặc nói thật được 1 điểm và mở lượt kế. Đạt 5 điểm trước.',p1:'Chọn lá rồi bấm Úp bài, hoặc bắt nói dối để lật bài vừa úp.',p2:'Chuyển máy khi bài đã che, sau đó bấm Xem bài của tôi.' },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
       winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',

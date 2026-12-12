@@ -551,7 +551,7 @@
     var zoneBtns = Array.prototype.slice.call(container.querySelectorAll('[data-pnz]'));
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pn-wrap'), W, H, { hasControls: true, maxScale: 1.25, mobileReserve: 275 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pn-wrap'), W, H, { fitControls: true, maxScale: 1.25 });
     }
 
     function myRoleThisKick() {
@@ -898,7 +898,7 @@
     var s2El = container.querySelector('#fl-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fl-wrap'), W, H, { hasControls: false, maxScale: 1.32, mobileReserve: 165 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fl-wrap'), W, H, { fitControls: true, maxScale: 1.32 });
     }
 
     function burst(x, y, col) {

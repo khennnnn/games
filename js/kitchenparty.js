@@ -176,14 +176,32 @@
       pizza_meat: { id: 'pizza_meat', name: 'Pizza Thịt Bò',  need: ['dough', 'tomato_c', 'cheese', 'meat_k'], needBake: true, pay: 185, time: 88 }
     };
 
-    var ICONS = {
-      bun: '🍞', meat: '🥩', meat_c: '🍖', meat_k: '🍔', meat_b: '💨',
-      lettuce: '🥬', lettuce_c: '🥗', tomato: '🍅', tomato_c: '🍅',
-      cheese: '🧀', mush: '🍄', mush_c: '🍄',
-      soup_tom: '🥣', soup_mush: '🍲',
-      fish: '🐟', fish_c: '🍣', rice: '🍚', rice_k: '🍙', nori: '🟩',
-      dough: '🫓'
-    };
+    var ST_TOP = { C: '#b47429', '>': '#334155', '<': '#334155', '1': '#6b21a8', '2': '#6b21a8', B: '#d97706', M: '#b91c1c', L: '#16a34a', T: '#dc2626', H: '#eab308', U: '#92400e', G: '#0284c7', R: '#64748b', N: '#15803d', A: '#ca8a04', K: '#d4a373', S: '#475569', O: '#991b1b', P: '#64748b', D: '#1e293b', X: '#334155', W: '#0284c7', F: '#7f1d1d' };
+    var ST_SIDE = { C: '#713f12', '>': '#0f172a', '<': '#0f172a', '1': '#3b0764', '2': '#3b0764', B: '#92400e', M: '#7f1d1d', L: '#14532d', T: '#991b1b', H: '#a16207', U: '#451a03', G: '#075985', R: '#334155', N: '#052e16', A: '#854d0e', K: '#92400e', S: '#1e293b', O: '#450a0a', P: '#334155', D: '#0f172a', X: '#0f172a', W: '#0369a1', F: '#450a0a' };
+
+    var pantry = new Image();
+    pantry.src = 'assets/pantry.webp';
+    var ingredients = { bun:0, meat:1, meat_c:1, lettuce:2, lettuce_c:2, tomato:3, tomato_c:3,
+      cheese:4, mush:5, mush_c:5, fish:6, rice:7, rice_k:7, nori:8, dough:9, plate:10,
+      trash:11, meat_k:12, meat_b:12, fish_c:13, soup_tom:14, soup_mush:15 };
+    var stations = { B:'bun', M:'meat', L:'lettuce', T:'tomato', H:'cheese', U:'mush',
+      G:'fish', R:'rice', N:'nori', A:'dough', P:'plate', X:'trash' };
+    function food(id,x,y,size) {
+      var n = ingredients[id];
+      if (!pantry.naturalWidth || n === undefined) return;
+      var sx = (n%4)*128, sy = (n>>2)*128;
+      ctx.save();
+      ctx.translate(x,y);
+      if (id === 'meat_b') ctx.filter = 'brightness(0.25)';
+      if (id.endsWith('_c') && id !== 'fish_c') {
+        for (var i=-1;i<=1;i++) {
+          ctx.drawImage(pantry,sx,sy,128,128,(i*.24-.26)*size, (i===0?-.4:-.1)*size,size*.52,size*.52);
+        }
+      } else {
+        ctx.drawImage(pantry,sx,sy,128,128,-size/2,-size/2,size,size);
+      }
+      ctx.restore();
+    }
     var PREP_TAG = {
       bun: '', meat_k: '🔪🔥', lettuce_c: '🔪', tomato_c: '🔪', cheese: '',
       mush_c: '🔪', soup_tom: '🔪🔥', soup_mush: '🔪🔥',
@@ -202,7 +220,7 @@
       { col: '#a855f7', hat: '#f3e8ff', earCol: '#7e22ce', tag: 'P4', role: 'Đầu bếp 4' }
     ];
 
-    var stageIdx = 0;
+    var stageIdx = 0, shiftId = 0, mapOpen = false;
     var mySeat = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
     var chefCount = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 2;
     var localFourHumans = false;
@@ -230,7 +248,30 @@
         for (var c = 0; c < COLS; c++) {
           var x = c * TILE, y = TOP_Y + r * TILE;
           var cell = LAYOUT[r][c];
-          if (cell === '.' || cell === 'I' || cell === 'V') {
+          if (cell !== '.' && cell !== 'I' && cell !== 'V') {
+            fCtx.fillStyle = 'rgba(0,0,0,0.24)'; fCtx.fillRect(x + 3, y + 6, TILE - 2, TILE - 2);
+            fCtx.fillStyle = ST_SIDE[cell] || '#334155'; fCtx.beginPath(); fCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 7); fCtx.fill();
+            fCtx.fillStyle = ST_TOP[cell] || '#64748b'; fCtx.beginPath(); fCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 12, 6); fCtx.fill();
+
+            fCtx.save();
+            fCtx.clip();
+            var edge = fCtx.createLinearGradient(x,y,x+10,y+TILE);
+            edge.addColorStop(0,'#fff9'); edge.addColorStop(.17,'#fff1');
+            edge.addColorStop(.6,'#92200000');edge.addColorStop(1,'#1b090a99');
+            fCtx.fillStyle=edge; fCtx.fillRect(x,y,TILE,TILE);
+            if (cell === 'C' || cell === 'K' || cell === 'P') {
+              for (var strip=0;strip<6;strip++) {
+                var sy=y+strip*10+2;
+                fCtx.fillStyle = strip%2 ? '#ffdd991b' : '#57200029'; fCtx.fillRect(x,sy,TILE,10);
+                fCtx.strokeStyle = '#481b0238'; fCtx.lineWidth = 1;
+                fCtx.beginPath(); fCtx.moveTo(x,sy); fCtx.lineTo(x+TILE,sy);
+                fCtx.moveTo(x+3,sy+4); fCtx.bezierCurveTo(x+18,sy+7,x+22,sy+1,x+TILE-4,sy+5);
+                fCtx.stroke();
+              }
+            }
+            fCtx.restore();
+            fCtx.fillStyle='#fad8939c';fCtx.fillRect(x+8,y+TILE-9,TILE-16,2);
+          } else {
             if (cell === 'I') {
               fCtx.fillStyle = (r + c) % 2 === 0 ? '#bae6fd' : '#7dd3fc';
               fCtx.fillRect(x, y, TILE, TILE);
@@ -240,6 +281,9 @@
               fCtx.fillStyle = (r + c) % 2 === 0 ? wd.floorA : wd.floorB;
               fCtx.fillRect(x, y, TILE, TILE);
             }
+            fCtx.fillStyle = '#9a683844';
+            fCtx.beginPath();fCtx.moveTo(x,y);fCtx.lineTo(x+6,y);fCtx.lineTo(x,y+6);fCtx.fill();
+            fCtx.fillStyle='#fff9';fCtx.fillRect(x+2,y+2,TILE-4,2);
             fCtx.strokeStyle = 'rgba(120, 80, 40, 0.06)'; fCtx.lineWidth = 1;
             fCtx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
             if (r > 0 && LAYOUT[r - 1][c] !== '.' && LAYOUT[r - 1][c] !== 'I' && LAYOUT[r - 1][c] !== 'V') {
@@ -301,9 +345,9 @@
           '<button type="button" class="btn-sm" data-ock="u">▲</button>' +
           '<button type="button" class="btn-sm" data-ock="d">▼</button>' +
           '<button type="button" class="btn-sm" data-ock="r">▶</button>' +
-          '<button type="button" class="btn-sm btn-go" id="oc-btn-act">✋ Nhặt / Thái / Rửa (Space)</button>' +
-          '<button type="button" class="btn-sm" id="oc-btn-throw">☄️ Ném (Q)</button>' +
-          '<button type="button" class="btn-sm" id="oc-btn-dash">💨 Lướt (Shift)</button>' +
+          '<button type="button" class="btn-sm btn-go" id="oc-btn-act">Tương tác</button>' +
+          '<button type="button" class="btn-sm" id="oc-btn-throw">Ném</button>' +
+          '<button type="button" class="btn-sm" id="oc-btn-dash">Lướt</button>' +
         '</div>' +
       '</div>';
 
@@ -321,7 +365,7 @@
     var lastSec = -1;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#oc-wrap'), W, H, { hasControls: true, maxScale: 1.32 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#oc-wrap'), W, H, { fitControls: true, maxScale: 1.32 });
     }
 
     function addFloat(x, y, text, col) {
@@ -348,6 +392,15 @@
     }
 
     function restart(broadcast) {
+      if (broadcast && isGuest) {
+        DuoArena.Net.send({type:'oc_again', shift:shiftId, force:1});
+        return;
+      }
+      if (broadcast && isHost) shiftId++;
+      mapOpen = false;
+      guestKeysMap = {};
+      step.sendPose = null;
+      netAccum = 0;
       var stg = STAGES[stageIdx];
       LAYOUT = stg.grid;
       bakeKitchenFloor();
@@ -368,7 +421,7 @@
       overlay.classList.add('hidden');
       scoreEl.textContent = '$0'; servedEl.textContent = '0'; comboEl.textContent = '1'; timeEl.textContent = stg.time + 's';
       if (step.ocDelta) step.ocDelta.reset();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'oc_restart', m: stageIdx, force: 1 });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'oc_restart', shift:shiftId, m: stageIdx, force: 1 });
     }
 
     function stationAt(c, r) {
@@ -439,7 +492,7 @@
         addFloat(ch.x, ch.y - 24, '❌ Chỉ ném nguyên liệu!', '#fb923c');
         return;
       }
-      var dx = ch.fx || 0, dy = ch.fy || 1;
+      var dx = ch.fx || 0, dy = ch.fy || (dx ? 0 : 1);
       var mag = Math.hypot(dx, dy) || 1;
       dx /= mag; dy /= mag;
       thrownItems.push({
@@ -516,7 +569,7 @@
             var ord = orders.splice(oi, 1)[0];
             var tip = Math.round(ord.pay * 0.25 * (combo - 1));
             var total = ord.pay + tip;
-            score += total; served++; combo = Math.min(4, combo + 1);
+            score += total; DuoArena.SFX.kitchenBell(); served++; combo = Math.min(4, combo + 1);
             if (combo > maxCombo) maxCombo = combo;
             ch.hold = null;
             dirtyPending++;
@@ -655,6 +708,7 @@
       var cc0 = Math.floor(ch.x / TILE), rr0 = Math.floor((ch.y - TOP_Y) / TILE);
       var onIce = stationAt(cc0, rr0) === 'I';
 
+      if (ch.dashT > 0 && !dx && !dy) { dx = ch.fx; dy = ch.fy; }
       if (!dx && !dy) {
         if (onIce && (Math.abs(ch.vx) > 8 || Math.abs(ch.vy) > 8)) {
           ch.vx *= Math.pow(0.05, dt); ch.vy *= Math.pow(0.05, dt);
@@ -867,6 +921,7 @@
     }
 
     function finishShift() {
+      mapOpen = false;
       finished = true;
       var stg = STAGES[stageIdx];
       var stars = score >= stg.goals[2] ? 3 : (score >= stg.goals[1] ? 2 : (score >= stg.goals[0] ? 1 : 0));
@@ -885,7 +940,7 @@
       var isLast = stageIdx >= STAGES.length - 1;
       if (isHost) {
         DuoArena.Net.send({
-          type: 'oc_st', sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo,
+          type: 'oc_st', shift:shiftId, m:stageIdx, sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo,
           tm: 0, bp: Math.round(bridgePhase * 10), fn: 1, force: 1,
           ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; }),
           ct: counters, od: orders
@@ -916,6 +971,11 @@
     }
 
     function showWorldMap() {
+      if (isGuest) { DuoArena.toast('Chủ phòng chọn màn chơi.'); return; }
+      if (mapOpen) return;
+      mapOpen = true;
+      var savedResult = document.createDocumentFragment();
+      if (finished) while (overlay.firstChild) savedResult.appendChild(overlay.firstChild);
       var gData = DuoArena.Progress ? DuoArena.Progress.getGame('overcooked') : { stages: {} };
       var totStars = 0;
       for (var si = 0; si < STAGES.length; si++) {
@@ -924,7 +984,7 @@
       }
       var html = '<div class="overlay-panel" style="max-width:740px;max-height:84vh;overflow-y:auto;text-align:left">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-          '<h3 style="margin:0">🗺️ Chiến Dịch Bếp Loạn Đôi (9 Màn)</h3>' +
+          '<h3 style="margin:0">🗺️ Bếp Loạn Đôi · ' + STAGES.length + ' màn</h3>' +
           '<span class="pill-stat" style="border-color:rgba(250,204,21,0.6);color:#fde047">★ ' + totStars + '/27</span>' +
         '</div>';
       for (var w = 0; w < WORLDS.length; w++) {
@@ -955,7 +1015,11 @@
           restart(true);
         };
       });
-      overlay.querySelector('#oc-map-close').onclick = function () { overlay.classList.add('hidden'); };
+      overlay.querySelector('#oc-map-close').onclick = function () {
+        mapOpen = false;
+        if (finished) overlay.replaceChildren(savedResult);
+        else overlay.classList.add('hidden');
+      };
     }
 
     function stepConveyors(dt) {
@@ -997,7 +1061,7 @@
         floats[f].y -= 28 * dt; floats[f].life -= dt;
         if (floats[f].life <= 0) floats.splice(f, 1);
       }
-      if (finished) return;
+      if (finished || (mapOpen && !isHost)) return;
 
       // Update dynamic moving bridges (V) & nudge chefs off safely if retracting
       var wasOpen = isBridgeOpen();
@@ -1070,7 +1134,7 @@
           moveChef(myCh, gr - gl, gd - gu, dt);
           if (typeof myCh.tx === 'number' && Math.hypot(myCh.tx - myCh.x, myCh.ty - myCh.y) > 190) { myCh.x = myCh.tx; myCh.y = myCh.ty; }
           var oSig = gu + '' + gd + '' + gl + '' + gr;
-          step.sendPose({ u: gu, d: gd, l: gl, r: gr, x: Math.round(myCh.x), y: Math.round(myCh.y), fx: Math.round(myCh.fx * 100), fy: Math.round(myCh.fy * 100) }, oSig, myCh.x, myCh.y);
+          step.sendPose({ shift:shiftId, u: gu, d: gd, l: gl, r: gr, x: Math.round(myCh.x), y: Math.round(myCh.y), fx: Math.round(myCh.fx * 100), fy: Math.round(myCh.fy * 100) }, oSig, myCh.x, myCh.y);
         }
         for (var oci = 0; oci < chefs.length; oci++) {
           if (oci === mySeat) continue;
@@ -1131,6 +1195,7 @@
         }
         if (stCell === 'S' && sl.item && sl.item.kind === 'ing') {
           if (COOKABLE[sl.item.type]) {
+            if (!sl.prog) DuoArena.SFX.sizzle();
             sl.prog += dt / 3.6;
             if (Math.random() < 0.28) spawnParticle(sx + (Math.random() - 0.5) * 18, sy, 'rgba(255,255,255,0.62)', (Math.random() - 0.5) * 15, -38, 4.5, 0.55);
             if (sl.prog >= 1) {
@@ -1139,6 +1204,9 @@
               addFloat(sx, TOP_Y + cr[1] * TILE, '🔥 Chín thơm!', '#fde047');
             }
           } else if (sl.item.type === 'meat_k' || sl.item.type === 'soup_tom' || sl.item.type === 'soup_mush' || sl.item.type === 'rice_k') {
+            if (sl.burn < .7 && sl.burn + dt/9.5 >= .7) {
+              DuoArena.SFX.tick(); addFloat(sx,sy - 28,'Sắp cháy!', '#ffce51');
+            }
             sl.burn += dt / 9.5;
             if (sl.burn > 0.25 && Math.random() < 0.35) spawnParticle(sx + (Math.random() - 0.5) * 18, sy, sl.burn > 0.65 ? '#ef4444' : 'rgba(71,85,105,0.72)', (Math.random() - 0.5) * 20, -48, 5.5, 0.6);
             if (sl.burn >= 1) {
@@ -1178,7 +1246,7 @@
       if (isHost) {
         for (var gci = 1; gci < chefs.length; gci++) {
           var gch = chefs[gci], gk = guestKeysMap[gci];
-          if (!gch || !gk) continue;
+          if (!gch || !gk || performance.now()-gk.at>600) continue;
           moveChef(gch, (gk.r || 0) - (gk.l || 0), (gk.d || 0) - (gk.u || 0), dt);
           if (typeof gk.x === 'number') {
             var oc2 = Math.floor(gk.x / TILE), or2 = Math.floor((gk.y - TOP_Y) / TILE);
@@ -1208,7 +1276,7 @@
           netAccum = 0;
           var hb = step.ocDelta.tick();
           var pkt = {
-            type: 'oc_st', sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo, tm: Math.round(timeLeft), bp: Math.round(bridgePhase * 10), fn: finished ? 1 : 0,
+            type: 'oc_st', shift:shiftId, m:stageIdx, sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo, tm: Math.round(timeLeft), bp: Math.round(bridgePhase * 10), fn: finished ? 1 : 0,
             ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; }),
             th: thrownItems.length ? thrownItems.map(function (t) { return [Math.round(t.x), Math.round(t.y), Math.round(t.z), t.item]; }) : null
           };
@@ -1274,7 +1342,7 @@
           if (hasBun) { ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(0, ly - 2, 13, 7.5, 0, Math.PI, 0); ctx.fill(); }
         }
       } else {
-        DuoArena.drawEmoji(ctx, ICONS[item.type] || '❓', 0, 1, 23);
+        food(item.type,0,1,35);
       }
       ctx.restore();
     }
@@ -1320,7 +1388,7 @@
         for (var ni = 0; ni < ord.need.length; ni++) {
           var ingId = ord.need[ni], ix = ox + 8 + ni * stepW;
           ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(ix, oy + 25, stepW - 3, 36, 6); ctx.fill();
-          DuoArena.drawEmoji(ctx, ICONS[ingId] || '?', ix + (stepW - 3) / 2, oy + 38, 15);
+          food(ingId,ix+(stepW-3)/2,oy+37,Math.min(stepW-4,23));
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           var ptg = PREP_TAG[ingId] || '';
           if (ptg) { ctx.font = '8.5px sans-serif'; ctx.fillText(ptg, ix + (stepW - 3) / 2, oy + 53); }
@@ -1353,19 +1421,11 @@
       }
 
       var hlList = chefs.map(function (c) { return frontTile(c); });
-      var ST_LABELS = { B: '🍞', M: '🥩', L: '🥬', T: '🍅', H: '🧀', U: '🍄', G: '🐟', R: '🍚', N: '🟩', A: '🫓', K: '', S: '', O: '', P: '🍽️', D: '', X: '🗑️', W: '', F: '' };
-      var ST_TOP = { C: '#b47429', '>': '#334155', '<': '#334155', '1': '#6b21a8', '2': '#6b21a8', B: '#d97706', M: '#b91c1c', L: '#16a34a', T: '#dc2626', H: '#eab308', U: '#92400e', G: '#0284c7', R: '#64748b', N: '#15803d', A: '#ca8a04', K: '#d4a373', S: '#475569', O: '#991b1b', P: '#64748b', D: '#1e293b', X: '#334155', W: '#0284c7', F: '#7f1d1d' };
-      var ST_SIDE = { C: '#713f12', '>': '#0f172a', '<': '#0f172a', '1': '#3b0764', '2': '#3b0764', B: '#92400e', M: '#7f1d1d', L: '#14532d', T: '#991b1b', H: '#a16207', U: '#451a03', G: '#075985', R: '#334155', N: '#052e16', A: '#854d0e', K: '#92400e', S: '#1e293b', O: '#450a0a', P: '#334155', D: '#0f172a', X: '#0f172a', W: '#0369a1', F: '#450a0a' };
-
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
           var st = LAYOUT[r][c];
           if (st === '.' || st === 'I' || st === 'V') continue;
           var x = c * TILE, y = TOP_Y + r * TILE;
-          ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + 3, y + 6, TILE - 2, TILE - 2);
-          ctx.fillStyle = ST_SIDE[st] || '#334155'; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 7); ctx.fill();
-          ctx.fillStyle = ST_TOP[st] || '#64748b'; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, TILE - 4, TILE - 12, 6); ctx.fill();
-
           if (st === '>' || st === '<') {
             var dirS = st === '>' ? 1 : -1;
             var bOff = ((animT * 26 * dirS) % 16 + 16) % 16;
@@ -1380,13 +1440,21 @@
             DuoArena.drawGlow(ctx, x + TILE / 2, y + TILE / 2 - 4, '#c084fc', 24);
             ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 15 + Math.sin(animT * 6) * 2, 0, Math.PI * 2); ctx.stroke();
-            DuoArena.drawEmoji(ctx, '🌀', x + TILE / 2, y + TILE / 2 - 4, 16);
+            ctx.beginPath();
+            for (var ring=0;ring<36;ring++) {
+              var angle = animT*3 + ring*.35;
+              ctx.lineTo(x+TILE/2 + Math.cos(angle)*ring*.35,y+TILE/2-4 + Math.sin(angle)*ring*.35);
+            }
+            ctx.stroke();
           } else if (st === 'S') {
             ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 21, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle='#c6d1df';ctx.fillRect(x+21,y+TILE-15,26,4);
             var slS = counters[c + ',' + r];
             ctx.strokeStyle = (slS && (slS.item || slS.fire)) ? (Math.sin(animT * 18) > 0 ? '#f97316' : '#facc15') : '#334155';
             ctx.lineWidth = 3; ctx.stroke();
             ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle=slS ? '#ffbf49' : '#8b99ac';ctx.lineWidth=2;
+            ctx.beginPath();ctx.arc(x+34,y+30,14,.35,5.8);ctx.arc(x+34,y+30,9,5.8,.45,true);ctx.stroke();
           } else if (st === 'O') {
             // Brick Pizza Oven Dome!
             ctx.fillStyle = '#450a0a'; ctx.beginPath(); ctx.roundRect(x + 8, y + 8, TILE - 16, TILE - 22, [16, 16, 4, 4]); ctx.fill();
@@ -1398,7 +1466,10 @@
           } else if (st === 'K') {
             ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.roundRect(x + 10, y + 9, TILE - 20, TILE - 28, 4); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + TILE - 22, y + 13, 8, 16);
+            ctx.save(); ctx.translate(x+34,y+28); ctx.rotate(-.57);
+            ctx.fillStyle='#472524';ctx.beginPath();ctx.roundRect(-19,-2,15,6,3);ctx.fill();
+            ctx.fillStyle='#8e9db2';ctx.beginPath();ctx.roundRect(-5,-3,22,11,2);ctx.fill();
+            ctx.fillStyle='white';ctx.fillRect(-4,5,20,2);ctx.restore();
           } else if (st === 'W') {
             ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.roundRect(x + 10, y + 10, TILE - 20, TILE - 26, 6); ctx.fill(); ctx.stroke();
@@ -1409,13 +1480,16 @@
             ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
             for (var bx = x - 14 + beltOff; bx < x + TILE; bx += 14) { ctx.beginPath(); ctx.moveTo(bx, y + 4); ctx.lineTo(bx, y + TILE - 10); ctx.stroke(); }
             ctx.fillStyle = '#34d399'; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('▶▶', x + TILE / 2, y + TILE / 2 - 3);
+            for(var arrow=0;arrow<2;arrow++) {
+              ctx.strokeStyle='#65ffb8';ctx.lineWidth=5;ctx.lineJoin='round';
+              ctx.beginPath();ctx.moveTo(x+19+arrow*15,y+15);ctx.lineTo(x+32+arrow*15,y+29);ctx.lineTo(x+19+arrow*15,y+43);ctx.stroke();
+            }
             ctx.restore();
           }
 
-          if (ST_LABELS[st]) {
+          if (stations[st]) {
             ctx.globalAlpha = 0.9;
-            DuoArena.drawEmoji(ctx, ST_LABELS[st], x + TILE / 2, y + TILE / 2 - 4, 24);
+            food(stations[st],x+TILE/2,y+TILE/2-4,TILE*.74);
             ctx.globalAlpha = 1;
           }
 
@@ -1452,6 +1526,13 @@
         }
       }
 
+      var localChef = chefs[mode === 'online' ? mySeat : 0];
+      if (localChef) {
+        ctx.beginPath();ctx.ellipse(localChef.x,localChef.y+13,22,9,0,0,Math.PI*2);
+        ctx.fillStyle='#1f132877'; ctx.fill();
+        ctx.strokeStyle = localChef.dashCd > 0 ? '#ffd566' : '#b6ffec';ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(localChef.x,localChef.y+13,22,9,0,0,Math.PI*2*(1-localChef.dashCd/.8));ctx.stroke();
+      }
       // Draw all 2..4 Articulated Chibi Chefs (Studio Sprite Engine v33)
       chefs.forEach(function (ch) {
         DuoArena.Sprites.drawChef(ctx, {
@@ -1471,7 +1552,7 @@
 
       var myChef = chefs[mode === 'online' ? mySeat : 0] || chefs[0];
       if (myChef && myChef.hold && myChef.hold.kind === 'ing' && THROWABLE[myChef.hold.type]) {
-        var tdx = myChef.fx || 0, tdy = myChef.fy || 1, tmag = Math.hypot(tdx, tdy) || 1;
+        var tdx = myChef.fx || 0, tdy = myChef.fy || (tdx ? 0 : 1), tmag = Math.hypot(tdx, tdy) || 1;
         tdx /= tmag; tdy /= tmag;
         ctx.save();
         for (var ts = 1; ts <= 5; ts++) {
@@ -1542,23 +1623,24 @@
       if (!lastT) lastT = now;
       var dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
-      step(dt);
+      var slices = Math.ceil(dt*55);
+      for (var i=0; i<slices; i++) step(dt/slices);
       draw();
     }
 
     var ocKeyCtrl = DuoArena.createKeyInput(keys, {
       onDown: function (code) {
-        if (destroyed || finished) return;
+        if (destroyed || finished || mapOpen) return;
         if (isGuest) {
           var gp2 = chefs[mySeat];
           if (!gp2) return;
           if (['Space','KeyE','KeyF','Enter'].indexOf(code) !== -1) {
-            DuoArena.Net.send({ type: 'oc_act', x: Math.round(gp2.x), y: Math.round(gp2.y), fx: Math.round(gp2.fx * 100), fy: Math.round(gp2.fy * 100), force: 1 });
+            DuoArena.Net.send({ type: 'oc_act', shift:shiftId, x: Math.round(gp2.x), y: Math.round(gp2.y), fx: Math.round(gp2.fx * 100), fy: Math.round(gp2.fy * 100), force: 1 });
           } else if (code === 'KeyQ' || code === 'ControlLeft' || code === 'ControlRight') {
-            DuoArena.Net.send({ type: 'oc_throw', x: Math.round(gp2.x), y: Math.round(gp2.y), fx: Math.round(gp2.fx * 100), fy: Math.round(gp2.fy * 100), force: 1 });
+            DuoArena.Net.send({ type: 'oc_throw', shift:shiftId, x: Math.round(gp2.x), y: Math.round(gp2.y), fx: Math.round(gp2.fx * 100), fy: Math.round(gp2.fy * 100), force: 1 });
           } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
             triggerDash(gp2);
-            DuoArena.Net.send({ type: 'oc_dash', x: Math.round(gp2.x), y: Math.round(gp2.y), force: 1 });
+            DuoArena.Net.send({ type: 'oc_dash', shift:shiftId, x: Math.round(gp2.x), y: Math.round(gp2.y), force: 1 });
           }
           return;
         }
@@ -1591,9 +1673,9 @@
     var actBtn = container.querySelector('#oc-btn-act');
     var throwBtn = container.querySelector('#oc-btn-throw');
     var dashBtn = container.querySelector('#oc-btn-dash');
-    if (actBtn) actBtn.onclick = function () { actBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_act', x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doInteract(chefs[0]); };
-    if (throwBtn) throwBtn.onclick = function () { throwBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_throw', x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doThrow(chefs[0]); };
-    if (dashBtn) dashBtn.onclick = function () { dashBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) { triggerDash(mc); DuoArena.Net.send({ type: 'oc_dash', x: Math.round(mc.x), y: Math.round(mc.y), force: 1 }); } else triggerDash(chefs[0]); };
+    if (actBtn) actBtn.onclick = function () { actBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_act', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doInteract(chefs[0]); };
+    if (throwBtn) throwBtn.onclick = function () { throwBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_throw', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doThrow(chefs[0]); };
+    if (dashBtn) dashBtn.onclick = function () { dashBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) { triggerDash(mc); DuoArena.Net.send({ type: 'oc_dash', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), force: 1 }); } else triggerDash(chefs[0]); };
 
     if (mapBtn) mapBtn.onclick = function () { mapBtn.blur(); DuoArena.SFX.click(); showWorldMap(); };
 
@@ -1624,7 +1706,14 @@
         if (!msg) return;
         var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
         var sChef = chefs[srcSeat];
-        if (isHost && msg.type === 'oc_in') guestKeysMap[srcSeat] = msg;
+        if (isGuest && (msg.type === 'oc_st' || msg.type === 'oc_restart') && msg.shift > shiftId) {
+          shiftId = msg.shift;
+          stageIdx = msg.m;
+          restart(false);
+        }
+        if (msg.shift !== shiftId) return;
+        if (isHost && msg.type === 'oc_again') restart(true);
+        else if (isHost && msg.type === 'oc_in') guestKeysMap[srcSeat] = {...msg, at:performance.now()};
         else if (isHost && msg.type === 'oc_act' && sChef) {
           if (typeof msg.x === 'number' && Math.hypot(msg.x - sChef.x, msg.y - sChef.y) < 160 && isWalkableCell(stationAt(Math.floor(msg.x / TILE), Math.floor((msg.y - TOP_Y) / TILE)))) { sChef.x = msg.x; sChef.y = msg.y; }
           if (typeof msg.fx === 'number') { sChef.fx = msg.fx / 100; sChef.fy = msg.fy / 100; }
@@ -1634,9 +1723,13 @@
           if (typeof msg.fx === 'number') { sChef.fx = msg.fx / 100; sChef.fy = msg.fy / 100; }
           doThrow(sChef);
         } else if (isHost && msg.type === 'oc_dash' && sChef) triggerDash(sChef);
-        else if (msg.type === 'oc_restart') { if (typeof msg.m === 'number') stageIdx = msg.m % STAGES.length; restart(false); }
         else if (isGuest && msg.type === 'oc_st') {
           var nSc = msg.sc || 0, nSv = msg.sv || 0, nCb = msg.cb || 1, nTm = msg.tm || 0;
+          if (finished) return;
+          var delivered = nSv > served;
+          if (delivered) DuoArena.SFX.kitchenBell();
+          else if (msg.fl > failedOrders) DuoArena.SFX.miss();
+          else if (nTm !== timeLeft && nTm > 0 && nTm <= 5) DuoArena.SFX.tick();
           if (typeof msg.fl === 'number') failedOrders = msg.fl;
           if (typeof msg.mc === 'number') maxCombo = msg.mc;
           if (typeof msg.bp === 'number') bridgePhase = msg.bp / 10;
@@ -1647,6 +1740,7 @@
           if (Array.isArray(msg.ps)) {
             for (var pi = 0; pi < msg.ps.length && pi < chefs.length; pi++) {
               var pd = msg.ps[pi];
+              if (pi === mySeat && !!pd[2] !== !!chefs[pi].hold && !delivered && !msg.fn) DuoArena.SFX.move();
               chefs[pi].tx = pd[0]; chefs[pi].ty = pd[1]; chefs[pi].hold = pd[2];
               if (pi !== mySeat && pd.length >= 5) { chefs[pi].fx = pd[3] / 100; chefs[pi].fy = pd[4] / 100; }
             }
@@ -1899,8 +1993,8 @@
           '<button type="button" class="btn-sm" data-fck="u">▲</button>' +
           '<button type="button" class="btn-sm" data-fck="d">▼</button>' +
           '<button type="button" class="btn-sm" data-fck="r">▶</button>' +
-          '<button type="button" class="btn-sm btn-go" id="fc-btn-act">✋ Pha / Sửa / Đóng nắp / Giao (Space)</button>' +
-          '<button type="button" class="btn-sm" id="fc-btn-dash">💨 Lướt (Shift)</button>' +
+          '<button type="button" class="btn-sm btn-go" id="fc-btn-act">Thao tác</button>' +
+          '<button type="button" class="btn-sm" id="fc-btn-dash">Lướt</button>' +
         '</div>' +
       '</div>';
 
@@ -1921,7 +2015,7 @@
     var lastSec = -1;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fc-wrap'), W, H, { hasControls: true, maxScale: 1.32 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fc-wrap'), W, H, { fitControls: true, maxScale: 1.32 });
     }
 
     function syncStockHUD() {
@@ -1996,6 +2090,7 @@
     }
 
     function restart(broadcast) {
+      guestKeysMap = {};
       cash = 120; totalCareerRev = 0; perks = {};
       stock = { cups: 18, base: 18, top: 24 };
       machineDur = { tea: 100, fruit: 100, matcha: 100, coffee: 100, smoothie: 100, sealer: 100 };
@@ -2571,7 +2666,7 @@
       if (isHost) {
         for (var gsi = 1; gsi < staff.length; gsi++) {
           var gst = staff[gsi], gk = guestKeysMap[gsi];
-          if (!gst || !gk) continue;
+          if (!gst || !gk || performance.now()-gk.at>600) continue;
           moveStaff(gst, (gk.r || 0) - (gk.l || 0), (gk.d || 0) - (gk.u || 0), dt);
           if (typeof gk.x === 'number') {
             DuoArena.applyClientPos(gst, Math.max(TILE + 18, Math.min(W - TILE - 18, gk.x)), Math.max(TOP_Y + TILE + 18, Math.min(H - TILE - 18, gk.y)), dt, 160);
@@ -2887,7 +2982,7 @@
         if (!msg) return;
         var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
         var sSt = staff[srcSeat];
-        if (isHost && msg.type === 'fc_in') guestKeysMap[srcSeat] = msg;
+        if (isHost && msg.type === 'fc_in') guestKeysMap[srcSeat] = {...msg, at:performance.now()};
         else if (isHost && msg.type === 'fc_act' && sSt) {
           if (typeof msg.x === 'number' && Math.hypot(msg.x - sSt.x, msg.y - sSt.y) < 160) { sSt.x = msg.x; sSt.y = msg.y; }
           if (typeof msg.fx === 'number') { sSt.fx = msg.fx / 100; sSt.fy = msg.fy / 100; }
