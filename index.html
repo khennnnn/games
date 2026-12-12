@@ -30,7 +30,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=3.0.2" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=3.0.3" />
   <script>
     try {
       var savedTheme = localStorage.getItem('duoarena_hub_theme');
@@ -39,16 +39,16 @@
         document.documentElement.dataset.theme = savedTheme;
       }
     } catch (error) {}
-    window.__BAKED_VERSION = '3.0.2';
+    window.__BAKED_VERSION = '3.0.3';
     window.__APP_VERSION = window.location.protocol === 'file:' ? 'local' : window.__BAKED_VERSION;
     // Reveal the page even if a boot script is unavailable.
     document.addEventListener('DOMContentLoaded', function () {
       document.documentElement.classList.remove('app-booting');
     }, { once: true });
   </script>
-  <script defer src="js/core.js?v=3.0.2"></script>
-  <script defer src="js/art.js?v=3.0.2"></script>
-  <script defer src="js/app.js?v=3.0.2"></script>
+  <script defer src="js/core.js?v=3.0.3"></script>
+  <script defer src="js/art.js?v=3.0.3"></script>
+  <script defer src="js/app.js?v=3.0.3"></script>
 </head>
 <body>
   <!-- TOP NAVIGATION -->
@@ -189,7 +189,7 @@
       <div class="filter-pills" id="hub-filters">
         <button type="button" class="filter-pill active" data-cat="all">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          Tất cả <span>59</span>
+          Tất cả <span>58</span>
         </button>
         <button type="button" class="filter-pill" data-cat="fav" id="filter-pill-fav">
           <svg viewBox="0 0 18 18" fill="none"><path d="M9 15.2s-5.8-3.6-5.8-7.8A3.4 3.4 0 0 1 9 5.1a3.4 3.4 0 0 1 5.8 2.3c0 4.2-5.8 7.8-5.8 7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>

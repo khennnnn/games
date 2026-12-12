@@ -4280,76 +4280,6 @@ body:not(.in-game) .settings-toggle-row {
   max-width: 1460px;
 }
 
-/* Buckshot Roulette (Cò Quay Nga) Desktop Controls */
-.bs-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
-  align-items: center;
-}
-.bs-action-row {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.bs-btn-opp {
-  background: linear-gradient(135deg, #dc2626, #991b1b) !important;
-  border: 1px solid #fca5a5 !important;
-  min-width: 220px;
-}
-.bs-btn-self {
-  border: 1px solid rgba(56, 189, 248, 0.55) !important;
-  color: #bae6fd !important;
-  min-width: 260px;
-}
-.bs-btn-opp kbd,
-.bs-btn-self kbd {
-  margin-left: 6px;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: rgba(0, 0, 0, 0.35);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-.bs-inv-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-  min-height: 44px;
-  align-items: center;
-}
-.bs-inv-empty {
-  font-size: 12.5px;
-  color: var(--text-soft);
-}
-.bs-item-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 12px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1.5px solid rgba(250, 204, 21, 0.55);
-  color: #fef3c7;
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-.bs-item-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #fde047;
-  background: rgba(120, 53, 15, 0.55);
-}
-.bs-item-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-.bs-item-ico { font-size: 17px; }
-
 /* Liar's Bar (Quán Rượu Nói Dối) Desktop Stage */
 .lb-stage {
   display: flex;
@@ -4719,128 +4649,6 @@ body.in-game[data-world="pop"] .net-hud-pill.is-relay {
 /* Theme-aware Trophy Rows */
 body:not(.in-game) .trophy-row {
   background-color: var(--modal-box-bg);
-}
-
-/* =========================================================================
-   DELUXE TABLETOP UI — BUCKSHOT ROULETTE & LIAR'S BAR (NOIR OVERHAUL)
-   ========================================================================= */
-/* Buckshot Roulette (Cò Quay Nga) Noir Underground Controls */
-.bs-noir-shell .bs-pill-danger {
-  border-color: rgba(239, 68, 68, 0.72);
-  background: rgba(127, 29, 29, 0.28);
-  color: #fecaca;
-}
-.bs-noir-shell .bs-pill-ammo {
-  border-color: rgba(245, 158, 11, 0.65);
-  background: rgba(120, 53, 15, 0.25);
-  color: #fde68a;
-}
-.bs-canvas-frame {
-  border: 2px solid rgba(217, 119, 6, 0.35);
-  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  background: #040305;
-}
-.bs-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
-  align-items: center;
-  width: 100%;
-}
-.bs-action-row {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.bs-btn-opp {
-  background: linear-gradient(135deg, #dc2626 0%, #991b1b 55%, #7f1d1d 100%) !important;
-  border: 1.5px solid #fca5a5 !important;
-  box-shadow: 0 8px 22px rgba(220, 38, 38, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  min-width: 230px;
-  letter-spacing: 0.02em;
-}
-.bs-btn-opp:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(239, 68, 68, 0.52);
-}
-.bs-btn-self {
-  background: linear-gradient(145deg, rgba(14, 38, 56, 0.94), rgba(10, 20, 34, 0.96)) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.62) !important;
-  color: #e0f2fe !important;
-  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22);
-  min-width: 270px;
-}
-.bs-btn-self em {
-  font-style: normal;
-  font-size: 11.5px;
-  color: #7dd3fc;
-  opacity: 0.92;
-}
-.bs-btn-self:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #7dd3fc !important;
-  box-shadow: 0 12px 26px rgba(56, 189, 248, 0.34);
-}
-.bs-inv-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-  min-height: 50px;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 14px;
-  background: rgba(9, 13, 22, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  width: 100%;
-  max-width: 960px;
-}
-.bs-item-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: linear-gradient(155deg, rgba(30, 36, 48, 0.96), rgba(12, 16, 26, 0.98));
-  border: 1.5px solid rgba(245, 158, 11, 0.45);
-  color: #fef3c7;
-  cursor: pointer;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-.bs-item-btn:hover:not(:disabled) {
-  transform: translateY(-3px);
-  border-color: #fde047;
-  background: linear-gradient(155deg, rgba(120, 53, 15, 0.65), rgba(30, 20, 14, 0.96));
-  box-shadow: 0 9px 22px rgba(245, 158, 11, 0.28);
-}
-.bs-item-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-}
-.bs-item-ico {
-  font-size: 20px;
-  line-height: 1;
-}
-.bs-item-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.15;
-}
-.bs-item-nm {
-  font-size: 12px;
-  font-weight: 800;
-  color: #fef3c7;
-}
-.bs-item-sub {
-  font-size: 10px;
-  font-weight: 700;
-  color: #fbbf24;
-  opacity: 0.85;
 }
 
 /* =========================================================================
@@ -5851,69 +5659,6 @@ body.in-game[data-world="pop"] .icon-btn.muted {
   font-weight: 700;
 }
 
-/* Buckshot Roulette — reinforced table HUD, action panel and responsive controls */
-.bs-noir-shell {
-  max-width: 1240px;
-  margin-inline: auto;
-  padding: 12px;
-  border: 1px solid rgba(180, 83, 9, 0.34);
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 50% 5%, rgba(127, 29, 29, 0.16), transparent 46%),
-    linear-gradient(160deg, rgba(19, 15, 17, 0.98), rgba(5, 7, 11, 0.99));
-  box-shadow: 0 22px 58px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.045);
-}
-.bs-noir-shell .game-subbar {
-  gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 13px;
-  background: linear-gradient(180deg, rgba(24, 27, 34, 0.96), rgba(10, 12, 17, 0.96));
-}
-.bs-noir-shell .bs-canvas-frame {
-  border: 2px solid rgba(217, 119, 6, 0.56);
-  border-radius: 15px;
-  box-shadow: 0 20px 44px rgba(0,0,0,0.72), 0 0 0 4px rgba(120,53,15,0.14), inset 0 0 0 1px rgba(255,255,255,0.045);
-}
-.bs-noir-shell .bs-controls {
-  gap: 12px;
-  margin-top: 13px;
-}
-.bs-noir-shell .bs-action-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(220px, 1fr));
-  gap: 12px;
-  width: min(100%, 760px);
-}
-.bs-noir-shell .bs-action-row > button {
-  min-height: 58px;
-  padding: 12px 16px;
-  border-radius: 13px;
-  font-weight: 900;
-}
-.bs-noir-shell .bs-action-row kbd {
-  display: inline-grid;
-  min-width: 21px;
-  height: 21px;
-  margin-left: 7px;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,0.26);
-  border-radius: 6px;
-  background: rgba(0,0,0,0.32);
-  color: #fff;
-  font: 800 11px var(--font-mono, monospace);
-}
-.bs-noir-shell .bs-inv-bar {
-  gap: 9px;
-  max-width: 980px;
-  padding: 10px 12px;
-  border-color: rgba(217, 119, 6, 0.26);
-  background: linear-gradient(180deg, rgba(35, 23, 16, 0.78), rgba(8, 10, 15, 0.88));
-}
-.bs-noir-shell .bs-item-btn { min-height: 48px; padding: 8px 13px; }
-.bs-noir-shell .bs-item-btn:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
-
 /* Liar's Bar — tavern seating, felt table, readable hand and responsive player layout */
 .lb-noir-shell {
   max-width: 1280px;
@@ -6016,9 +5761,7 @@ body.in-game[data-world="pop"] .icon-btn.muted {
   .gm-brand-season { font-size: 9px; }
   .gm-action-dock .btn-sm { flex: 1 1 145px; min-width: 0; }
   .gm-footer-tip { font-size: 9px; }
-  .bs-noir-shell, .lb-noir-shell { padding: 8px; border-radius: 15px; }
-  .bs-noir-shell .bs-action-row { grid-template-columns: minmax(0, 1fr); }
-  .bs-noir-shell .bs-action-row > button { min-width: 0; width: 100%; }
+  .lb-noir-shell { padding: 8px; border-radius: 15px; }
   .lb-opponents { grid-template-columns: minmax(0, 1fr); }
   .lb-table-row { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-content: center; }
   .lb-target-totem { grid-row: 1; grid-column: 1; }
@@ -6040,7 +5783,6 @@ body.in-game[data-world="pop"] .icon-btn.muted {
   .lb-muzzle-burst,
   .lb-flash-layer,
   .lb-card,
-  .bs-item-btn,
   .gm-action-dock .btn-sm {
     animation: none !important;
     transition: none !important;
@@ -6060,7 +5802,6 @@ html.perf-lowfx .game-card .cover-svg { transition: none !important; transform: 
 
 /* v2.4.0 — Graphics Remastered */
 body.in-game { --studio-accent:#60a5fa; }
-body.in-game[data-game="buckshot"] { --studio-accent: #dc2626; }
 body.in-game[data-game="liarsbar"] { --studio-accent: #f59e0b; }
 body.in-game[data-game="neonkart"] { --studio-accent: #06b6d4; }
 body.in-game[data-game="goldminer"] { --studio-accent: #f59e0b; }
@@ -6132,10 +5873,10 @@ html.perf-lowfx body.in-game .stage-view { background: none; }
 html.perf-lowfx body.in-game .game-subbar, html.perf-lowfx body.in-game .canvas-wrap { box-shadow: none; }
 @media (max-width: 600px) { body.in-game .stage-view { border-radius: 10px; } body.in-game .pill-stat { padding: 4px 8px; } }
 
-/* The observatory and the card room */
-body.in-game:is([data-game=buckshot],[data-game=liarsbar]) {background:#0e0d11}
-body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .stage-view {padding:0;max-width:1920px}
-body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#101015;border-color:#94704b70}
+/* The card room */
+body.in-game[data-game=liarsbar] {background:#0e0d11}
+body.in-game[data-game=liarsbar] .stage-view {padding:0;max-width:1920px}
+body.in-game[data-game=liarsbar] .topbar {background:#101015;border-color:#94704b70}
 .atelier {
   container-type:size;
   height:calc(100dvh - var(--bar) - env(safe-area-inset-bottom));min-height:260px;
@@ -6143,13 +5884,11 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
   color:#fff4d6;background:#110f11;font-family:"Plus Jakarta Sans",sans-serif;
   --gold:#ffd08a;--tint:#ffbe5f;--deep:#422311;
 }
-.at-tower {--tint:#7df9ed;--deep:#053631}
 .atelier button {font-family:inherit;cursor:pointer;touch-action:manipulation}
 .atelier button:focus-visible {outline:3px solid white;outline-offset:4px}
 .at-camera,.at-environment,.at-dust,.at-shade,.at-hud,.at-table-edge,.at-cast {position:absolute;inset:0;pointer-events:none}
 .at-camera {transition:transform 1s cubic-bezier(.22,.67,.29,1);transform-origin:center 46%}
 .at-environment {background:center/100% 100% no-repeat url(assets/atelier/inn.webp)}
-.at-tower .at-environment {background-image:url(assets/atelier/tower.webp);background-size:cover;background-position:center 62%}
 .at-shade {background:linear-gradient(#06060c70,transparent 20%,transparent 66%,#08050a33 76%,#060508e8 100%),radial-gradient(ellipse at 50% 42%,transparent 43%,#05030872 100%)}
 .at-hud {bottom:auto;display:flex;align-items:start;justify-content:space-between;padding:clamp(8px,3cqh,28px) clamp(10px,3cqw,60px)}
 .at-seat {
@@ -6182,7 +5921,6 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
   box-shadow:0 4px #794119,0 7px 20px #03050bd6,inset 0 0 0 3px #52270721;
   transition:transform .18s,filter .2s;
 }
-.at-tower .at-button:not(.secondary) {background:linear-gradient(160deg,#aafdeb,#51dac9 65%,#2ea5ad);border-color:#bcfff5;color:#092626;box-shadow:0 4px #135758,0 8px 20px #050607aa,inset 0 0 0 3px #005b5828}
 .at-button.secondary {color:#ffdf9e;border-color:#daac68;background:linear-gradient(#31282a,#171116);box-shadow:0 4px #160f0b,0 8px 20px #04040799,inset 0 0 0 3px #bb885822}
 .at-button:disabled {filter:saturate(.42) brightness(.72);cursor:default}
 .at-button:hover:enabled {filter:brightness(1.12);transform:translateY(-2px)}
@@ -6194,46 +5932,7 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
 @keyframes at-drift {0%{transform:translate(-14px,8cqh);opacity:0}40%{opacity:.7}100%{transform:translate(23px,-14cqh);opacity:0}}
 @keyframes at-pop {from{scale:2.3}to{scale:1}}
 @keyframes at-banner {from{opacity:0;scale:.96}to{opacity:1;scale:1}}
-/* Clockwork. The steel bearing, brass rotor, gem core and pointer are independent. */
-.at-device {
-  width:min(73cqh,76cqw);aspect-ratio:1;position:absolute;left:50%;top:42.5%;
-  transform:translate(-50%,-50%);perspective:130cqh;isolation:isolate
-}
-.at-device:before {content:"";position:absolute;bottom:-1%;left:0;width:100%;height:19%;background:radial-gradient(ellipse,#090302 22%,transparent 70%);opacity:.9}
-.at-tilt {position:absolute;inset:0;transform:rotateX(18deg);transform-style:preserve-3d;transition:transform 2.6s cubic-bezier(.22,.65,.3,1)}
-.at-case,.at-rotor,.at-hub,.at-glint,.at-cog {position:absolute;inset:0;border-radius:50%;background:center/100% url(assets/atelier/clock.webp)}
-.at-case {
-  transform:translateZ(-2.5cqh) scale(1.035);
-  box-shadow:0 5px 0 #a36a2e,0 9px 0 #422718,0 11px 0 #d5923d,0 15px 0 #291504,0 20px 24px #050401a6;
-  border:3px solid #c6954a;filter:brightness(.59)
-}
-.at-rotor {will-change:transform;box-shadow:inset 0 0 8px 3px #351906}
-.at-cog {aspect-ratio:1;inset:auto;translate:-50% -50%;animation:at-cog 38s linear infinite}
-@keyframes at-cog {to{transform:rotate(360deg)}}
-.at-socket {position:absolute;inset:0;transform:rotate(var(--a))}
-.at-socket b {
-  position:absolute;left:50%;top:21%;translate:-50% -50%;width:9.6%;aspect-ratio:1;
-  display:grid;place-items:center;font:700 min(4.7cqh,5cqw)/1 Georgia,serif;
-  background:#160f0dfa;border:2px solid #edbd6c;color:#ffd28b;border-radius:50%;
-  box-shadow:0 3px 6px #000a,inset 0 0 0 2px #8f571f75;
-  rotate:calc(-1 * var(--a));will-change:transform;
-}
-.at-socket.gem-2 b {background:#023431;color:#b1ffee;border-color:#91ffe7}
-.at-hub {inset:30.5%;background-size:256.41%;transform:translateZ(.85cqh);box-shadow:0 3px 6px #261100cc}
-.at-hub:after {content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(ellipse,#75ffdf8a,transparent 65%);animation:at-breathe 3s ease-in-out infinite alternate}
-.at-glint {background:none;transform:translateZ(1cqh);overflow:hidden}
-.at-glint:after {content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 12%,#fffceb30 38%,transparent 52%,#ffa04311 62%,transparent 94%);animation:at-sheen 7s ease-in-out alternate infinite}
-.at-needle {width:13%;position:absolute;left:43.5%;top:-4%;transform:translateZ(2cqh);filter:drop-shadow(0 5px 4px #1d0b08)}
-.at-tower[data-phase=spin] .at-tilt {transform:rotateX(7deg)}
-.at-tower[data-phase=spin] .at-camera {transform:scale(1.08);transition-duration:2.8s}
-.at-tower[data-phase=spin] .at-hub:after {animation-duration:.25s}
-.at-tower[data-phase=spin] .at-glint:after {animation-duration:1.5s}
-.at-tower[data-phase=result] .at-tilt {transition-duration:.65s}
-.at-tower[data-phase=result] .at-hub:after {animation:at-pulse .8s ease-out}
-.at-tower .at-callout {top:88%;color:#a7fff2}
-@keyframes at-pulse {0%{opacity:1;scale:.5}100%{opacity:0;scale:3}}
 @keyframes at-breathe {from{opacity:.28}to{opacity:.85}}
-@keyframes at-sheen {from{transform:translateX(-72%)}to{transform:translateX(72%)}}
 /* Lamp, characters, cards and stage blocking */
 .at-den {--card:min(14.3cqh,12.5cqw)}
 .at-cast {overflow:hidden;bottom:39%}
@@ -6294,8 +5993,27 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
 .at-back {background:#67181a url(assets/atelier/sun.svg) center/100% 100%}
 .at-flip .at-face {transform:rotateY(180deg)}
 .at-thrown.in-flight:not(.open) {animation:at-throw .38s cubic-bezier(.19,.76,.36,1) backwards;animation-delay:calc(var(--index)*.05s)}
-.at-thrown.open {transform:translateX(calc(var(--fan)*117%)) rotateX(0) scale(1.08)}
-.at-thrown.open .at-flip {transform:rotateY(180deg);transition:transform .52s cubic-bezier(.24,.58,.36,1);transition-delay:calc(var(--index)*.12s)}
+.at-den:is([data-phase=flip],[data-phase=result]) .at-thrown {transform:translateX(calc(var(--fan)*148%)) rotateX(0) scale(1.38)}
+.at-thrown.false-rank .at-face {outline:2px solid #ff6b43;box-shadow:0 0 18px #ff472eb0}
+.at-den:is([data-phase=call],[data-phase=flip]) .at-callout {top:79%;color:#ffdc99}
+.at-den[data-phase=call] .at-thrown {transform:translateY(-12%) translateX(calc(var(--fan)*56%)) rotateZ(calc(var(--fan)*14deg)) scale(1.2)}
+.at-den[data-phase=call] .at-actor {filter:brightness(1.08) contrast(1.08);transform:scale(1.045) rotate(-2deg)}
+.at-den[data-phase=call] .actor-1 {transform:scale(1.055) rotate(2deg)}
+.at-den .at-shade:after {content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 52% 65% at 50% 56%,transparent 26%,#14060970 65%,#05030bd9),linear-gradient(#08060a 5%,transparent 5%,transparent 95%,#08060a 95%);transition:opacity .45s}
+.at-den:is([data-phase=call],[data-phase=flip]) .at-shade:after {opacity:1}
+.at-den[data-phase=call] .at-camera:after {animation:at-beat .57s ease-in-out 2}
+@keyframes at-beat {0%,100%{opacity:.18}32%{opacity:1}58%{opacity:.36}74%{opacity:.8}}
+.at-den .at-table-edge:before {content:"";position:absolute;inset:57% 0 0;background:radial-gradient(ellipse at 50% 12%,#ffcc7038,transparent 49%),linear-gradient(90deg,#27100c66,transparent 35%,transparent 65%,#210d0966)}
+.at-den .at-cast {filter:drop-shadow(0 8px 10px #1005099c)}
+.at-den .at-person {filter:drop-shadow(1px -1px 1px #ffbd696b)}
+.at-den .at-seat.active {background:linear-gradient(135deg,#512417f7,#130e11ed)}
+.at-den .at-face:after {content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 25%,#fffcdd66 46%,transparent 66%);transform:translateX(-100%)}
+.at-den [aria-pressed=true] .at-face:after,.at-den .open .at-face:after {animation:at-foil .56s ease-out .12s}
+@keyframes at-foil {to{transform:translateX(100%)}}
+.at-den [data-act=challenge]:enabled {background:linear-gradient(#8e3321,#491910);color:#ffe9b0}
+.at-den[data-phase=result] .at-callout {border-color:#ffce77}
+html.perf-lowfx .at-den :is(.at-cast,.at-person) {filter:none}
+.at-thrown.open .at-flip {transform:rotateY(180deg);transition:transform .52s cubic-bezier(.24,.58,.36,1);transition-delay:0s}
 .at-den[data-phase=ready] .at-pile {top:min(54%,calc(100% - 107px - 27cqh))}
 .at-den[data-phase=result] .at-callout {top:75.5%}
 .at-den[data-phase=result] .at-status {margin-bottom:9cqh}
@@ -6324,12 +6042,10 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
   .at-target strong {font-size:32px;width:43px}
   .at-hand,.at-pile {--card:min(16.6cqw,13.5cqh)}
   .at-hand {bottom:max(19%,114px);gap:1cqw}
-  .at-device {width:min(90cqw,66cqh);top:43%}
   .at-actions {width:94%;max-width:470px}
   .at-button {padding:7px;min-width:0;min-height:46px;flex:1}
   .at-footer {bottom:4%;gap:10px}
   .at-callout {white-space:normal;text-align:center;width:max-content;max-width:96%;top:73%;padding:9px 14px}
-  .at-tower .at-callout {top:84%}
   .at-pile {top:60%}
   .at-den[data-phase=ready] .at-pile {top:min(60%,calc(100% - max(19cqh,114px) - min(26cqh,32cqw)))}
   .at-den[data-phase=result] .at-status {margin-bottom:6cqh}
@@ -6350,8 +6066,6 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
   .at-den[data-phase=ready] .at-pile {top:56%}
   .at-target {top:28%}
   .at-target strong {font-size:21px}
-  .at-device {width:64cqh;top:39%}
-  .at-tower .at-callout {top:85%}
 }
 @container (aspect-ratio < 6/5) and (height < 610px) {
   .at-hand,.at-pile {--card:min(16cqw,12.4cqh)}
@@ -6363,7 +6077,6 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
   .at-status {font-size:12px}
   .at-hand {bottom:99px}
   .at-den[data-phase=ready] .at-pile {top:min(59%,calc(100% - 99px - 23.5cqh))}
-  .at-device {width:min(88cqw,59cqh);top:43%}
 }
 @container (aspect-ratio < 6/5) and (height < 490px) {
   .at-actor {width:42cqh}
@@ -6379,8 +6092,6 @@ body.in-game:is([data-game=buckshot],[data-game=liarsbar]) .topbar {background:#
 @media(prefers-reduced-motion:reduce) {
   .atelier *,.atelier *:after {animation:none!important;transition:none!important}
 }
-html.perf-lowfx .atelier .at-glint,html.perf-lowfx .atelier .at-dust {display:none}
-html.perf-lowfx .atelier .at-cog {animation:none}
 
 .fw-remastered .canvas-wrap { border: 2px solid #64748b; border-radius: 16px; }
 .fw-remastered .pill-stat { font-variant-numeric: tabular-nums; border-color: #38bdf8; }
@@ -6847,3 +6558,5 @@ body[data-game=firewater] #fw-canvas-wrap { background:radial-gradient(#193834,#
   body[data-game=tetris] .touch-controls .touch-pad .touch-btn {width:46px;height:46px}
   .touch-controls .touch-btn {font-family:Arial,sans-serif}
 }
+.card-art .card-match {position:absolute;z-index:3;bottom:8px;right:9px;font-family:inherit;font-size:11px;font-weight:700;background:#090b23df;color:white;border:1px solid #ffffff52;border-radius:9px;min-height:32px;padding:4px 10px;cursor:pointer;pointer-events:auto}
+.card-match:hover,.card-match:focus-visible {background:#4736a1}
