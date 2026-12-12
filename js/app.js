@@ -16,7 +16,6 @@
   var mountToken = 0;
   var FACTORY_NAMES = {
     sanphui:'createPitch', daovui:'createIsles', tauhoa:'createRails',
-    buckshot: 'createBuckshotGame',
     liarsbar: 'createLiarsBarGame',
     neonkart: 'createNeonKartGame',
     goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
@@ -341,7 +340,7 @@
   var lastRecentSig = null;
   function renderRecentStrip() {
     if (!hubRecentEl || !DuoArena.Store) return;
-    var rec = DuoArena.Store.getRecent();
+    var rec = DuoArena.Store.getRecent().filter(id => DuoArena.findGameMeta(id));
     var sig = rec.join(',');
     if (sig === lastRecentSig) return;
     lastRecentSig = sig;
@@ -358,8 +357,8 @@
           var g = DuoArena.getGameMeta(gid);
           var w = DuoArena.WORLDS[g.world] || { icon: '🎮' };
           return '<button type="button" class="recent-chip" data-recent-id="' + g.id + '" style="--chip-col:' + g.accent + '">' +
-            ((gid === 'buckshot' || gid === 'liarsbar') ?
-              '<img src="assets/atelier/'+gid+'-thumb.webp" width="40" height="24" style="object-fit:cover;border-radius:5px" alt="">' :
+            ((['liarsbar','reaction','mathduel'].includes(gid)) ?
+              '<img src="assets/atelier/'+gid+'-thumb.webp?v=303" width="40" height="24" style="object-fit:cover;border-radius:5px" alt="">' :
               '<span>' + w.icon + '</span>') + '<strong>' + g.title + '</strong>' +
           '</button>';
         }).join('') +
@@ -368,8 +367,7 @@
       btn.onclick = function () {
         var g = DuoArena.getGameMeta(btn.dataset.recentId);
         DuoArena.SFX.click();
-        if (DuoArena.clubGames.includes(g.id)) launchGame(g.id,'online');
-      else openMatchmaking(g.id);
+        openMatchmaking(g.id);
       };
     });
   }
@@ -441,7 +439,7 @@
     var modesHtml = g.modes.map(function (mId) {
       var m = DuoArena.MODES[mId];
       var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
-      var lbl = mId === 'online' ? 'Online' : (mId === 'ai' ? 'AI' : 'Chung máy');
+      var lbl = mId === 'online' ? 'Phòng riêng' : (mId === 'ai' ? 'AI' : 'Chung máy');
       var tip = mId === 'ai'
         ? (isFourP ? 'Chơi cùng 1–3 AI trên máy' : 'Chơi cùng / đấu với AI')
         : (mId === 'local'
@@ -452,6 +450,7 @@
 
     card.innerHTML =
       '<div class="card-art">' + artHtml +
+        (maxOnline ? '<button class="card-match" type="button">Ghép ngẫu nhiên</button>' : '') +
         '<div class="card-badges-top">' +
           '<div class="card-badges-left">' +
             '<button type="button" class="card-world-pill" aria-label="Thông tin ' + shortTitle + '" aria-controls="info-' + g.id + '" aria-expanded="false">' + g.categoryLabel + ' <span aria-hidden="true">ⓘ</span></button>' +
@@ -469,6 +468,12 @@
         '<div class="card-modes">' + modesHtml + '</div>' +
       '</div>';
 
+    var matchBtn = card.querySelector('.card-match');
+    if (matchBtn) matchBtn.onclick = function (e) {
+      e.stopPropagation();
+      DuoArena.SFX.click();
+      openMatchmaking(g.id);
+    };
     var infoBtn = card.querySelector('.card-world-pill');
     infoBtn.addEventListener('click', function (event) {
       event.stopPropagation();
@@ -491,8 +496,7 @@
     card.addEventListener('pointerleave', function () { clearTimeout(prefetchTimer); });
     card.addEventListener('click', function () {
       DuoArena.SFX.click();
-      if (DuoArena.clubGames.includes(g.id)) launchGame(g.id,'online');
-      else openMatchmaking(g.id);
+      openMatchmaking(g.id);
     });
     card.addEventListener('keydown', function (e) {
       if (e.target !== card || e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;

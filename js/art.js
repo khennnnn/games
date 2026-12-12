@@ -8,11 +8,8 @@
      Crafted with rich lighting, depth shadows, atmospheric layers & crisp icons.
      ========================================================================= */
   DuoArena.SVG_ART = {
-    buckshot: function () {
-      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/buckshot-thumb.webp 400w, assets/atelier/buckshot-wide.webp 1440w" src="assets/atelier/buckshot-wide.webp">';
-    },
     liarsbar: function () {
-      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/liarsbar-thumb.webp 400w, assets/atelier/liarsbar-wide.webp 1440w" src="assets/atelier/liarsbar-wide.webp">';
+      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/liarsbar-thumb.webp?v=303 400w, assets/atelier/liarsbar-wide.webp?v=303 960w" src="assets/atelier/liarsbar-wide.webp?v=303">';
     },
     neonkart: function () {
       return (
@@ -555,9 +552,7 @@
       );
     },
     reaction: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="v33_rx_bg" cx="50%" cy="50%" r="72%"><stop stop-color="#065f46"/><stop offset="0.55" stop-color="#064e3b"/><stop offset="1" stop-color="#021f18"/></radialGradient></defs><rect width="480" height="270" fill="url(#v33_rx_bg)"/><circle cx="240" cy="135" r="102" fill="#22c55e" opacity="0.16"/><circle cx="240" cy="135" r="76" fill="#16a34a" stroke="#bbf7d0" stroke-width="6"/><path d="M250 74 L208 142 H242 L230 198 L274 128 H240 Z" fill="#fef08a" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/><text x="240" y="246" text-anchor="middle" fill="#bbf7d0" font-family="JetBrains Mono,monospace" font-weight="800" font-size="20">184 ms · GO!</text></svg>'
-      );
+      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/reaction-thumb.webp?v=303 400w, assets/atelier/reaction-wide.webp?v=303 960w" src="assets/atelier/reaction-wide.webp?v=303">';
     },
     tug: function () {
       return (
@@ -717,9 +712,7 @@
       );
     },
     mathduel: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="v33_md_bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#1e1b4b"/><stop offset="0.55" stop-color="#312e81"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><rect width="480" height="270" fill="url(#v33_md_bg)"/><rect x="74" y="34" width="332" height="92" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/><text x="240" y="96" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono,monospace" font-weight="800" font-size="46">12 × 7 = ?</text><rect x="82" y="150" width="144" height="58" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/><text x="154" y="188" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono,monospace" font-weight="800" font-size="28">74</text><rect x="254" y="150" width="144" height="58" rx="14" fill="#16a34a" stroke="#bbf7d0" stroke-width="3.5"/><text x="326" y="188" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-weight="800" font-size="28">84 ✓</text></svg>'
-      );
+      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/mathduel-thumb.webp?v=303 400w, assets/atelier/mathduel-wide.webp?v=303 960w" src="assets/atelier/mathduel-wide.webp?v=303">';
     },
     colorrush: function () {
       return (

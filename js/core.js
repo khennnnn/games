@@ -82,7 +82,6 @@
     feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
     bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
     xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-    buckshot: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7.2"/><path d="M9 4l3.6 5L9 14 5.4 9zM1.8 9h3.6m7.2 0h3.6M9 2v2m0 10v2"/></svg>',
     liarsbar: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7.5 3.4l8.8 1.3-1.8 12-8.8-1.3zM5 13l-2 .4L1.7 2.5l8.6-1.2.2 2.4M11.3 7.2l1.6 3-2.5 2.4-1.5-3z"/></svg>',
   };
 
@@ -112,18 +111,6 @@
     {id:'tauhoa', title:'Chuyến Tàu Hỗn Loạn', category:'party', categoryLabel:'Phối hợp', players:'1–4P', accent:'#ffb649',
       hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Cùng khai thác gỗ và đá, xây cầu, nối ray, tiếp nước cho tàu qua bốn vùng đất ngẫu nhiên.'},
     {
-      id: 'buckshot',
-      title: 'Cò quay pha lê',
-      category: 'party',
-      categoryLabel: 'Cơ khí',
-      players: '2P',
-      accent: '#49e7da',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local'],
-      desc: 'Chọn lấy 1 điểm hoặc quay đĩa thiên văn để nhận 0 hay 2 điểm. Ai đạt 5 điểm trước sẽ thắng.'
-    },
-    {
       id: 'liarsbar',
       title: 'Liar’s Bar — Đấu trí',
       category: 'party',
@@ -133,7 +120,7 @@
       hasAI: true,
       defaultMode: 'ai',
       modes: ['ai', 'local'],
-      desc: 'Úp 1–3 lá theo hạng mục tiêu. Bắt đúng lời nói dối để ghi điểm và giành lượt mở bài.'
+      desc: 'Úp 1–3 lá theo hạng mục tiêu. Thắng thử thách được 1 điểm, thua mất 1–2 điểm. Đạt 5 điểm trước.'
     },
     {
       id: 'neonkart',
@@ -751,7 +738,7 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
-    buckshot: 'felt', liarsbar: 'felt',
+    liarsbar: 'felt',
     neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
     caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
     othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
@@ -829,7 +816,7 @@
 
   DuoArena.PAUSABLE_GAMES = {
     sanphui:1, daovui:1, tauhoa:1,
-    buckshot: 1, liarsbar: 1,
+    liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
     hockey: 1, tank: 1, tron: 1, volley: 1,
@@ -1888,7 +1875,6 @@
         mel: [554.4, 0, 0, 523.3, 0, 0, 466.2, 0, 0, 0, 440.0, 0, 0, 415.3, 0, 0],
         bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
       },
-      buckshot: {bpm:72},
       liarsbar: {bpm:82},
       neonkart: {
         bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
@@ -1973,7 +1959,6 @@
 
     // Eight bars, with separate percussion, harmony and response phrases.
     var scores = {
-      buckshot: { roots:[38,38,34,36,38,41,36,33], thirds:[3,3,4,4,3,4,4,4], phrase:[24,0,0,19,0,26,0,0] },
       liarsbar: { roots:[45,41,38,40,45,43,41,40], thirds:[3,4,3,4,3,4,4,4], phrase:[0,19,0,0,15,0,14,0] },
       sanphui:{roots:[41,36,43,45,41,43,40,45],thirds:[4,4,4,3,4,4,3,3],phrase:[19,0,19,12,0,14,16,0]},
       daovui:{roots:[43,45,38,43,40,36,38,43],thirds:[4,3,4,4,3,4,4,4],phrase:[19,12,0,24,19,0,26,24]},
@@ -1994,17 +1979,7 @@
       if (lead === 15) lead = third + 12;
       if (bar % 2 && beat === 6) lead = third + 12;
       if (bar >= 4 && beat === 3) lead = 24 + third;
-      if (id === 'buckshot') {
-        if (!beat) {
-          note(0,10,'sine',.12); note(7,9,'sine',.045,.2);
-          texture(ctx,when,280,3.9,.045);
-        }
-        if (lead && (bar%2 || beat!==3)) {
-          note(lead,4,'sine',.062); note(lead+12,2,'sine',.013);
-          note(lead,3,'sine',.015,.8);
-        }
-        if (!(beat%2)) texture(ctx,when,beat%4?2100:1300,.07,.028);
-      } else if (id === 'liarsbar') {
+      if (id === 'liarsbar') {
         if (!beat) {
           note(0,5,'triangle',.083); note(12,6,'sine',.034);
           texture(ctx,when,175,3.5,.056);
@@ -2046,7 +2021,7 @@
         return;
       }
       ensureAudioNodes(ctx);
-      if (!roomGain && (activeId === 'buckshot' || activeId === 'liarsbar')) {
+      if (!roomGain && (activeId === 'liarsbar')) {
         roomGain = ctx.createGain();
         roomGain.gain.setValueAtTime(0, ctx.currentTime);
         roomGain.gain.setTargetAtTime(1, ctx.currentTime, .23);
@@ -4315,6 +4290,7 @@
       function finalizeMatch(client, bIdx, role, code, resolvedGameId, crossMatched) {
         if (isStale()) return;
         matched = true;
+        var otherSid = pendingProp && pendingProp.targetSid;
         if (pendingProp && pendingProp.timer) clearTimeout(pendingProp.timer);
         pendingProp = null;
         if (seekInterval) { clearInterval(seekInterval); seekInterval = null; }
@@ -4330,7 +4306,7 @@
         self.seatIndex = role === 'guest' ? 1 : 0;
         self.playerCount = 2;
         self.maxPlayers = 2;
-        self.peers = [{ seat: 0, sid: role === 'host' ? mySid : 'host', name: 'Chủ phòng' }, { seat: 1, sid: role === 'guest' ? mySid : 'guest', name: 'Khách' }];
+        self.peers = [{ seat: 0, sid: role === 'host' ? mySid : otherSid, name: 'Chủ phòng' }, { seat: 1, sid: role === 'guest' ? mySid : otherSid, name: 'Khách' }];
         self.code = code;
         self.gameId = resolvedGameId;
         self._roomTopic = ROOM_TOPIC_PREFIX + code;
@@ -4424,6 +4400,7 @@
             // 1. Incoming seek from another waiting player
             if (msg.op === 'seek' && msg._s) {
               var otherWant = msg.want || 'any';
+              if (otherWant !== 'any' && !DuoArena.findGameMeta(otherWant)?.modes.includes('online')) return;
               if (want !== 'any' && otherWant !== 'any' && want !== otherWant) return;
 
               var resolvedGame, isCross;
@@ -4956,7 +4933,6 @@
      ========================================================================= */
   DuoArena.GAME_MODULES = {
     sanphui:'js/club.js', daovui:'js/club.js', tauhoa:'js/club.js',
-    buckshot: 'js/tabletop.js',
     liarsbar: 'js/tabletop.js',
     neonkart: 'js/race3d.js',
     goldminer: 'js/supergames.js',
@@ -5295,8 +5271,7 @@
       touch:'Kéo cần di chuyển. Dùng Làm việc gần tài nguyên hoặc ô vàng.',
       tip:'Mỗi cầu cần 2 gỗ và 1 đá. Khi chơi với AI, bạn phụ trách bắc cầu.'
     },
-    buckshot: { goal:'Chọn nhận 1 điểm hoặc quay đĩa pha lê. Kim trên đỉnh chỉ vào ô 0 hoặc 2.',winRule:'Đạt 5 điểm trước.',p1:'Chọn một trong hai nút dưới mặt đồng hồ.',p2:'Hai người luân phiên trên cùng máy.' },
-    liarsbar: { goal:'Úp 1–3 lá và tuyên bố chúng đúng hạng mục tiêu. J thay được mọi hạng.',winRule:'Người bắt đúng hoặc nói thật được 1 điểm và mở lượt kế. Đạt 5 điểm trước.',p1:'Chọn lá rồi bấm Úp bài, hoặc bắt nói dối để lật bài vừa úp.',p2:'Chuyển máy khi bài đã che, sau đó bấm Xem bài của tôi.' },
+    liarsbar: { goal:'Úp 1–3 lá và tuyên bố chúng đúng hạng mục tiêu. J thay được mọi hạng.',winRule:'Thắng thử thách được 1 điểm và mở lượt kế. Thua mất ngẫu nhiên 1–2 điểm, không xuống dưới 0. Đạt 5 điểm trước.',p1:'Chọn lá rồi bấm Úp bài, hoặc bắt nói dối để lật bài vừa úp.',p2:'Chuyển máy khi bài đã che, sau đó bấm Xem bài của tôi.' },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
       winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',
