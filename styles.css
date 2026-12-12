@@ -6560,3 +6560,75 @@ body[data-game=firewater] #fw-canvas-wrap { background:radial-gradient(#193834,#
 }
 .card-art .card-match {position:absolute;z-index:3;bottom:8px;right:9px;font-family:inherit;font-size:11px;font-weight:700;background:#090b23df;color:white;border:1px solid #ffffff52;border-radius:9px;min-height:32px;padding:4px 10px;cursor:pointer;pointer-events:auto}
 .card-match:hover,.card-match:focus-visible {background:#4736a1}
+
+/* Shared cover reveal for opening a game and waiting for a match */
+.wait-art { display:flex; width:100%; aspect-ratio:16/9; isolation:isolate; position:relative; overflow:hidden; border-radius:16px; background:#141328; box-shadow:0 10px 24px #05031244 }
+.wait-art img { width:100%; min-width:0; flex:1; height:100%; object-fit:cover }
+.wait-art img + img { border-left:2px solid #171529 }
+.wait-art::before,.wait-art::after { content:""; position:absolute; bottom:0; left:0; height:4px; z-index:1; width:100%; background:#08061c88 }
+.wait-art::after { width:40%; background:linear-gradient(90deg,#937bff,#83f7ff); border-radius:6px; animation:queue-scan 1.6s ease-in-out infinite alternate }
+@keyframes queue-scan { to { transform:translateX(150%) } }
+.stage-loading.stage-opening { min-height:min(66dvh,520px); padding:18px; gap:8px; border:0; background:transparent }
+.stage-opening .wait-art { max-width:min(400px,60dvh); margin-bottom:12px }
+.stage-opening strong {font-size:clamp(17px,2vw,23px)}
+.mm-card { max-height:calc(100dvh - 32px); overscroll-behavior:contain }
+.mm-card .modal-close {flex:none}
+.mm-body .mm-radar {display:block; width:100%; height:auto; border:none; background:none}
+.mm-radar-ring {display:none}
+.mm-radar-ico {display:block}
+.mm-radar .wait-art {aspect-ratio:2.35; max-height:25dvh}
+.mm-card .mm-body {gap:9px;padding-top:0}
+.mm-card .mm-timer {font-size:28px;line-height:1.2; font-variant-numeric:tabular-nums; margin-top:6px}
+.mm-card .mm-status {display:flex;align-items:center;gap:8px;color:var(--text)}
+.mm-status::before {content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#32dab1;box-shadow:0 0 0 4px #32dab11f}
+.mm-card:has(.online-error:not(.hidden)) .mm-status::before {background:#ef775b;box-shadow:none}
+.mm-card:has(.online-error:not(.hidden)) .wait-art::after {display:none}
+.mm-footer button {flex:1 1 auto;min-height:42px}
+.games-grid .game-card {container-type:inline-size}
+.game-card:focus-within {border-color:var(--card-accent)}
+@container (width < 285px) {
+  .card-body .card-mode-btn svg {display:none}
+  .card-body .card-mode-btn {font-size:11px; padding-inline:3px}
+  .card-body .card-modes {gap:4px}
+}
+@media (hover:hover) and (pointer:fine) {
+  .games-grid .game-card:hover {transform:translateY(-4px);border-color:var(--card-accent);box-shadow:0 10px 20px #0003}
+  .game-card:hover .card-art .cover-svg {filter:none;transform:scale(1.055)}
+  .game-card .card-match:hover {background:#533ae2;border-color:#bcb7ff}
+}
+@media (hover:none) {
+  .games-grid .game-card:hover,.game-card:hover .card-art .cover-svg {transform:none;filter:none}
+  .card-art .card-match {min-height:38px;padding:6px 12px}
+  .card-body .card-mode-btn {min-height:42px}
+  .hub-view button,.mm-card button {touch-action:manipulation}
+}
+@media (max-height:530px) {
+  .mm-card .modal-head {margin-bottom:8px}
+  .mm-card .mm-radar {display:none}
+  .mm-card .mm-body {gap:6px}
+  .mm-card .mm-prompt-actions {flex-direction:row;flex-wrap:wrap}
+}
+@media (max-width:600px) {
+  .mm-card:has(.mm-ai-prompt:not(.hidden)) .mm-radar {display:none}
+  .mm-card .modal-head h2 {font-size:18px}
+  .mm-footer button {width:100%}
+  .shelf .hub-search-input,#quick-room-input {font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.perf-lowfx) :is(.mm-card,.stage-opening) { animation:mini-in .23s ease-out }
+  html:not(.perf-lowfx) .card-fav-btn.active {animation:mini-fav .28s ease-out}
+  html:not(.perf-lowfx) :is(.game-card,.mm-card,.feature-actions) button {transition:transform .15s ease,background-color .16s,border-color .16s}
+  html:not(.perf-lowfx) :is(.game-card,.mm-card,.feature-actions) button:active {transform:scale(.96)}
+}
+@keyframes mini-in {from{opacity:0;transform:translateY(7px)}}
+@keyframes mini-fav {45%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce) {
+  .wait-art::after,.games-grid .game-card,.games-grid .game-card .cover-svg {animation:none;transition:none;transform:none}
+}
+@media (max-width:360px) {
+  .card-body .card-mode-btn {font-size:12px;gap:4px}
+  .mm-prompt-actions button {min-width:0;width:100%}
+}
+.mm-card:has(.online-error:not(.hidden)) .mm-radar {display:none}
+.mm-card .mm-prompt-actions {width:100%}
+html.perf-lowfx .wait-art::after {animation:none}

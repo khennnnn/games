@@ -30,7 +30,7 @@
     html.app-booting body { opacity: 0; visibility: hidden; }
     html.app-booting, html.app-booting * { transition: none !important; }
   </style>
-  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=3.0.3" />
+  <link rel="stylesheet" id="main-stylesheet" href="styles.css?v=3.0.4" />
   <script>
     try {
       var savedTheme = localStorage.getItem('duoarena_hub_theme');
@@ -39,16 +39,16 @@
         document.documentElement.dataset.theme = savedTheme;
       }
     } catch (error) {}
-    window.__BAKED_VERSION = '3.0.3';
+    window.__BAKED_VERSION = '3.0.4';
     window.__APP_VERSION = window.location.protocol === 'file:' ? 'local' : window.__BAKED_VERSION;
     // Reveal the page even if a boot script is unavailable.
     document.addEventListener('DOMContentLoaded', function () {
       document.documentElement.classList.remove('app-booting');
     }, { once: true });
   </script>
-  <script defer src="js/core.js?v=3.0.3"></script>
-  <script defer src="js/art.js?v=3.0.3"></script>
-  <script defer src="js/app.js?v=3.0.3"></script>
+  <script defer src="js/core.js?v=3.0.4"></script>
+  <script defer src="js/art.js?v=3.0.4"></script>
+  <script defer src="js/app.js?v=3.0.4"></script>
 </head>
 <body>
   <!-- TOP NAVIGATION -->
@@ -326,10 +326,10 @@
       <div class="mm-body">
         <div class="mm-radar" aria-hidden="true">
           <div class="mm-radar-ring"></div>
-          <span class="mm-radar-ico" id="mm-radar-ico">🎮</span>
+          <span class="mm-radar-ico" id="mm-radar-ico"></span>
         </div>
         <div class="mm-timer" id="mm-timer">00:00</div>
-        <div class="mm-status" id="mm-status">Đang kết nối máy chủ ghép trận...</div>
+        <div class="mm-status" role="status" id="mm-status">Đang kết nối máy chủ ghép trận...</div>
         <div class="mm-sub" id="mm-sub">Tự động ghép với người chơi cùng trò hoặc người đang chọn Chơi Ngẫu Nhiên.</div>
 
         <!-- Appears automatically at 30 seconds -->
