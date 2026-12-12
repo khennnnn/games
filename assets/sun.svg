@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 142">
+ <defs>
+  <radialGradient id="wine"><stop stop-color="#ad3524"/><stop offset="1" stop-color="#4b1118"/></radialGradient>
+  <path id="ray" d="M46 57L50 28 54 57 50 63Z" fill="#edaf58" stroke="#fadd94" stroke-width=".8"/>
+  <path id="flourish" d="M10 36Q12 9 27 12C40 14 30 31 21 22S17 9 43 10M14 40Q13 29 21 27Q31 31 14 40Z" stroke="#ebbc75" stroke-width="1.6" fill="none"/>
+  <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0L8 4 4 8 0 4Z" stroke="#e2a478" stroke-width=".5" fill="none"/></pattern>
+  <g id="quarter"><use href="#ray"/><use href="#ray" transform="rotate(22.5 50 71)"/><use href="#ray" transform="rotate(45 50 71)"/><use href="#ray" transform="rotate(67.5 50 71)"/></g>
+ </defs>
+ <rect width="100" height="142" rx="7" fill="url(#wine)"/><rect width="100" height="142" fill="url(#weave)" opacity=".32"/>
+ <rect x="4" y="4" width="92" height="134" rx="6" fill="none" stroke="#f0c075" stroke-width="3"/>
+ <use href="#flourish"/><use href="#flourish" transform="translate(100) scale(-1 1)"/><use href="#flourish" transform="translate(0 142) scale(1 -1)"/><use href="#flourish" transform="rotate(180 50 71)"/>
+ <use href="#quarter"/><use href="#quarter" transform="rotate(90 50 71)"/><use href="#quarter" transform="rotate(180 50 71)"/><use href="#quarter" transform="rotate(270 50 71)"/>
+ <circle cx="50" cy="71" r="16" fill="#642013" stroke="#ffdc83" stroke-width="2"/><circle cx="50" cy="71" r="12" fill="#efb956"/><path d="M40 71Q50 60 60 71Q50 82 40 71Z" fill="#672114"/><circle cx="50" cy="71" r="3" fill="#ffdaa2"/>
+</svg>
