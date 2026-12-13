@@ -6577,3 +6577,33 @@ body.in-game[data-game=feedcups] .game-subbar { background:linear-gradient(105de
   body:is([data-game=feedcups],[data-game=overcooked],[data-game=firewater]) .subbar-group { gap:4px }
   body:is([data-game=feedcups],[data-game=overcooked],[data-game=firewater]) .game-subbar :is(.status-banner,.pill-stat,.btn-sm) { font-size:11px;padding:5px 7px }
 }
+
+/* Trốn Tìm Biến Hình */
+.cloud-hide[data-phase=menu] .ph-screen{background:linear-gradient(90deg,#0a1c34fa,#0b243ae6 25%,#0b233ab8 37%,#07162a08 72%);overflow:auto}
+.cloud-hide[data-phase=menu] section{width:clamp(330px,39vw,440px);margin-block:auto;padding-block:2cqh}
+.cloud-hide[data-phase=menu] h2{font-size:clamp(32px,min(5.6vw,9cqh),78px)}
+.cloud-hide[data-phase=menu] .ph-acts{margin-top:3.4cqh}
+.ph-maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:3.3cqh}
+.ph-maps button{border-radius:12px;padding:1.6cqh 4px;background:#11273dcc;font-size:clamp(13px,2.3cqh,16px)}
+.ph-maps button[aria-pressed=true]{background:#90f3d6;color:#123347;border-color:#ccfff1;box-shadow:0 4px #278880}
+.cloud-hide .ph-power{pointer-events:auto;position:absolute;bottom:0;left:calc(100% + 12px);font-size:.93em;border-radius:14px;padding:10px 15px;background:#65e4ce;color:#102939;white-space:nowrap;box-shadow:0 3px #178476}
+.cloud-hide .ph-power:disabled{cursor:default;color:#def9ff;background:#143449ed;transform:none}
+.cloud-hide .ph-bottom{width:min(490px,65vw)}
+.cloud-hide .ph-options{grid-column:1;justify-self:center}
+.cloud-hide .ph-help{grid-column:1;justify-self:center}
+.cloud-hide .ph-bottom{grid-template-columns:minmax(0,1fr)}
+@container(max-width:1100px){
+ .ph-options button{padding:7px .64vw;gap:4px}
+ .cloud-hide .ph-power{left:calc(100% + 5px);padding-inline:8px}
+ .ph-help{padding-inline:10px}
+}
+@container(max-width:900px){
+ .cloud-hide .ph-power{position:static}
+ .ph-options{flex-wrap:wrap;justify-content:center;width:96vw}
+ .ph-tag{max-width:39%;white-space:normal}
+}
+@container(max-height:500px){
+ .ph-maps{margin-top:2cqh;gap:7px}
+ .ph-maps button{padding-block:1cqh}
+ .cloud-hide[data-phase=menu] h2{margin:1.5cqh 0}
+}
