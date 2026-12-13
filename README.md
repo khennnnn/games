@@ -1,6 +1,6 @@
-# CHƠI ĐÊ v2.7.0
+# CHƠI ĐÊ v4.0
 
-Bộ 56 trò chơi HTML, CSS và JavaScript. Trang chủ hiển thị các chế độ thực sự có trong từng trò: chơi với AI, chung một máy hoặc vào phòng online. Các trò có phòng hỗ trợ từ hai đến bốn người tùy trò.
+Thư viện 38 trò chơi HTML, CSS và JavaScript dành cho PC và laptop. Các chế độ chơi tùy thuộc vào từng trò. Phòng online hỗ trợ 2–4 người.
 
 ## Chạy game
 
@@ -17,7 +17,7 @@ Chế độ online cần kết nối tới dịch vụ phòng. Trình duyệt l�
 - `M` bật/tắt âm thanh. `T` mở Phòng Cúp và Thành Tựu.
 - `F` bật/tắt toàn màn hình. Granny và Bếp Loạn Đôi dùng phím này trong trận.
 - Nút **HD / MƯỢT** trên thanh công cụ chuyển chế độ đồ họa. Nút **Hướng dẫn** hiển thị điều khiển riêng của trò đang mở.
-- Lửa & Nước có nút chạm cho hai người. Đua Xe 3D có nút chạm cho người điều khiển xe chính. Đào Vàng có nút thả móc và dùng vật phẩm trên màn hình.
+- Điện thoại và máy tính bảng có thể duyệt thư viện. Hãy dùng bàn phím và chuột trên PC hoặc laptop để chơi.
 
 ## Thay đổi và kiểm tra v2.7.0
 
@@ -38,7 +38,7 @@ Chế độ online cần kết nối tới dịch vụ phòng. Trình duyệt l�
 - Liar’s Bar — Đấu trí che bài khi chuyển lượt chung máy. Cò quay pha lê hiển thị kết quả trên vòng quay điểm. Hai trò hỗ trợ AI, chơi chung máy và tạm dừng; hiệu ứng quay tuân theo cài đặt giảm chuyển động.
 - Thanh công cụ tự xuống hàng trên màn hình hẹp. Phím và nút giữ được nhả khi đổi tab hoặc mở menu tạm dừng.
 
-## Phạm vi kiểm tra
+## Phạm vi kiểm tra các bản cũ
 
 - Chromium chạy qua thao tác mở, chơi lại và thoát của 111 tổ hợp AI/chung máy thuộc 56 trò.
 - Hai phiên Chromium xác nhận vào phòng Lửa & Nước, đồng bộ chuyển màn và nhận cú nhảy ngắn của khách.
