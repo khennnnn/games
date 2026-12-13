@@ -1439,7 +1439,8 @@
     lobbyStep('host');
     btnCreateRoom.disabled = true;
     hostIdleView.classList.add('hidden'); hostActiveView.classList.remove('hidden');
-    hostRoomCodeEl.textContent = preferredCode || '...';
+    hostRoomCodeEl.textContent = '...';
+    [btnShareRoom, btnCopyCode, btnCopyLink].forEach(function (btn) { if (btn) btn.disabled = true; });
     hostStatusEl.className = 'online-status-line';
     hostStatusEl.innerHTML = '<span class="spinner"></span><span>' +
       (preferredCode ? ('Đang khôi phục phòng <strong>' + preferredCode + '</strong>...') : 'Đang tạo mã phòng trên máy chủ đám mây...') +
@@ -1449,6 +1450,7 @@
     DuoArena.Net.createRoom(pendingOnlineGameId, {
       onReady: function (code, wasRestored) {
         hostRoomCodeEl.textContent = code;
+        [btnShareRoom, btnCopyCode, btnCopyLink].forEach(function (btn) { if (btn) btn.disabled = false; });
         savePendingHostRoom(code, pendingOnlineGameId);
         hostStatusEl.className = 'online-status-line';
         hostStatusEl.textContent = 'Đang chờ bạn vào phòng…';

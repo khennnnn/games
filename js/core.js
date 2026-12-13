@@ -88,7 +88,7 @@
       desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
     {id:'xich',title:'Xích Cùng Nhau',category:'party',categoryLabel:'Leo trèo 3D',players:'1–4P',accent:'#ffaa49',desc:'Bưu tá tầng mây · Vượt bảy tầng trời, giữ dây và kéo đồng đội lên Đỉnh Thiên Giới.'},
     {id:'trontim', title:'Trốn Tìm Biến Hình', category:'party', categoryLabel:'Trốn tìm', players:'1–4P',
-      accent:'#ffad43', desc:'Lớp học Mây có gì lạ? Hóa thành đồ vật hoặc làm thám tử corgi. Mỗi người có một lượt đi tìm.'},
+      accent:'#ffad43', desc:'Trốn trong lớp học, khu arcade và vườn kính. Hóa thân thành đồ vật, đánh lạc hướng hoặc dùng sóng dò tìm.'},
     {id:'daovui', title:'Đảo Náo Loạn', category:'party', categoryLabel:'Đối kháng', players:'1–4P', accent:'#ff69b4',
       desc:'Cúp năm thử thách. Nhảy qua thanh quay, giành vương miện, chiếm ô, đua và trụ lại trên sàn sập.'},
     {id:'tauhoa', title:'Chuyến Tàu Hỗn Loạn', category:'party', categoryLabel:'Phối hợp', players:'1–4P', accent:'#ffb649',
@@ -3142,7 +3142,7 @@
       }
     },
 
-    _connectBroker: function (preferredIdx, allowFallback, onSuccess, onFail) {
+    _connectBroker: function (preferredIdx, allowFallback, onSuccess, onFail, newRoom) {
       var self = this;
       var sess = self._session;
       var order = [];
@@ -3162,10 +3162,31 @@
           return;
         }
         var bIdx = order[pos++];
+        // A broker can accept CONNECT but never acknowledge the room subscription.
+        // Keep the code private until SUBACK, including while restoring a saved room.
+        var pendingRoom = !!newRoom, ackTimer;
+        function abandonRoom() {
+          if (!pendingRoom) return;
+          pendingRoom = false;
+          clearTimeout(ackTimer);
+          client.close();
+          tryOne();
+        }
+        if (newRoom && pos > 1 && self._hostCb.onStatus) {
+          self._hostCb.onStatus('Đang tạo phòng qua máy chủ dự phòng (' + pos + '/' + order.length + ')…');
+        }
         var client = createMqttClient(RELAY_BROKERS[bIdx].url, {
           onOpen: function () {
             if (sess !== self._session) { client.close(); return; }
-            onSuccess(client, bIdx);
+            if (!newRoom) return onSuccess(client, bIdx);
+            var code = newRoom.code || genCodeForBroker(bIdx);
+            ackTimer = setTimeout(abandonRoom, 3300);
+            if (!client.subscribe(ROOM_TOPIC_PREFIX + code, function (ok) {
+              if (!ok || sess !== self._session) return abandonRoom();
+              clearTimeout(ackTimer);
+              pendingRoom = false;
+              onSuccess(client, bIdx, code);
+            })) abandonRoom();
           },
           onMessage: function (topic, rawStr) {
             if (sess !== self._session) return;
@@ -3176,6 +3197,7 @@
             self._onRoomRawBatch(batch);
           },
           onClose: function () {
+            if (pendingRoom) return abandonRoom();
             if (sess !== self._session) return;
             if (client === self._client && (self._hostWaiting || self._guestWaiting || self._lobbyOpen || self.connected) && !self._peerLeftCleanly) {
               self._reconnectActiveRoom();
@@ -3835,31 +3857,22 @@
       var prefBroker = hasPreferred ? brokerIdxForCode(initCode) : 0;
       var sess = self._session;
 
-      self._connectBroker(prefBroker, !hasPreferred, function (client, bIdx) {
+      self._connectBroker(prefBroker, !hasPreferred, function (client, bIdx, code) {
         if (sess !== self._session) { client.close(); return; }
-        var code = hasPreferred ? initCode : genCodeForBroker(bIdx);
         self._client = client;
         self._brokerIdx = bIdx;
         self.code = code;
         self._roomTopic = ROOM_TOPIC_PREFIX + code;
-
-        client.subscribe(self._roomTopic, function (ok) {
-          if (sess !== self._session) return;
-          if (!ok) {
-            self.disconnect(true);
-            if (callbacks && callbacks.onError) callbacks.onError('Không đăng ký được phòng. Vui lòng thử lại.');
-            return;
-          }
-          self._watchLobby();
-          if (callbacks && callbacks.onReady) callbacks.onReady(code, hasPreferred);
-        });
+        self._watchLobby();
+        if (callbacks && callbacks.onReady) callbacks.onReady(code, hasPreferred);
       }, function () {
         if (sess !== self._session) return;
-        self._hostWaiting = false;
+        self.disconnect(true);
         if (callbacks && callbacks.onError) {
-          callbacks.onError('Không kết nối được máy chủ phòng. Kiểm tra Wi-Fi/4G rồi bấm Tạo lại.');
+          callbacks.onError(hasPreferred ? 'Không khôi phục được mã cũ. Hãy tạo phòng mới.' :
+            'Máy chủ chưa xác nhận phòng. Kiểm tra kết nối mạng rồi bấm Tạo phòng để thử lại.');
         }
-      });
+      }, { code: hasPreferred ? initCode : '' });
     },
 
     joinRoom: function (rawCode, expectedGameId, callbacks) {
@@ -4704,6 +4717,7 @@
       var ver = DuoArena.APP_VERSION || window.__BAKED_VERSION || '';
       var query = new URLSearchParams();
       if (ver && ver !== 'local') query.set('v', ver + '-release');
+      if (path === 'js/trontim.js') query.set('map', '3');
       if (attempts[path]) query.set('retry', attempts[path]);
       var suffix = query.toString();
       return suffix ? path + '?' + suffix : path;
@@ -4983,7 +4997,7 @@
     trontim: { goal:'Trong 12 giây đầu, chọn một đồ vật và tìm chỗ trốn. Thám tử có 50 giây để tìm mọi người. Tiếng kêu định kỳ gợi ý khu vực đang ẩn nấp.',
       winRule:'Tìm đúng được 2 điểm mỗi người. Trốn đến hết giờ được 3 điểm. Mỗi người làm thám tử một vòng. Tổng điểm cao nhất thắng.',
       p1:'WASD hoặc mũi tên để đi. Kéo chuột để xoay, cuộn để thu phóng. E hoặc nhấp một đồ vật gần bạn để sao chép hay đánh dấu.',
-      p2:'Khi trốn, phím 1–7 đổi hình. Khi tìm, đánh dấu sai phải đợi 3 giây. Nhấn R để đặt lại góc nhìn.'},
+      p2:'Phím 1–9 đổi hình. Q để thế thân hoặc quét tín hiệu. Đoán sai chờ 3 giây. R đặt lại góc nhìn.'},
     liarsbar: { goal:'Úp 1–3 lá và nhận đó là hạng giữa bàn. J thay mọi hạng. Thách thức để lật bài vừa úp. Khi ai đó hết bài, người kế tiếp tự động thách thức.',winRule:'Nói dối bị bắt hoặc thách thức sai phải thử đồng hồ cát. Nguy cơ bị loại tăng từ 1/3 đến 2/3 rồi 3/3 sau mỗi lần an toàn. Người cuối cùng còn lại thắng.',p1:'Nhấp lá hoặc phím 1–5 để chọn. Enter úp bài, C thách thức.',p2:'Mỗi người dùng một máy. Chủ phòng có thể thêm bot trước trận. Online có 30 giây mỗi lượt.' },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
