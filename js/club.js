@@ -33,34 +33,18 @@ function mount(el,o,id){
   const labels=['WASD · Space / E / Q','← ↑ ↓ → · Enter / . / ,','IJKL · U / O / Y','Num 4865 · 0 / 1 / 2'];
   el.innerHTML='<div class="game-shell club"><div class="club-bar"><strong></strong><span></span><button class="btn-sm">Điều khiển</button></div>'+
    '<div class="canvas-wrap club-stage"><canvas></canvas><div class="club-panel"></div></div>'+
-   '<div class="club-pad"><div class="club-stick"><i></i></div>'+game.act.map((s,i)=>'<button data-action="'+i+'">'+s+'</button>').join('')+'</div>'+
    '<div class="club-help hidden">'+game.tip+'<br>'+game.act.join(' / ')+'<br>'+labels.map((v,i)=>'P'+(i+1)+' · '+v).join('<br>')+'</div></div>';
   const get=q=>el.querySelector(q), canvas=get('canvas'), ctx=canvas.getContext('2d',{alpha:false}), panel=get('.club-panel');
   const bar=get('.club-bar strong'), hint=get('.club-bar span'), stage=get('.club-stage');
   const W=960,H=540;
   function resize(){A.fitCanvas(canvas,ctx,stage,W,H,{fitControls:true,maxScale:1.65});}
   get('.club-bar button').onclick=e=>{e.target.blur();get('.club-help').classList.toggle('hidden')};
-  const keys={}, taps=new Set(), cleanup=[];
+  const keys={}, taps=new Set();
   const control=A.createKeyInput(keys,{onDown:(code,e)=>{if(!e.repeat){taps.add(code);sendEdge()}}});
-  const stick=get('.club-stick'), thumb=stick.firstChild;
-  let joy=[0,0], pointer=null;
-  function aim(e){
-    if(e.pointerId!==pointer)return;
-    const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-    let d=max(r.width*.32,hypot(x,y));
-    joy=[x/d,y/d]; thumb.style.transform='translate('+joy[0]*r.width*.27+'px,'+joy[1]*r.height*.27+'px)';
-  }
   function sendEdge(){
     if(!dead&&guest&&S?.phase==='play'&&S.delay<=0)sync(performance.now())
   }
-  function neutral(){joy=[0,0];pointer=null;thumb.style.transform='';taps.clear();Object.keys(keys).forEach(k=>keys[k]=false)}
-  stick.onpointerdown=e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);aim(e);sendEdge()};
-  stick.onpointermove=aim;
-  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;joy=[0,0];thumb.style.transform='';sendEdge()}};
-  el.querySelectorAll('[data-action]').forEach(b=>{
-    const k=pads[0][4+Number(b.dataset.action)];
-    cleanup.push(A.bindHoldButton(b,()=>{keys[k]=true;taps.add(k);sendEdge()},()=>{keys[k]=false;sendEdge()}));
-  });
+  function neutral(){taps.clear();Object.keys(keys).forEach(k=>keys[k]=false)}
   window.addEventListener('blur',neutral);window.addEventListener('resize',resize);
   const back=document.createElement('canvas');back.width=W;back.height=H;
   let c=ctx, cached=null, now=0, S=null, view=[], bits=[], lastSound=0, soundNo=0, roundId=0, panelKey='', lastBar='', lastHint='';
@@ -153,7 +137,6 @@ function mount(el,o,id){
     let x=Number(held(1))-Number(held(0)),y=Number(held(3))-Number(held(2));
     if(i===0){
       if(!local){x+=+!!keys.ArrowRight-!!keys.ArrowLeft;y+=+!!keys.ArrowDown-!!keys.ArrowUp}
-      if(pointer!==null)[x,y]=joy;
     }
     const d=max(1,hypot(x,y));
     return [round(x/d*100),round(y/d*100),+held(4),+held(5),+held(6)]
@@ -994,7 +977,7 @@ function mount(el,o,id){
   if(online){if(guest)refresh();else start()}else setup();
   resize();frame=requestAnimationFrame(loop);
   return {restart,destroy(){
-    dead=true;cancelAnimationFrame(frame);control.destroy();cleanup.forEach(fn=>fn());
+    dead=true;cancelAnimationFrame(frame);control.destroy();
     window.removeEventListener('blur',neutral);window.removeEventListener('resize',resize);
     if(online)N.onMessage(null)
   }}

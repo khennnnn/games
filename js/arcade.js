@@ -61,7 +61,7 @@
     var s2El = container.querySelector('#hk-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#hk-wrap'), W, H, { hasControls: false, maxScale: 1.45 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#hk-wrap'), W, H, { maxScale: 1.45 });
     }
 
     function burst(x, y, col, n) {
@@ -494,36 +494,6 @@
           '<canvas id="tk-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tk-overlay"></div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls dual-dpad">' +
-              '<div class="touch-cluster">' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
-                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
-                  '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
-                '</div>' +
-                '<button type="button" class="touch-btn fire touch-fire-mini" data-tkbtn="Space">🔥</button>' +
-              '</div>' +
-              '<div class="touch-cluster">' +
-                '<button type="button" class="touch-btn water touch-fire-mini" data-tkbtn="Enter">❄️</button>' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn water" data-tkbtn="ArrowUp">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowLeft">◀</button>' +
-                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowDown">▼</button>' +
-                  '<button type="button" class="touch-btn water" data-tkbtn="ArrowRight">▶</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls">' +
-              '<div class="touch-dpad">' +
-                '<span></span><button type="button" class="touch-btn fire" data-tkbtn="KeyW">▲</button><span></span>' +
-                '<button type="button" class="touch-btn fire" data-tkbtn="KeyA">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-tkbtn="KeyS">▼</button>' +
-                '<button type="button" class="touch-btn fire" data-tkbtn="KeyD">▶</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big" data-tkbtn="Space">🔥 BẮN</button>' +
-            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#tk-canvas');
@@ -534,7 +504,7 @@
     var mapBtn = container.querySelector('#tk-map-btn');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tk-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tk-wrap'), W, H, { maxScale: 1.35 });
     }
 
     function makeTank(id, x, y, ang) {
@@ -923,11 +893,6 @@
     var keyCtrl = DuoArena.createKeyInput(keys);
     window.addEventListener('resize', resize);
 
-    var tkTouchCleanups = [];
-    container.querySelectorAll('[data-tkbtn]').forEach(function (btn) {
-      var kc = btn.dataset.tkbtn;
-      tkTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[kc] = true; }, function () { keys[kc] = false; }));
-    });
 
     mapBtn.onclick = function () {
       mapBtn.blur();
@@ -975,7 +940,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        tkTouchCleanups.forEach(function (fn) { fn(); }); keyCtrl.destroy(); window.removeEventListener('resize', resize);
+        keyCtrl.destroy(); window.removeEventListener('resize', resize);
       }
     };
   };
@@ -1025,36 +990,6 @@
           '<canvas id="tr-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="tr-overlay"></div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls dual-dpad">' +
-              '<div class="touch-cluster">' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn fire" data-trdir="3" data-trwho="1">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn fire" data-trdir="2" data-trwho="1">◀</button>' +
-                  '<button type="button" class="touch-btn fire" data-trdir="1" data-trwho="1">▼</button>' +
-                  '<button type="button" class="touch-btn fire" data-trdir="0" data-trwho="1">▶</button>' +
-                '</div>' +
-                '<button type="button" class="touch-btn fire touch-fire-mini" data-trboost="Space">⚡</button>' +
-              '</div>' +
-              '<div class="touch-cluster">' +
-                '<button type="button" class="touch-btn water touch-fire-mini" data-trboost="Enter">⚡</button>' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn water" data-trdir="3" data-trwho="2">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn water" data-trdir="2" data-trwho="2">◀</button>' +
-                  '<button type="button" class="touch-btn water" data-trdir="1" data-trwho="2">▼</button>' +
-                  '<button type="button" class="touch-btn water" data-trdir="0" data-trwho="2">▶</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls">' +
-              '<div class="touch-dpad">' +
-                '<span></span><button type="button" class="touch-btn fire" data-trdir="3" data-trwho="1">▲</button><span></span>' +
-                '<button type="button" class="touch-btn fire" data-trdir="2" data-trwho="1">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-trdir="1" data-trwho="1">▼</button>' +
-                '<button type="button" class="touch-btn fire" data-trdir="0" data-trwho="1">▶</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big cyan" data-trboost="Space">⚡ TURBO</button>' +
-            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#tr-canvas');
@@ -1064,7 +999,7 @@
     var s2El = container.querySelector('#tr-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tr-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#tr-wrap'), W, H, { maxScale: 1.35 });
     }
 
     function burst(cx, cy, col) {
@@ -1357,20 +1292,6 @@
       }
     });
 
-    container.querySelectorAll('[data-trdir]').forEach(function (btn) {
-      btn.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
-        var d = Number(btn.dataset.trdir);
-        var who = Number(btn.dataset.trwho || 1);
-        if (isGuest) { guestCmd.dir = d; DuoArena.Net.send({ type: 'tr_in', dir: d, boost: !!(keys['Space'] || keys['Enter']), force: 1 }); }
-        else setTurn(who === 2 ? p2 : p1, d);
-      });
-    });
-    var trTouchCleanups = [];
-    container.querySelectorAll('[data-trboost]').forEach(function (b) {
-      var kc = b.dataset.trboost;
-      trTouchCleanups.push(DuoArena.bindHoldButton(b, function () { keys[kc] = true; }, function () { keys[kc] = false; }));
-    });
 
     window.addEventListener('resize', resize);
 
@@ -1421,7 +1342,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        trTouchCleanups.forEach(function (fn) { fn(); }); keyCtrl.destroy(); window.removeEventListener('resize', resize);
+        keyCtrl.destroy(); window.removeEventListener('resize', resize);
       }
     };
   };
@@ -1444,7 +1365,6 @@
     var ball = { x: 240, y: 240, vx: 0, vy: 0 };
     var trail = [], particles = [], keys = {};
     var remoteIn = { l: 0, r: 0, u: 0 };
-    var touch = { l1: 0, r1: 0, u1: 0, l2: 0, r2: 0, u2: 0 };
     var destroyed = false, rafId = 0, lastT = 0, accum = 0, netAccum = 0;
 
     container.innerHTML =
@@ -1465,26 +1385,6 @@
           '<canvas id="vl-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="vl-overlay"></div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn fire" data-vk="l1">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-vk="u1">▲</button>' +
-                '<button type="button" class="touch-btn fire" data-vk="r1">▶</button>' +
-              '</div>' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn water" data-vk="l2">◀</button>' +
-                '<button type="button" class="touch-btn water" data-vk="u2">▲</button>' +
-                '<button type="button" class="touch-btn water" data-vk="r2">▶</button>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls single-player">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn ' + (isGuest ? 'water' : 'fire') + '" data-vk="l1">◀</button>' +
-                '<button type="button" class="touch-btn ' + (isGuest ? 'water' : 'fire') + '" data-vk="r1">▶</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big ' + (isGuest ? 'cyan' : '') + '" data-vk="u1">▲ NHẢY</button>' +
-            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#vl-canvas');
@@ -1494,7 +1394,7 @@
     var s2El = container.querySelector('#vl-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#vl-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#vl-wrap'), W, H, { maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {
@@ -1589,9 +1489,9 @@
       if (isGuest) {
         if (!stepPhysics.sendPose) stepPhysics.sendPose = DuoArena.createPoseSender('vl_in');
         var gi = {
-          l: (keys['ArrowLeft'] || keys['KeyA'] || touch.l1 || touch.l2) ? 1 : 0,
-          r: (keys['ArrowRight'] || keys['KeyD'] || touch.r1 || touch.r2) ? 1 : 0,
-          u: (keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touch.u1 || touch.u2) ? 1 : 0
+          l: (keys['ArrowLeft'] || keys['KeyA']) ? 1 : 0,
+          r: (keys['ArrowRight'] || keys['KeyD']) ? 1 : 0,
+          u: (keys['ArrowUp'] || keys['KeyW'] || keys['Space']) ? 1 : 0
         };
         if (!winner) {
           updateStriker(p2, gi, NET_X + NET_W / 2 + PR + 4, W - PR - 10, dt);
@@ -1625,12 +1525,12 @@
       var scoredNow = false;
 
       var i1 = {
-        l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft']) || touch.l1) ? 1 : 0,
-        r: (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight']) || touch.r1) ? 1 : 0,
-        u: (keys['KeyW'] || (mode !== 'local' && (keys['ArrowUp'] || keys['Space'])) || touch.u1) ? 1 : 0
+        l: (keys['KeyA'] || (mode !== 'local' && keys['ArrowLeft'])) ? 1 : 0,
+        r: (keys['KeyD'] || (mode !== 'local' && keys['ArrowRight'])) ? 1 : 0,
+        u: (keys['KeyW'] || (mode !== 'local' && (keys['ArrowUp'] || keys['Space']))) ? 1 : 0
       };
       var i2 = mode === 'local'
-        ? { l: (keys['ArrowLeft'] || touch.l2) ? 1 : 0, r: (keys['ArrowRight'] || touch.r2) ? 1 : 0, u: (keys['ArrowUp'] || touch.u2) ? 1 : 0 }
+        ? { l: (keys['ArrowLeft']) ? 1 : 0, r: (keys['ArrowRight']) ? 1 : 0, u: (keys['ArrowUp']) ? 1 : 0 }
         : (mode === 'ai' ? computeAI() : remoteIn);
 
       updateStriker(p1, i1, PR + 10, NET_X - NET_W / 2 - PR - 4, dt);
@@ -1768,11 +1668,6 @@
     var keyCtrl = DuoArena.createKeyInput(keys);
     window.addEventListener('resize', resize);
 
-    var vlTouchCleanups = [];
-    container.querySelectorAll('[data-vk]').forEach(function (btn) {
-      var k = btn.dataset.vk;
-      vlTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { touch[k] = 1; }, function () { touch[k] = 0; }));
-    });
 
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
@@ -1807,7 +1702,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        vlTouchCleanups.forEach(function (fn) { fn(); }); keyCtrl.destroy(); window.removeEventListener('resize', resize);
+        keyCtrl.destroy(); window.removeEventListener('resize', resize);
       }
     };
   };

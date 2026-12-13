@@ -702,7 +702,7 @@
     var rematchBtn = container.querySelector('#ar-rematch');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#ar-wrap'), W, H, { hasControls: true, maxScale: 1.3, mobileReserve: 290 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#ar-wrap'), W, H, { maxScale: 1.3 });
     }
 
     function genTerrain(seed) {
@@ -1560,7 +1560,7 @@
             '<span class="pill-stat">⏱ <strong id="r2-time">' + DURATION + 's</strong></span>' +
           '</div>' +
           '<div class="subbar-group">' +
-            '<span class="status-banner" id="r2-status">' + (mode === 'local' ? 'Người chơi 1: WASD (Vuốt trái) · Người chơi 2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên') + '</span>' +
+            '<span class="status-banner" id="r2-status">' + (mode === 'local' ? 'Người chơi 1: WASD (Kéo bên trái) · Người chơi 2: Mũi tên (Kéo bên phải)' : 'Kéo chuột trên bảng hoặc WASD / Mũi tên') + '</span>' +
             '<button type="button" class="btn-sm btn-go hidden" id="r2-rematch">Đấu lại ' + DURATION + 's ▶</button>' +
           '</div>' +
         '</div>' +
@@ -1705,7 +1705,7 @@
       lastTimeShown = DURATION;
       timeEl.textContent = DURATION + 's';
       statusEl.className = 'status-banner';
-      statusEl.textContent = mode === 'local' ? 'Người chơi 1: WASD (Vuốt trái) · Người chơi 2: Mũi tên (Vuốt phải)' : 'Vuốt trên bảng hoặc WASD / Mũi tên';
+      statusEl.textContent = mode === 'local' ? 'Người chơi 1: WASD (Kéo bên trái) · Người chơi 2: Mũi tên (Kéo bên phải)' : 'Kéo chuột trên bảng hoặc WASD / Mũi tên';
       render();
       if (mode === 'online') {
         if (broadcast) DuoArena.Net.send({ type: 'r2_restart', force: 1 });

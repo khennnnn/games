@@ -3,6 +3,148 @@
 
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
+  // Static joinery and lighting are baked once per map. Only actors, orders and active tools move.
+  var toolsAtlas, propSheet;
+  var wing = 162;
+  function box(g,x,y,w,h,r,col) {
+    g.fillStyle=col; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill();
+  }
+  function shade(g,y,h,...colors) {
+    const grad=g.createLinearGradient(0,y,0,y+h);
+    colors.forEach((color,i)=>grad.addColorStop(i/(colors.length-1),color));
+    return grad;
+  }
+  function ink(g,text,x,y,size,color,max=135) {
+    g.font='800 '+size+'px "Plus Jakarta Sans",sans-serif';
+    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=color; g.fillText(text,x,y,max);
+  }
+  function prop(g,id,x,y,size) {
+    if (!toolsAtlas.naturalWidth) return;
+    if (!propSheet) {
+      // Pre-scale the atlas once. Suppress the translucent matte on dark shelves.
+      propSheet=document.createElement('canvas');
+      propSheet.width=propSheet.height=640;
+      const a=propSheet.getContext('2d');
+      a.imageSmoothingQuality='high';
+      a.drawImage(toolsAtlas,0,0,640,640);
+      a.globalCompositeOperation='destination-in';
+      for(let i=0;i<3;i++)a.drawImage(toolsAtlas,0,0,640,640);
+    }
+    const cell=160;
+    g.drawImage(propSheet,cell*(id%4)+1,cell*Math.floor(id/4)+1,cell-2,cell-2,x-size/2,y-size/2,size,size);
+  }
+  function view(g,top) {
+    g.translate(wing+27,top+10);
+    g.transform(1,0,-.108,.92,0,0);
+    g.translate(0,-top);
+  }
+  function bakeRoom(g,w,h,top,t,tiles,theme,shopIndex) {
+    if (!toolsAtlas) { toolsAtlas=new Image(); toolsAtlas.src='assets/galley.webp'; }
+    const tea=!tiles, accent=tea?theme.awningA:theme.accent;
+    const dark=tea?'#55343f':theme.rail2;
+    const floor=tea?theme.flA:theme.floorA, seam=tea?theme.flB:theme.floorB;
+    const grain=tea?['#ecbfae','#e7b072','#86ccdb'][shopIndex]:['#dfaa70','#80b9d1','#a185cc'][theme.id];
+    const full=w+wing*2;
+    g.save();
+    g.fillStyle=shade(g,0,h,dark,tea?'#ac7562':'#694333',dark);
+    g.fillRect(0,0,full,h);
+    for(let i=0;i<full;i+=31) {
+      g.fillStyle='#160b211f';g.fillRect(i,0,2,h);
+      g.fillStyle='#ffe2b412';g.fillRect(i+2,0,2,h);
+    }
+    for(let side of [54,full-54]) {
+      for(let y of [68,h-51]) {
+        box(g,side-50,y+16,100,16,6,'#241427');
+        box(g,side-50,y+15,100,7,4,'#da9853');
+        prop(g,7,side+(y>80?17:-17),y-7,58);
+        prop(g,y>80?5:tea?15:14,side+(y>80?-25:25),y+2,39);
+      }
+    }
+    box(g,105,0,full-210,top+2,12,tea?theme.winTop:theme.rail1);
+    for(let i=112;i<full-125;i+=29) {
+      box(g,i,-14,29,35,13,(i-112)%58?accent:'#fff6db');
+    }
+    view(g,top);
+    g.shadowBlur=17;g.shadowColor='#140811b3';g.shadowOffsetY=7;
+    box(g,-6,top-6,w+12,h-top+19,12,'#35222a');
+    g.shadowColor='transparent';
+    // Staggered floor planks, inset seams and window light.
+    g.save(); g.beginPath(); g.rect(0,top,w,h-top); g.clip();
+    for(let j=0;j<(h-top)/t*2;j++) for(let i=-1;i<w/t;i++) {
+      let x=(i*1.6+(j%2)*.8)*t,y=top+j*t/2;
+      box(g,x,y,t*1.6,t/2,3,'#c3957a');
+      box(g,x+1,y+1,t*1.6-2,t/2-2,2,shade(g,y,t/2,(i+j)%2?floor:seam,grain));
+      for(let k=1;k<6;k++) {
+        let dx=(i*31+j*77+k*23+100)%61;
+        box(g,x+dx+5,y+k*5,16+dx*.3,1,1,'#a5613915');
+      }
+    }
+    g.transform(1,0,-.52,1,160,0);
+    for(let i=0;i<5;i++)box(g,66+i*100,top,84,h,0,'#fffff831');
+    g.restore();
+    let rows=Math.round((h-top)/t);
+    for(let r=0;r<rows;r++) for(let c=0;c<w/t;c++) {
+      let tile=tiles?tiles[r][c]:r===0||r===rows-1||c===0||c===w/t-1?'C':'.';
+      const x=c*t,y=top+r*t;
+      if(tile==='I') {
+        box(g,x,y,t,t,5,shade(g,y,t,'#86ceff','#dcfcff','#84c1fb'));box(g,x+6,y+4,t-14,3,1,'white');
+        continue;
+      }
+      if(tile==='.'||tile==='V')continue;
+      let paint=tea?theme.wallTop:theme.wall;
+      if(tile==='D')paint='#067b6b';
+      if(tile==='S'||tile==='W')paint='#314865';
+      box(g,x-4,y+3,t+10,t+9,9,'#40152b2b');
+      box(g,x,y-3,t,t+9,5,'#372032');
+      box(g,x+1,y-4,t-2,t+7,4,paint);
+      box(g,x+5,y+t-12,t-10,13,3,'#ffffff38');
+      box(g,x+t/2-10,y+t-9,20,4,2,'#ffda8a');
+      box(g,x,y-10,t,t-2,6,'#955937');
+      box(g,x+1,y-11,t-2,t-5,5,shade(g,y-11,t,'#fff9db',tea?'#ffead6':'#ffc782',tea?'#ebb19a':'#cd864b'));
+      box(g,x+3,y-10,t-6,3,2,'#ffffffad');
+      if(!tea&&/[BMLTHUGRNA]/.test(tile)){
+        box(g,x+6,y-5,t-12,t-16,6,'#a46238');box(g,x+8,y-3,t-16,t-21,6,'#573625');
+        box(g,x+7,y+t-25,t-14,7,2,'#e5a054');
+      }
+      if(tea&&(r===0||r===rows-1)&&(c===0||c===w/t-1))prop(g,7,x+t/2,y+18,t*.91);
+    }
+    g.restore();
+  }
+  function board(g,x,h,title,rows,tea) {
+    const y=h*.5-108;
+    box(g,x-62,y+5,124,220,16,'#2b152d99');
+    box(g,x-62,y,124,220,16,'#ffdfab');
+    box(g,x-59,y+3,118,214,14,tea?'#614050':'#173538');
+    ink(g,title,x,y+24,15,tea?'#ffbcd2':'#ffd179',110);
+    box(g,x-43,y+40,86,1,1,'#ffe5b875');
+    const spacing=Math.min(26,140/Math.max(1,rows.length-1));
+    rows.forEach((row,i)=>ink(g,row,x,y+62+i*spacing,i%2?15:13,i%2?'#fffdf6':'#f6ce9e',111));
+  }
+  function steam(g,x,y,time) {
+    for(let i=0;i<4;i++) {
+      const u=(time*.72+i/4)%1;
+      g.globalAlpha=.85*(1-u);
+      g.beginPath();g.ellipse(x+Math.sin(9*u+i)*6,y-u*42,2+u*6,5+u*7,0,0,Math.PI*2);
+      g.fillStyle='#fffcf1';g.fill();
+    }
+    g.globalAlpha=1;
+  }
+  function ticket(g,x,w,pct,marked) {
+    const color=pct<.25?'#d63849':marked?'#06847a':'#bd7847';
+    box(g,x,10,w,86,10,color);
+    box(g,x+2,12,w-4,81,9,marked?'#dcfff1':'#fffcf1');
+    box(g,x+9,84,w-18,5,3,'#e6dacc');
+    box(g,x+9,84,Math.max(2,(w-18)*pct),5,3,pct<.25?color:'#159677');
+    box(g,x+w/2-13,6,26,9,4,'#563048');
+    box(g,x+w/2-10,7,20,3,1,'#fbc17e');
+  }
+  function prioritize(list,index) {
+    if(!list[index])return;
+    list.forEach((order,i)=>{ if(order) order.marked=i===index&&!order.marked; });
+    DuoArena.SFX.kitchenBell();
+  }
+
+
   /* =========================================================================
      1. BẾP LOẠN ĐÔI 2.5D / OVERCOOKED v31 P2
         - Chiến dịch 3 Thế giới × 3 Màn (9 màn) · 1–3 Sao & Lưu tiến trình
@@ -202,11 +344,8 @@
       }
       ctx.restore();
     }
-    var PREP_TAG = {
-      bun: '', meat_k: '🔪🔥', lettuce_c: '🔪', tomato_c: '🔪', cheese: '',
-      mush_c: '🔪', soup_tom: '🔪🔥', soup_mush: '🔪🔥',
-      fish_c: '🔪', rice_k: '🔥', nori: '', dough: '🔥Lò'
-    };
+    var PREP_TAG = { meat_k:'Cắt+nấu', lettuce_c:'Cắt', tomato_c:'Cắt', mush_c:'Cắt',
+      soup_tom:'Cắt+nấu',soup_mush:'Cắt+nấu',fish_c:'Cắt',rice_k:'Nấu',dough:'Lò' };
     var CHOPPABLE = { meat: 'meat_c', lettuce: 'lettuce_c', tomato: 'tomato_c', mush: 'mush_c', fish: 'fish_c' };
     var COOKABLE = { meat_c: 'meat_k', tomato_c: 'soup_tom', mush_c: 'soup_mush', rice: 'rice_k' };
     var PLATEABLE = { bun: 1, meat_k: 1, lettuce_c: 1, tomato_c: 1, cheese: 1, mush_c: 1, soup_tom: 1, soup_mush: 1, fish_c: 1, rice_k: 1, nori: 1, dough: 1 };
@@ -222,7 +361,7 @@
 
     var stageIdx = 0, shiftId = 0, mapOpen = false;
     var mySeat = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
-    var chefCount = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 2;
+    var chefCount = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : mode==='solo'?1:2;
     var localFourHumans = false;
     var LAYOUT = STAGES[0].grid;
     var counters = {};
@@ -232,7 +371,7 @@
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0, animT = 0;
     var keys = {}, guestKeysMap = {};
 
-    var _ocOff = DuoArena.createOffscreen(W, H, { alpha: true });
+    var _ocOff = DuoArena.createOffscreen(W+wing*2, H, { alpha: true });
     var floorCache = _ocOff.canvas;
     var fCtx = _ocOff.ctx;
 
@@ -241,57 +380,10 @@
     function isWalkableCell(st) { return st === '.' || st === 'I' || (st === 'V' && isBridgeOpen()); }
 
     function bakeKitchenFloor() {
-      var stg = STAGES[stageIdx];
-      var wd = WORLDS[stg.world] || WORLDS[0];
-      fCtx.clearRect(0, 0, W, H);
-      for (var r = 0; r < ROWS; r++) {
-        for (var c = 0; c < COLS; c++) {
-          var x = c * TILE, y = TOP_Y + r * TILE;
-          var cell = LAYOUT[r][c];
-          if (cell !== '.' && cell !== 'I' && cell !== 'V') {
-            fCtx.fillStyle = 'rgba(0,0,0,0.24)'; fCtx.fillRect(x + 3, y + 6, TILE - 2, TILE - 2);
-            fCtx.fillStyle = ST_SIDE[cell] || '#334155'; fCtx.beginPath(); fCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 7); fCtx.fill();
-            fCtx.fillStyle = ST_TOP[cell] || '#64748b'; fCtx.beginPath(); fCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 12, 6); fCtx.fill();
-
-            fCtx.save();
-            fCtx.clip();
-            var edge = fCtx.createLinearGradient(x,y,x+10,y+TILE);
-            edge.addColorStop(0,'#fff9'); edge.addColorStop(.17,'#fff1');
-            edge.addColorStop(.6,'#92200000');edge.addColorStop(1,'#1b090a99');
-            fCtx.fillStyle=edge; fCtx.fillRect(x,y,TILE,TILE);
-            if (cell === 'C' || cell === 'K' || cell === 'P') {
-              for (var strip=0;strip<6;strip++) {
-                var sy=y+strip*10+2;
-                fCtx.fillStyle = strip%2 ? '#ffdd991b' : '#57200029'; fCtx.fillRect(x,sy,TILE,10);
-                fCtx.strokeStyle = '#481b0238'; fCtx.lineWidth = 1;
-                fCtx.beginPath(); fCtx.moveTo(x,sy); fCtx.lineTo(x+TILE,sy);
-                fCtx.moveTo(x+3,sy+4); fCtx.bezierCurveTo(x+18,sy+7,x+22,sy+1,x+TILE-4,sy+5);
-                fCtx.stroke();
-              }
-            }
-            fCtx.restore();
-            fCtx.fillStyle='#fad8939c';fCtx.fillRect(x+8,y+TILE-9,TILE-16,2);
-          } else {
-            if (cell === 'I') {
-              fCtx.fillStyle = (r + c) % 2 === 0 ? '#bae6fd' : '#7dd3fc';
-              fCtx.fillRect(x, y, TILE, TILE);
-              fCtx.strokeStyle = 'rgba(255,255,255,0.45)'; fCtx.lineWidth = 1.5;
-              fCtx.beginPath(); fCtx.moveTo(x + 10, y + 14); fCtx.lineTo(x + 26, y + 8); fCtx.moveTo(x + 36, y + 52); fCtx.lineTo(x + 56, y + 42); fCtx.stroke();
-            } else {
-              fCtx.fillStyle = (r + c) % 2 === 0 ? wd.floorA : wd.floorB;
-              fCtx.fillRect(x, y, TILE, TILE);
-            }
-            fCtx.fillStyle = '#9a683844';
-            fCtx.beginPath();fCtx.moveTo(x,y);fCtx.lineTo(x+6,y);fCtx.lineTo(x,y+6);fCtx.fill();
-            fCtx.fillStyle='#fff9';fCtx.fillRect(x+2,y+2,TILE-4,2);
-            fCtx.strokeStyle = 'rgba(120, 80, 40, 0.06)'; fCtx.lineWidth = 1;
-            fCtx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-            if (r > 0 && LAYOUT[r - 1][c] !== '.' && LAYOUT[r - 1][c] !== 'I' && LAYOUT[r - 1][c] !== 'V') {
-              fCtx.fillStyle = 'rgba(15,23,42,0.14)'; fCtx.fillRect(x, y, TILE, 9);
-            }
-          }
-        }
-      }
+      bakeRoom(fCtx,W,H,TOP_Y,TILE,LAYOUT,WORLDS[STAGES[stageIdx].world]);
+      if(!toolsAtlas.complete) toolsAtlas.addEventListener('load',()=>{
+        if(!destroyed)bakeKitchenFloor();
+      },{once:true});
     }
 
     function makeChef(idx, c, r, isBot) {
@@ -328,7 +420,7 @@
           '</div>' +
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm active" id="oc-map-btn">🗺️ 1-1 Quầy Burger</button>' +
-            (mode !== 'online'
+            (mode !== 'online' && mode!=='solo'
               ? '<button type="button" class="btn-sm active" data-occ="2">2 Đầu bếp</button>' +
                 '<button type="button" class="btn-sm" data-occ="4">4 Đầu bếp</button>' +
                 (mode === 'local' ? '<button type="button" class="btn-sm hidden" id="oc-4p-mode" title="Chọn 2P+2AI hoặc 4P chung bàn phím">2P+2AI</button>' : '')
@@ -339,15 +431,6 @@
         '<div class="canvas-wrap" id="oc-wrap">' +
           '<canvas id="oc-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="oc-overlay"></div>' +
-        '</div>' +
-        '<div class="touch-controls-bar" style="display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap">' +
-          '<button type="button" class="btn-sm" data-ock="l">◀</button>' +
-          '<button type="button" class="btn-sm" data-ock="u">▲</button>' +
-          '<button type="button" class="btn-sm" data-ock="d">▼</button>' +
-          '<button type="button" class="btn-sm" data-ock="r">▶</button>' +
-          '<button type="button" class="btn-sm btn-go" id="oc-btn-act">Tương tác</button>' +
-          '<button type="button" class="btn-sm" id="oc-btn-throw">Ném</button>' +
-          '<button type="button" class="btn-sm" id="oc-btn-dash">Lướt</button>' +
         '</div>' +
       '</div>';
 
@@ -365,7 +448,7 @@
     var lastSec = -1;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#oc-wrap'), W, H, { fitControls: true, maxScale: 1.32 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#oc-wrap'), W+wing*2, H, { fitControls: true, maxScale: 1.65 });
     }
 
     function addFloat(x, y, text, col) {
@@ -388,6 +471,7 @@
       var pool = STAGES[stageIdx].recipes;
       var rid = pool[Math.floor(Math.random() * pool.length)];
       var rec = RECIPES[rid] || RECIPES.burger;
+      if(timeLeft>0 && orders.length>=2) DuoArena.SFX.kitchenBell();
       orders.push({ id: rec.id, name: rec.name, need: rec.need.slice(), needBake: !!rec.needBake, pay: rec.pay, t: rec.time, maxT: rec.time });
     }
 
@@ -417,7 +501,7 @@
       timeLeft = stg.time; orderTimer = 1.2; finished = false;
       dirtyPending = 0; dirtyReturnTimer = 0; conveyorTick = 0; bridgePhase = 0;
       rebuildChefs();
-      spawnOrder(); spawnOrder();
+      if(!isGuest){spawnOrder(); spawnOrder();}
       overlay.classList.add('hidden');
       scoreEl.textContent = '$0'; servedEl.textContent = '0'; comboEl.textContent = '1'; timeEl.textContent = stg.time + 's';
       if (step.ocDelta) step.ocDelta.reset();
@@ -758,7 +842,7 @@
     }
 
     function bfsKitchenStep(sc, sr, tc, tr) {
-      if (sc === tc && sr === tr) return null;
+      if (sc === tc && sr === tr) return {c:tc,r:tr};
       var q = [{ c: sc, r: sr, first: null }];
       var vis = {}; vis[sc + ',' + sr] = true;
       var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -794,14 +878,13 @@
           }
         }
         if (!bestWalk) return false;
-        var tx = (tc + 0.5) * TILE, ty = TOP_Y + (tr + 0.5) * TILE;
         var fx = (bestWalk.c + 0.5) * TILE, fy = TOP_Y + (bestWalk.r + 0.5) * TILE;
         if (Math.hypot(fx - bot.x, fy - bot.y) > 20) {
           var nxt = bfsKitchenStep(curC, curR, bestWalk.c, bestWalk.r);
           if (!nxt) return false;
           moveChef(bot, (nxt.c + 0.5) * TILE - bot.x, TOP_Y + (nxt.r + 0.5) * TILE - bot.y, dt);
         } else {
-          bot.fx = Math.sign(tx - bot.x); bot.fy = Math.sign(ty - bot.y);
+          bot.fx = tc - bestWalk.c; bot.fy = tr - bestWalk.r;
           if (bot.aiCd <= 0) { doInteract(bot); bot.aiCd = 0.28; }
         }
         return true;
@@ -812,6 +895,7 @@
         var best = null, bd = 9999;
         for (var i = 0; i < list.length; i++) {
           if (filterFn && !filterFn(list[i])) continue;
+          if (![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>isWalkableCell(stationAt(list[i].c+dx,list[i].r+dy)))) continue;
           var d = Math.abs(list[i].c - curC) + Math.abs(list[i].r - curR);
           if (d < bd) { bd = d; best = list[i]; }
         }
@@ -856,7 +940,7 @@
       }
 
       // 5. Work on assigned order (spread bots across orders[0], orders[1]!)
-      var target = orders[bot.aiRole % orders.length] || orders[0];
+      var target = orders.find(o=>o.marked) || orders[bot.aiRole % orders.length] || orders[0];
       var plateSt = nearestOf('P');
       var cutSt = nearestOf('K', function (pt) { return !counters[pt.c + ',' + pt.r] || (counters[pt.c + ',' + pt.r].item && CHOPPABLE[counters[pt.c + ',' + pt.r].item.type]); });
       var stoveSt = nearestOf('S', function (pt) { return !counters[pt.c + ',' + pt.r]; });
@@ -878,7 +962,7 @@
         if (stoveSt) {
           var readyCook = nearestOf('K', function (pt) {
             var s = counters[pt.c + ',' + pt.r];
-            return s && s.item && s.item.kind === 'ing' && COOKABLE[s.item.type];
+            return s && s.item && s.item.kind === 'ing' && COOKABLE[s.item.type] && !target.need.includes(s.item.type);
           });
           if (readyCook && goStation(readyCook.c, readyCook.r)) return;
         }
@@ -886,6 +970,9 @@
         // If a plate on counter matches an order, grab & deliver!
         if (workCounter) {
           var wp = counters[workCounter.c + ',' + workCounter.r].item;
+          if(!wp.items.every(id=>target.need.includes(id))) {
+            target=orders.find(o=>wp.items.every(id=>o.need.includes(id)))||target;
+          }
           if (matchOrder(wp) >= 0 || canBakePlate(wp)) { if (goStation(workCounter.c, workCounter.r)) return; }
           // Fetch next missing ingredient for this plate
           for (var ni = 0; ni < target.need.length; ni++) {
@@ -898,6 +985,8 @@
                 if (goStation(cc2[0], cc2[1])) return;
               }
             }
+            // Let the current batch finish instead of cooking a duplicate.
+            if(Object.values(counters).some(slot=>slot.item && COOKABLE[slot.item.type]===nd))continue;
             var rawMap = { meat_k: 'M', lettuce_c: 'L', tomato_c: 'T', mush_c: 'U', soup_tom: 'T', soup_mush: 'U', fish_c: 'G', rice_k: 'R', bun: 'B', cheese: 'H', nori: 'N', dough: 'A' };
             var crate = nearestOf(rawMap[nd] || 'B');
             if (crate && goStation(crate.c, crate.r)) return;
@@ -911,7 +1000,7 @@
           if (emptyCounter && goStation(emptyCounter.c, emptyCounter.r)) return;
         } else if (h.kind === 'ing') {
           if (CHOPPABLE[h.type] && cutSt && goStation(cutSt.c, cutSt.r)) return;
-          if (COOKABLE[h.type] && stoveSt && goStation(stoveSt.c, stoveSt.r)) return;
+          if (COOKABLE[h.type] && !target.need.includes(h.type) && stoveSt && goStation(stoveSt.c, stoveSt.r)) return;
           if (workCounter && canAddToPlate(counters[workCounter.c + ',' + workCounter.r].item, h)) {
             if (goStation(workCounter.c, workCounter.r)) return;
           }
@@ -942,7 +1031,7 @@
         DuoArena.Net.send({
           type: 'oc_st', shift:shiftId, m:stageIdx, sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo,
           tm: 0, bp: Math.round(bridgePhase * 10), fn: 1, force: 1,
-          ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; }),
+          ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100),c.chopAnim>0?1:0]; }),
           ct: counters, od: orders
         });
       }
@@ -1143,7 +1232,8 @@
             var ox = ocOth.x, oy = ocOth.y;
             ocOth.x = DuoArena.smooth(ocOth.x, ocOth.tx, dt, 24);
             ocOth.y = DuoArena.smooth(ocOth.y, ocOth.ty, dt, 24);
-            if (Math.hypot(ocOth.x - ox, ocOth.y - oy) > 0.4) ocOth.walkT += dt * 13;
+            ocOth.remoteWalk=Math.hypot(ocOth.x-ox,ocOth.y-oy)>.4;
+            if(ocOth.remoteWalk)ocOth.walkT+=dt*13;
           }
         }
         return;
@@ -1277,11 +1367,11 @@
           var hb = step.ocDelta.tick();
           var pkt = {
             type: 'oc_st', shift:shiftId, m:stageIdx, sc: score, sv: served, fl: failedOrders, cb: combo, mc: maxCombo, tm: Math.round(timeLeft), bp: Math.round(bridgePhase * 10), fn: finished ? 1 : 0,
-            ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100)]; }),
+            ps: chefs.map(function (c) { return [Math.round(c.x), Math.round(c.y), c.hold, Math.round(c.fx * 100), Math.round(c.fy * 100),c.chopAnim>0?1:0]; }),
             th: thrownItems.length ? thrownItems.map(function (t) { return [Math.round(t.x), Math.round(t.y), Math.round(t.z), t.item]; }) : null
           };
           if (hb || step.ocDelta.changed('ct', counters)) pkt.ct = counters;
-          var odSlim = orders.map(function (o) { return [o.id, o.need.join(','), Math.round(o.t)]; });
+          var odSlim = orders.map(function (o) { return [o.id, o.need.join(','), Math.round(o.t),!!o.marked]; });
           if (hb || step.ocDelta.changed('od', odSlim)) pkt.od = orders;
           DuoArena.Net.send(pkt);
         }
@@ -1359,47 +1449,31 @@
       return '';
     }
 
-    var railGradCache = {};
     function draw() {
-      var stg = STAGES[stageIdx], wd = WORLDS[stg.world] || WORLDS[0];
-      var railG = railGradCache[stg.world];
-      if (!railG) {
-        railG = ctx.createLinearGradient(0, 0, 0, TOP_Y);
-        railG.addColorStop(0, wd.rail1); railG.addColorStop(1, wd.rail2);
-        railGradCache[stg.world] = railG;
+      const stg=STAGES[stageIdx], wd=WORLDS[stg.world];
+      ctx.save();
+      ctx.drawImage(floorCache,0,0,W+2*wing,H);
+      const focus=orders.find(o=>o.marked)||orders[0];
+      const nextGoal=stg.goals.find(v=>v>score)||stg.goals[2];
+      const stars=stg.goals.filter(v=>score>=v).length;
+      ink(ctx,'★'.repeat(stars)+'☆'.repeat(3-stars),69,H-129,20,'#ffe198');
+      board(ctx,69,H,'CA BẾP',['Mục tiêu','$'+score+' / '+nextGoal,'Đã giao',served+' món','Chuỗi','× '+combo]);
+      board(ctx,W+2*wing-69,H,'PHỐI HỢP',['Ưu tiên đơn','Phím 1 – 4','Thao tác','Space / E','Ném · Lướt','Q · Shift']);
+      ink(ctx,Math.ceil(Math.max(0,timeLeft))+' giây',69,H-155,16,timeLeft<20?'#ffac98':'#fff3d1');
+      ink(ctx,focus?focus.name:wd.name,W+2*wing-69,H-155,13,'#ffefcf',123);
+      for(let i=0;i<orders.length;i++){
+        const o=orders[i], x=wing-42+i*208, pct=Math.max(0,o.t/o.maxT);
+        ticket(ctx,x,202,pct,o.marked);
+        ink(ctx,(i+1)+'   '+o.name,x+78,28,14,'#432e35',142);
+        ink(ctx,'$'+o.pay,x+174,28,14,'#128462',47);
+        const size=183/o.need.length;
+        o.need.forEach((item,j)=>{
+          const cx=x+9+size*(j+.5);
+          food(item,cx,53,30);
+          ink(ctx,PREP_TAG[item]||'Xếp',cx,74,11,'#804123',size-2);
+        });
       }
-      ctx.fillStyle = railG; ctx.fillRect(0, 0, W, TOP_Y);
-      ctx.fillStyle = '#64748b'; ctx.fillRect(0, 4, W, 5);
-      ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, 4, W, 2);
-
-      for (var o = 0; o < orders.length; o++) {
-        var ord = orders[o], ox = 12 + o * 182, oy = 10;
-        var pct = Math.max(0, ord.t / ord.maxT);
-        var urgent = pct < 0.25 && Math.sin(animT * 14) > 0;
-        ctx.fillStyle = urgent ? '#fef2f2' : '#fffbeb';
-        ctx.beginPath(); ctx.roundRect(ox, oy, 174, 80, 10); ctx.fill();
-        ctx.strokeStyle = urgent ? '#ef4444' : wd.accent; ctx.lineWidth = urgent ? 3 : 2; ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox + 73, oy - 4, 28, 7);
-        ctx.fillStyle = '#1e293b'; ctx.font = '800 11.5px Plus Jakarta Sans, sans-serif';
-        ctx.textAlign = 'left'; ctx.fillText(ord.name, ox + 8, oy + 18);
-        ctx.fillStyle = '#16a34a'; ctx.textAlign = 'right';
-        ctx.fillText('$' + ord.pay, ox + 166, oy + 18);
-        var stepW = Math.min(34, Math.floor(158 / Math.max(1, ord.need.length)));
-        for (var ni = 0; ni < ord.need.length; ni++) {
-          var ingId = ord.need[ni], ix = ox + 8 + ni * stepW;
-          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(ix, oy + 25, stepW - 3, 36, 6); ctx.fill();
-          food(ingId,ix+(stepW-3)/2,oy+37,Math.min(stepW-4,23));
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          var ptg = PREP_TAG[ingId] || '';
-          if (ptg) { ctx.font = '8.5px sans-serif'; ctx.fillText(ptg, ix + (stepW - 3) / 2, oy + 53); }
-        }
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(ox + 8, oy + 66, 158, 7, 4); ctx.fill();
-        ctx.fillStyle = pct > 0.45 ? '#22c55e' : (pct > 0.22 ? '#f59e0b' : '#ef4444');
-        ctx.beginPath(); ctx.roundRect(ox + 8, oy + 66, Math.max(4, 158 * pct), 7, 4); ctx.fill();
-      }
-
-      ctx.drawImage(floorCache, 0, 0, W, H);
+      view(ctx,TOP_Y);
 
       // Draw dynamic Moving Bridge tiles (V)
       var bOpen = isBridgeOpen(), bWarn = isBridgeWarning();
@@ -1446,51 +1520,22 @@
               ctx.lineTo(x+TILE/2 + Math.cos(angle)*ring*.35,y+TILE/2-4 + Math.sin(angle)*ring*.35);
             }
             ctx.stroke();
-          } else if (st === 'S') {
-            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 21, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle='#c6d1df';ctx.fillRect(x+21,y+TILE-15,26,4);
-            var slS = counters[c + ',' + r];
-            ctx.strokeStyle = (slS && (slS.item || slS.fire)) ? (Math.sin(animT * 18) > 0 ? '#f97316' : '#facc15') : '#334155';
-            ctx.lineWidth = 3; ctx.stroke();
-            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2 - 4, 15, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle=slS ? '#ffbf49' : '#8b99ac';ctx.lineWidth=2;
-            ctx.beginPath();ctx.arc(x+34,y+30,14,.35,5.8);ctx.arc(x+34,y+30,9,5.8,.45,true);ctx.stroke();
-          } else if (st === 'O') {
-            // Brick Pizza Oven Dome!
-            ctx.fillStyle = '#450a0a'; ctx.beginPath(); ctx.roundRect(x + 8, y + 8, TILE - 16, TILE - 22, [16, 16, 4, 4]); ctx.fill();
-            var slO = counters[c + ',' + r];
-            ctx.fillStyle = (slO && slO.item) ? (Math.sin(animT * 14) > 0 ? '#f97316' : '#facc15') : '#7f1d1d';
-            ctx.beginPath(); ctx.roundRect(x + 14, y + 16, TILE - 28, TILE - 34, [10, 10, 2, 2]); ctx.fill();
-            ctx.fillStyle = '#fef08a'; ctx.font = '800 9px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('LÒ PIZZA', x + TILE / 2, y + 14);
-          } else if (st === 'K') {
-            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.roundRect(x + 10, y + 9, TILE - 20, TILE - 28, 4); ctx.fill(); ctx.stroke();
-            ctx.save(); ctx.translate(x+34,y+28); ctx.rotate(-.57);
-            ctx.fillStyle='#472524';ctx.beginPath();ctx.roundRect(-19,-2,15,6,3);ctx.fill();
-            ctx.fillStyle='#8e9db2';ctx.beginPath();ctx.roundRect(-5,-3,22,11,2);ctx.fill();
-            ctx.fillStyle='white';ctx.fillRect(-4,5,20,2);ctx.restore();
-          } else if (st === 'W') {
-            ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(x + 10, y + 10, TILE - 20, TILE - 26, 6); ctx.fill(); ctx.stroke();
-          } else if (st === 'D') {
-            var beltOff = (animT * 28) % 14;
-            ctx.save(); ctx.beginPath(); ctx.roundRect(x + 4, y + 4, TILE - 8, TILE - 14, 5); ctx.clip();
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 14);
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-            for (var bx = x - 14 + beltOff; bx < x + TILE; bx += 14) { ctx.beginPath(); ctx.moveTo(bx, y + 4); ctx.lineTo(bx, y + TILE - 10); ctx.stroke(); }
-            ctx.fillStyle = '#34d399'; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            for(var arrow=0;arrow<2;arrow++) {
-              ctx.strokeStyle='#65ffb8';ctx.lineWidth=5;ctx.lineJoin='round';
-              ctx.beginPath();ctx.moveTo(x+19+arrow*15,y+15);ctx.lineTo(x+32+arrow*15,y+29);ctx.lineTo(x+19+arrow*15,y+43);ctx.stroke();
+          } else {
+            const tool={K:0,W:1,S:2,O:3,D:4,P:5}[st];
+            const cx=x+TILE/2;
+            if(tool!==undefined)prop(ctx,tool,cx,y+19,59);
+            else if(stations[st])food(stations[st],cx,y+19,50);
+            else if(st==='F'){
+              box(ctx,cx-10,y+1,21,39,8,shade(ctx,y,40,'#f87158','#ba2826'));
+              box(ctx,cx-11,y+13,23,11,2,'#fff5dc');box(ctx,cx-4,y-5,21,7,3,'#263549');
+              ink(ctx,'+',cx,y+19,12,'#cb371a');
             }
-            ctx.restore();
-          }
-
-          if (stations[st]) {
-            ctx.globalAlpha = 0.9;
-            food(stations[st],x+TILE/2,y+TILE/2-4,TILE*.74);
-            ctx.globalAlpha = 1;
+            const label={S:'NẤU',O:'NƯỚNG',D:'GIAO',K:'CẮT',W:'RỬA',P:'ĐĨA',F:'DẬP LỬA',X:'BỎ'}[st];
+            if(label){
+              box(ctx,x+4,y+47,60,16,5,st==='D'?'#007860':'#473044');
+              ink(ctx,label,cx,y+55,11,'#fff6d9',56);
+            }
+            if((st==='S'||st==='O')&&counters[c+','+r]?.item)steam(ctx,cx,y+10,animT);
           }
 
           for (var hi = 0; hi < hlList.length; hi++) {
@@ -1534,13 +1579,18 @@
         ctx.beginPath();ctx.ellipse(localChef.x,localChef.y+13,22,9,0,0,Math.PI*2*(1-localChef.dashCd/.8));ctx.stroke();
       }
       // Draw all 2..4 Articulated Chibi Chefs (Studio Sprite Engine v33)
-      chefs.forEach(function (ch) {
+      chefs.slice().sort((a,b)=>a.y-b.y).forEach(function (ch) {
+        ctx.save();
+        ctx.translate(ch.x,ch.y+14);
+        ctx.scale(1.19,1.26+.025*Math.sin(animT*4+ch.id));
+        ctx.translate(-ch.x,-ch.y-14);
         DuoArena.Sprites.drawChef(ctx, {
           x: ch.x, y: ch.y, col: ch.col, hat: ch.hat, fx: ch.fx, fy: ch.fy,
-          walkT: ch.walkT, moving: Math.hypot(ch.vx || 0, ch.vy || 0) > 12,
+          walkT: ch.walkT, moving: ch.remoteWalk || Math.hypot(ch.vx || 0, ch.vy || 0) > 12,
           dash: ch.dashT > 0, chop: ch.chopAnim || 0, holding: !!ch.hold,
           now: animT * 1000, tag: ch.isBot ? ('AI' + (ch.id - 1)) : ('P' + ch.id)
         });
+        ctx.restore();
         if (ch.hold) drawItemBadge(ch.x + (ch.fx || 0) * 23, ch.y + (ch.fy || 0) * 18 + 3, ch.hold);
       });
 
@@ -1578,28 +1628,6 @@
         ctx.fillText(pHint, hx, hy - 2);
       }
 
-      // Bottom HUD: Money/Stars progress + Clock
-      var curStars = score >= stg.goals[2] ? 3 : (score >= stg.goals[1] ? 2 : (score >= stg.goals[0] ? 1 : 0));
-      ctx.save();
-      ctx.fillStyle = 'rgba(15,23,42,0.86)';
-      ctx.beginPath(); ctx.roundRect(12, H - 48, 178, 38, 12); ctx.fill();
-      ctx.strokeStyle = combo >= 3 ? '#f97316' : '#facc15'; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.font = '800 17px JetBrains Mono, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('$' + score, 22, H - 29);
-      ctx.fillStyle = '#facc15'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('★'.repeat(curStars) + '☆'.repeat(3 - curStars), 112, H - 29);
-      ctx.fillStyle = combo >= 2 ? '#fb923c' : '#94a3b8'; ctx.font = '800 12px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText('🔥x' + combo, 182, H - 29);
-
-      var secLeft = Math.ceil(Math.max(0, timeLeft));
-      var lowT = secLeft <= 20 && Math.sin(animT * 12) > 0;
-      ctx.fillStyle = lowT ? 'rgba(220,38,38,0.92)' : 'rgba(15,23,42,0.86)';
-      ctx.beginPath(); ctx.roundRect(W - 110, H - 48, 98, 38, 12); ctx.fill();
-      ctx.strokeStyle = lowT ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.fillStyle = '#ffffff'; ctx.font = '800 17px JetBrains Mono, monospace'; ctx.textAlign = 'center';
-      ctx.fillText('⏱' + secLeft + 's', W - 61, H - 29);
-      ctx.restore();
-
       for (var p = 0; p < particles.length; p++) {
         var pt = particles[p];
         ctx.globalAlpha = Math.max(0, pt.life / pt.max);
@@ -1614,6 +1642,7 @@
         ctx.fillStyle = fl.col; ctx.fillText(fl.text, fl.x, fl.y);
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     function loop(now) {
@@ -1631,6 +1660,12 @@
     var ocKeyCtrl = DuoArena.createKeyInput(keys, {
       onDown: function (code) {
         if (destroyed || finished || mapOpen) return;
+        if(/^Digit[1-4]$/.test(code)) {
+          const index=Number(code[5])-1;
+          if(isGuest) DuoArena.Net.send({type:'oc_mark',index,shift:shiftId,force:1});
+          else prioritize(orders,index);
+          return;
+        }
         if (isGuest) {
           var gp2 = chefs[mySeat];
           if (!gp2) return;
@@ -1664,18 +1699,6 @@
       }
     });
 
-    var ocTouchCleanups = [];
-    container.querySelectorAll('[data-ock]').forEach(function (btn) {
-      var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
-      var code = kmap[btn.dataset.ock];
-      ocTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
-    });
-    var actBtn = container.querySelector('#oc-btn-act');
-    var throwBtn = container.querySelector('#oc-btn-throw');
-    var dashBtn = container.querySelector('#oc-btn-dash');
-    if (actBtn) actBtn.onclick = function () { actBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_act', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doInteract(chefs[0]); };
-    if (throwBtn) throwBtn.onclick = function () { throwBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) DuoArena.Net.send({ type: 'oc_throw', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), fx: Math.round(mc.fx * 100), fy: Math.round(mc.fy * 100), force: 1 }); else doThrow(chefs[0]); };
-    if (dashBtn) dashBtn.onclick = function () { dashBtn.blur(); var mc = chefs[mySeat]; if (isGuest && mc) { triggerDash(mc); DuoArena.Net.send({ type: 'oc_dash', shift:shiftId, x: Math.round(mc.x), y: Math.round(mc.y), force: 1 }); } else triggerDash(chefs[0]); };
 
     if (mapBtn) mapBtn.onclick = function () { mapBtn.blur(); DuoArena.SFX.click(); showWorldMap(); };
 
@@ -1713,6 +1736,7 @@
         }
         if (msg.shift !== shiftId) return;
         if (isHost && msg.type === 'oc_again') restart(true);
+        else if (isHost && msg.type === 'oc_mark' && !finished && !mapOpen && Number.isInteger(msg.index) && msg.index>=0 && msg.index<4) prioritize(orders,msg.index);
         else if (isHost && msg.type === 'oc_in') guestKeysMap[srcSeat] = {...msg, at:performance.now()};
         else if (isHost && msg.type === 'oc_act' && sChef) {
           if (typeof msg.x === 'number' && Math.hypot(msg.x - sChef.x, msg.y - sChef.y) < 160 && isWalkableCell(stationAt(Math.floor(msg.x / TILE), Math.floor((msg.y - TOP_Y) / TILE)))) { sChef.x = msg.x; sChef.y = msg.y; }
@@ -1741,12 +1765,17 @@
             for (var pi = 0; pi < msg.ps.length && pi < chefs.length; pi++) {
               var pd = msg.ps[pi];
               if (pi === mySeat && !!pd[2] !== !!chefs[pi].hold && !delivered && !msg.fn) DuoArena.SFX.move();
+              if(pd[5]&&!chefs[pi].chopAnim)DuoArena.SFX.chop();
+              chefs[pi].chopAnim=pd[5] ? .16 : 0;
               chefs[pi].tx = pd[0]; chefs[pi].ty = pd[1]; chefs[pi].hold = pd[2];
               if (pi !== mySeat && pd.length >= 5) { chefs[pi].fx = pd[3] / 100; chefs[pi].fy = pd[4] / 100; }
             }
           }
           if (msg.ct) counters = msg.ct;
-          if (msg.od) orders = msg.od;
+          if (msg.od) {
+            if(msg.od.length>orders.length || msg.od.some((o,i)=>o.marked&&!orders[i]?.marked))DuoArena.SFX.kitchenBell();
+            orders=msg.od;
+          }
           if (Array.isArray(msg.th)) {
             thrownItems = msg.th.map(function (t) { return { x: t[0], y: t[1], z: t[2], vx: 0, vy: 0, vz: 0, life: 0.4, item: t[3] }; });
           } else if (msg.th === null) {
@@ -1758,6 +1787,8 @@
     }
 
     window.addEventListener('resize', resize);
+    const headerObserver=new ResizeObserver(()=>{ if(!destroyed)resize(); });
+    headerObserver.observe(container.querySelector('.game-subbar'));
     resize();
     restart(false);
     rafId = requestAnimationFrame(loop);
@@ -1767,9 +1798,10 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        ocTouchCleanups.forEach(function (fn) { fn(); });
+
         ocKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
+        headerObserver.disconnect();
       }
     };
   };
@@ -1845,7 +1877,7 @@
     ];
 
     var mySeat = mode === 'online' ? (typeof options.seatIndex === 'number' ? options.seatIndex : (isHost ? 0 : 1)) : 0;
-    var staffCount = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : 2;
+    var staffCount = mode === 'online' ? Math.max(2, Math.min(4, options.playerCount || 2)) : mode==='solo'?1:2;
     var localFourHumans = false;
     var dayNum = 1, cash = 120, dayRevenue = 0, dayTips = 0, dayCost = 0, dayPenalties = 0, dayServed = 0, dayErrors = 0;
     var totalCareerRev = 0;
@@ -1874,81 +1906,17 @@
       };
     }
 
-    var _fcOff = DuoArena.createOffscreen(W, H, { alpha: false });
+    var _fcOff = DuoArena.createOffscreen(W+wing*2, H, { alpha: false });
     var shopCache = _fcOff.canvas;
     var sCtx = _fcOff.ctx;
 
     function isWall(c, r) { return c <= 0 || c >= COLS - 1 || r <= 0 || r >= ROWS - 1; }
 
     function bakeShopBg() {
-      var th = SHOP_THEMES[themeIdx % SHOP_THEMES.length];
-      sCtx.clearRect(0, 0, W, H);
-      var wg = sCtx.createLinearGradient(0, 0, 0, TOP_Y);
-      wg.addColorStop(0, th.winTop); wg.addColorStop(1, th.winBot);
-      sCtx.fillStyle = wg; sCtx.fillRect(0, 0, W, TOP_Y);
-      var stripeW = 36;
-      for (var sx = 0; sx < W; sx += stripeW) {
-        sCtx.fillStyle = (Math.floor(sx / stripeW) % 2 === 0) ? th.awningA : th.awningB;
-        sCtx.fillRect(sx, 0, stripeW, 14);
-        sCtx.beginPath(); sCtx.arc(sx + stripeW / 2, 14, stripeW / 2, 0, Math.PI); sCtx.fill();
-      }
-      for (var r = 0; r < ROWS; r++) {
-        for (var c = 0; c < COLS; c++) {
-          var x = c * TILE, y = TOP_Y + r * TILE;
-          if (!isWall(c, r)) {
-            sCtx.fillStyle = (r + c) % 2 === 0 ? th.flA : th.flB;
-            sCtx.fillRect(x, y, TILE, TILE);
-            sCtx.strokeStyle = 'rgba(0,0,0,0.035)'; sCtx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-            if (r === 1) { sCtx.fillStyle = 'rgba(0,0,0,0.09)'; sCtx.fillRect(x, y, TILE, 8); }
-          } else {
-            sCtx.fillStyle = th.wallSide;
-            sCtx.beginPath(); sCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 4, 7); sCtx.fill();
-            sCtx.fillStyle = th.wallTop;
-            sCtx.beginPath(); sCtx.roundRect(x + 2, y + 2, TILE - 4, TILE - 12, 6); sCtx.fill();
-          }
-        }
-      }
-      sCtx.save();
-      sCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      sCtx.beginPath(); sCtx.moveTo(TILE, TOP_Y + TILE); sCtx.lineTo(TILE * 3.5, TOP_Y + TILE); sCtx.lineTo(TILE * 2.2, H - TILE); sCtx.lineTo(TILE, H - TILE); sCtx.closePath(); sCtx.fill();
-      sCtx.restore();
-
-      // Bake static Left Wall Stations: Cup M (0,1), Cup L (0,2), Sugar (0,3), Trash (0,4)
-      var leftSt = [
-        { r: 1, col: '#0284c7', ico: '🥤', sub: 'Size M' },
-        { r: 2, col: '#0369a1', ico: '🧋', sub: 'Size L' },
-        { r: 3, col: '#d97706', ico: '🍬', sub: 'Đường' },
-        { r: 4, col: '#334155', ico: '🗑️', sub: 'Bỏ' }
-      ];
-      leftSt.forEach(function (ls) {
-        var ly = TOP_Y + ls.r * TILE;
-        sCtx.fillStyle = ls.col; sCtx.beginPath(); sCtx.roundRect(5, ly + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
-        DuoArena.drawEmoji(sCtx, ls.ico, TILE / 2, ly + TILE / 2 - 9, 22);
-        sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
-        sCtx.fillText(ls.sub, TILE / 2, ly + TILE - 16);
-      });
-
-      // Bake static Right Wall Stations: Fridge (9,1), Jelly (9,3), Spare Counter (9,4)
-      var rx9 = 9 * TILE;
-      sCtx.fillStyle = '#0ea5e9'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
-      DuoArena.drawEmoji(sCtx, '🧊', rx9 + TILE / 2, TOP_Y + 1.5 * TILE - 9, 22);
-      sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
-      sCtx.fillText('Tủ Kho', rx9 + TILE / 2, TOP_Y + 2 * TILE - 16);
-
-      sCtx.fillStyle = '#e11d48'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + 3 * TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
-      DuoArena.drawEmoji(sCtx, '🍮', rx9 + TILE / 2, TOP_Y + 3.5 * TILE - 8, 22);
-      sCtx.fillStyle = '#fff'; sCtx.font = '800 10px Plus Jakarta Sans, sans-serif';
-      sCtx.fillText('Thạch', rx9 + TILE / 2, TOP_Y + 4 * TILE - 16);
-
-      sCtx.fillStyle = '#64748b'; sCtx.beginPath(); sCtx.roundRect(rx9 + 5, TOP_Y + 4 * TILE + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
-
-      // Bake static Bottom 3 Topping Jars (c = 6..8)
-      for (var t = 0; t < 3; t++) {
-        var tp = TOPS[t], tx = tp.c * TILE, ty = TOP_Y + tp.r * TILE;
-        sCtx.fillStyle = '#7c3aed'; sCtx.beginPath(); sCtx.roundRect(tx + 5, ty + 5, TILE - 10, TILE - 14, 7); sCtx.fill();
-        sCtx.fillStyle = 'rgba(255,255,255,0.22)'; sCtx.beginPath(); sCtx.arc(tx + TILE / 2, ty + TILE / 2 - 4, 20, 0, Math.PI * 2); sCtx.fill();
-        DuoArena.drawEmoji(sCtx, tp.icon, tx + TILE / 2, ty + TILE / 2 - 4, 22);
-      }
+      bakeRoom(sCtx,W,H,TOP_Y,TILE,null,SHOP_THEMES[themeIdx],themeIdx);
+      if(!toolsAtlas.complete) toolsAtlas.addEventListener('load',()=>{
+        if(!destroyed)bakeShopBg();
+      },{once:true});
     }
 
     function makeStaff(idx, c, r, isBot) {
@@ -1976,7 +1944,7 @@
           '</div>' +
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm" id="fc-theme-btn">🧋 Quán 1/3</button>' +
-            (mode !== 'online'
+            (mode !== 'online' && mode!=='solo'
               ? '<button type="button" class="btn-sm active" data-fcc="2">2 NV</button>' +
                 '<button type="button" class="btn-sm" data-fcc="4">4 NV</button>' +
                 (mode === 'local' ? '<button type="button" class="btn-sm hidden" id="fc-4p-mode">2P+2AI</button>' : '')
@@ -1987,14 +1955,6 @@
         '<div class="canvas-wrap" id="fc-wrap">' +
           '<canvas id="fc-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="fc-overlay"></div>' +
-        '</div>' +
-        '<div class="touch-controls-bar" style="display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap">' +
-          '<button type="button" class="btn-sm" data-fck="l">◀</button>' +
-          '<button type="button" class="btn-sm" data-fck="u">▲</button>' +
-          '<button type="button" class="btn-sm" data-fck="d">▼</button>' +
-          '<button type="button" class="btn-sm" data-fck="r">▶</button>' +
-          '<button type="button" class="btn-sm btn-go" id="fc-btn-act">Thao tác</button>' +
-          '<button type="button" class="btn-sm" id="fc-btn-dash">Lướt</button>' +
         '</div>' +
       '</div>';
 
@@ -2015,7 +1975,7 @@
     var lastSec = -1;
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fc-wrap'), W, H, { fitControls: true, maxScale: 1.32 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#fc-wrap'), W+wing*2, H, { fitControls: true, maxScale: 1.65 });
     }
 
     function syncStockHUD() {
@@ -2037,6 +1997,12 @@
       }
     }
 
+    const specials=[
+      {name:'Mây xanh',base:'matcha',tops:['cream','boba','ice']},
+      {name:'Đào tuyết',base:'fruit',tops:['ice','cream','jelly']},
+      {name:'Dâu ngọc',base:'smoothie',tops:['boba','ice','jelly']},
+      {name:'Nâu kem',base:'coffee',tops:['boba','cream','ice']}
+    ];
     function spawnCustomer() {
       var empty = [];
       for (var i = 0; i < 4; i++) if (!customers[i]) empty.push(i);
@@ -2053,13 +2019,16 @@
         var idx = Math.floor(Math.random() * pool.length);
         tops.push(pool.splice(idx, 1)[0]);
       }
+      const special=dayNum>=3 && Math.random()<.32 ? specials[Math.floor(Math.random()*specials.length)] : null;
+      if(special){base=special.base; tops=special.tops.slice(); nTop=tops.length;}
+      if(customers.some(Boolean)) DuoArena.SFX.kitchenBell();
       var size = (dayNum >= 2 && Math.random() < 0.42) ? 'L' : 'M';
       var lessSugar = (dayNum >= 2 && Math.random() < 0.32);
       var isVip = Math.random() < (plan.vipRate + (perks.vip_charm ? 0.12 : 0));
       var patience = Math.round(((isVip ? 42 : 52) + nTop * 8) * plan.patMult * (perks.patient_c ? 1.25 : 1));
       var basePay = (50 + nTop * 18) * (size === 'L' ? 1.35 : 1);
       customers[slot] = {
-        size: size, base: base, lessSugar: lessSugar, tops: tops.sort(),
+        special:special?.name, size: size, base: base, lessSugar: lessSugar, tops: tops.sort(),
         t: patience, maxT: patience,
         pay: Math.round(basePay * (isVip ? 2 : 1)),
         vip: isVip, animal: Math.floor(Math.random() * ANIMALS.length)
@@ -2090,13 +2059,17 @@
     }
 
     function restart(broadcast) {
+      if (broadcast && isGuest) {
+        DuoArena.Net.send({type:'fc_again',force:1});
+        return;
+      }
       guestKeysMap = {};
       cash = 120; totalCareerRev = 0; perks = {};
       stock = { cups: 18, base: 18, top: 24 };
       machineDur = { tea: 100, fruit: 100, matcha: 100, coffee: 100, smoothie: 100, sealer: 100 };
       machineRepairProg = {};
       startDay(1);
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'fc_restart', th: themeIdx, force: 1 });
+      if (broadcast && isHost) DuoArena.Net.send({ type: 'fc_restart', th: themeIdx, force: 1 });
     }
 
     function triggerDash(st) {
@@ -2173,7 +2146,7 @@
             var bid = BASES[b].id;
             var broken = machineDur[bid] <= 0;
             var ms = machines[bid];
-            return { kind: 'base', c: BASES[b].c, r: 5, base: BASES[b], label: broken ? ('[Space] 🔧 Sửa ' + BASES[b].name) : (ms ? (!st.hold ? '[Space] Lấy ' + BASES[b].name : '') : (st.hold && !st.hold.base ? '[Space] Rót ' + BASES[b].name : '')) };
+            return { kind: 'base', c: BASES[b].c, r: 5, base: BASES[b], label: broken ? ('[Space] 🔧 Sửa ' + BASES[b].name) : (ms ? (!ms.cup.ready?'Đang pha…': !st.hold ? '[Space] Lấy ' + BASES[b].name : '') : (st.hold && !st.hold.base ? '[Space] Rót ' + BASES[b].name : '')) };
           }
         }
         for (var t = 0; t < 3; t++) {
@@ -2319,7 +2292,7 @@
           machines[bm.id] = { cup: st.hold, prog: 0, spill: 0 };
           st.hold = null;
           if (DuoArena.SFX.pour) DuoArena.SFX.pour(); else DuoArena.SFX.sizzle();
-        } else if (mSlot && !st.hold) {
+        } else if (mSlot && !st.hold && mSlot.cup.ready) {
           st.hold = mSlot.cup;
           delete machines[bm.id];
           DuoArena.SFX.gem();
@@ -2373,12 +2346,22 @@
         }
       }
 
+      // Keep hands free while a batch brews, so one helper can finish a whole drink.
+      if(!bot.hold && (sealerSlot||Object.keys(machines).length))return;
       // Pick a customer matching bot's role index to avoid crowding
       var activeSeats = [];
       for (var i = 0; i < 4; i++) if (customers[i]) activeSeats.push(i);
       if (activeSeats.length === 0) return;
       activeSeats.sort(function (a, b) { return customers[a].t - customers[b].t; });
-      var targetSeat = activeSeats[bot.aiRole % activeSeats.length];
+      const compatible=i=>{
+        const cup=bot.hold, order=customers[i];
+        if(!cup)return true;
+        if(cup.sealed)return drinkMatches(cup,order);
+        return cup.size===order.size && (!cup.base||cup.base===order.base) && cup.tops.every(t=>order.tops.includes(t));
+      };
+      const candidates=activeSeats.filter(compatible);
+      if(!candidates.length){goXY(1.3*TILE,TOP_Y+4.5*TILE,-1,0);return;}
+      var targetSeat = candidates.find(i=>customers[i].marked) ?? candidates[bot.aiRole % candidates.length];
       var cust = customers[targetSeat];
 
       if (!bot.hold) {
@@ -2532,7 +2515,7 @@
       }
       if (isHost) {
         DuoArena.Net.send({
-          type: 'fc_st', d: dayNum, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(Math.max(0, timeLeft)), fn: 1, force: 1,
+          type: 'fc_st', d: dayNum, th:themeIdx, sv:dayServed, tips:dayTips, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(Math.max(0, timeLeft)), fn: 1, force: 1,
           ps: staff.map(function (st) { return [Math.round(st.x), Math.round(st.y), st.hold, Math.round(st.fx * 100), Math.round(st.fy * 100)]; }),
           stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors, tcr: totalCareerRev, cu: customers, mc: machines, sp: spills
         });
@@ -2695,11 +2678,11 @@
           netAccum = 0;
           var hb = step.fcDelta.tick();
           var pkt = {
-            type: 'fc_st', d: dayNum, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(timeLeft), fn: inDaySummary ? 1 : 0,
+            type: 'fc_st', d: dayNum, th:themeIdx, sv:dayServed, tips:dayTips, sc: dayRevenue + dayTips, csh: cash, st: stress, tm: Math.round(timeLeft), fn: inDaySummary ? 1 : 0,
             ps: staff.map(function (st) { return [Math.round(st.x), Math.round(st.y), st.hold, Math.round(st.fx * 100), Math.round(st.fy * 100)]; }),
             stk: stock, dur: machineDur, sl: sealerSlot, spC: spareCounter, pk: perks, dc: dayCost, dp: dayPenalties, de: dayErrors, tcr: totalCareerRev
           };
-          var cuSlim = customers.map(function (c) { return c ? [c.size, c.base, c.lessSugar ? 1 : 0, c.tops.join(','), Math.round(c.t), c.vip ? 1 : 0] : null; });
+          var cuSlim = customers.map(function (c) { return c ? [c.size, c.base, c.lessSugar ? 1 : 0, c.tops.join(','), Math.round(c.t), c.vip ? 1 : 0,!!c.marked] : null; });
           if (hb || step.fcDelta.changed('cu', cuSlim)) pkt.cu = customers;
           if (hb || step.fcDelta.changed('mc', machines)) pkt.mc = machines;
           if (hb || step.fcDelta.changed('sp', spills)) pkt.sp = spills;
@@ -2717,12 +2700,12 @@
         ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(2, -13); ctx.lineTo(7, -23); ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+      ctx.fillStyle = baseObj?'#f1f5f9cc':'#8bb4c6b5';
       ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(9, 14); ctx.lineTo(-9, 14); ctx.closePath(); ctx.fill();
       if (baseObj) {
         var fp = typeof fillPct === 'number' ? Math.max(0.12, Math.min(1, fillPct)) : 1;
         var topY = 14 - 26 * fp, topW = 9 + 3 * fp;
-        ctx.fillStyle = baseObj.col;
+        ctx.fillStyle = shade(ctx,topY,14-topY,'#fff5d9',baseObj.light,baseObj.col,'#632c35');
         ctx.beginPath(); ctx.moveTo(-topW, topY); ctx.lineTo(topW, topY); ctx.lineTo(9, 14); ctx.lineTo(-9, 14); ctx.closePath(); ctx.fill();
         ctx.fillStyle = baseObj.light;
         ctx.beginPath(); ctx.ellipse(0, topY, topW, 2.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -2745,6 +2728,8 @@
       }
       ctx.strokeStyle = cup.sealed ? '#facc15' : '#ffffff'; ctx.lineWidth = cup.sealed ? 2.4 : 2;
       ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(9, 14); ctx.lineTo(-9, 14); ctx.closePath(); ctx.stroke();
+      box(ctx,-9,-11,2.6,16,1,'#ffffffb0');
+      box(ctx,6,-6,1.5,14,1,'#ffffff65');
       if (cup.sealed) {
         ctx.fillStyle = '#facc15'; ctx.fillRect(-13, -15, 26, 3.5);
       }
@@ -2765,83 +2750,69 @@
     }
 
     function draw() {
-      ctx.drawImage(shopCache, 0, 0, W, H);
-
-      // Customers & crisp Order Bubbles (Zero text overflow + cached emoji sprites for 60fps!)
-      for (var i = 0; i < 4; i++) {
-        var sx = (SEATS[i] + 0.5) * TILE;
-        var cust = customers[i];
-        if (!cust) continue;
-        drawAnimalCustomer(sx - 40, 68, cust);
-        var pct = Math.max(0, cust.t / cust.maxT);
-        var bObj = BASES.find(function (b) { return b.id === cust.base; });
-        var bubX = sx - 20, bubW = 110;
-        ctx.fillStyle = pct < 0.25 ? '#fef2f2' : '#ffffff';
-        ctx.beginPath(); ctx.roundRect(bubX, 20, bubW, 72, 12); ctx.fill();
-        ctx.strokeStyle = cust.vip ? '#f59e0b' : (pct > 0.3 ? '#ec4899' : '#ef4444');
-        ctx.lineWidth = cust.vip ? 3 : 2; ctx.stroke();
-        drawCup(bubX + 20, 52, { size: cust.size, base: cust.base, lessSugar: cust.lessSugar, ready: true, sealed: true, tops: cust.tops }, 0.72, 1);
-        ctx.fillStyle = '#0f172a'; ctx.font = '800 10.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText((cust.vip ? '★$' : '$') + cust.pay + ' · ' + cust.size, bubX + 38, 32, 66);
-        var icoX = bubX + 44;
-        if (bObj) { DuoArena.drawEmoji(ctx, bObj.icon, icoX, 49, 13); icoX += 15; }
-        for (var ti = 0; ti < cust.tops.length; ti++) {
-          var tObj = TOPS.find(function (z) { return z.id === cust.tops[ti]; });
-          if (tObj) { DuoArena.drawEmoji(ctx, tObj.icon, icoX, 49, 13); icoX += 15; }
+      ctx.save();
+      ctx.drawImage(shopCache,0,0,W+2*wing,H);
+      const own=staff[mode==='online'?mySeat:0]?.hold;
+      const baseName=id=>BASES.find(b=>b.id===id)?.name||'Ly trống';
+      const topName=id=>({boba:'Trân châu',ice:'Đá',cream:'Kem',jelly:'Thạch'})[id];
+      board(ctx,69,H,'QUẦY TRÀ',['Hôm nay','$'+(dayRevenue+dayTips),'Đã giao',dayServed+' ly','Ưu tiên đơn','Phím 1 – 4'],true);
+      board(ctx,W+2*wing-69,H,'TRÊN TAY',own?
+        ['Ly '+own.size+' · '+(own.lessSugar?'50%':'100%'),baseName(own.base),...own.tops.map(topName),own.sealed?'Đã ép nắp':'Chưa ép nắp']:
+        ['Lấy ly','Rót trà','Chọn độ ngọt','Topping','Ép nắp','Giao khách'],true);
+      ink(ctx,Math.ceil(timeLeft)+' giây',69,H-132,16,'#fff2d8');
+      ink(ctx,'Space   Thao tác',W+2*wing-69,H-132,13,'#fff2d8');
+      for(let i=0;i<4;i++){
+        const cust=customers[i], x=wing-16+i*181;
+        if(!cust){ ink(ctx,'Bàn '+(i+1)+'   ·   Trống',x+89,56,14,'#885466'); continue; }
+        const pct=Math.max(0,cust.t/cust.maxT);
+        ticket(ctx,x,178,pct,cust.marked);
+        drawAnimalCustomer(x+27,62+Math.sin(animT*3+i)*2,cust);
+        ink(ctx,(i+1)+'   '+(cust.special?cust.special+' / '+baseName(cust.base):baseName(cust.base))+'  ·  '+cust.size,x+111,29,14,'#6c3044',122);
+        ink(ctx,cust.tops.map(topName).join(' · '),x+111,50,13,'#91452f',124);
+        ink(ctx,(cust.lessSugar?'50':'100')+'%   '+(cust.vip?'VIP ':'')+'$'+cust.pay,x+111,70,13,'#177363');
+      }
+      view(ctx,TOP_Y);
+      function station(c,r,id,label,dur,slot) {
+        const x=(c+.5)*TILE, y=TOP_Y+r*TILE, broken=dur<=0;
+        const working=slot&&slot.prog<1;
+        if(id!=null)prop(ctx,id,x+(working?Math.sin(animT*36):0),y+18,61);
+        if(label) {
+          box(ctx,x-33,y+48,66,18,6,broken?'#af2837':'#694052');
+          ink(ctx,broken?'Sửa máy':label,x,y+57,12,'#fff6f0',62);
         }
-        DuoArena.drawEmoji(ctx, '🥫', icoX, 49, 13);
-        DuoArena.drawEmoji(ctx, '🍬', bubX + 43, 64, 11);
-        ctx.fillStyle = cust.lessSugar ? '#b45309' : '#475569'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif';
-        ctx.fillText(cust.lessSugar ? '50% đường' : '100% đường', bubX + 51, 64, 54);
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(bubX + 8, 79, bubW - 16, 6, 3); ctx.fill();
-        ctx.fillStyle = pct > 0.45 ? '#22c55e' : (pct > 0.22 ? '#f59e0b' : '#ef4444');
-        ctx.beginPath(); ctx.roundRect(bubX + 8, 79, Math.max(4, (bubW - 16) * pct), 6, 3); ctx.fill();
-      }
-
-      // Service Bells (using cached emoji sprite)
-      for (var s = 0; s < 4; s++) {
-        ctx.fillStyle = customers[s] ? '#ec4899' : '#9d174d';
-        ctx.beginPath(); ctx.roundRect(SEATS[s] * TILE + 5, TOP_Y + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-        DuoArena.drawEmoji(ctx, '🛎️', (SEATS[s] + 0.5) * TILE, TOP_Y + TILE / 2 - 3, 22);
-      }
-
-      // Dynamic Right Wall: Sealer (9,2) & Spare Cup (9,4) (static walls already baked in shopCache!)
-      var rx9 = 9 * TILE;
-      var sBroken = machineDur.sealer <= 0;
-      ctx.fillStyle = sBroken ? '#7f1d1d' : '#1e293b'; ctx.beginPath(); ctx.roundRect(rx9 + 5, TOP_Y + 2 * TILE + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-      DuoArena.drawEmoji(ctx, sBroken ? '⚡' : '🥫', rx9 + TILE / 2, TOP_Y + 2.5 * TILE - 9, 21);
-      ctx.fillStyle = sBroken ? '#fca5a5' : '#fde047'; ctx.font = '800 9.5px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(sBroken ? 'HỎNG 🔧' : 'Ép Nắp', rx9 + TILE / 2, TOP_Y + 3 * TILE - 16);
-      if (sealerSlot) {
-        drawCup(rx9 + TILE / 2, TOP_Y + 2.5 * TILE + 2, sealerSlot.cup, 0.85, 1);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(rx9 + 8, TOP_Y + 2 * TILE + 2, TILE - 16, 6);
-        ctx.fillStyle = sealerSlot.cup.sealed ? '#4ade80' : '#facc15';
-        ctx.fillRect(rx9 + 8, TOP_Y + 2 * TILE + 2, (TILE - 16) * sealerSlot.prog, 6);
-      }
-      if (spareCounter) drawCup(rx9 + TILE / 2, TOP_Y + 4.5 * TILE - 2, spareCounter, 0.9, 1);
-
-      // 5 Drink Base Machines (r = 5, c = 1..5) with Durability Bar & cached emoji sprites
-      for (var b = 0; b < BASES.length; b++) {
-        var bm = BASES[b], bx = bm.c * TILE, by = TOP_Y + bm.r * TILE;
-        var dur = machineDur[bm.id] || 0, broken = dur <= 0;
-        ctx.fillStyle = broken ? '#7f1d1d' : '#1e293b'; ctx.beginPath(); ctx.roundRect(bx + 5, by + 5, TILE - 10, TILE - 14, 7); ctx.fill();
-        ctx.fillStyle = broken ? '#ef4444' : bm.col; ctx.beginPath(); ctx.roundRect(bx + 9, by + 9, TILE - 18, 18, 5); ctx.fill();
-        DuoArena.drawEmoji(ctx, broken ? '⚡' : bm.icon, bx + TILE / 2, by + 18, 15);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(bx + 10, by + TILE - 16, TILE - 20, 4);
-        ctx.fillStyle = dur > 40 ? '#22c55e' : (dur > 0 ? '#f59e0b' : '#ef4444');
-        ctx.fillRect(bx + 10, by + TILE - 16, (TILE - 20) * (dur / 100), 4);
-        var ms = machines[bm.id];
-        if (ms) {
-          if (!ms.cup.ready) {
-            ctx.strokeStyle = bm.light; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(bx + TILE / 2, by + 28); ctx.lineTo(bx + TILE / 2, by + TILE / 2 + 4); ctx.stroke();
-          }
-          drawCup(bx + TILE / 2, by + TILE / 2 + 4, ms.cup, 0.85, ms.prog);
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(bx + 8, by + 2, TILE - 16, 6);
-          ctx.fillStyle = ms.cup.ready ? (ms.spill > 0.6 && Math.sin(animT * 18) > 0 ? '#ef4444' : '#fde047') : '#38bdf8';
-          ctx.fillRect(bx + 8, by + 2, (TILE - 16) * ms.prog, 6);
+        if(dur!=null&&dur<100)box(ctx,x-28,y+66,Math.max(1,dur*.56),3,1,dur>35?'#77edc4':'#f57846');
+        if(slot){
+          if(working&&slot!==sealerSlot)box(ctx,x-2,y+11,4,23,2,BASES[c-1].light);
+          drawCup(x,y+31,slot.cup,1.12,slot.prog);
+          box(ctx,x-29,y-10,58,7,3,'#512e45');
+          box(ctx,x-28,y-9,56*slot.prog,5,2,slot.spill>.6?'#f35c50':working?'#76d1ef':'#5ce6ad');
+          if(working)steam(ctx,x+9,y+20,animT);
         }
       }
+      SEATS.forEach((c,i)=>station(c,0,customers[i]?6:null,'Bàn '+(i+1)));
+      BASES.forEach((b,i)=>station(b.c,5,8+i,b.name,machineDur[b.id],machines[b.id]));
+      station(0,1,null,'Ly M');station(0,2,null,'Ly L');station(0,3,15,'Đường');
+      station(0,4,null,'Đổ bỏ');station(9,1,null,'Kho');
+      station(9,2,13,'Ép nắp',machineDur.sealer,sealerSlot);
+      station(9,4,null,'Đặt ly');
+      if(spareCounter)drawCup(9.5*TILE,TOP_Y+4*TILE+20,spareCounter,1.3,1);
+      for(let r=1;r<=2;r++)drawCup(36,TOP_Y+r*TILE+19,{size:r===1?'M':'L',tops:[]},1.55,1);
+      box(ctx,16,TOP_Y+4*TILE,40,42,8,'#687480');
+      box(ctx,12,TOP_Y+4*TILE,48,8,3,'#303949');
+      for(let z=0;z<3;z++)box(ctx,23+z*11,TOP_Y+4*TILE+12,4,25,2,'#94a1ad');
+      box(ctx,W-55,TOP_Y+TILE-5,38,49,5,shade(ctx,TOP_Y+TILE,55,'#e4fdff','#6bcbd8'));
+      box(ctx,W-55,TOP_Y+TILE+10,38,3,1,'#497b8b');box(ctx,W-51,TOP_Y+TILE+17,4,12,2,'white');
+      TOPS.forEach((t,i)=>{
+        station(t.c,t.r,i?null:14,t.name);
+        if(!i)return;
+        const x=(t.c+.5)*TILE,y=TOP_Y+t.r*TILE;
+        prop(ctx,5,x,y+24,54);
+        for(let j=0;j<6;j++){
+          const s=i===2?30-j*4:14;
+          box(ctx,x+(i===2?-s/2:((j%3)-1)*12-7),y+20-(i===2?j*5:Math.floor(j/3)*12),s,14,i===2?7:4,
+            shade(ctx,y,32,'white',i===1?'#6fc9ff':i===2?'#f2cf95':'#ee8147'));
+        }
+      });
 
       var mySt = staff[mode === 'online' ? mySeat : 0] || staff[0];
       var tgt = getTargetStation(mySt);
@@ -2859,14 +2830,19 @@
       }
 
       // Draw all 2..4 Articulated Chibi Baristas (Studio Sprite Engine v33)
-      staff.forEach(function (st) {
+      staff.slice().sort((a,b)=>a.y-b.y).forEach(function (st) {
         var moved = Math.abs((st._px || st.x) - st.x) + Math.abs((st._py || st.y) - st.y) > 0.2;
         st._px = st.x; st._py = st.y;
+        ctx.save();
+        ctx.translate(st.x,st.y+14);
+        ctx.scale(1.19,1.26+.025*Math.sin(animT*4+st.id));
+        ctx.translate(-st.x,-st.y-14);
         DuoArena.Sprites.drawBarista(ctx, {
           x: st.x, y: st.y, col: st.col, fx: st.fx, fy: st.fy,
           walkT: st.walkT, moving: moved, dash: st.dashT > 0, holding: !!st.hold,
           tag: st.isBot ? ('AI' + (st.id - 1)) : ('P' + st.id)
         });
+        ctx.restore();
         if (st.hold) drawCup(st.x + (st.fx || 0) * 23, st.y + (st.fy || 0) * 18 + 2, st.hold, 1, 1);
       });
 
@@ -2896,6 +2872,7 @@
         ctx.fillStyle = fl.col; ctx.fillText(fl.text, fl.x, fl.y);
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     function loop(now) {
@@ -2912,6 +2889,12 @@
     var fcKeyCtrl = DuoArena.createKeyInput(keys, {
       onDown: function (code) {
         if (destroyed || finished || inDaySummary) return;
+        if(/^Digit[1-4]$/.test(code)) {
+          const index=Number(code[5])-1;
+          if(isGuest) DuoArena.Net.send({type:'fc_mark',index,d:dayNum,force:1});
+          else prioritize(customers,index);
+          return;
+        }
         if (isGuest) {
           var gp2 = staff[mySeat];
           if (!gp2) return;
@@ -2935,16 +2918,6 @@
       }
     });
 
-    var fcTouchCleanups = [];
-    container.querySelectorAll('[data-fck]').forEach(function (btn) {
-      var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS' };
-      var code = kmap[btn.dataset.fck];
-      fcTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
-    });
-    var actBtn = container.querySelector('#fc-btn-act');
-    var fcDashBtn = container.querySelector('#fc-btn-dash');
-    if (actBtn) actBtn.onclick = function () { actBtn.blur(); var ms = staff[mySeat]; if (isGuest && ms) DuoArena.Net.send({ type: 'fc_act', x: Math.round(ms.x), y: Math.round(ms.y), fx: Math.round(ms.fx * 100), fy: Math.round(ms.fy * 100), force: 1 }); else doAction(staff[0]); };
-    if (fcDashBtn) fcDashBtn.onclick = function () { fcDashBtn.blur(); var ms = staff[mySeat]; if (isGuest && ms) { triggerDash(ms); DuoArena.Net.send({ type: 'fc_dash', force: 1 }); } else triggerDash(staff[0]); };
     if (themeBtn) {
       themeBtn.onclick = function () {
         themeBtn.blur();
@@ -2982,17 +2955,31 @@
         if (!msg) return;
         var srcSeat = typeof msg._fromSeat === 'number' ? msg._fromSeat : 1;
         var sSt = staff[srcSeat];
-        if (isHost && msg.type === 'fc_in') guestKeysMap[srcSeat] = {...msg, at:performance.now()};
+        if (isHost && msg.type === 'fc_mark' && msg.d===dayNum && !finished && !inDaySummary && Number.isInteger(msg.index) && msg.index>=0 && msg.index<4) prioritize(customers,msg.index);
+        else if (isHost && msg.type === 'fc_in') guestKeysMap[srcSeat] = {...msg, at:performance.now()};
         else if (isHost && msg.type === 'fc_act' && sSt) {
           if (typeof msg.x === 'number' && Math.hypot(msg.x - sSt.x, msg.y - sSt.y) < 160) { sSt.x = msg.x; sSt.y = msg.y; }
           if (typeof msg.fx === 'number') { sSt.fx = msg.fx / 100; sSt.fy = msg.fy / 100; }
           doAction(sSt);
         } else if (isHost && msg.type === 'fc_dash' && sSt) triggerDash(sSt);
-        else if (msg.type === 'fc_restart') { if (typeof msg.th === 'number') themeIdx = msg.th % SHOP_THEMES.length; restart(false); }
+        else if (isHost && msg.type === 'fc_again') restart(true);
+        else if (isGuest && msg.type === 'fc_restart') { if (typeof msg.th === 'number') themeIdx = msg.th % SHOP_THEMES.length; restart(false); }
         else if (isGuest && msg.type === 'fc_next_day') { if (msg.st) stock = msg.st; if (msg.pk) perks = msg.pk; startDay(msg.d || (dayNum + 1)); }
         else if (isGuest && msg.type === 'fc_st') {
+          if (SHOP_THEMES[msg.th] && msg.th!==themeIdx) {
+            themeIdx=msg.th;
+            bakeShopBg();
+            themeBtn.textContent='🧋 '+SHOP_THEMES[themeIdx].name+' ('+(themeIdx+1)+'/3)';
+          }
           if (msg.d && msg.d !== dayNum) startDay(msg.d);
-          if (typeof msg.sc === 'number') { dayRevenue = msg.sc; dayTips = 0; scoreEl.textContent = '$' + msg.sc; }
+          if (msg.sv>dayServed) {
+            DuoArena.SFX.gold();
+            const table=customers.findIndex((o,i)=>o && msg.cu && !msg.cu[i]);
+            if(table>=0)spawnFcPart((SEATS[table]+.5)*TILE,TOP_Y+12,'#ffd099',12);
+          }
+          if (msg.sv!=null)dayServed=msg.sv;
+          if (msg.mc && Object.keys(msg.mc).some(k=>!machines[k]))DuoArena.SFX.pour();
+          if (typeof msg.sc === 'number') { dayTips = msg.tips || 0; dayRevenue = msg.sc - dayTips; scoreEl.textContent = '$' + msg.sc; }
           if (typeof msg.csh === 'number') cash = msg.csh;
           if (typeof msg.st === 'number' && msg.st !== stress) { stress = msg.st; stressEl.textContent = stress + '/' + maxStress; }
           if (typeof msg.tm === 'number' && msg.tm !== timeLeft) { timeLeft = msg.tm; timeEl.textContent = timeLeft + 's'; }
@@ -3012,7 +2999,10 @@
               if (pi !== mySeat && pd.length >= 5) { staff[pi].fx = pd[3] / 100; staff[pi].fy = pd[4] / 100; }
             }
           }
-          if (msg.cu) customers = msg.cu;
+          if (msg.cu) {
+            if(msg.cu.some((o,i)=>o&&(!customers[i]||(o.marked&&!customers[i].marked))))DuoArena.SFX.kitchenBell();
+            customers=msg.cu;
+          }
           if (msg.mc) machines = msg.mc;
           if (msg.sp) spills = msg.sp;
           if (msg.fn && !inDaySummary) finishDay(stress >= maxStress);
@@ -3021,6 +3011,8 @@
     }
 
     window.addEventListener('resize', resize);
+    const headerObserver=new ResizeObserver(()=>{ if(!destroyed)resize(); });
+    headerObserver.observe(container.querySelector('.game-subbar'));
     resize();
     restart(false);
     rafId = requestAnimationFrame(loop);
@@ -3030,9 +3022,10 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        fcTouchCleanups.forEach(function (fn) { fn(); });
+
         fcKeyCtrl.destroy();
         window.removeEventListener('resize', resize);
+        headerObserver.disconnect();
       }
     };
   };
@@ -3145,7 +3138,7 @@
     var rematchBtn = container.querySelector('#xq-rematch');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#xq-wrap'), W, H, { hasControls: false, maxScale: 1.25 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#xq-wrap'), W, H, { maxScale: 1.25 });
     }
 
     function initBoard() {

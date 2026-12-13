@@ -68,7 +68,8 @@
   }
 
   DuoArena.createFireWaterGame = function (container, options) {
-    var mode = options.mode || 'local'; // 'local' | 'online'
+    var solo = options.mode==='solo', soloWater=false;
+    var mode = solo ? 'local' : options.mode || 'local';
     var netRole = options.netRole || null; // 'host' | 'guest'
     var isGuest = mode === 'online' && netRole === 'guest';
     var isHost = mode === 'online' && netRole === 'host';
@@ -98,12 +99,13 @@
       if (!destroyed && lv) { bakedLevel = null; bakeStaticBg(); }
     };
     temple.src = 'assets/temple.webp';
+    const shrines=new Image();
+    shrines.onload=temple.onload;
 
     var keys = {};
     var jumpPress = { fire: false, water: false };
     var remoteInput = { l: false, r: false, u: false, d: false, x: null, y: null, f: 1 };
     var fwDelta = DuoArena.createDeltaTracker(35);
-    var touchState = { fl: false, fr: false, fu: false, wl: false, wr: false, wu: false };
 
     container.innerHTML =
       '<div class="game-shell fw-remastered">' +
@@ -129,31 +131,18 @@
           '<canvas id="fw-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="fw-overlay"></div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn water" data-tk="wl">◀︎</button>' +
-                '<button type="button" class="touch-btn water" data-tk="wu">▲</button>' +
-                '<button type="button" class="touch-btn water" data-tk="wr">▶︎</button>' +
-              '</div>' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn fire" data-tk="fl">◀︎</button>' +
-                '<button type="button" class="touch-btn fire" data-tk="fu">▲</button>' +
-                '<button type="button" class="touch-btn fire" data-tk="fr">▶︎</button>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls single-player">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn ' + (isHost ? 'fire' : 'water') + '" data-tk="' + (isHost ? 'fl' : 'wl') + '">◀︎</button>' +
-                '<button type="button" class="touch-btn ' + (isHost ? 'fire' : 'water') + '" data-tk="' + (isHost ? 'fr' : 'wr') + '">▶︎</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big ' + (isHost ? '' : 'cyan') + '" data-tk="' + (isHost ? 'fu' : 'wu') + '">▲ NHẢY</button>' +
-            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#fw-canvas');
     var ctx = canvas.getContext('2d', { alpha: false });
     var overlay = container.querySelector('#fw-overlay');
+    function updateSoloHint(){
+      soloHint.textContent='Q đổi vai · WASD '+(soloWater?'Nước':'Lửa')+' · Mũi tên '+(soloWater?'Lửa':'Nước');
+    }
+    if(solo){
+      var soloHint=container.querySelector('.status-banner');
+      updateSoloHint();
+    }
     var lvLabelEl = container.querySelector('#fw-lv-label');
     var gemsEl = container.querySelector('#fw-gems');
     var timeEl = container.querySelector('#fw-time');
@@ -196,15 +185,21 @@
       bgCtx.fillStyle = g;
       bgCtx.fillRect(0, 0, W, H);
 
-      if (temple.naturalWidth) {
+      if (temple.naturalWidth || (lv.theme && shrines.naturalWidth)) {
         bgCtx.save();
-        bgCtx.drawImage(temple,0,0,W,H);
+        if(lv.theme && shrines.naturalWidth) {
+          const cell=shrines.naturalHeight/3;
+          bgCtx.drawImage(shrines,0,(lv.theme-1)*cell+5,shrines.naturalWidth,cell-10,0,0,W,H);
+        } else bgCtx.drawImage(temple,0,0,W,H);
         bgCtx.globalCompositeOperation = 'source-atop';
-        bgCtx.fillStyle = ['#04152536','#1768a554','#581b7960','#ae44153d'][lv.theme];
+        bgCtx.fillStyle = ['#04152536','#0717366b','#120a3266','#270c2682'][lv.theme];
         bgCtx.fillRect(0,0,W,H);
         bgCtx.restore();
       }
 
+      const shadow=bgCtx.createRadialGradient(W/2,H*.44,100,W/2,H*.5,750);
+      shadow.addColorStop(0,'#090f1a00');shadow.addColorStop(1,'#020515ac');
+      bgCtx.fillStyle=shadow;bgCtx.fillRect(0,0,W,H);
       // Draw crisp chamfered temple stone blocks with drop shadow
       lv.solids.forEach(function (s) {
         var x = s[0], y = s[1], w = s[2], h = s[3];
@@ -224,6 +219,21 @@
             if (ty === y && ty > 0 && h <= 40) {
               bgCtx.fillStyle = ['#7fc590','#b4f2ff','#c997fb','#ebc06e'][lv.theme];
               bgCtx.fillRect(tx,ty,tw,3);
+              if (lv.theme===1||lv.theme===2) {
+                for(let i=0;i<4;i++){
+                  const dx=tx+i*10,dy=ty+7+Math.sin(tx+ty+i*8)**2*16;
+                  bgCtx.fillStyle=lv.theme===1?'#8ed3ef99':'#b881fa77';
+                  bgCtx.beginPath();bgCtx.moveTo(dx,ty+2);bgCtx.lineTo(dx+6,dy);
+                  bgCtx.lineTo(dx+10,ty+2);bgCtx.fill();
+                  bgCtx.fillStyle='#faffff77';
+                  bgCtx.beginPath();bgCtx.moveTo(dx,ty+2);bgCtx.lineTo(dx+6,dy);
+                  bgCtx.lineTo(dx+4,ty+2);bgCtx.fill();
+                }
+              } else if (lv.theme===3) {
+                bgCtx.fillStyle='#f1b755';bgCtx.fillRect(tx,ty+7,tw,1);
+                bgCtx.strokeStyle='#d7974755';bgCtx.lineWidth=2;
+                for(let k=0;k<tw;k+=20)bgCtx.strokeRect(tx+k+3,ty+13,14,14);
+              }
               if (lv.theme === 0) {
                 for (var b=0;b<9;b++) {
                   var seed = Math.sin(tx+ty*7+b*48);
@@ -248,6 +258,9 @@
     function loadLevel(idx, broadcast, keepDeaths) {
       lvIdx = (idx + LEVELS.length) % LEVELS.length;
       lv = cloneLevel(lvIdx);
+      DuoArena.templeTheme=lv.theme;
+      if(lv.theme && !shrines.src)shrines.src='assets/sanctuaries.webp';
+      clearJumpPress();
       if (!lv.timedButtons) lv.timedButtons = [];
       lv.levers.forEach(function (l) {
         l.on = false; l.inFire = false; l.inWater = false; l.cd = 0;
@@ -746,7 +759,7 @@
         var fStay  = fire.alive && aabb(fire, exitBox);
         if (fEnter && !l.inFire && l.cd <= 0) {
           l.on = !l.on; l.inFire = true; l.cd = 0.36; fire.interactFlash = 1; DuoArena.SFX.lever();
-        } else if (fEnter && fInp.d && l.cd <= 0) {
+        } else if (fEnter && fInp.d && !l.fireHeld && l.cd <= 0) {
           l.on = !l.on; l.cd = 0.36; fire.interactFlash = 1; DuoArena.SFX.lever();
         }
         if (!fStay) l.inFire = false;
@@ -755,10 +768,12 @@
         var wStay  = water.alive && aabb(water, exitBox);
         if (wEnter && !l.inWater && l.cd <= 0) {
           l.on = !l.on; l.inWater = true; l.cd = 0.36; water.interactFlash = 1; DuoArena.SFX.lever();
-        } else if (wEnter && wInp.d && l.cd <= 0) {
+        } else if (wEnter && wInp.d && !l.waterHeld && l.cd <= 0) {
           l.on = !l.on; l.cd = 0.36; water.interactFlash = 1; DuoArena.SFX.lever();
         }
         if (!wStay) l.inWater = false;
+        l.fireHeld=fInp.d;
+        l.waterHeld=wInp.d;
       });
 
       var pressers = [fire, water].concat(lv.boxes);
@@ -808,22 +823,23 @@
       var fInp, wInp;
       if (mode === 'local') {
         fInp = {
-          l: !!(keys['ArrowLeft'] || touchState.fl),
-          r: !!(keys['ArrowRight'] || touchState.fr),
-          u: !!(keys['ArrowUp'] || touchState.fu),
+          l: !!(keys['ArrowLeft']),
+          r: !!(keys['ArrowRight']),
+          u: !!(keys['ArrowUp']),
           d: !!keys['ArrowDown']
         };
         wInp = {
-          l: !!(keys['KeyA'] || touchState.wl),
-          r: !!(keys['KeyD'] || touchState.wr),
-          u: !!(keys['KeyW'] || touchState.wu),
+          l: !!(keys['KeyA']),
+          r: !!(keys['KeyD']),
+          u: !!(keys['KeyW']),
           d: !!keys['KeyS']
         };
+        if(solo&&!soloWater){var temp=fInp;fInp=wInp;wInp=temp;}
       } else if (isHost) {
         fInp = {
-          l: !!(keys['ArrowLeft'] || keys['KeyA'] || touchState.fl || touchState.wl),
-          r: !!(keys['ArrowRight'] || keys['KeyD'] || touchState.fr || touchState.wr),
-          u: !!(keys['ArrowUp'] || keys['KeyW'] || touchState.fu || touchState.wu),
+          l: !!(keys['ArrowLeft'] || keys['KeyA']),
+          r: !!(keys['ArrowRight'] || keys['KeyD']),
+          u: !!(keys['ArrowUp'] || keys['KeyW']),
           d: !!(keys['ArrowDown'] || keys['KeyS'])
         };
         if (remoteInput.at && performance.now() - remoteInput.at > 600) {
@@ -832,9 +848,9 @@
         wInp = remoteInput;
       } else {
         wInp = {
-          l: !!(keys['ArrowLeft'] || keys['KeyA'] || touchState.fl || touchState.wl),
-          r: !!(keys['ArrowRight'] || keys['KeyD'] || touchState.fr || touchState.wr),
-          u: !!(keys['ArrowUp'] || keys['KeyW'] || touchState.fu || touchState.wu),
+          l: !!(keys['ArrowLeft'] || keys['KeyA']),
+          r: !!(keys['ArrowRight'] || keys['KeyD']),
+          u: !!(keys['ArrowUp'] || keys['KeyW']),
           d: !!(keys['ArrowDown'] || keys['KeyS'])
         };
         fInp = { l: false, r: false, u: false, d: false };
@@ -977,11 +993,35 @@
       if (p.onGround) {
         ctx.fillStyle='#06082199';ctx.beginPath();ctx.ellipse(cx,feetY,16,4,0,0,Math.PI*2);ctx.fill();
       }
+      const hot=p.kind==='fire', clock=now*.004;
+      if(!DuoArena.Perf.lowFx){
+        ctx.save();
+        ctx.translate(cx,feetY-23);
+        // A ribbon of embers or spray follows the direction of movement.
+        const sweep=-p.vx*.105-7*p.facing;
+        for(let i=0;i<8;i++){
+          const u=(i/8+clock*.35)%1;
+          ctx.globalAlpha=.88*(1-u);
+          ctx.fillStyle=hot?(i%2?'#ff9d33':'#fff081'):(i%2?'#39beff':'#cefbff');
+          ctx.beginPath();ctx.ellipse(sweep*u+7*Math.sin(i*3+clock+u*4),
+            (hot?-42:-23)*u-9-p.vy*.045*u+5*Math.sin(clock+i),1.3+(1-u)*2,hot?5:3,sweep*.02,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(cx,feetY);ctx.scale(1.17,1.1+.025*Math.sin(clock));ctx.translate(-cx,-feetY);
       DuoArena.Sprites.drawFireWaterHero(ctx, {
         kind: p.kind, cx: cx, feetY: feetY, vx: p.vx, vy: p.vy,
         facing: p.facing, onGround: p.onGround, inDoor: p.inDoor,
         squash: p.squash, runPhase: p.runPhase, now: now
       });
+      ctx.restore();
+      if(solo && soloWater===!hot && !p.inDoor) {
+        const y=p.y-24+Math.sin(clock)*2;
+        ctx.beginPath();ctx.moveTo(cx-7,y);ctx.lineTo(cx,y+7);ctx.lineTo(cx+7,y);
+        ctx.lineWidth=3;ctx.strokeStyle='#fff4cf';ctx.stroke();
+      }
     }
 
     function render(now) {
@@ -999,6 +1039,19 @@
         ctx.globalAlpha = 1;
       }
 
+      if(!DuoArena.Perf.lowFx) {
+        ctx.save();
+        ctx.globalCompositeOperation='screen';
+        const tint=['#caf890','#a3eaff','#dc9cff','#ffc478'][lv.theme];
+        for(let i=0;i<4;i++){
+          const x=250+i*225+22*Math.sin(now*.00047+i);
+          const mist=ctx.createLinearGradient(x,38,x-136,648);
+          mist.addColorStop(0,tint+'25');mist.addColorStop(1,tint+'00');
+          ctx.fillStyle=mist;ctx.beginPath();ctx.moveTo(x,40);ctx.lineTo(x+43,40);
+          ctx.lineTo(x-70,650);ctx.lineTo(x-224,650);ctx.fill();
+        }
+        ctx.restore();
+      }
       // Fans (animated vertical air streaks — gradient cached per fan!)
       lv.fans.forEach(function (f) {
         if (!f._grad) {
@@ -1125,7 +1178,15 @@
 
       // Gates / Elevators (with AND-gate dual indicator lamps!)
       lv.gates.forEach(function (g) {
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(g.x, g.y, g.w, g.h);
+        const metal=ctx.createLinearGradient(g.x,g.y,g.x+g.w,g.y);
+        metal.addColorStop(0,'#1b1828');metal.addColorStop(.24,'#525060');metal.addColorStop(.76,'#2f354d');metal.addColorStop(1,'#131020');
+        ctx.fillStyle=metal;ctx.fillRect(g.x,g.y,g.w,g.h);
+        ctx.save();ctx.translate(g.x+g.w/2,g.y);ctx.strokeStyle=g.color;ctx.lineWidth=2;
+        for(let y=12;y<g.h-8;y+=23){
+          ctx.globalAlpha=.5+.35*Math.sin(now*.003+y);
+          ctx.beginPath();ctx.moveTo(-10,y+5);ctx.lineTo(0,y-4);ctx.lineTo(10,y+5);ctx.stroke();
+        }
+        ctx.restore();
         ctx.strokeStyle = g.color; ctx.lineWidth = 3;
         ctx.strokeRect(g.x + 1.5, g.y + 1.5, g.w - 3, g.h - 3);
         if (g.andGate) {
@@ -1405,14 +1466,22 @@
       onDown: function (code, event) {
         if (event.repeat) return;
         if (state === 'playing') {
-          if (code === 'ArrowUp' || (mode !== 'local' && code === 'KeyW')) jumpPress[isGuest ? 'water' : 'fire'] = true;
-          if (code === 'KeyW' && mode === 'local') jumpPress.water = true;
+          if(solo && code==='KeyQ'){
+            soloWater=!soloWater;
+            clearJumpPress();
+            updateSoloHint();
+          }
+          if(solo && (code==='KeyW'||code==='ArrowUp')) jumpPress[(code==='KeyW')===soloWater?'water':'fire']=true;
+          else if (code === 'ArrowUp' || (mode !== 'local' && code === 'KeyW')) jumpPress[isGuest ? 'water' : 'fire'] = true;
+          if (!solo && code === 'KeyW' && mode === 'local') jumpPress.water = true;
         }
         if (code === 'BracketLeft' && !isGuest) loadLevel(lvIdx - 1, true, false);
         if (code === 'BracketRight' && !isGuest) loadLevel(lvIdx + 1, true, false);
       }
     });
     window.addEventListener('resize', resizeCanvas);
+    const headerObserver=new ResizeObserver(()=>{ if(!destroyed)resizeCanvas(); });
+    headerObserver.observe(container.querySelector('.game-subbar'));
     function clearJumpPress() { jumpPress.fire = false; jumpPress.water = false; }
     var unregisterPause = DuoArena.Pause._registerKeyClear(clearJumpPress);
     window.addEventListener('blur', clearJumpPress);
@@ -1422,15 +1491,6 @@
     container.querySelector('#fw-btn-prev').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx - 1, true, false); };
     container.querySelector('#fw-btn-next').onclick = function (e) { e.currentTarget.blur(); if (!isGuest) loadLevel(lvIdx + 1, true, false); };
 
-    var fwTouchCleanups = [];
-    container.querySelectorAll('[data-tk]').forEach(function (btn) {
-      var k = btn.dataset.tk;
-      fwTouchCleanups.push(DuoArena.bindHoldButton(btn, function () {
-        touchState[k] = true;
-        if (state === 'playing' && k === 'fu') jumpPress.fire = true;
-        if (state === 'playing' && k === 'wu') jumpPress.water = true;
-      }, function () { touchState[k] = false; }));
-    });
 
     function loop(now) {
       if (destroyed) return;
@@ -1469,12 +1529,13 @@
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(rafId);
-        fwTouchCleanups.forEach(function (fn) { fn(); });
+
         keyCtrl.destroy();
         unregisterPause();
         window.removeEventListener('blur', clearJumpPress);
         document.removeEventListener('visibilitychange', clearJumpPress);
         window.removeEventListener('resize', resizeCanvas);
+        headerObserver.disconnect();
       }
     };
   };

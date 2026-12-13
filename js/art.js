@@ -4,7 +4,7 @@
   const DuoArena = (window.DuoArena = window.DuoArena || {});
 
   /* =========================================================================
-     CHƠI ĐÊ — 56 BESPOKE ILLUSTRATED VECTOR COVERS (DELUXE STUDIO EDITION)
+     CHƠI ĐÊ — BESPOKE ILLUSTRATED VECTOR COVERS (DELUXE STUDIO EDITION)
      Crafted with rich lighting, depth shadows, atmospheric layers & crisp icons.
      ========================================================================= */
   function cover(id) {
@@ -227,58 +227,32 @@
         '</svg>'
       );
     },
-    tank: function () { return cover('tank'); },
     battleship: function () { return cover('battleship'); },
     caro: function () { return cover('caro'); },
     othello: function () { return cover('othello'); },
     tron: function () { return cover('tron'); },
     volley: function () { return cover('volley'); },
-    checkers: function () { return cover('checkers'); },
     oanquan: function () { return cover('oanquan'); },
     dots: function () { return cover('dots'); },
     memory: function () { return cover('memory'); },
     connect4: function () { return cover('connect4'); },
     coganh: function () { return cover('coganh'); },
     sumo: function () { return cover('sumo'); },
-    pong: function () { return cover('pong'); },
-    mines: function () { return cover('mines'); },
-    reaction: function () {
-      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/reaction-thumb.webp?v=303 400w, assets/atelier/reaction-wide.webp?v=303 960w" src="assets/atelier/reaction-wide.webp?v=303">';
-    },
-    tug: function () { return cover('tug'); },
-    uttt: function () { return cover('uttt'); },
-    hex: function () { return cover('hex'); },
-    whack: function () { return cover('whack'); },
     snake: function () { return cover('snake'); },
     penalty: function () { return cover('penalty'); },
     flappy: function () { return cover('flappy'); },
-    nim: function () { return cover('nim'); },
-    mancala: function () { return cover('mancala'); },
-    mathduel: function () {
-      return '<img class="cover-svg" alt="" decoding="async" loading="lazy" sizes="(max-width:600px) 96vw, 360px" srcset="assets/atelier/mathduel-thumb.webp?v=303 400w, assets/atelier/mathduel-wide.webp?v=303 960w" src="assets/atelier/mathduel-wide.webp?v=303">';
-    },
-    colorrush: function () { return cover('colorrush'); },
-    rps: function () { return cover('rps'); },
     ludo: function () { return cover('ludo'); },
     uno: function () { return cover('uno'); },
     chain: function () { return cover('chain'); },
-    greedy: function () { return cover('greedy'); },
-    hotbomb: function () { return cover('hotbomb'); },
     quoridor: function () { return cover('quoridor'); },
     jungle: function () { return cover('jungle'); },
-    artillery: function () { return cover('artillery'); },
-    mastermind: function () { return cover('mastermind'); },
-    race2048: function () { return cover('race2048'); },
     chess: function () {
       return (
         '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="v33_ch_bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#29160a"/><stop offset="0.55" stop-color="#1a0e07"/><stop offset="1" stop-color="#0b0705"/></linearGradient><radialGradient id="v33_ch_sp" cx="50%" cy="42%" r="58%"><stop stop-color="#fbbf24" stop-opacity="0.28"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient><linearGradient id="v33_ch_w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffbeb"/><stop offset="1" stop-color="#d6c5a3"/></linearGradient><linearGradient id="v33_ch_b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#475569"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><rect width="480" height="270" fill="url(#v33_ch_bg)"/><rect width="480" height="270" fill="url(#v33_ch_sp)"/><polygon points="74,174 406,174 456,256 24,256" fill="#78350f" stroke="#d97706" stroke-width="3"/><polygon points="94,180 166,180 144,214 60,214" fill="#fef3c7"/><polygon points="238,180 310,180 326,214 242,214" fill="#fef3c7"/><polygon points="144,214 242,214 242,250 120,250" fill="#fef3c7"/><polygon points="326,214 416,214 440,250 342,250" fill="#fef3c7"/><g transform="translate(174,136)"><ellipse cx="0" cy="72" rx="44" ry="12" fill="#000" opacity="0.45"/><path d="M-32 68 L-22 14 L-14 -24 L14 -24 L22 14 L32 68 Z" fill="url(#v33_ch_w)" stroke="#78350f" stroke-width="3"/><ellipse cx="0" cy="68" rx="34" ry="8" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/><rect x="-24" y="-32" width="48" height="12" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/><path d="M-20 -32 L-26 -62 L-8 -48 L0 -68 L8 -48 L26 -62 L20 -32 Z" fill="url(#v33_ch_w)" stroke="#78350f" stroke-width="2.5"/><rect x="-4" y="-92" width="8" height="24" rx="2" fill="#facc15" stroke="#78350f" stroke-width="2"/><rect x="-12" y="-84" width="24" height="8" rx="2" fill="#facc15" stroke="#78350f" stroke-width="2"/></g><g transform="translate(306,144)"><ellipse cx="0" cy="66" rx="42" ry="11" fill="#000" opacity="0.45"/><path d="M-30 62 L-20 12 L-12 -24 L12 -24 L20 12 L30 62 Z" fill="url(#v33_ch_b)" stroke="#94a3b8" stroke-width="2.5"/><ellipse cx="0" cy="62" rx="32" ry="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/><path d="M-22 -24 L-30 -60 L-10 -40 L0 -68 L10 -40 L30 -60 L22 -24 Z" fill="url(#v33_ch_b)" stroke="#facc15" stroke-width="2.4"/><circle cx="-30" cy="-62" r="5" fill="#facc15"/><circle cx="0" cy="-70" r="6" fill="#facc15"/><circle cx="30" cy="-62" r="5" fill="#facc15"/></g></svg>'
       );
     },
     tetris: function () { return cover('tetris'); },
-    carrom: function () { return cover('carrom'); },
-    blackjack: function () { return cover('blackjack'); },
-    snakes: function () { return cover('snakes'); },
-    darts: function () { return cover('darts'); }
+    carrom: function () { return cover('carrom'); }
   };
   // Static vector framing; no filters, animation or extra image downloads.
   DuoArena.GAMES.forEach(function (game) {

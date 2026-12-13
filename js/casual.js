@@ -345,7 +345,8 @@
       return arr;
     }
 
-    var initialDeck = makeShuffledDeck();
+    var viewing = mode==='online' && !isHost;
+    var initialDeck = viewing ? Array(24).fill(null) : makeShuffledDeck();
 
     container.innerHTML =
       '<div class="game-shell">' +
@@ -372,7 +373,7 @@
       cards = [];
       var frag = document.createDocumentFragment();
       for (var i = 0; i < 24; i++) {
-        var sym = SYMBOLS[deck[i]];
+        var sym = SYMBOLS[deck[i]] || {col:"",svg:""};
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'mem-card'; btn.dataset.idx = String(i);
         btn.style.setProperty('--card-col', sym.col);
@@ -425,27 +426,33 @@
 
     function flushPendingFlips() {
       if (!winner && !busy && !rollingTurn && pendingNetFlips.length > 0) {
-        var nextIdx = pendingNetFlips.shift();
-        schedule(function () { flipCard(nextIdx, true); }, 50);
+        var nextFlip = pendingNetFlips.shift();
+        schedule(function () { flipCard(nextFlip.idx, true, nextFlip.face); }, 50);
       }
     }
 
-    function flipCard(idx, fromNet) {
+    function flipCard(idx, fromNet, face) {
       if (winner) return;
       if (fromNet && (busy || rollingTurn)) {
-        pendingNetFlips.push(idx);
+        pendingNetFlips.push({idx,face});
         return;
       }
       if (!Number.isInteger(idx) || idx < 0 || idx >= 24) return;
       if (busy || rollingTurn || matchedBy[idx] || flipped.indexOf(idx) !== -1) return;
-      if (fromNet && mode === 'online' && turn === mySide) return;
+      if (fromNet && isHost && turn === mySide) return;
       if (!fromNet && mode === 'online' && turn !== mySide) return;
       if (!fromNet && mode === 'ai' && turn !== 1) return;
-
+      if(viewing){
+        if(!fromNet) return DuoArena.Net.send({type:'mm_pick',idx});
+        if(!Number.isInteger(face)||!SYMBOLS[face]) return;
+        deck[idx]=face;
+        cards[idx].style.setProperty('--card-col',SYMBOLS[face].col);
+        cards[idx].querySelector('.mem-front svg').innerHTML=SYMBOLS[face].svg;
+      }
       flipped.push(idx);
       rememberCard(idx);
       DuoArena.SFX.flip();
-      if (!fromNet && mode === 'online') DuoArena.Net.send({ type: 'mm_flip', idx: idx });
+      if (isHost) DuoArena.Net.send({ type:'mm_flip',idx,face:deck[idx] });
       render();
 
       if (flipped.length === 1 && pendingNetFlips.length > 0) {
@@ -525,7 +532,7 @@
       flipped = []; aiMemory.clear();
       s1 = 0; s2 = 0; turn = startTurn || firstTurn; winner = 0; busy = false;
       buildCards(); render();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'mm_init', deck: deck, startTurn: turn });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'mm_init', startTurn: turn });
       if (!rollingTurn && mode === 'ai' && turn === 2) {
         schedule(runAITurn, 450);
       }
@@ -537,11 +544,9 @@
       prefix: 'mm',
       p1Label: DuoArena.Players.name(mode, 1, 'Cam'),
       p2Label: DuoArena.Players.name(mode, 2, 'Xanh'),
-      extraPayload: function () { return { deck: initialDeck }; },
-      validateInit: function (msg) { return Array.isArray(msg.deck); },
       onDone: function (w, msg) {
         var savedFlips = pendingNetFlips.slice();
-        var useDeck = (msg && Array.isArray(msg.deck)) ? msg.deck : initialDeck;
+        var useDeck = initialDeck.slice();
         firstTurn = w;
         rollingTurn = false;
         startWithDeck(useDeck, false, w);
@@ -567,8 +572,9 @@
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
         if (turnIntro.handleMessage(msg)) return;
-        if (msg.type === 'mm_init' && Array.isArray(msg.deck)) { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } startWithDeck(msg.deck, false, msg.startTurn); }
-        else if (msg.type === 'mm_flip') flipCard(msg.idx, true);
+        if (msg.type === 'mm_init' && viewing) { if (msg.startTurn) { firstTurn = msg.startTurn; turnIntro.setStarter(firstTurn, false); } startWithDeck(initialDeck.slice(), false, msg.startTurn); }
+        else if (msg.type === 'mm_flip' && viewing) flipCard(msg.idx,true,msg.face);
+        else if (msg.type === 'mm_pick' && isHost) flipCard(msg.idx,true);
         else if (msg.type === 'mm_req_restart' && isHost) { firstTurn = turnIntro.alternate(true); startWithDeck(makeShuffledDeck(), true, firstTurn); }
       });
     }

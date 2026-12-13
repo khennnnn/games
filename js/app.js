@@ -16,28 +16,24 @@
   var mountToken = 0;
   var FACTORY_NAMES = {
     sanphui:'createPitch', daovui:'createIsles', tauhoa:'createRails',
-    liarsbar: 'createLiarsBarGame',
+    xich:'createWindpost', trontim: 'createCloudHide', liarsbar: 'createLiarsBarGame',
     neonkart: 'createNeonKartGame',
     goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
     bomberman: 'createBombermanGame', granny: 'createGrannyGame',
     feedcups: 'createFeedCupsGame', bubbleshooter: 'createBubbleShooterGame',
     xiangqi: 'createXiangqiGame',
-    firewater: 'createFireWaterGame', hockey: 'createHockeyGame', tank: 'createTankGame',
+    firewater: 'createFireWaterGame', hockey: 'createHockeyGame',
     tron: 'createTronGame', volley: 'createVolleyGame', battleship: 'createBattleshipGame',
-    caro: 'createCaroGame', othello: 'createOthelloGame', checkers: 'createCheckersGame',
+    caro: 'createCaroGame', othello: 'createOthelloGame',
     oanquan: 'createOAnQuanGame', dots: 'createDotsGame', memory: 'createMemoryGame',
     connect4: 'createConnect4Game', coganh: 'createCoGanhGame', sumo: 'createSumoGame',
-    pong: 'createPongGame', mines: 'createMinesGame', reaction: 'createReactionGame',
-    tug: 'createTugGame', uttt: 'createUltimateTTTGame', hex: 'createHexGame',
-    whack: 'createWhackGame', snake: 'createSnakeGame', penalty: 'createPenaltyGame',
-    flappy: 'createFlappyGame', nim: 'createNimGame', mancala: 'createMancalaGame',
-    mathduel: 'createMathDuelGame', colorrush: 'createColorRushGame', rps: 'createRpsGame',
+    snake: 'createSnakeGame', penalty: 'createPenaltyGame',
+    flappy: 'createFlappyGame',
     ludo: 'createLudoGame', uno: 'createUnoGame', chain: 'createChainGame',
-    greedy: 'createGreedyGame', hotbomb: 'createHotBombGame', quoridor: 'createQuoridorGame',
-    jungle: 'createJungleGame', artillery: 'createArtilleryGame', mastermind: 'createMastermindGame',
-    race2048: 'createRace2048Game', chess: 'createChessGame', tetris: 'createTetrisGame',
-    carrom: 'createCarromGame', blackjack: 'createBlackjackGame', snakes: 'createSnakesGame',
-    darts: 'createDartsGame'
+    quoridor: 'createQuoridorGame',
+    jungle: 'createJungleGame',
+    chess: 'createChessGame', tetris: 'createTetrisGame',
+    carrom: 'createCarromGame'
   };
 
   // DOM refs
@@ -138,14 +134,27 @@
     return [g.id, normalizeVi(g.title + ' ' + g.desc + ' ' + g.categoryLabel + ' ' + g.id)];
   }));
 
-  var covers = ['sanphui','daovui','tauhoa','firewater', 'overcooked', 'goldminer', 'chess', 'bubbleshooter', 'hockey', 'neonkart'];
-  var catalog = covers.map(function (id) { return DuoArena.getGameMeta(id); })
-    .concat(DuoArena.GAMES.filter(function (game) { return !covers.includes(game.id); }));
+  var covers = ['xich','trontim','sanphui','daovui','tauhoa','firewater', 'overcooked', 'goldminer', 'chess', 'bubbleshooter', 'hockey', 'neonkart'];
+  var highlights = [
+    ['neonkart', 'ĐUA XE 3D', 'TURBO', '1–2 người', 'Đua xe'],
+    ['xich','XÍCH CÙNG','NHAU','1–4 người','Leo trèo 3D'],
+    ['trontim','TRỐN TÌM','BIẾN HÌNH','2–4 người','Lớp học Mây'],
+    ['sanphui','SÂN','PHỦI','1–4 người','Bóng đá'],
+    ['liarsbar','LIAR’S','BAR','1–4 người','Đấu trí'],
+    ['daovui','ĐẢO NÁO','LOẠN','1–4 người','Party'],
+    ['tauhoa','CHUYẾN TÀU','HỖN LOẠN','1–4 người','Phối hợp'],
+    ['firewater', 'LỬA &', 'NƯỚC', '1–2 người', 'Giải đố'],
+    ['overcooked', 'BẾP LOẠN', 'ĐÔI', '1–4 người', 'Chơi nhóm']
+  ];
+  var featured = highlights.map(function (item) { return DuoArena.findGameMeta(item[0]); });
+  var catalog = featured.concat(DuoArena.GAMES.filter(function (game) { return !featured.includes(game); }));
 
   function filteredGames() {
     var base;
     if (activeCategory === 'all') {
       base = catalog;
+    } else if (activeCategory === 'featured') {
+      base = featured;
     } else if (activeCategory === 'fav') {
       var favs = DuoArena.Store ? DuoArena.Store.getFavs() : [];
       base = catalog.filter(function (g) { return favs.indexOf(g.id) !== -1; });
@@ -192,7 +201,7 @@
 
   function gameHashFor(meta, mode) {
     if (!meta) return '';
-    if (mode && mode !== 'online' && mode !== meta.defaultMode && meta.modes.indexOf(mode) !== -1) {
+    if (mode && mode !== meta.defaultMode && meta.modes.indexOf(mode) !== -1) {
       return 'play-' + meta.id + '/' + mode;
     }
     return 'play-' + meta.id;
@@ -242,7 +251,7 @@
     // 2. Direct game deep link via #play-<id>(/<mode>), #game-<id>(/<mode>), #<id>, or ?game=<id>(&mode=<mode>)
     var gameToken = '', modeToken = '';
     if (rawHash) {
-      var playMatch = rawHash.match(/^(?:play|game)[-/]([A-Za-z0-9]+)(?:\/(ai|local|online))?$/i);
+      var playMatch = rawHash.match(/^(?:play|game)[-/]([A-Za-z0-9]+)(?:\/(ai|local|online|solo))?$/i);
       if (playMatch) {
         gameToken = playMatch[1].toLowerCase();
         modeToken = (playMatch[2] || '').toLowerCase();
@@ -268,7 +277,8 @@
     if (gameToken) {
       var foundMeta = DuoArena.findGameMeta(gameToken);
       if (!foundMeta) return { type: 'unknown', raw: gameToken };
-      var resolvedMode = (modeToken && foundMeta.modes.indexOf(modeToken) !== -1) ? modeToken : foundMeta.defaultMode;
+      if (modeToken && !foundMeta.modes.includes(modeToken)) return {type:'game',gameId:foundMeta.id,mode:'online'};
+      var resolvedMode = modeToken || foundMeta.defaultMode;
       return { type: 'game', gameId: foundMeta.id, mode: resolvedMode };
     }
 
@@ -357,7 +367,7 @@
           var g = DuoArena.getGameMeta(gid);
           var w = DuoArena.WORLDS[g.world] || { icon: '🎮' };
           return '<button type="button" class="recent-chip" data-recent-id="' + g.id + '" style="--chip-col:' + g.accent + '">' +
-            ((['liarsbar','reaction','mathduel'].includes(gid)) ?
+            ((gid==='xich'||gid==='trontim') ? '<img src="assets/'+gid+'.webp" width="40" height="24" style="object-fit:cover;border-radius:5px" alt="">' : (gid === 'liarsbar') ?
               '<img src="assets/atelier/'+gid+'-thumb.webp?v=303" width="40" height="24" style="object-fit:cover;border-radius:5px" alt="">' :
               '<span>' + w.icon + '</span>') + '<strong>' + g.title + '</strong>' +
           '</button>';
@@ -424,9 +434,7 @@
   }
 
   function waitingArt(g) {
-    var art = g ? gameCover(g) : covers.slice(0,3).map(function (id) {
-      return gameCover(DuoArena.getGameMeta(id));
-    }).join('');
+    var art = g ? gameCover(g) : featured.slice(0,3).map(gameCover).join('');
     return '<span class="wait-art" aria-hidden="true">' + art.replaceAll('loading="lazy"', 'loading="eager"') + '</span>';
   }
 
@@ -445,13 +453,13 @@
     var artHtml = gameCover(g);
     var shortTitle = g.id === 'overcooked' ? 'Bếp Loạn Đôi' : g.title;
     var maxOnline = g.modes.includes('online') ? DuoArena.getOnlineMaxPlayers(g.id) : 0;
-    var isFourP = String(g.players || '').indexOf('4') !== -1;
+    var isFourP = maxOnline===4;
 
     var modesHtml = g.modes.map(function (mId) {
       var m = DuoArena.MODES[mId];
       var cls = 'card-mode-btn' + (mId === 'ai' ? ' mode-ai' : (mId === 'online' ? ' mode-online' : ''));
-      var lbl = mId === 'online' ? 'Phòng riêng' : (mId === 'ai' ? 'AI' : 'Chung máy');
-      var tip = mId === 'ai'
+      var lbl = mId==='solo'?'Một mình':mId === 'online' ? 'Bạn bè' : (mId === 'ai' ? (g.id==='xich'?'Tập leo':'AI') : 'Chung máy');
+      var tip = mId==='ai' && g.id==='xich'?'Tập leo một mình hoặc với bot':mId==='solo'?'Chơi một mình, không có bot':mId === 'ai'
         ? (isFourP ? 'Chơi cùng 1–3 AI trên máy' : 'Chơi cùng / đấu với AI')
         : (mId === 'local'
           ? (isFourP ? 'Chơi chung 2–4 người trên cùng 1 máy tính' : 'Chơi chung 2 người trên cùng 1 máy tính')
@@ -461,7 +469,7 @@
 
     card.innerHTML =
       '<div class="card-art">' + artHtml +
-        (maxOnline ? '<button class="card-match" type="button">Ghép ngẫu nhiên</button>' : '') +
+        (DuoArena.capabilities[g.id].random ? '<button class="card-match" type="button">Ghép ngẫu nhiên</button>' : '') +
         '<div class="card-badges-top">' +
           '<div class="card-badges-left">' +
             '<button type="button" class="card-world-pill" aria-label="Thông tin ' + shortTitle + '" aria-controls="info-' + g.id + '" aria-expanded="false">' + g.categoryLabel + ' <span aria-hidden="true">ⓘ</span></button>' +
@@ -473,7 +481,7 @@
       '<div class="card-body">' +
         '<div class="card-title-row">' +
           '<div class="card-title-left"><h3>' + shortTitle + '</h3></div>' +
-          '<span class="card-players-tag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M18 14q4 1 4 6"/></svg> ' + (g.hasAI ? '1–' : (maxOnline > 2 || isFourP ? '2–' : '')) + (maxOnline > 2 || isFourP ? '4' : '2') + '</span>' +
+          '<span class="card-players-tag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4q6 3 0 6M18 14q4 1 4 6"/></svg> ' + ((g.hasAI || g.modes.includes('solo')) ? '1–' : (maxOnline > 2 || isFourP ? '2–' : '')) + (maxOnline > 2 || isFourP ? '4' : '2') + '</span>' +
         '</div>' +
         '<p class="card-desc" id="info-' + g.id + '">' + g.desc + '</p>' +
         '<div class="card-modes">' + modesHtml + '</div>' +
@@ -501,7 +509,7 @@
 
     var prefetchTimer;
     card.addEventListener('pointerenter', function (event) {
-      if (event.pointerType === 'touch' || navigator.connection?.saveData || !DuoArena.Modules || DuoArena.Modules.isLoaded(g.id)) return;
+      if (handheld || event.pointerType === 'touch' || navigator.connection?.saveData || !DuoArena.Modules || DuoArena.Modules.isLoaded(g.id)) return;
       prefetchTimer = setTimeout(function () { DuoArena.Modules.prefetch(g.id); }, 180);
     });
     card.addEventListener('pointerleave', function () { clearTimeout(prefetchTimer); });
@@ -740,7 +748,7 @@
     var maxOn = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(meta.id) : 2;
     ingameModeSwitch.innerHTML = meta.modes.map(function (mId) {
       var m = DuoArena.MODES[mId];
-      var lbl = mId === 'online' ? (maxOn > 2 ? 'Online 2–4P' : 'Online 2P') : m.label;
+      var lbl = mId === 'online' ? (maxOn > 2 ? 'Bạn bè 2–4' : 'Bạn bè 2P') : (meta.id==='xich'?'Tập leo':m.label);
       return '<button type="button" class="mode-switch-btn' + (mId === activeMode ? ' active' : '') + '" data-sw="' + mId + '">' + m.icon + '<span>' + lbl + '</span></button>';
     }).join('');
     ingameModeSwitch.querySelectorAll('[data-sw]').forEach(function (btn) {
@@ -757,8 +765,32 @@
     });
   }
 
+  // Screen size alone cannot distinguish a tablet from a resized PC window.
+  var ua = navigator.userAgent;
+  var desktopOnlyNotice = document.getElementById('pc-notice');
+  var handheld = navigator.userAgentData?.mobile ||
+    navigator.userAgentData?.formFactors?.includes('Tablet') ||
+    /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk\/|Kindle|IEMobile|Opera Mini/i.test(ua) ||
+    (navigator.maxTouchPoints > 1 && /MacIntel|Macintosh/.test(navigator.platform + ua)) ||
+    (navigator.maxTouchPoints > 0 &&
+      matchMedia('(pointer: coarse) and (hover: none)').matches && !matchMedia('(any-pointer: fine)').matches);
+
+  function requireDesktop() {
+    if (!handheld) return true;
+    if (!gamesGrid.childElementCount) renderHub();
+    if (!desktopOnlyNotice.open) desktopOnlyNotice.showModal();
+    return false;
+  }
+
   function startMountedGame(gameId, mode, netMeta, navOpts) {
-    var meta = DuoArena.getGameMeta(gameId);
+    if (!requireDesktop()) return;
+    var meta = DuoArena.findGameMeta(gameId);
+    if (!meta) {
+      if (netMeta) DuoArena.Net.disconnect(true);
+      DuoArena.toast('Game này không còn trong thư viện.', true);
+      return;
+    }
+    if (!meta.modes.includes(mode) || (mode==='online' && !netMeta)) return openOnlineModal(meta.id,'');
     var wasInGame = !!currentGameId;
     if (!wasInGame) lobbyScroll = window.scrollY;
     destroyCurrentGame(mode === 'online');
@@ -803,6 +835,7 @@
       netRole: netMeta ? netMeta.role : null,
       roomCode: netMeta ? netMeta.code : null,
       seatIndex: seatIdx,
+      botCount: meta.id==='liarsbar' ? DuoArena.Net.peers?.[0]?.bots||0 : 0,
       playerCount: pCount
     };
     var netHudBtn = document.getElementById('btn-net-hud');
@@ -833,8 +866,8 @@
         DuoArena.toast('⚠️ Khách ' + leftSeat + ' vừa rời khỏi phòng.', true);
         if (DuoArena.Comms && DuoArena.Comms.refreshMembers) DuoArena.Comms.refreshMembers();
       });
-      DuoArena.Net.onClose(function () {
-        DuoArena.toast('Phòng đã đóng hoặc mất kết nối với Chủ phòng.', true);
+      DuoArena.Net.onClose(function (reason) {
+        DuoArena.toast(reason || 'Phòng đã đóng hoặc mất kết nối với Chủ phòng.', true);
         if (DuoArena.Comms) DuoArena.Comms.closeSession();
         if (currentMode === 'online' && currentGameId === meta.id) {
           showHub(false);
@@ -896,7 +929,7 @@
       stageContainer.innerHTML =
         '<div class="stage-loading stage-opening" role="status">' +
           waitingArt(meta) + '<strong>' + meta.title + '</strong>' +
-          '<span>Đang mở trò chơi…</span></div>';
+          (meta.id==='xich'?'<span>Đang dựng bảy tầng trời…</span></div>':'<span>Đang mở trò chơi…</span></div>');
       DuoArena.Modules.load(meta.id).then(mountNow, function () {
         showMountError('Hãy kiểm tra kết nối rồi bấm Thử lại.');
       });
@@ -906,7 +939,7 @@
   function launchGame(gameId, mode) {
     var meta = DuoArena.getGameMeta(gameId);
     var resolved = mode || meta.defaultMode;
-    if (meta.modes.indexOf(resolved) === -1) resolved = meta.defaultMode;
+    if (!meta.modes.includes(resolved)) return DuoArena.toast('Chế độ này không được hỗ trợ.',true);
     if (resolved === 'online') { openOnlineModal(meta.id, ''); return; }
     startMountedGame(meta.id, resolved, null);
   }
@@ -921,6 +954,16 @@
   function renderLobbyRosterUI(el, peers, maxP, mySeat) {
     if (!el) return;
     var list = Array.isArray(peers) ? peers : [];
+    if (DuoArena.Net.gameId==='xich') {
+      const mine=list.find(p=>p.seat===mySeat);
+      if(mySeat)guestStatusText.textContent=mine?.ready?'Chờ chủ phòng khởi hành.':'Xác nhận khi bạn đã sẵn sàng.';
+      el.innerHTML='<div class="wp-banner">BƯU TÁ TẦNG MÂY　 '+list.length+'/4</div>'+list.map(p=>
+        '<div class="wp-member"><b>P'+(p.seat+1)+' · '+['Hồng Yến','Lam Phong','Tử Vân','Kim Ô'][p.seat]+(p.seat===mySeat?' (Bạn)':'')+
+        '</b><span>'+(!p.seat?'Chủ phòng':p.ready?'Sẵn sàng':'Đang chờ')+'</span></div>').join('')+
+        (mySeat?'<button class="btn-primary" data-pick="ready">'+(mine?.ready?'Bỏ sẵn sàng':'Sẵn sàng')+'</button>':'');
+      if(mySeat) el.querySelector('button').onclick=()=>DuoArena.Net.changeClubSeat('ready');
+      el.classList.remove('hidden');return;
+    }
     if (DuoArena.Net.isClub()) {
       var mine = list.find(p=>p.seat===mySeat);
       if (mySeat && mine) guestStatusText.textContent = mine.ready ? 'Đã sẵn sàng · Chờ chủ phòng bắt đầu.' : 'Chọn nhân vật rồi bấm Sẵn sàng.';
@@ -940,17 +983,26 @@
       el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>DuoArena.Net.changeClubSeat(b.dataset.pick));
       el.classList.remove('hidden'); return;
     }
-    var html = '<div class="lobby-roster-head"><span>Trong phòng (' + list.length + '/' + maxP + ')</span><span>Có mã là vào ngay</span></div>';
+    var mine=list.find(p=>p.seat===mySeat);
+    if(mySeat)guestStatusText.textContent=mine?.ready?'Đã sẵn sàng · Chờ chủ phòng bắt đầu.':'Bấm Sẵn sàng để xác nhận.';
+    var html = '<div class="lobby-roster-head"><span>Trong phòng (' + list.length + '/' + maxP + ')</span><span>Phòng riêng</span></div>';
     for (var s = 0; s < maxP; s++) {
       var found = list.find(function (p) { return p.seat === s; });
       if (found) {
         var isMe = found.seat === mySeat;
-        html += '<div class="lobby-slot filled"><span>' + (s === 0 ? '👑 ' : '🎮 ') + escapeHtml(found.name) + (isMe ? ' (Bạn)' : '') + '</span><span class="lobby-slot-ok">Đã vào</span></div>';
+        html += '<div class="lobby-slot filled"><span>' + (s === 0 ? '👑 ' : '🎮 ') + escapeHtml(found.name) + (isMe ? ' (Bạn)' : '') + '</span><span class="lobby-slot-ok">' + (!s?'Chủ phòng':found.ready?'Sẵn sàng':'Đang chờ')+'</span></div>';
       } else {
+        if (DuoArena.Net.gameId === 'liarsbar' && s>=4-(list[0]?.bots||0)) {
+          html += '<div class="lobby-slot empty"><span>Ghế trống #' + (s+1) + '</span><span>Bot sẽ ngồi thay</span></div>';
+          continue;
+        }
         html += '<div class="lobby-slot empty"><span>Ghế trống #' + (s + 1) + '</span><span>Đang chờ...</span></div>';
       }
     }
-    el.innerHTML = html;
+    if(mySeat) html+='<button class="btn-primary btn-full" data-pick="ready">'+(mine?.ready?'Bỏ sẵn sàng':'Sẵn sàng')+'</button>';
+    else if(DuoArena.Net.gameId==='liarsbar'&&list.length<4)html+='<button class="btn-secondary" data-pick="bots">Bot ghế trống · '+(list[0]?.bots||0)+' / '+(4-list.length)+' · Thay đổi</button>';
+    el.innerHTML=html;
+    el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>DuoArena.Net.changeClubSeat(b.dataset.pick));
     el.classList.remove('hidden');
   }
 
@@ -981,6 +1033,7 @@
   }
 
   function openOnlineModal(gameId, prefillCode) {
+    if (!requireDesktop()) return;
     pendingOnlineGameId = gameId || 'firewater';
     var alreadyOpen = !onlineModal.classList.contains('hidden');
     var tipEl = document.getElementById('online-modal-tip');
@@ -990,7 +1043,7 @@
       var maxOn = DuoArena.getOnlineMaxPlayers ? DuoArena.getOnlineMaxPlayers(meta.id) : 2;
       onlineGameTag.textContent = maxOn > 2 ? 'ONLINE · 2–4 NGƯỜI' : 'ONLINE · 2 NGƯỜI';
       onlineModalTitle.textContent = meta.title;
-      if (tipEl) tipEl.textContent = 'Mời bạn bằng mã hoặc liên kết. ' + (maxOn > 2 ? 'Chủ phòng bắt đầu khi mọi người đã vào.' : 'Trận đấu bắt đầu khi đủ hai người.');
+      if (tipEl) tipEl.textContent = 'Mời bạn bằng mã hoặc liên kết. Chủ phòng bắt đầu khi mọi người sẵn sàng.';
     } else {
       onlineGameTag.textContent = 'CHƠI CÙNG BẠN';
       onlineModalTitle.textContent = 'Vào phòng bằng mã';
@@ -1228,9 +1281,10 @@
   }
 
   function openMatchmaking(gameId) {
+    if (!requireDesktop()) return;
     var meta = gameId ? DuoArena.findGameMeta(gameId) : null;
-    if (meta && !meta.modes.includes('online')) {
-      launchGame(meta.id, meta.defaultMode);
+    if (meta && !DuoArena.capabilities[meta.id].random) {
+      DuoArena.toast('Game chưa hỗ trợ ghép trận.',true);
       return;
     }
     mmTargetGameId = meta ? meta.id : null;
@@ -1379,6 +1433,7 @@
   }
 
   function triggerHostCreate(preferredCode) {
+    if (!requireDesktop()) return;
     var lastRosterCount = 1;
     onlineErrorEl.classList.add('hidden');
     lobbyStep('host');
@@ -1396,18 +1451,14 @@
         hostRoomCodeEl.textContent = code;
         savePendingHostRoom(code, pendingOnlineGameId);
         hostStatusEl.className = 'online-status-line';
-        if (maxP > 2) {
-          hostStatusEl.textContent = 'Đang chờ bạn vào phòng…';
-          renderLobbyRosterUI(hostLobbyRoster, DuoArena.Net._publicPeers(), maxP, 0);
-          if (btnHostStartMatch) {
-            btnHostStartMatch.classList.remove('hidden');
-            btnHostStartMatch.disabled = true;
-            btnHostStartMatch.textContent = '▶ Bắt đầu trận (cần ≥2 người)';
-          }
-          if (DuoArena.Comms) DuoArena.Comms.openSession(code, 'host');
-        } else {
-          hostStatusEl.innerHTML = '<span class="spinner"></span><span>Đang chờ bạn bè nhập mã <strong>' + code + '</strong> (vào thẳng không cần duyệt)...</span>';
+        hostStatusEl.textContent = 'Đang chờ bạn vào phòng…';
+        renderLobbyRosterUI(hostLobbyRoster, DuoArena.Net._publicPeers(), maxP, 0);
+        if (btnHostStartMatch) {
+          btnHostStartMatch.classList.remove('hidden');
+          btnHostStartMatch.disabled = true;
+          btnHostStartMatch.textContent = '▶ Bắt đầu trận (cần ≥2 người)';
         }
+        if (DuoArena.Comms) DuoArena.Comms.openSession(code, 'host');
         if (wasRestored) DuoArena.toast('✅ Đã giữ nguyên phòng ' + code + '!');
       },
       onRoster: function (peers, cap) {
@@ -1415,7 +1466,7 @@
         renderLobbyRosterUI(hostLobbyRoster, peers, cap, 0);
         if (btnHostStartMatch) {
           btnHostStartMatch.classList.remove('hidden');
-          btnHostStartMatch.disabled = DuoArena.Net.isClub() ? !DuoArena.Net.clubReady() : peers.length < 2;
+          btnHostStartMatch.disabled = !DuoArena.Net.clubReady();
           btnHostStartMatch.textContent = peers.length >= 2 && btnHostStartMatch.disabled ? 'Đợi bạn sẵn sàng' : peers.length >= 2
             ? ('▶ Bắt đầu trận (' + peers.length + '/' + cap + ' người)')
             : '▶ Bắt đầu trận (cần ≥2 người)';
@@ -1442,6 +1493,7 @@
   }
 
   function triggerGuestJoin() {
+    if (!requireDesktop()) return;
     if (btnJoinRoom.disabled || onlineModal.dataset.step !== 'choose') return;
     var code = DuoArena.cleanCode(guestRoomInput.value);
     guestRoomInput.value = code;
@@ -1541,6 +1593,7 @@
     };
   }
   function doQuickJoin() {
+    if (!requireDesktop()) return;
     var code = DuoArena.cleanCode(quickRoomInput.value);
     openOnlineModal(null, code);
     if (code.length < 6) guestRoomInput.focus();
@@ -1550,6 +1603,11 @@
 
   /* GLOBAL CONTROLS & STREAMLINED SHORTCUTS (Esc / P / M / F / T) */
   filtersEl.querySelectorAll('[data-cat]').forEach(function (btn) {
+    var category = btn.dataset.cat;
+    if (category !== 'fav') {
+      btn.querySelector('span').textContent = category === 'all' ? catalog.length :
+        category === 'featured' ? featured.length : catalog.filter(g => g.category === category).length;
+    }
     btn.onclick = function () {
       activeCategory = btn.dataset.cat;
       visibleCount = INITIAL_VISIBLE;
@@ -1861,6 +1919,7 @@
       if (pauseModal && !pauseModal.classList.contains('hidden')) closePauseModal(true);
 
       var route = parseRouteFromLocation();
+      if (desktopOnlyNotice.open) desktopOnlyNotice.close();
 
       if (route.type === 'room') {
         openOnlineModal(route.gameId, route.code);
@@ -1868,6 +1927,7 @@
       }
       if (route.type === 'game') {
         if (route.mode === 'online') {
+          if(currentGameId===route.gameId && currentMode==='online' && DuoArena.Net.connected) return;
           if (currentGameId) showHub(true);
           openOnlineModal(route.gameId, '');
           return;
@@ -1901,7 +1961,8 @@
       if (stateObj && stateObj.duoView === 'game' && stateObj.gameId) {
         var sMeta = DuoArena.findGameMeta(stateObj.gameId);
         if (sMeta) {
-          var sMode = (stateObj.mode && stateObj.mode !== 'online' && sMeta.modes.indexOf(stateObj.mode) !== -1) ? stateObj.mode : sMeta.defaultMode;
+          if (stateObj.mode==='online' || !sMeta.modes.includes(stateObj.mode)) return openOnlineModal(sMeta.id,'');
+          var sMode=stateObj.mode;
           if (currentGameId !== sMeta.id || currentMode !== sMode) {
             startMountedGame(sMeta.id, sMode, null, { fromPop: true });
           }
@@ -1928,7 +1989,7 @@
     var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
       (document.activeElement && document.activeElement.isContentEditable);
 
-    if (e.defaultPrevented || e.repeat || e.isComposing) return;
+    if (desktopOnlyNotice.open || e.defaultPrevented || e.repeat || e.isComposing) return;
     if (e.key === 'Escape') {
       if (trophiesModal && !trophiesModal.classList.contains('hidden')) { closeTrophiesModal(); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { closeSettingsModal(); return; }
@@ -1973,14 +2034,6 @@
   });
 
   if (btnTheme) btnTheme.onclick = function () { btnTheme.blur(); cycleHubTheme(); };
-  var highlights = [
-    ['neonkart', 'ĐUA XE 3D', 'TURBO', '1–2 người', 'Đua xe'],
-    ['sanphui','SÂN','PHỦI','1–4 người','Bóng đá'],
-    ['daovui','ĐẢO NÁO','LOẠN','1–4 người','Party'],
-    ['tauhoa','CHUYẾN TÀU','HỖN LOẠN','1–4 người','Phối hợp'],
-    ['firewater', 'LỬA &', 'NƯỚC', '2 người', 'Giải đố'],
-    ['overcooked', 'BẾP LOẠN', 'ĐÔI', '1–4 người', 'Chơi nhóm']
-  ];
   var featureIndex = 0;
   var feature = document.querySelector('.spotlight');
   var featureButtons = feature.querySelectorAll('.feature-nav button');
@@ -1992,7 +2045,7 @@
       var item = highlights[featureIndex];
       var img = feature.querySelector('img');
       img.srcset = featureIndex ? '' : 'assets/turbo-sm.webp 1080w, assets/turbo.webp 2172w';
-      img.src = 'assets/' + (featureIndex ? item[0] : 'turbo') + '.webp';
+      img.src = 'assets/' + (item[0] === 'liarsbar' ? 'atelier/liarsbar-wide' : featureIndex ? item[0] : 'turbo') + '.webp';
       feature.classList.toggle('compact-art', featureIndex !== 0);
       feature.querySelector('h1').firstChild.nodeValue = item[1] + ' ';
       feature.querySelector('em').textContent = item[2];
@@ -2048,7 +2101,7 @@
       DuoArena.toast('Không tìm thấy trò chơi "' + initialRoute.raw + '" — đã về Trang chủ.', true);
     } else {
       var savedHost = readPendingHostRoom();
-      if (savedHost && savedHost.code && savedHost.gameId) {
+      if (!handheld && savedHost && savedHost.code && savedHost.gameId) {
         openOnlineModal(savedHost.gameId, '');
         triggerHostCreate(savedHost.code);
       }

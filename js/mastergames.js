@@ -771,29 +771,6 @@
             '<canvas class="tt-canvas" id="tt-c2" width="' + CW + '" height="' + CH + '"></canvas>' +
           '</div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls dual-tetris">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="left">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="rot">↻</button>' +
-                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="right">▶</button>' +
-                '<button type="button" class="touch-btn fire" data-ttwho="1" data-ttact="drop">⬇</button>' +
-              '</div>' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="left">◀</button>' +
-                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="rot">↻</button>' +
-                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="right">▶</button>' +
-                '<button type="button" class="touch-btn water" data-ttwho="2" data-ttact="drop">⬇</button>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls single-player">' +
-              '<div class="touch-pad">' +
-                '<button type="button" class="touch-btn fire" data-ttact="left">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-ttact="rot">↻</button>' +
-                '<button type="button" class="touch-btn fire" data-ttact="right">▶</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big" data-ttact="drop">⬇ THẢ</button>' +
-            '</div>') +
       '</div>';
 
     var ttCv1 = container.querySelector('#tt-c1');
@@ -913,17 +890,6 @@
       }
     });
 
-    container.querySelectorAll('[data-ttact]').forEach(function (btn) {
-      btn.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
-        if (mode === 'local') {
-          var who = Number(btn.dataset.ttwho || 1);
-          doAct(who === 2 ? b2 : b1, who === 2 ? b1 : b2, btn.dataset.ttact, true);
-        } else {
-          doAct(myBoard(), oppBoard(), btn.dataset.ttact, true);
-        }
-      });
-    });
 
     function restart(broadcast) {
       b1 = makeBoard(); b2 = makeBoard(); winner = 0; aiPlan = null; aiAcc = 0;
@@ -1061,7 +1027,7 @@
     var rematchBtn = container.querySelector('#cm-rematch');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#cm-wrap'), SZ, SZ, { hasControls: false, maxScale: 1.07, mobileReserve: 175 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#cm-wrap'), SZ, SZ, { maxScale: 1.07 });
     }
 
     function striker() { return discs[0]; }
@@ -2208,7 +2174,7 @@
     }
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#dr-wrap'), SZ, SZ, { hasControls: false, maxScale: 1.04, mobileReserve: 240 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#dr-wrap'), SZ, SZ, { maxScale: 1.04 });
     }
 
     function scoreDart(x, y) {

@@ -137,7 +137,7 @@
     var inSetup = mode !== 'online';
     var winner = 0, countdown = 3.0, animT = 0, raceClock = 0, finalLapT = 0, shakeMag = 0;
     var destroyed = false, rafId = 0, lastT = 0, netAccum = 0;
-    var keys = {}, touchCleanups = [];
+    var keys = {};
     var segments = [], minimapPts = [], cars = [], oilTraps = [], missiles = [];
     var skyClouds = [
       { x: 0.12, y: 0.14, s: 1.0, spd: 0.012 },
@@ -304,14 +304,6 @@
           '<canvas id="nk-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="nk-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls-bar" style="display:flex;justify-content:center;gap:7px;margin-top:8px;flex-wrap:wrap">' +
-          '<button type="button" class="btn-sm" data-nkk="l">◀︎ Trái</button>' +
-          '<button type="button" class="btn-sm btn-go" data-nkk="u">▲ Ga</button>' +
-          '<button type="button" class="btn-sm" data-nkk="d">▼ Drift</button>' +
-          '<button type="button" class="btn-sm" data-nkk="r">▶︎ Phải</button>' +
-          '<button type="button" class="btn-sm active" data-nkk="n">Nitro<span> (Space)</span></button>' +
-          '<button type="button" class="btn-sm" id="nk-btn-item">Vật phẩm<span> (E)</span></button>' +
-        '</div>' +
       '</div>';
 
     var canvas = container.querySelector('#nk-canvas');
@@ -324,7 +316,6 @@
     var itemEl = container.querySelector('#nk-item');
     var trackBtn = container.querySelector('#nk-track-btn');
     var setupBtn = container.querySelector('#nk-setup-btn');
-    var itemBtn = container.querySelector('#nk-btn-item');
     var lastSpdDisp = -1, lastLapDisp = '', lastPosDisp = '', lastItemDisp = '';
 
     function resize() {
@@ -714,7 +705,7 @@
       if (seg.hazard !== null && seg.idx !== car.blockedHazard && Math.abs(car.x - seg.hazard) < 0.22 && car.spinT <= 0 && car.boostT <= 0) {
         car.blockedHazard = seg.idx;
         if (car.shieldT > 0) { car.shieldT = 0; if (!car.isBot) { car.itemMsg = '🛡️ Đỡ vật cản!'; car.itemMsgT = 1.0; DuoArena.SFX.bounce(); } }
-        else { car.spinT = 0.6; if (!car.isBot) { shakeMag = Math.max(shakeMag, 8); DuoArena.SFX.hit(); DuoArena.Perf.vibrate(20); } }
+        else { car.spinT = 0.6; if (!car.isBot) { shakeMag = Math.max(shakeMag, 8); DuoArena.SFX.hit(); } }
       }
 
       // Oil traps dropped by racers
@@ -1522,12 +1513,6 @@
       }
     });
 
-    container.querySelectorAll('[data-nkk]').forEach(function (btn) {
-      var kmap = { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', n: 'Space' };
-      var code = kmap[btn.dataset.nkk];
-      touchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[code] = true; }, function () { keys[code] = false; }));
-    });
-    if (itemBtn) itemBtn.onclick = function () { itemBtn.blur(); useItem(isGuest ? cars[1] : cars[0]); };
 
     container.querySelectorAll('[data-nkai]').forEach(function (b) {
       b.onclick = function () {
@@ -1604,7 +1589,7 @@
         destroyed = true;
         stopEngineSound();
         cancelAnimationFrame(rafId);
-        touchCleanups.forEach(function (fn) { fn(); });
+
         keyCtrl.destroy();
         document.removeEventListener('visibilitychange', stopEngineSound);
         window.removeEventListener('resize', resize);

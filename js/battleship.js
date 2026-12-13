@@ -89,7 +89,12 @@
 
   function renderShipSVG(key, len, horiz) {
     var L = len * 100;
-    var inner = shipArtworkInner(key);
+    var inner = shipArtworkInner(key)
+      .replace(/fill="#(?:475569|64748b|334155)"/g,'fill="url(#bs-steel)"')
+      .replace(/fill="#(?:1e293b|29384d)"/g,'fill="url(#bs-deck)"');
+    var trim = {carrier:'#ffc661',battleship:'#ff8968',cruiser:'#69f5da',sub:'#72ccff',destroyer:'#c2a5ff'};
+    inner += '<path d="M30 50 Q50 25 75 25 M30 50 Q50 75 75 75" fill="none" stroke="'+trim[key]+'" stroke-width="4"/>'+
+      '<path d="M6 46 Q22 12 108 5 M6 54 Q22 88 108 95" stroke="#c4fbff" opacity=".68" fill="none" stroke-dasharray="18 5 3 5" stroke-width="3"/>';
     if (horiz) {
       return '<svg viewBox="0 0 ' + L + ' 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
     }
@@ -102,6 +107,8 @@
 
   DuoArena.createBattleshipGame = function (container, options) {
     var mode = options.mode || 'ai';
+    if(mode==='local') throw Error('Mỗi người cần một phiên riêng.');
+    let pendingShot=null, lastResult=null, shotTimer;
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
 
@@ -148,20 +155,19 @@
 
     var p1 = makeBoard();
     var p2 = makeBoard();
-    var phase = 'place1'; // 'place1' | 'place2' | 'wait_online' | 'battle' | 'over'
+    var phase = 'place1'; // 'place1' | 'wait_online' | 'battle' | 'over'
     var firstTurn = 1;
     var turn = 1;
     var placingIdx = 0;
     var horiz = true;
     var hoverCell = -1;
+    var round = 1, readyTimer = null, shotNumber = 0;
     var onlineLocalReady = false;
     var onlineRemoteReady = false;
-    var localLock = false;
     var rollingTurn = true;
     var aiHits = [];
     var aiQueue = [];
     var aiTimer = null;
-    var passTimer = null;
     var destroyed = false;
 
     function buildAxisMarkup(prefix, isRadar) {
@@ -187,18 +193,24 @@
 
     container.innerHTML =
       '<div class="game-shell">' +
+        '<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>'+
+        '<linearGradient id="bs-steel" x2="0%" y2="100%"><stop stop-color="#e7ffff"/><stop offset=".33" stop-color="#749bb1"/><stop offset=".7" stop-color="#476682"/><stop offset="1" stop-color="#14273a"/></linearGradient>'+
+        '<linearGradient id="bs-deck" x2="0%" y2="100%"><stop stop-color="#203445"/><stop offset=".36" stop-color="#47627a"/><stop offset="1" stop-color="#17273a"/></linearGradient>'+
+        '</defs></svg>'+
         '<div class="game-subbar">' +
           '<div class="subbar-group">' +
             '<span class="status-banner p1" id="bs-status">Đặt hạm đội của bạn</span>' +
           '</div>' +
           '<div class="subbar-group">' +
             '<button type="button" class="btn-sm" id="bs-rotate">' + DuoArena.ICONS.rotate + '<span id="bs-rot-txt">Xoay: Ngang</span></button>' +
+            '<button type="button" class="btn-sm" id="bs-undo">Hoàn tác</button>' +
             '<button type="button" class="btn-sm" id="bs-clear">' + DuoArena.ICONS.trash + '<span>Xếp lại</span></button>' +
             '<button type="button" class="btn-sm" id="bs-random">' + DuoArena.ICONS.dice + '<span>Xếp ngẫu nhiên</span></button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-confirm">Sẵn sàng chiến đấu ▶</button>' +
             '<button type="button" class="btn-sm btn-go hidden" id="bs-rematch">Đấu ván mới ▶</button>' +
           '</div>' +
         '</div>' +
+        '<div class="bs-record" hidden><b>Nhật ký</b><div role="log" tabindex="0"></div></div>' +
         '<div class="bs-layout">' +
           '<div class="board-card">' +
             '<div class="board-card-head"><h4 id="bs-left-title">Hạm đội của bạn</h4><span class="pill-stat" id="bs-left-count">0/5 tàu</span></div>' +
@@ -211,9 +223,35 @@
             '<div class="bs-fleet" id="bs-fleet-right"></div>' +
           '</div>' +
         '</div>' +
-        '<div class="canvas-overlay hidden" id="bs-curtain" style="position:fixed;"></div>' +
       '</div>';
 
+    var log = container.querySelector('.bs-record div');
+    var undo = container.querySelector('#bs-undo');
+    undo.onclick = function () {
+      var board = activeBoards().own;
+      if (!isPlacing() || !board.ships.length) return;
+      var last = board.ships.pop();
+      last.cells.forEach(function (i) { board.grid[i] = 0; });
+      placingIdx = board.ships.length;
+      horiz = last.horiz;
+      DuoArena.SFX.click();
+      renderState();
+    };
+    function record(board, idx, hit, sunk) {
+      var attacker = board === p1 ? 2 : 1;
+      var who = attacker === myPlayerNum() ? 'Bạn' : mode === 'ai' ? 'AI' : 'Đối thủ';
+      var coord = COLS_LABEL[idx%10]+(1+Math.floor(idx/10));
+      var chip = document.createElement('span');
+      chip.className = sunk ? 'sunk' : hit ? 'hit' : 'miss';
+      chip.textContent = ++shotNumber+' · '+who+' '+coord+' · '+(sunk?'Chìm':hit?'Trúng':'Trượt');
+      log.prepend(chip);
+      log.scrollLeft = 0;
+      var cell = (board === activeBoards().own ? leftMarks : rightMarks)[idx];
+      var splash = document.createElement('i');
+      splash.className = 'bs-splash '+chip.className;
+      cell.appendChild(splash);
+      setTimeout(function () { splash.remove(); }, 850);
+    }
     var statusEl = container.querySelector('#bs-status');
     var rotateBtn = container.querySelector('#bs-rotate');
     var rotTxt = container.querySelector('#bs-rot-txt');
@@ -238,7 +276,6 @@
     var rightCount = container.querySelector('#bs-right-count');
     var leftFleet = container.querySelector('#bs-fleet-left');
     var rightFleet = container.querySelector('#bs-fleet-right');
-    var curtain = container.querySelector('#bs-curtain');
 
     // Create 100 stable cell DOM nodes ONCE per board (fixes lost click bug completely!)
     var leftButtons = [];
@@ -254,10 +291,13 @@
       for (var i = 0; i < 100; i++) {
         var lb = document.createElement('button');
         lb.type = 'button'; lb.className = 'bs-cell'; lb.dataset.idx = String(i);
+        var coord=COLS_LABEL[i%10]+(Math.floor(i/10)+1);
+        lb.setAttribute('aria-label','Hạm đội · '+coord);
         leftButtons.push(lb); lf.appendChild(lb);
 
         var rb = document.createElement('button');
         rb.type = 'button'; rb.className = 'bs-cell'; rb.dataset.idx = String(i);
+        rb.setAttribute('aria-label','Đối thủ · '+coord);
         rightButtons.push(rb); rf.appendChild(rb);
 
         var lm = document.createElement('div');
@@ -272,14 +312,10 @@
       rightMarksEl.appendChild(rmf);
     }
 
-    function isPlacing() { return phase === 'place1' || phase === 'place2'; }
+    function isPlacing() { return phase === 'place1'; }
 
     function myPlayerNum() {
       if (mode === 'online') return isHost ? 1 : 2;
-      if (mode === 'local') {
-        if (phase === 'place2') return 2;
-        if (phase === 'battle') return turn;
-      }
       return 1;
     }
 
@@ -288,8 +324,8 @@
     }
 
     function canShootNow() {
-      return phase === 'battle' && !localLock && !rollingTurn &&
-        (mode === 'local' || (mode === 'ai' && turn === 1) || (mode === 'online' && turn === myPlayerNum()));
+      return phase === 'battle' && !pendingShot && !rollingTurn &&
+        turn===myPlayerNum();
     }
 
     function toggleRotate() {
@@ -340,7 +376,10 @@
             renderShipSVG(sh.key, sh.len, sh.horiz) +
           '</div>';
       });
-      layerEl.innerHTML = html;
+      if (layerEl._fleet !== html) {
+        layerEl._fleet = html;
+        layerEl.innerHTML = html;
+      }
     }
 
     function syncMarks(markNodes, shots) {
@@ -364,42 +403,35 @@
       var b = activeBoards();
       var placing = isPlacing();
 
+      undo.classList.toggle('hidden', !placing);
+      undo.disabled = !placingIdx;
+      log.parentElement.hidden = phase !== 'battle' && phase !== 'over';
       rotateBtn.classList.toggle('hidden', !placing);
       clearBtn.classList.toggle('hidden', !placing);
       randomBtn.classList.toggle('hidden', !placing);
+      confirmBtn.disabled = rollingTurn;
       confirmBtn.classList.toggle('hidden', !(placing && b.own.ships.length === SHIPS.length));
       rematchBtn.classList.toggle('hidden', phase !== 'over');
       rotTxt.textContent = 'Xoay: ' + (horiz ? 'Ngang' : 'Dọc');
 
       if (phase === 'place1') {
         statusEl.textContent = placingIdx < SHIPS.length
-          ? ((mode === 'local' ? 'Người chơi 1 · ' : '') + 'Click ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải hoặc bấm Xoay để đổi hướng')
+          ? ('Chọn ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải để xoay')
           : 'Đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
         statusEl.className = 'status-banner p1';
-      } else if (phase === 'place2') {
-        statusEl.textContent = placingIdx < SHIPS.length
-          ? ('Người chơi 2 · Click ô đặt ' + SHIPS[placingIdx].name + ' (' + SHIPS[placingIdx].len + ' ô) · Chuột phải hoặc bấm Xoay để đổi hướng')
-          : 'Người chơi 2 đã xếp đủ 5 chiến hạm — Bấm "Sẵn sàng chiến đấu"!';
-        statusEl.className = 'status-banner p2';
       } else if (phase === 'wait_online') {
         statusEl.textContent = 'Đã sẵn sàng! Đang chờ đối thủ xếp tàu...';
         statusEl.className = 'status-banner';
       } else if (phase === 'battle') {
-        var myTurn = mode === 'online' ? (turn === myPlayerNum()) : (mode === 'ai' ? turn === 1 : true);
-        if (mode === 'local') {
-          statusEl.textContent = 'Lượt bắn: Người chơi ' + turn + ' — Chạm vùng biển đối thủ để khai hỏa!';
-          statusEl.className = 'status-banner ' + (turn === 1 ? 'p1' : 'p2');
-        } else {
-          statusEl.textContent = myTurn ? 'Lượt của bạn — Khai hỏa vào vùng biển đối thủ!' : (mode === 'ai' ? 'AI đang tính tọa độ bắn...' : 'Đang chờ đối thủ khai hỏa...');
-          statusEl.className = 'status-banner ' + (myTurn ? 'p1' : 'p2');
-        }
+        var myTurn = turn===myPlayerNum();
+        statusEl.textContent = pendingShot?'Đang chờ kết quả…':myTurn ? 'Lượt của bạn — Khai hỏa vào vùng biển đối thủ!' : (mode === 'ai' ? 'AI đang tính tọa độ bắn...' : 'Đang chờ đối thủ khai hỏa...');
+        statusEl.className = 'status-banner ' + (myTurn ? 'p1' : 'p2');
       }
 
-      leftTitle.textContent = mode === 'local' ? ('Hạm đội Người chơi ' + myPlayerNum()) : 'Hạm đội của bạn';
-      rightTitle.textContent = mode === 'ai' ? 'Vùng biển AI' : (mode === 'local' ? ('Vùng biển Người chơi ' + (myPlayerNum() === 1 ? 2 : 1)) : 'Vùng biển đối thủ');
-
-      var ownAlive = b.own.ships.filter(function (s) { return !s.sunk; }).length;
-      var enAlive = b.enemy.ships.filter(function (s) { return !s.sunk; }).length;
+      leftTitle.textContent='Hạm đội của bạn';
+      rightTitle.textContent=mode==='ai'?'Vùng biển AI':'Vùng biển đối thủ';
+      var ownAlive = b.own.ships.filter(s=>!s.sunk).length;
+      var enAlive = mode==='online' ? SHIPS.length-b.enemy.ships.length : b.enemy.ships.filter(function (s) { return !s.sunk; }).length;
       leftCount.textContent = (placing ? b.own.ships.length : ownAlive) + '/' + SHIPS.length + ' tàu';
       rightCount.textContent = (phase === 'battle' || phase === 'over' ? enAlive : SHIPS.length) + '/' + SHIPS.length + ' tàu';
 
@@ -416,20 +448,6 @@
       updatePreview();
       renderFleetChips(leftFleet, b.own, placing ? placingIdx : -1);
       renderFleetChips(rightFleet, b.enemy, -1);
-    }
-
-    function showPassCurtain(title, desc, onGo) {
-      curtain.innerHTML =
-        '<div class="overlay-panel">' +
-          '<h3>' + title + '</h3>' +
-          '<p>' + desc + '</p>' +
-          '<button type="button" class="btn-primary" id="bs-curtain-go">Tôi đã sẵn sàng</button>' +
-        '</div>';
-      curtain.classList.remove('hidden');
-      curtain.querySelector('#bs-curtain-go').onclick = function () {
-        curtain.classList.add('hidden');
-        onGo();
-      };
     }
 
     function checkSunk(board, shipId) {
@@ -461,7 +479,12 @@
       renderState();
     }
 
+    function sendReady() {
+      DuoArena.Net.send({ type: 'bs_ready', round: round });
+    }
+
     function finishPlacement() {
+      if (!isPlacing() || placingIdx !== SHIPS.length || rollingTurn) return;
       DuoArena.SFX.click();
       hoverCell = -1;
       if (mode === 'ai') {
@@ -469,22 +492,10 @@
         phase = 'battle'; turn = firstTurn;
         renderState();
         if (turn === 2) { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540); }
-      } else if (mode === 'local') {
-        if (phase === 'place1') {
-          placingIdx = 0; horiz = true;
-          showPassCurtain('Chuyển máy cho Người chơi 2', 'Người chơi 1 đã xếp xong hạm đội. Đưa máy cho Người chơi 2 xếp tàu.', function () {
-            phase = 'place2'; renderState();
-          });
-        } else {
-          var starterLbl = firstTurn === 1 ? 'Người chơi 1' : 'Người chơi 2';
-          showPassCurtain('Bắt đầu trận Hải Chiến!', 'Đưa máy cho ' + starterLbl + ' khai hỏa lượt đầu tiên.', function () {
-            phase = 'battle'; turn = firstTurn; renderState();
-          });
-        }
       } else if (mode === 'online') {
         onlineLocalReady = true;
-        var own = activeBoards().own;
-        DuoArena.Net.send({ type: 'bs_ready', grid: own.grid, ships: own.ships });
+        sendReady();
+        readyTimer = setInterval(function () { if (!shotNumber) sendReady(); else clearInterval(readyTimer); }, 1800);
         if (onlineRemoteReady) { phase = 'battle'; turn = firstTurn; }
         else { phase = 'wait_online'; }
         renderState();
@@ -502,6 +513,7 @@
       } else {
         DuoArena.SFX.miss();
       }
+      record(targetBoard, idx, hit, sunk);
       return { hit: hit, sunk: sunk, won: allSunk(targetBoard) };
     }
 
@@ -522,8 +534,17 @@
       if (!canShootNow()) return;
       var b = activeBoards();
       if (b.enemy.shots[idx] !== 0) return;
-      var res = applyShot(b.enemy, idx);
-      if (mode === 'online') DuoArena.Net.send({ type: 'bs_shot', idx: idx });
+      if (mode === 'online') {
+        pendingShot={type:'bs_shot',round,idx,seq:shotNumber+1};
+        DuoArena.Net.send(pendingShot);
+        shotTimer=setInterval(()=>DuoArena.Net.send(pendingShot),1500);
+        renderState();
+        return;
+      }
+      finishShot(applyShot(b.enemy,idx));
+    }
+
+    function finishShot(res) {
       if (res.won) { endGame(turn); return; }
       if (res.hit) {
         DuoArena.toast(res.sunk ? 'Trúng lớn! Đánh chìm 1 chiến hạm — Bắn tiếp!' : 'Trúng mục tiêu! Bạn được bắn tiếp.');
@@ -531,19 +552,7 @@
         return;
       }
       var nextTurn = turn === 1 ? 2 : 1;
-      if (mode === 'local') {
-        localLock = true;
-        renderState();
-        if (passTimer) clearTimeout(passTimer);
-        passTimer = setTimeout(function () {
-          passTimer = null;
-          if (phase !== 'battle') return;
-          localLock = false;
-          showPassCurtain('Lượt của Người chơi ' + nextTurn, 'Bắn trượt! Chuyển máy sang Người chơi ' + nextTurn + '.', function () {
-            turn = nextTurn; renderState();
-          });
-        }, 600);
-      } else if (mode === 'ai') {
+      if (mode === 'ai') {
         turn = 2; renderState();
         if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540);
       } else {
@@ -553,6 +562,7 @@
 
     function aiTurn() {
       if (destroyed || phase !== 'battle' || turn !== 2) return;
+      if (rollingTurn) { aiTimer = setTimeout(aiTurn, 250); return; }
       var idx = -1;
       while (aiQueue.length > 0) {
         var cand = aiQueue.shift();
@@ -612,21 +622,24 @@
         }
       }
       if (res.won) { endGame(2); return; }
-      renderState();
-      if (res.hit) { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540); }
+      if (res.hit) { renderState(); if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(aiTurn, 540); }
       else { turn = 1; renderState(); }
     }
 
     function restart(broadcast, alternateTurn) {
+      round++;
+      clearInterval(readyTimer);
+      clearInterval(shotTimer); pendingShot=lastResult=null;
+      shotNumber = 0;
+      log.replaceChildren();
+      container.querySelectorAll('.bs-splash').forEach(function (node) { node.remove(); });
       if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-      if (passTimer) { clearTimeout(passTimer); passTimer = null; }
       if (alternateTurn && typeof turnIntro !== 'undefined') firstTurn = turnIntro.alternate(true);
       p1 = makeBoard(); p2 = makeBoard();
       phase = 'place1'; turn = firstTurn; placingIdx = 0; horiz = true; hoverCell = -1;
-      onlineLocalReady = false; onlineRemoteReady = false; localLock = false; aiHits = []; aiQueue = [];
-      curtain.classList.add('hidden');
+      onlineLocalReady = false; onlineRemoteReady = false; aiHits = []; aiQueue = [];
       renderState();
-      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bs_restart', firstTurn: firstTurn });
+      if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'bs_restart', round: round, firstTurn: firstTurn });
     }
 
     var turnIntro = DuoArena.createTurnIntro({
@@ -714,20 +727,53 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
+        if (msg.type === 'bs_restart' && msg.round && msg.round <= round) return;
+        if (msg.type !== 'bs_restart' && msg.round && msg.round !== round) return;
+        if (msg.type === 'bs_ack') { clearInterval(readyTimer); return; }
         if (msg.type === 'bs_ready') {
-          if ((phase !== 'place1' && phase !== 'wait_online') || !Array.isArray(msg.grid) || msg.grid.length !== 100 || !Array.isArray(msg.ships)) return;
-          var enemy = activeBoards().enemy;
-          enemy.grid = msg.grid;
-          enemy.ships = msg.ships;
+          if (onlineRemoteReady) { DuoArena.Net.send({type:'bs_ack', round:round}); return; }
+          if (phase !== 'place1' && phase !== 'wait_online') return;
+          DuoArena.Net.send({type:'bs_ack', round:round});
           onlineRemoteReady = true;
           if (onlineLocalReady) { phase = 'battle'; turn = firstTurn; }
           renderState();
+        } else if (msg.type === 'bs_result') {
+          if(!pendingShot || pendingShot.idx!==msg.idx || msg.seq!==pendingShot.seq ||
+             typeof msg.hit!=='boolean' || phase!=='battle' || turn!==myPlayerNum()) return;
+          const enemy=activeBoards().enemy;
+          // Reconstruct a hull only after every cell has been hit.
+          if(msg.sunk){
+            const {id,r,c,horiz}=msg.sunk, def=SHIPS.find(d=>d.id===id);
+            if(!msg.hit || !def || !Number.isInteger(r) || !Number.isInteger(c) ||
+               !canPlace(enemy,r,c,def.len,horiz) || enemy.ships.some(h=>h.id===id)) return;
+            const cells=Array.from({length:def.len},(_,j)=>10*r+c+j*(horiz?1:10));
+            if(!cells.includes(msg.idx) || cells.some(i=>i!==msg.idx && enemy.shots[i]!==2)) return;
+            placeShip(enemy,r,c,def,horiz);
+            enemy.ships[enemy.ships.length-1].sunk=true;
+          }
+          clearInterval(shotTimer);
+          pendingShot=null;
+          enemy.shots[msg.idx]=msg.hit?2:1;
+          record(enemy,msg.idx,msg.hit,!!msg.sunk);
+          if(msg.sunk) DuoArena.SFX.explode();
+          else if(msg.hit) DuoArena.SFX.hit();
+          else DuoArena.SFX.miss();
+          finishShot({hit:msg.hit,sunk:!!msg.sunk,won:allSunk(enemy)});
         } else if (msg.type === 'bs_shot') {
+          if(lastResult && msg.seq===lastResult.seq && msg.idx===lastResult.idx){
+            DuoArena.Net.send(lastResult);
+            return;
+          }
+          if(msg.seq!==shotNumber+1) return;
           if (phase !== 'battle' || turn === myPlayerNum()) return;
           if (!Number.isInteger(msg.idx) || msg.idx < 0 || msg.idx >= 100) return;
           var own = activeBoards().own;
           if (own.shots[msg.idx] !== 0) return;
           var res = applyShot(own, msg.idx);
+          const hull=res.sunk && own.ships.find(h=>h.cells.includes(msg.idx));
+          lastResult={type:'bs_result',round,idx:msg.idx,seq:msg.seq,hit:res.hit,
+            sunk:hull?{id:hull.id,r:hull.r,c:hull.c,horiz:hull.horiz}:null};
+          DuoArena.Net.send(lastResult);
           if (res.won) { endGame(myPlayerNum() === 1 ? 2 : 1); return; }
           if (!res.hit) turn = myPlayerNum();
           renderState();
@@ -746,8 +792,9 @@
       restart: function () { restart(true, phase === 'over'); },
       destroy: function () {
         destroyed = true;
+        clearInterval(shotTimer);
+        clearInterval(readyTimer);
         if (aiTimer) clearTimeout(aiTimer);
-        if (passTimer) clearTimeout(passTimer);
         turnIntro.destroy();
       }
     };

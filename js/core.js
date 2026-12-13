@@ -30,50 +30,28 @@
     trash: '<svg viewBox="0 0 18 18" fill="none"><path d="M3.5 5h11M7 5V3.5h4V5m-5.5 0l.6 9.5h5.8l.6-9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     firewater: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.2C9 2.2 13.2 6.2 13.2 10.2a4.2 4.2 0 1 1-8.4 0C4.8 6.2 9 2.2 9 2.2Z" stroke="currentColor" stroke-width="1.6"/></svg>',
     hockey: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
-    tank: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="5.5" width="9" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><path d="M12 9h4M5 4v1.5M10 4v1.5M5 12.5V14M10 12.5V14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     battleship: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 11.5h13l-1.8 3H4.3l-1.8-3ZM5 11.5V7.5h4.5l1.5 2h2v2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     caro: '<svg viewBox="0 0 18 18" fill="none"><path d="M3.5 3.5l4.2 4.2m0-4.2L3.5 7.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12.5" cy="12.5" r="2.6" stroke="currentColor" stroke-width="1.7"/></svg>',
     othello: '<svg viewBox="0 0 18 18" fill="none"><circle cx="7" cy="9" r="4.2" fill="currentColor" opacity="0.9"/><circle cx="11.5" cy="9" r="4.2" stroke="currentColor" stroke-width="1.6"/></svg>',
     tron: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 13h6V5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="5" r="1.6" fill="currentColor"/></svg>',
     volley: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="8.5" r="5.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 6.5c2.2 1 5.8 1 8 0M9 3.3c1 2.2 1 8.2 0 10.4M2.5 15.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-    checkers: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 10.5L7.4 7l1.6 1.8L10.6 7l1.2 3.5H6.2z" fill="currentColor"/></svg>',
     oanquan: '<svg viewBox="0 0 18 18" fill="none"><rect x="2" y="5" width="14" height="8" rx="4" stroke="currentColor" stroke-width="1.6"/><line x1="6.5" y1="5" x2="6.5" y2="13" stroke="currentColor" stroke-width="1.4"/><line x1="11.5" y1="5" x2="11.5" y2="13" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></svg>',
     dots: '<svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="4.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.5" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.5" fill="currentColor"/><path d="M4.5 4.5h9v9h-9z" stroke="currentColor" stroke-width="1.4" opacity="0.7"/></svg>',
     memory: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3.5" width="8" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="7.5" y="4.5" width="8" height="10" rx="2" fill="#0f172a" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 7.5l.8 1.5 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3.8-1.5z" fill="currentColor"/></svg>',
     connect4: '<svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="11.5" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="11.5" r="1.5" fill="currentColor"/></svg>',
     coganh: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="12" stroke="currentColor" stroke-width="1.3"/><path d="M3 9h12M9 3v12M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1" opacity="0.65"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
     sumo: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="6.7" cy="9" r="2.3" fill="currentColor"/><circle cx="11.5" cy="9" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>',
-    pong: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="4" width="2.2" height="7" rx="1" fill="currentColor"/><rect x="13.3" y="7" width="2.2" height="7" rx="1" fill="currentColor"/><circle cx="9" cy="8.5" r="1.8" fill="currentColor"/></svg>',
-    mines: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9.5" r="4.2" fill="currentColor"/><path d="M9 2.5v2.5M9 14v2M2.5 9.5h2.5M13 9.5h2.5M4.5 5l1.6 1.6M13.5 5l-1.6 1.6M4.5 14l1.6-1.6M13.5 14l-1.6-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    reaction: '<svg viewBox="0 0 18 18" fill="none"><path d="M10.2 2L4.2 10h4.6l-1 6 6-8h-4.6l1-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-    tug: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 9h13M5.5 6.5L2.5 9l3 2.5M12.5 6.5L15.5 9l-3 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="2" fill="currentColor"/></svg>',
-    uttt: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 2.2v13.6M11.2 2.2v13.6M2.2 6.8h13.6M2.2 11.2h13.6" stroke="currentColor" stroke-width="1.2" opacity="0.75"/></svg>',
-    hex: '<svg viewBox="0 0 18 18" fill="none"><polygon points="9,2 15,5.5 15,12.5 9,16 3,12.5 3,5.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
-    whack: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     snake: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 13.5h5.5a2.5 2.5 0 0 0 0-5h-1a2.5 2.5 0 0 1 0-5H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="3.5" r="1.5" fill="currentColor"/></svg>',
     penalty: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.3" stroke="currentColor" stroke-width="1.5"/><polygon points="9,5.5 11.8,7.6 10.7,11 7.3,11 6.2,7.6" fill="currentColor"/></svg>',
     flappy: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 10.5c1.5-4 5.5-5.5 9.5-3.5l2.5 1.5-2.5 1.5c-1.5 2.5-5 3.5-9.5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10.5" cy="8.2" r="1" fill="currentColor"/></svg>',
-    nim: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="4" r="1.6" fill="currentColor"/><circle cx="6.2" cy="9" r="1.6" fill="currentColor"/><circle cx="11.8" cy="9" r="1.6" fill="currentColor"/><circle cx="4" cy="14" r="1.6" fill="currentColor"/><circle cx="9" cy="14" r="1.6" fill="currentColor"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>',
-    mancala: '<svg viewBox="0 0 18 18" fill="none"><rect x="1.8" y="4.5" width="14.4" height="9" rx="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="9" cy="7.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor"/><circle cx="11.5" cy="10.5" r="1.1" fill="currentColor"/></svg>',
-    mathduel: '<svg viewBox="0 0 18 18" fill="none"><path d="M4 6h4M6 4v4M10.5 6h3.5M4.5 13.5l3-3m0 3l-3-3M10.5 11.2h3.5M10.5 13.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    colorrush: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6.2" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="6.2" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="11.4" r="3.4" stroke="currentColor" stroke-width="1.5"/></svg>',
-    rps: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5l5.5 4-2.1 6.5H5.6L3.5 6.5 9 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.8" fill="currentColor"/></svg>',
     ludo: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg>',
     uno: '<svg viewBox="0 0 18 18" fill="none"><rect x="3.5" y="2.2" width="11" height="13.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/><ellipse cx="9" cy="9" rx="3.4" ry="4.8" transform="rotate(24 9 9)" stroke="currentColor" stroke-width="1.4"/></svg>',
-    greedy: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="6.2" cy="6.2" r="1.2" fill="currentColor"/><circle cx="11.8" cy="6.2" r="1.2" fill="currentColor"/><circle cx="6.2" cy="11.8" r="1.2" fill="currentColor"/><circle cx="11.8" cy="11.8" r="1.2" fill="currentColor"/></svg>',
     chain: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><path d="M9 2.5v2.2M9 13.3v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    hotbomb: '<svg viewBox="0 0 18 18" fill="none"><circle cx="8.5" cy="10.5" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11.6 6.5l1.8-1.8M13.5 3.2l1.3-.4M14.8 5.2l1 .8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     quoridor: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 2.5v6M11.5 9.5v6M2.5 9.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     jungle: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="10" r="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="7.6" cy="9.5" r="0.9" fill="currentColor"/><circle cx="10.4" cy="9.5" r="0.9" fill="currentColor"/></svg>',
-    artillery: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 14.5h13M4.5 14.5a3 3 0 0 1 6 0M8.5 11.8l4.5-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.5" cy="5.5" r="1.5" fill="currentColor"/></svg>',
-    mastermind: '<svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="9" r="2" fill="currentColor"/><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="9" r="2" fill="currentColor"/><path d="M3.5 14h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    race2048: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.5v13M2.5 9h13" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="5.8" r="1.2" fill="currentColor"/><circle cx="12.2" cy="12.2" r="1.5" fill="currentColor"/></svg>',
     chess: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15h9M5.5 12.5h7l-.8-4.2 1.8-2.8-2.5.8L9 3.2 7 6.3 4.5 5.5l1.8 2.8-.8 4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     tetris: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="5" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/></svg>',
     carrom: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.4"/></svg>',
-    blackjack: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="2.5" width="9" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12 5h1.5A1.5 1.5 0 0 1 15 6.5v7.5a1.5 1.5 0 0 1-1.5 1.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M7.5 6.5l1.8 2.3-1.8 2.3-1.8-2.3 1.8-2.3Z" fill="currentColor"/></svg>',
-    snakes: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15V3M8.5 15V3M4.5 6.5h4M4.5 11.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.5 14c2.5-1 2.5-3.2 0-4.2s-2.5-3.2 0-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    darts: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/></svg>',
     neonkart: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 11.5h12l-1.5-4.5H4.5L3 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5.2" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 7L8 4.2h2L11.5 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     goldminer: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5v5.5M5.5 11.5L9 8l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11.5c0 2 1.6 3.5 3.5 3.5s3.5-1.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/></svg>',
     overcooked: '<svg viewBox="0 0 18 18" fill="none"><path d="M5 10.5V14h8v-3.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.8 10.5a2.6 2.6 0 0 1-.4-5.1 3.3 3.3 0 0 1 6.2-1 2.7 2.7 0 0 1 3.6 1.5 2.5 2.5 0 0 1-1.2 4.6H4.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -82,45 +60,47 @@
     feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
     bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
     xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    xich: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 6l3-3a3.5 3.5 0 015 5l-3 3m-1 1l-3 3a3.5 3.5 0 01-5-5l3-3m0 6l6-8"/></svg>',
+    trontim: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="5"/><path d="m11 11 5 5M5 7h4M7 5v4"/></svg>',
     liarsbar: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7.5 3.4l8.8 1.3-1.8 12-8.8-1.3zM5 13l-2 .4L1.7 2.5l8.6-1.2.2 2.4M11.3 7.2l1.6 3-2.5 2.4-1.5-3z"/></svg>',
   };
 
   DuoArena.MODES = {
+    solo: {id:'solo', label:'Một mình', icon:''},
     ai:     { id: 'ai',     label: 'Chơi với AI', icon: DuoArena.ICONS.ai },
     local:  { id: 'local',  label: 'Chung 1 máy', icon: DuoArena.ICONS.local },
     online: { id: 'online', label: 'Online',      icon: DuoArena.ICONS.online }
   };
 
-  /* 12 Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
+  /* Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
   DuoArena.ONLINE_4P_GAMES = {
-    uno: 4, ludo: 4, chain: 4, greedy: 4, hotbomb: 4,
-    sanphui:4, daovui:4, tauhoa:4, blackjack: 4, snakes: 4, darts: 4, bomberman: 4, overcooked: 4, feedcups: 4
+    uno: 4, ludo: 4, chain: 4,
+    xich:4, trontim:4, liarsbar:4, sanphui:4, daovui:4, tauhoa:4, bomberman: 4, overcooked: 4, feedcups: 4
   };
   DuoArena.getOnlineMaxPlayers = function (gameId) {
     return DuoArena.ONLINE_4P_GAMES[gameId] || 2;
   };
 
-  /* 59 diverse games across Action, Strategy, Puzzle, Reflex & 2-4P Party.
-     Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
-  DuoArena.clubGames = ['sanphui','daovui','tauhoa'];
+  /* Clicking a card directly launches `defaultMode` (AI for all games that have AI). */
+  DuoArena.clubGames = ['xich','sanphui','daovui','tauhoa'];
   DuoArena.GAMES = [
     {id:'sanphui', title:'Sân Phủi', category:'party', categoryLabel:'Bóng đá', players:'1–4P', accent:'#24e2ac',
-      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
+      desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
+    {id:'xich',title:'Xích Cùng Nhau',category:'party',categoryLabel:'Leo trèo 3D',players:'1–4P',accent:'#ffaa49',desc:'Bưu tá tầng mây · Vượt bảy tầng trời, giữ dây và kéo đồng đội lên Đỉnh Thiên Giới.'},
+    {id:'trontim', title:'Trốn Tìm Biến Hình', category:'party', categoryLabel:'Trốn tìm', players:'1–4P',
+      accent:'#ffad43', desc:'Lớp học Mây có gì lạ? Hóa thành đồ vật hoặc làm thám tử corgi. Mỗi người có một lượt đi tìm.'},
     {id:'daovui', title:'Đảo Náo Loạn', category:'party', categoryLabel:'Đối kháng', players:'1–4P', accent:'#ff69b4',
-      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Cúp năm thử thách. Nhảy qua thanh quay, giành vương miện, chiếm ô, đua và trụ lại trên sàn sập.'},
+      desc:'Cúp năm thử thách. Nhảy qua thanh quay, giành vương miện, chiếm ô, đua và trụ lại trên sàn sập.'},
     {id:'tauhoa', title:'Chuyến Tàu Hỗn Loạn', category:'party', categoryLabel:'Phối hợp', players:'1–4P', accent:'#ffb649',
-      hasAI:true, defaultMode:'ai', modes:['ai','local','online'], desc:'Cùng khai thác gỗ và đá, xây cầu, nối ray, tiếp nước cho tàu qua bốn vùng đất ngẫu nhiên.'},
+      desc:'Cùng khai thác gỗ và đá, xây cầu, nối ray, tiếp nước cho tàu qua bốn vùng đất ngẫu nhiên.'},
     {
       id: 'liarsbar',
       title: 'Liar’s Bar — Đấu trí',
       category: 'party',
       categoryLabel: 'Đấu trí',
-      players: '2P',
+      players: '1–4P',
       accent: '#e9ae68',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local'],
-      desc: 'Úp 1–3 lá theo hạng mục tiêu. Thắng thử thách được 1 điểm, thua mất 1–2 điểm. Đạt 5 điểm trước.'
+      desc: 'Giấu bài, đọc vị đối thủ và thách thức lời nói dối. Vượt qua đồng hồ cát để trở thành người cuối cùng tại bàn.'
     },
     {
       id: 'neonkart',
@@ -129,9 +109,6 @@
       categoryLabel: 'Hành động',
       players: '1–2P (4 Xe)',
       accent: '#06b6d4',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Kart Racing 3D Arcade 4 tay đua: 4 mẫu xe chỉ số thực (mở khóa theo tiến trình), 4 cung đường có đường tắt, 5 vật phẩm (Tên lửa đuổi, Bẫy dầu, Sét, Khiên, Turbo), Đua Nhanh, Grand Prix 4 chặng & Time Trial Ghost!'
     },
     {
@@ -140,9 +117,6 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#f59e0b',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Chiến dịch 6 khu mỏ 2.5D, Cổ điển 60s vô tận & Đua 2P Online: Rương cổ, Vàng thiên thạch, Cửa hàng 8 món xoay vòng giảm giá, chấm 1–3 sao & lưu kỷ lục.'
     },
     {
@@ -152,9 +126,6 @@
       categoryLabel: 'Nhóm 2–4P',
       players: '1–4P',
       accent: '#ef4444',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Chiến dịch 3 Thế giới × 3 Màn (9 màn · 1–3★) cho 2–4 đầu bếp (AI · Chung 1 máy · Online 2–4P): Burger, Súp, Sushi, Pizza nướng lò, băng chuyền, sàn băng, cổng dịch chuyển & cầu động!'
     },
     {
@@ -164,10 +135,7 @@
       categoryLabel: 'Hành động',
       players: '1–4P',
       accent: '#f97316',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Battle Mode BO3 (2–4P AI 3 cấp · Chung 1 máy · Online 2–4P) + Adventure Mode 6 màn (quái vật, cửa thoát ẩn & Trùm Rồng Bom), 7 vật phẩm gồm Bom Điều Khiển (Q), Đá Bom & 4 ngoại hình Bomber!'
+      desc: 'Đấu với bot hoặc bạn bè trong bốn đấu trường, nhặt bảy loại vật phẩm hoặc khám phá sáu màn phiêu lưu.'
     },
     {
       id: 'granny',
@@ -176,10 +144,7 @@
       categoryLabel: 'Kinh dị 1–2P',
       players: '1–2P',
       accent: '#a855f7',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Kinh dị sinh tồn 3D nhà 3 tầng (Tầng Hầm · Trệt & Gara · Gác Mái), 2 lối thoát (Cửa Chính & Xe Hơi Gara), AI Bà Ngoại 6 trạng thái, âm thanh định hướng Stereo, Practice Mode & 3 cấp độ khó!'
+      desc: 'Khám phá căn nhà ba tầng, giải mật mã gia tộc và tìm đường thoát qua cửa chính hoặc gara.'
     },
     {
       id: 'feedcups',
@@ -188,9 +153,6 @@
       categoryLabel: 'Nhóm 2–4P',
       players: '1–4P',
       accent: '#ec4899',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Quản lý quán đồ uống roguelite nhiều ngày (AI · Chung 1 máy · Online 2–4P): 5 nền uống, Size M/L, đường 50%/100%, 4 topping, máy ép nắp, tồn kho thực, sửa máy hỏng & thẻ nâng cấp roguelite!'
     },
     {
@@ -199,9 +161,6 @@
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#06b6d4',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Đấu trường Puzzle Bobble 2 khung lục giác: ngắm nảy tường nổ cụm 3+ bóng, đánh rơi chùm bóng treo để ép trần đối thủ.'
     },
     {
@@ -210,9 +169,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#dc2626',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Bàn cờ gỗ Sở Hà – Hán Giới chuẩn luật: Cản Mã, Mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng, xử thua Trường Chiếu lặp 3 lần & hòa 60 nước.'
     },
     {
@@ -221,9 +177,6 @@
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#f97316',
-      hasAI: false,
-      defaultMode: 'local',
-      modes: ['local', 'online'],
       desc: '32 màn chiến dịch qua 4 khu đền (kèm 4 màn Thử thách Đá quý): cần gạt, công tắc hẹn giờ, cửa liên động 2 nút, hộp đẩy xuyên cổng, bản đồ hành trình & chấm 1–3 sao.'
     },
     {
@@ -232,21 +185,7 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#38bdf8',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Air Hockey đối kháng chạm 7 điểm trên mặt bàn neon với vật lý đĩa va chạm tốc độ cao, hỗ trợ Chơi với AI, Chung 1 máy và Online 2P.'
-    },
-    {
-      id: 'tank',
-      title: 'Đấu Tăng Chiến Thuật',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#f59e0b',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Điều khiển chiến tăng nã đạn nảy tường qua 3 bản đồ chiến thuật, nhặt khiên & tốc bắn, đấu AI hoặc 2 người.'
     },
     {
       id: 'tron',
@@ -254,9 +193,6 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#a855f7',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Đua vệt sáng cắt đầu đối thủ tốc độ cao, tích hợp tăng tốc Turbo và AI né tường thông minh.'
     },
     {
@@ -265,9 +201,6 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#22d3ee',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Bóng chuyền arcade vật lý 2D chạm 7 điểm: bật nhảy đập bóng qua lưới, đỡ bóng phản công nhanh gọn cho 1–2 người.'
     },
     {
@@ -276,10 +209,7 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#06b6d4',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Xếp 5 chiến hạm mô phỏng chân thực (tàu sân bay, thiết giáp, tàu ngầm...), xoay tàu ngang/dọc linh hoạt, săn hạm đội địch.'
+      desc: 'Bố trí năm tàu, theo dõi nhật ký tọa độ và tìm hạm đội đối thủ trên biển.'
     },
     {
       id: 'caro',
@@ -287,9 +217,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#fb7185',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Bàn cờ 15×15 với 3 chế độ luật rõ ràng: Luật Việt (đúng 5 & chặn 2 đầu), Gomoku Chuẩn (đúng 5, 6+ không thắng) và Gomoku Tự Do (≥5 quân).'
     },
     {
@@ -298,21 +225,7 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#34d399',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Kẹp và lật ngược thế cờ trên bàn 8×8 xanh ngọc cỡ lớn, hiển thị số quân lật trực tiếp, AI chiến lược góc biên.'
-    },
-    {
-      id: 'checkers',
-      title: 'Cờ Đam 8×8 (Vua Ngắn)',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#f43f5e',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Cờ Đam nhánh Anh/Mỹ (Vua đi chéo 1 ô): ăn bắt buộc, ăn liên hoàn nhiều bước, hòa lặp thế cờ 3 lần / 40 nước yên lặng & AI Minimax.'
     },
     {
       id: 'oanquan',
@@ -320,9 +233,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#fbbf24',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Trò chơi dân gian Việt Nam quen thuộc: chọn ô rải quân theo từng bước, ăn chuỗi Quan & dân kịch tính.'
     },
     {
@@ -331,9 +241,6 @@
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#818cf8',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Trên trang vở kẻ ô 7×7 (tùy chọn 6×6 – 8×8): nối cạnh bút bi khép kín ô vuông, chiếm đất liên hoàn cực đã.'
     },
     {
@@ -342,9 +249,6 @@
       category: 'puzzle',
       categoryLabel: 'Giải đố',
       accent: '#ec4899',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Thi tài trí nhớ trên 24 thẻ biểu tượng 3D lật mượt, tìm đúng cặp để ghi điểm và giữ lượt lật tiếp.'
     },
     {
@@ -353,9 +257,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#60a5fa',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Thả đĩa đỏ–vàng trên giá 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo — AI Minimax sâu & đấu Online 2P.'
     },
     {
@@ -364,9 +265,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#c084fc',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Bàn cờ dân gian 5×5 đầy biến hóa: di chuyển từng bước tạo thế Gánh kẹp 2 bên hoặc Vây Chẹt chuyển màu quân địch.'
     },
     {
@@ -375,87 +273,7 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#fb923c',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Lao húc đẩy đối thủ văng khỏi võ đài cát Dohyo đang thu hẹp dần, dùng kỹ năng Dash bứt tốc đúng thời điểm.'
-    },
-    {
-      id: 'pong',
-      title: 'Cyber Pong 2D',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#4ade80',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Pong arcade phản xạ tốc độ cao chạm 7 điểm: thanh đỡ xoáy bóng, tăng tốc theo từng cú chạm, hỗ trợ chuột, phím và AI 3 cấp độ.'
-    },
-    {
-      id: 'mines',
-      title: 'Dò Mìn Song Đấu (Duel)',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#f43f5e',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Biến thể Minesweeper đối kháng (Duel Mode) lưới 9×9, 21 mìn: bấm trúng mìn được +1 điểm & giữ lượt tiếp (khác bản cổ điển né mìn).'
-    },
-    {
-      id: 'reaction',
-      title: 'Phản Xạ Siêu Tốc',
-      category: 'puzzle',
-      categoryLabel: 'Phản xạ',
-      accent: '#facc15',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Đo tốc độ phản xạ đến từng mili-giây! Chờ đèn chuyển Xanh để bấm nhanh hơn đối thủ, bấm sớm sẽ bị phạt mất điểm.'
-    },
-    {
-      id: 'tug',
-      title: 'Kéo Co Tranh Tài',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#f97316',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Bấm nhịp liên tục kéo dây vượt vạch đích, tích năng lượng tung Siêu Lực — cực đã khi chạm 2 bên trên điện thoại.'
-    },
-    {
-      id: 'uttt',
-      title: 'Caro Siêu Cấp',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#38bdf8',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: '9 bàn cờ 3×3 lồng trong 1 bàn lớn: vị trí bạn đánh sẽ ép đối thủ sang bàn kế tiếp, thắng 3 bàn thẳng hàng để vô địch.'
-    },
-    {
-      id: 'hex',
-      title: 'Cờ Lục Giác Hex',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#14b8a6',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Bàn lục giác 9×9 không bao giờ hòa: Cam nối bờ Trái–Phải, Xanh nối bờ Trên–Dưới. Cực chiến thuật và mượt trên Mobile.'
-    },
-    {
-      id: 'whack',
-      title: 'Đập Mục Tiêu Nhanh',
-      category: 'puzzle',
-      categoryLabel: 'Phản xạ',
-      accent: '#eab308',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Chạm siêu tốc mục tiêu bật sáng trong 60 giây: ăn ⚡ (+1), săn 💎 (+3), tránh 💣 (-2) — cực cuốn khi chơi điện thoại.'
     },
     {
       id: 'snake',
@@ -463,9 +281,6 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#22c55e',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: '2 chú rắn trên bãi cỏ tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 90 giây, né tường & cắt đầu đối thủ cực cuốn.'
     },
     {
@@ -474,9 +289,6 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#10b981',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Đấu trí 5 lượt sút luân lưu (kèm đá Sudden Death): chọn 1 trong 5 góc sút hiểm hóc hoặc bay người cản phá ngoạn mục.'
     },
     {
@@ -485,65 +297,7 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#38bdf8',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: '2 chú chim bay lách qua khe ống xanh giữa bầu trời — chạm 2 nửa màn hình trên điện thoại, chạm 3 điểm thắng.'
-    },
-    {
-      id: 'nim',
-      title: 'Bốc Đá Chiến Thuật',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#f59e0b',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Trò chơi toán học kinh điển 4 hàng đá (1–3–5–7): bốc bao nhiêu viên tùy thích trên 1 hàng, đổi nhanh luật Thường / Misère.'
-    },
-    {
-      id: 'mancala',
-      title: 'Rải Sỏi Kalah',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#fb923c',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ Mancala 6×2 quốc tế: rải sỏi rơi đúng Kho để đi tiếp lượt, rơi hố trống để cướp sạch sỏi hố đối diện.'
-    },
-    {
-      id: 'mathduel',
-      title: 'Tính Nhẩm Tốc Độ',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#6366f1',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'So tài tính nhẩm (+, −, ×) siêu tốc chạm 7 điểm thắng — chơi Chung 1 máy, Online 2P hoặc đua cùng AI 3 cấp độ.'
-    },
-    {
-      id: 'colorrush',
-      title: 'Đấu Trí Màu Sắc',
-      category: 'puzzle',
-      categoryLabel: 'Phản xạ',
-      accent: '#ec4899',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Thử thách "lừa não" Stroop cực vui: phân biệt nhanh MÀU MỰC và NGHĨA CỦA CHỮ dưới áp lực tốc độ.'
-    },
-    {
-      id: 'rps',
-      title: 'Oẳn Tù Tì 5 Nguyên Tố',
-      category: 'puzzle',
-      categoryLabel: 'Phản xạ',
-      accent: '#a855f7',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Búa – Bao – Kéo – Thằn Lằn – Sấm Sét (hoặc chuyển nhanh về 3 món cổ điển): chọn kín đồng thời qua Online 2P cực công bằng.'
+      desc: '2 chú chim bay lách qua khe ống xanh giữa bầu trời — chạm 3 điểm thắng.'
     },
     {
       id: 'ludo',
@@ -551,9 +305,6 @@
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f59e0b',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Hỗ trợ 2–4 người chơi (hoặc đấu 1–3 AI): tung xúc xắc ra chuồng, đá ngựa đối thủ và đua về đích cực vui.'
     },
     {
@@ -562,9 +313,6 @@
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f43f5e',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Đánh bài 2–4 người chuẩn luật Mattel: được đánh ngay lá vừa rút nếu hợp lệ, thách đấu bắt lỗi Wild +4 (phạt 4/6 lá), hô UNO & bắt lỗi quên hô UNO (+2 lá)!'
     },
     {
@@ -573,32 +321,7 @@
       category: 'party',
       categoryLabel: 'Nhóm 2–4P',
       accent: '#ec4899',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Tích năng lượng đến ngưỡng để kích nổ dây chuyền quét sạch ô địch — hỗ trợ 2, 3 hoặc 4 người cực cuốn!'
-    },
-    {
-      id: 'greedy',
-      title: 'Xí Ngầu Tham Lam',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#eab308',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Tâm lý chiến 2–4 người chạm 100 điểm: tung tiếp ăn đôi x2 hay chốt điểm an toàn trước khi dính số 1 mất trắng?'
-    },
-    {
-      id: 'hotbomb',
-      title: 'Chuyền Bom Hẹn Giờ',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#fb923c',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Quả bom đếm ngược chuyền tay 2–4 người! Giải nhanh thử thách mini để đẩy bom đi trước khi phát nổ.'
     },
     {
       id: 'quoridor',
@@ -606,9 +329,6 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#38bdf8',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Quoridor 9×9 trên bàn gỗ cổ điển: chọn bước đi hoặc đặt 10 thanh gỗ chặn đường đối thủ sang bờ bên kia.'
     },
     {
@@ -617,43 +337,7 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#34d399',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Đấu Thú 7×9 chuẩn luật tuổi thơ: Chuột ăn ngược Voi, Chuột bơi sông, Hổ & Sư tử nhảy sông, bẫy quanh hang.'
-    },
-    {
-      id: 'artillery',
-      title: 'Bắn Pháo Tọa Độ',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#f97316',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Căn góc bắn, kéo lực, tính hướng gió đổi mỗi lượt trên địa hình núi phá hủy được kèm đạn chùm x3!'
-    },
-    {
-      id: 'mastermind',
-      title: 'Đoán Mã Bí Mật',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#a855f7',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Suy luận logic Mastermind: giải mã chuỗi 4 màu ẩn qua gợi ý đúng vị trí / sai vị trí — so tài cùng AI hoặc bạn bè.'
-    },
-    {
-      id: 'race2048',
-      title: 'Đấu Trường 2048',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#6366f1',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Đua ghép ô 2048 trực tiếp trong 150 giây: vuốt chạm hoặc phím WASD vs Mũi tên, ai đạt điểm cao hơn thắng!'
     },
     {
       id: 'chess',
@@ -661,20 +345,14 @@
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#b45309',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Cờ Vua chuẩn FIDE: đủ nhập thành, bắt tốt qua đường, chọn phong cấp 4 quân (Hậu/Xe/Tượng/Mã), hòa lặp 3 lần, hòa 50 nước & hòa thiếu lực lượng.'
     },
     {
       id: 'tetris',
       title: 'Xếp Gạch Đối Kháng',
-      category: 'action',
-      categoryLabel: 'Hành động',
+      category: 'puzzle',
+      categoryLabel: 'Giải đố',
       accent: '#2563eb',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Hai khung xếp gạch song song: ăn combo 2–4 hàng đẩy hàng rác sang sân đối thủ, hỗ trợ Chơi với AI, Chung 1 máy & Online 2P.'
     },
     {
@@ -683,43 +361,7 @@
       category: 'action',
       categoryLabel: 'Hành động',
       accent: '#d97706',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
       desc: 'Bản Carrom nhanh 5 bi mỗi bên với vật lý 2D và luật Cover Nữ Hoàng chuẩn: ăn Bi Đỏ phải bắn rơi thêm 1 bi nhà để giữ +3 điểm, trượt sẽ trả Bi Đỏ về tâm.'
-    },
-    {
-      id: 'blackjack',
-      title: 'Xì Dách 21 (Nhà Cái & Đối Kháng)',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#059669',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Xì Dách chuẩn Việt 2–4 người có đủ 2 chế độ: Chế độ Nhà Cái truyền thống (Nhà Cái dằn từ 15đ, so từng tay) và So Bài Tự Do, đủ Xì Bàn/Xì Dách/Ngũ Linh.'
-    },
-    {
-      id: 'snakes',
-      title: 'Rắn Leo Thang',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#16a34a',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Bàn cờ 100 ô rực rỡ cho 2–4 người: tung xúc xắc leo thang vọt top, tránh rắn trượt xuống, chạm ô 100 thắng!'
-    },
-    {
-      id: 'darts',
-      title: 'Ném Phi Tiêu 301',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#dc2626',
-      hasAI: true,
-      defaultMode: 'ai',
-      modes: ['ai', 'local', 'online'],
-      desc: 'Căn ngắm 2 nhịp cực hồi hộp cho 2–4 người: săn Triple 20 & tâm Bullseye 50 điểm để về đúng 0 trước đối thủ.'
     }
   ];
 
@@ -738,17 +380,17 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
-    liarsbar: 'felt',
+    xich:'stadium', trontim: 'pop', liarsbar: 'felt',
     neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
-    caro: 'wood', checkers: 'wood', oanquan: 'wood', coganh: 'wood', nim: 'wood', mancala: 'wood', quoridor: 'wood',
-    othello: 'felt', uno: 'felt', ludo: 'felt', greedy: 'felt', memory: 'felt',
-    dots: 'paper', mastermind: 'paper', race2048: 'paper',
-    battleship: 'naval', mines: 'naval', artillery: 'naval',
-    sanphui:'stadium', daovui:'cyber', tauhoa:'wood', hockey: 'stadium', pong: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
+    caro: 'wood', oanquan: 'wood', coganh: 'wood', quoridor: 'wood',
+    othello: 'felt', uno: 'felt', ludo: 'felt', memory: 'felt',
+    dots: 'paper',
+    battleship: 'naval',
+    sanphui:'stadium', daovui:'cyber', tauhoa:'wood', hockey: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
     jungle: 'jungle', firewater: 'jungle',
-    tank: 'cyber', tron: 'cyber', snake: 'cyber', flappy: 'cyber', tug: 'cyber', reaction: 'cyber', whack: 'cyber', chain: 'cyber',
-    connect4: 'pop', uttt: 'pop', hex: 'pop', mathduel: 'pop', colorrush: 'pop', rps: 'pop', hotbomb: 'pop',
-    chess: 'wood', carrom: 'wood', tetris: 'cyber', blackjack: 'felt', snakes: 'paper', darts: 'stadium'
+    tron: 'cyber', snake: 'cyber', flappy: 'cyber', chain: 'cyber',
+    connect4: 'pop',
+    chess: 'wood', carrom: 'wood', tetris: 'cyber'
   };
 
   DuoArena.HUB_THEMES = [
@@ -816,19 +458,31 @@
 
   DuoArena.PAUSABLE_GAMES = {
     sanphui:1, daovui:1, tauhoa:1,
-    liarsbar: 1,
+    xich:1, trontim: 1, liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
-    hockey: 1, tank: 1, tron: 1, volley: 1,
+    hockey: 1, tron: 1, volley: 1,
     snake: 1, penalty: 1, flappy: 1,
-    tetris: 1, carrom: 1, darts: 1,
-    sumo: 1, pong: 1, tug: 1, whack: 1,
-    hotbomb: 1, artillery: 1, race2048: 1
+    tetris: 1, carrom: 1,
+    sumo: 1
   };
+  // Only IDs in these lists can start the corresponding mode, including via URL/history.
+  const shared = 'sanphui daovui tauhoa goldminer overcooked bomberman feedcups bubbleshooter xiangqi firewater hockey tron volley caro othello oanquan dots memory connect4 coganh sumo snake flappy ludo chain quoridor jungle chess tetris carrom'.split(' ');
+  const separate = 'liarsbar uno battleship penalty trontim granny neonkart xich'.split(' ');
+  const solo = ['firewater','overcooked','feedcups'];
+  DuoArena.capabilities = Object.create(null);
   DuoArena.GAMES.forEach(function (g) {
+    const id=g.id, online=shared.includes(id)||separate.includes(id);
+    const caps=DuoArena.capabilities[id]=Object.freeze({
+      online,random:online,local:shared.includes(id),ai:online&&id!=='firewater',
+      solo:solo.includes(id),privateView:separate.includes(id)
+    });
+    g.modes=['online','ai','solo','local'].filter(mode=>caps[mode]);
+    g.hasAI=caps.ai;
+    g.defaultMode=id==='firewater'?'local':'ai';
+    if(id==='firewater')g.players='1–2P';
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
     if (!g.players) g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
-    g.featured = false;
   });
 
   var gamesById = new Map(DuoArena.GAMES.map(function (g) { return [g.id, g]; }));
@@ -844,7 +498,7 @@
   };
 
   /* =========================================================================
-     UNIFIED PLAYER NAMING SYSTEM (100% Consistent Across All 56 Games)
+     UNIFIED PLAYER NAMING SYSTEM
      Standard:
        - AI mode:     "Bạn" vs "AI" (or "AI 1", "AI 2", "AI 3" in 3-4P)
        - Local mode:  "Người chơi 1", "Người chơi 2" (..."Người chơi 4")
@@ -1017,7 +671,7 @@
 
 
   /* =========================================================================
-     v30.0.0 AAA ENGINE TOOLKIT: Managed Timers, Anti-Stick Touch, FX & FPS
+     v30.0.0 AAA ENGINE TOOLKIT: Managed Timers, FX & FPS
      ========================================================================= */
   DuoArena.createTimerBag = function () {
     var tos = [], ivs = [], dead = false;
@@ -1049,45 +703,6 @@
     };
   };
 
-  DuoArena.bindHoldButton = function (el, onPress, onRelease) {
-    if (!el) return function () {};
-    var activePointer = null;
-    function press(e) {
-      if (e && e.button !== 0) return;
-      if (DuoArena.Pause && DuoArena.Pause.isMenuOpen()) return;
-      if (e && e.cancelable) e.preventDefault();
-      if (activePointer !== null) return;
-      activePointer = e.pointerId;
-      try { el.setPointerCapture(activePointer); } catch (err) {}
-      if (typeof onPress === 'function') onPress(e);
-    }
-    function release(e) {
-      if (activePointer === null || (e && typeof e.pointerId === 'number' && e.pointerId !== activePointer)) return;
-      var releasedPointer = activePointer;
-      activePointer = null;
-      if (el.hasPointerCapture(releasedPointer)) el.releasePointerCapture(releasedPointer);
-      if (typeof onRelease === 'function') onRelease(e);
-    }
-    el.addEventListener('pointerdown', press);
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointerleave', release);
-    el.addEventListener('pointercancel', release);
-    el.addEventListener('lostpointercapture', release);
-    window.addEventListener('blur', release);
-    document.addEventListener('visibilitychange', release);
-    var unregister = DuoArena.Pause && DuoArena.Pause._registerKeyClear(release);
-    return function () {
-      release();
-      el.removeEventListener('pointerdown', press);
-      el.removeEventListener('pointerup', release);
-      el.removeEventListener('pointerleave', release);
-      el.removeEventListener('pointercancel', release);
-      el.removeEventListener('lostpointercapture', release);
-      window.removeEventListener('blur', release);
-      document.removeEventListener('visibilitychange', release);
-      if (unregister) unregister();
-    };
-  };
 
   DuoArena.FX = {
     drawSparkle: function (ctx, x, y, size, color, alpha) {
@@ -1158,14 +773,11 @@
       if (this.lowFx) return Math.min(raw, 1);
       return Math.min(raw, is3D ? 1.75 : 2.0);
     },
-    vibrate: function (ms) {
-      try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {}
-    }
   };
   DuoArena.Perf.init();
 
   /* =========================================================================
-     VIEWPORT-AWARE CANVAS SIZER (Fits Mobile Portrait, Mobile Landscape & Desktop)
+     VIEWPORT-AWARE CANVAS SIZER (Desktop)
      ========================================================================= */
   DuoArena.fitCanvas = function (canvas, ctx, wrap, W, H, opts) {
     if (!canvas || !ctx || !wrap) return;
@@ -1175,11 +787,13 @@
       ? (cfg.desktopReserve ? Math.min(110, cfg.desktopReserve - 48) : 52)
       : (cfg.desktopReserve || 106);
     var maxW = wrap.clientWidth || W;
-    var maxH = Math.max(260, window.innerHeight - reserve);
-    if (cfg.fitControls || (cfg.hasControls && wrap.nextElementSibling?.classList.contains('touch-controls') && wrap.nextElementSibling.offsetHeight)) {
+    // Fit the actual toolbar height even when desktop controls wrap.
+    var top = wrap.getBoundingClientRect().top + window.scrollY;
+    var maxH = Math.max(180, window.innerHeight - Math.max(reserve, top + 12));
+    if (cfg.fitControls) {
       var controls = wrap.nextElementSibling;
       var below = controls && controls.offsetHeight ? controls.offsetHeight + 24 : 8;
-      maxH = Math.max(150, window.innerHeight - wrap.getBoundingClientRect().top - window.scrollY - below);
+      maxH = Math.max(150, window.innerHeight - top - below);
     }
     var baseMax = cfg.maxScale || 1.55;
     var maxScale = isFs ? Math.max(baseMax, 2.4) : baseMax;
@@ -1875,6 +1489,7 @@
         mel: [554.4, 0, 0, 523.3, 0, 0, 466.2, 0, 0, 0, 440.0, 0, 0, 415.3, 0, 0],
         bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
       },
+      xich: {bpm:106}, trontim: {bpm:100},
       liarsbar: {bpm:82},
       neonkart: {
         bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
@@ -1959,12 +1574,15 @@
 
     // Eight bars, with separate percussion, harmony and response phrases.
     var scores = {
+      xich: {roots:[48,43,45,41,48,40,41,43],thirds:[4,4,3,4,4,3,4,4],phrase:[12,14,19,0,16,0,7,0]},
+      trontim: {roots:[48,45,41,43,48,45,41,43],thirds:[4,3,4,4,4,3,4,4],phrase:[12,0,19,0,16,14,0,7]},
       liarsbar: { roots:[45,41,38,40,45,43,41,40], thirds:[3,4,3,4,3,4,4,4], phrase:[0,19,0,0,15,0,14,0] },
       sanphui:{roots:[41,36,43,45,41,43,40,45],thirds:[4,4,4,3,4,4,3,3],phrase:[19,0,19,12,0,14,16,0]},
       daovui:{roots:[43,45,38,43,40,36,38,43],thirds:[4,3,4,4,3,4,4,4],phrase:[19,12,0,24,19,0,26,24]},
       tauhoa:{roots:[38,43,38,45,47,43,45,38],thirds:[4,4,4,4,3,4,4,4],phrase:[12,0,16,19,24,19,16,0]},
       neonkart: { roots:[45,41,48,43,45,41,43,40], thirds:[3,4,4,4,3,4,4,4], phrase:[12,0,19,15,0,22,19,0] },
       firewater: { roots:[38,34,41,36,38,33,34,36], thirds:[3,4,4,4,3,3,4,4], phrase:[19,0,0,24,0,0,26,0] },
+      feedcups: { roots:[41,40,38,36,41,43,40,36], thirds:[4,3,3,4,4,4,3,4], phrase:[19,0,21,0,15,14,0,12] },
       overcooked: { roots:[43,40,36,38,43,45,38,43], thirds:[4,3,4,4,4,3,4,4], phrase:[12,19,0,24,0,19,14,0] }
     };
     function arrange(ctx, id, score, when) {
@@ -1979,7 +1597,26 @@
       if (lead === 15) lead = third + 12;
       if (bar % 2 && beat === 6) lead = third + 12;
       if (bar >= 4 && beat === 3) lead = 24 + third;
-      if (id === 'liarsbar') {
+      if (id === 'xich') {
+        var zone = DuoArena.windpostZone || 0;
+        var lift = [0,-3,2,5,-2,4,7][zone];
+        var motif = [[0,7,12,16],[0,3,10,7],[0,12,7,14],[12,16,19,14],[19,15,12,10],[16,19,24,21],[12,19,24,28]][zone];
+        if (!beat) note(lift,6,'sine',.095);
+        if (!(beat%2)) note(lift+motif[(beat>>1)+bar&3],2.8,zone===2?'triangle':'sine',.076);
+        if (beat===3 || beat===7) note(lift+19,1.7,'triangle',.035);
+        if (zone===2||zone===6) texture(ctx,when,beat%2?4700:140,.1,.04);
+      } else if (id === 'trontim') {
+        if (beat%4===0) note(beat ? 7 : 0,2.6,'triangle',.095);
+        if (lead) note(lead+12,1.8,'sine',.055,.06);
+        if (beat===3 || beat===7) texture(ctx,when,2300,.08,.055);
+        if (beat===6) note(third+12,1.3,'triangle',.038);
+      } else if (id === 'liarsbar') {
+        if (DuoArena.liarsTension) {
+          note(beat%2 ? 7 : 0,1.6,'triangle',.086);
+          note(12+(beat%4),.6,'sine',.043,.48);
+          texture(ctx,when,1700,.07,.05);
+          return;
+        }
         if (!beat) {
           note(0,5,'triangle',.083); note(12,6,'sine',.034);
           texture(ctx,when,175,3.5,.056);
@@ -1989,10 +1626,29 @@
           texture(ctx,when,840,.28,.036);
         }
         if (lead && bar%4!==3) note(lead+12,2.7,'sine',.042,.16);
+      } else if (id==='feedcups') {
+        if(beat%4===0)note(beat?7:0,3.2,'sine',.18);
+        if(beat===1||beat===5){
+          [12+third,19,22].forEach((pitch,i)=>note(pitch,2.8,'sine',.055,.13+i*.08));
+          texture(ctx,when,3200,.12,.038);
+        }
+        if(lead)note(lead+12,1.65,'sine',.063,beat%2 ? .2 : 0);
+      } else if (id==='overcooked') {
+        if(beat%2===0)note(beat%4?7:0,1.35,'triangle',.15);
+        else {
+          note(12+third,.65,'triangle',.074,.1);note(19,.65,'triangle',.06,.13);
+          texture(ctx,when,4700,.074,.061);
+        }
+        if(lead)note(lead,1.27,'sine',.15);
+        if(beat===7)note(14,.61,'sine',.088,.38);
       } else if (id === 'firewater') {
+        const realm=DuoArena.templeTheme||0;
+        root+=[0,5,-3,2][realm];
+        if(beat===2||beat===6)note([7,31,10,24][realm],3,realm===2?'triangle':'sine',.046);
+
         if (!beat) {
           note(0,10,'sine',.19); note(12+third,9,'sine',.075,.1); note(19,9,'sine',.07,.3);
-          texture(ctx,when,450,3.1,.058);
+          texture(ctx,when,[450,1500,290,740][realm],3.1,.058);
         }
         if (lead) {
           note(lead,4,'sine',.11); note(lead+12,1.4,'sine',.032);
@@ -2325,8 +1981,12 @@
     ]
   };
 
+  // Two-seat public boards only. Never retain hidden hands, voice or realtime inputs.
+  const publicTurn = /^(?:(?:cr|ot|oq|dt|c4|cg|ld)_move|(?:xq|jg|ch|ch8)_mv|qr_act|cr_rule|ld_roll|(?:cr|ot|oq|dt|c4|cg|ld|xq|jg|ch|ch8|qr)_restart)$/;
+
   // Continuous world-state snapshots & continuous movement axes: sent over WebRTC P2P Unordered UDP (0 HoL blocking!)
   var FAST_STATE_TYPES = {
+    sky_state:1, sky_input:1, ph_state:1, ph_in:1,
     club_state:1, club_input:1, hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
     fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1, sm_st: 1, sm_in: 1,
     sn_st: 1, sn_in: 1, fl_st: 1, tt_sync: 1, gm_st: 1, gm_in: 1, bm_st: 1, bm_in: 1,
@@ -2342,12 +2002,12 @@
   };
   // 3-4P Guest -> Host-only messages: routed directly over Star WebRTC P2P (zero MQTT relay hop!)
   var HOST_ONLY_TYPES = {
-    club_input: 1, club_again: 1,
+    sky_input:1, sky_edge:1, ph_in: 1, ph_act: 1, club_input: 1, club_again: 1,
     gm_in: 1, gm_shop_buy: 1,
-    oc_again: 1, oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
+    oc_mark: 1, fc_mark: 1, fc_again: 1, oc_again: 1, oc_in: 1, oc_act: 1, oc_throw: 1, oc_dash: 1,
     fc_in: 1, fc_act: 1, fc_dash: 1,
     bm_in: 1, bm_bomb: 1, bm_det: 1,
-    lb_play: 1, lb_liar: 1, lb_sync_req: 1, lb_req_restart: 1,
+    ph_key:1, lb_sync:1, lb_move:1, lb_play: 1, lb_liar: 1, lb_sync_req: 1, lb_req_restart: 1,
     un_play: 1, un_draw: 1, un_pass_drawn: 1, un_call_uno: 1, un_catch_uno: 1, un_w4_resp: 1, un_sync_req: 1, un_req_restart: 1,
     hb_ans: 1, hb_wrong: 1, hb_sync_req: 1, hb_req_restart: 1,
     bj_hit: 1, bj_stand: 1, bj_sync_req: 1, bj_req_next: 1, bj_req_restart: 1,
@@ -2933,11 +2593,14 @@
       return this.peers.length >= 2 && this.peers.every(function(p){return !p.seat || p.ready;});
     },
     changeClubSeat: function (choice, sid) {
-      if (!this._lobbyOpen || !this.isClub()) return;
+      if (!this._lobbyOpen || (!this.isClub() && choice!=='ready' && choice!=='bots')) return;
       if (this.role === 'guest') return this.send({type:'club_choice',choice:choice});
       var player = this.peers.find(p => p.sid === (sid || this._sid));
       if (!player) return;
-      if (choice === 'ready') player.ready = !player.ready;
+      if (choice==='bots') {
+        if (player.seat || this.gameId!=='liarsbar') return;
+        player.bots=((player.bots||0)+1)%(5-this.peers.length);
+      } else if (choice === 'ready') player.ready = !player.ready;
       else {
         if (choice === 'team') player.team = 1 - (player.team ?? player.seat%2);
         if (choice === 'color') {
@@ -2951,11 +2614,11 @@
         player.ready = false;
       }
       var peers = this._publicPeers();
-      this._publishRaw(this._roomTopic,{type:'__roster',peers:peers,maxPlayers:4});
-      this._hostCb.onRoster(peers,4);
+      this._publishRaw(this._roomTopic,{type:'__roster',peers:peers,maxPlayers:this.maxPlayers});
+      this._hostCb.onRoster(peers,this.maxPlayers);
     },
     _publicPeers: function () {
-      return (this.peers || []).map(function (p) { return {seat:p.seat,sid:p.sid,name:p.name,ready:p.ready,team:p.team,color:p.color,face:p.face,field:p.field}; });
+      return (this.peers || []).map(function (p) { return {seat:p.seat,sid:p.sid,name:p.name,ready:p.ready,bots:p.bots,team:p.team,color:p.color,face:p.face,field:p.field}; });
     },
     isP2P: function () {
       if (this.role === 'host' && this.playerCount > 2) {
@@ -3109,6 +2772,8 @@
         if (!self._isValidIncoming(data, rawLen)) return;
         self._lastPeerAt = Date.now();
         var srcSeat = isHostStar ? peerSeat : 0;
+        const sender=self.peers.find(p=>p.seat===srcSeat);
+        if(sender)sender.seen=self._lastPeerAt;
         if (data.type === '__ping') {
           try {
             var replyCh = slot ? slot.fast : self._dcFast;
@@ -3136,7 +2801,7 @@
           if (typeof self._sysMsgHandler === 'function') self._sysMsgHandler(data);
           return;
         }
-        if (typeof self._msgHandler === 'function') self._msgHandler(data);
+        self._deliverGamePacket(data);
       };
       function onDrop() {
         if (slot) {
@@ -3325,8 +2990,8 @@
 
       // Attach monotonic sequence number to fast state packets for drop-stale protection (both P2P & MQTT!)
       var wirePayload = payload;
-      // Both reliable button edges and movement use one input sequence.
-      if (preferFast || t === 'club_input' || t === 'oc_in' || t === 'fw_input' || t === 'fc_in') {
+      // Sequence critical updates too, so delayed movement cannot overwrite a score or round reset.
+      if (preferFast || FAST_STATE_TYPES[t]) {
         var q = (this._txSeq[t] || 0) + 1;
         this._txSeq[t] = q;
         wirePayload = Object.assign({ _q: q }, payload);
@@ -3342,6 +3007,7 @@
           for (var i = 0; i < list.length; i++) {
             var s = list[i].seat;
             if (s <= 0) continue;
+            if (['lb_hand','un_st','ph_state','ph_key'].includes(t) && payload.to!==s) continue;
             var slot = this._dcPeers && this._dcPeers[s];
             var sentPeer = false;
             if (slot) {
@@ -3565,6 +3231,7 @@
               self._publishRaw(self._roomTopic, { type: '__hello', v: 4 });
             } else if (self.connected) {
               self._publishRaw(self._roomTopic, { type: '__ping', t: Date.now() });
+              if (self.playerCount === 2) self._requestTurns(false);
               if (typeof self._statusHandler === 'function') {
                 self._statusHandler('connected', 'Đã khôi phục kết nối!');
               }
@@ -3595,10 +3262,33 @@
       attempt();
     },
 
+    // Watch each seat separately. Activity from another guest is not proof
+    // that a missing player can still take their turn.
+    _watchLobby: function () {
+      this._stopHeartbeat();
+      this._lastPeerAt=Date.now();
+      this._hbTimer=setInterval(()=>{
+        if(!this._lobbyOpen)return;
+        const now=Date.now();
+        this._publishRaw(this._roomTopic,{type:'__lobby_alive'});
+        if(this.role==='host'){
+          for(const p of this.peers){
+            if(p.seat && now-p.seen>30000)
+              this._processRoomEnvelope({_s:p.sid,_seat:p.seat,d:{type:'__sys_leave'}},0);
+          }
+        } else if(now-this._lastPeerAt>30000){
+          const cb=this._guestCb;
+          this.disconnect(true);
+          cb?.onError?.('Không còn kết nối với chủ phòng. Hãy nhập lại mã.');
+        }
+      },4000);
+    },
+
     _startHeartbeat: function () {
       var self = this;
       self._stopHeartbeat();
       self._lastPeerAt = Date.now();
+      self.peers.forEach(p=>p.seen=self._lastPeerAt);
       var sess = self._session;
       self._hbTimer = setInterval(function () {
         if (sess !== self._session || !self.connected) { self._stopHeartbeat(); return; }
@@ -3621,7 +3311,15 @@
         if (!sentP2pPing && self._client && self._client.isReady()) {
           self._publishRaw(self._roomTopic, { type: '__ping', t: Date.now() });
         }
-        if (Date.now() - self._lastPeerAt > 24000) {
+        if(self.role==='host' && self.playerCount>2 && ['uno','ludo','chain'].includes(self.gameId)
+           && self.peers.some(p=>p.seat && Date.now()-p.seen>30000)){
+          self._publishRaw(self._roomTopic,{type:'__sys_leave'});
+          self._stopHeartbeat();
+          self.connected=false;
+          self._closeHandler?.('Một ghế đã mất kết nối. Hãy tạo phòng mới để tránh kẹt lượt.');
+          return;
+        }
+        if (Date.now() - self._lastPeerAt > 24000 && !((self.gameId === 'liarsbar'||self.gameId==='xich') && self.role === 'host')) {
           self._stopHeartbeat();
           self._cleanupP2P();
           var was = self.connected;
@@ -3682,8 +3380,12 @@
     _processRoomEnvelope: function (env, rawLen) {
       var data = env.d;
       if (!this._isValidIncoming(data, rawLen)) return;
-      this._lastPeerAt = Date.now();
-
+      const sender=this.peers.find(p=>p.sid===env._s);
+      if(sender)sender.seen=Date.now();
+      if(this.role==='host'||env._seat===0)this._lastPeerAt=Date.now();
+      if(data.type==='__lobby_alive')return;
+      if(this.connected && this.role==='guest' && data.to!=null &&
+         ['lb_hand','un_st','ph_state','ph_key'].includes(data.type) && data.to!==this.seatIndex)return;
       data._fromSeat = typeof env._seat === 'number' ? env._seat : (this.role === 'host' ? 1 : 0);
       if (FAST_STATE_TYPES[data.type] && typeof data._q === 'number') {
         var qk = data.type + '_' + data._fromSeat;
@@ -3698,63 +3400,38 @@
       }
 
       if (this._hostWaiting && this.role === 'host') {
-        if (data.type === 'club_choice' && this.isClub()) {
+        if (data.type === 'club_choice' && (this.isClub() || data.choice==='ready')) {
           this.changeClubSeat(data.choice,env._s); return;
         }
         if (data.type === '__hello') {
-          if (this.maxPlayers <= 2) {
-            this._hostWaiting = false;
-            this._lobbyOpen = false;
-            this._matchStarted = true;
-            this._peerLeftCleanly = false;
-            this.connected = true;
-            this.seatIndex = 0;
-            this.playerCount = 2;
-            this.peers = [
-              { seat: 0, sid: this._sid, name: 'Chủ phòng' },
-              { seat: 1, sid: env._s, name: 'Khách 1' }
-            ];
-            var cb = this._hostCb;
-            this._publishRaw(this._roomTopic, { type: '__welcome', targetSid: env._s, seat: 1, maxPlayers: 2, gameId: this.gameId, code: this.code, peers: this._publicPeers() });
-            this._startHeartbeat();
-            var hostSess = this._session;
-            var hostSelf = this;
-            this._dcFallbackTimer = setTimeout(function () {
-              if (hostSess === hostSelf._session && hostSelf.connected && !hostSelf._dcPeers[1]) {
-                hostSelf._startP2PForSeat(1, false);
-              }
-            }, 260);
-            if (cb && typeof cb.onConnected === 'function') {
-              cb.onConnected({ role: 'host', seatIndex: 0, playerCount: 2, gameId: this.gameId, code: this.code });
+          var existing = this.peers.find(function (p) { return p.sid === env._s; });
+          var assignedSeat = existing ? existing.seat : -1;
+          if (!existing) {
+            if (this.peers.length >= this.maxPlayers) {
+              this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đủ ' + this.maxPlayers + '/' + this.maxPlayers + ' người chơi!' });
+              return;
             }
-          } else {
-            var existing = this.peers.find(function (p) { return p.sid === env._s; });
-            var assignedSeat = existing ? existing.seat : -1;
-            if (!existing) {
-              if (this.peers.length >= this.maxPlayers) {
-                this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đủ ' + this.maxPlayers + '/' + this.maxPlayers + ' người chơi!' });
-                return;
-              }
-              var used = {};
-              this.peers.forEach(function (p) { used[p.seat] = true; });
-              for (var s = 1; s < this.maxPlayers; s++) { if (!used[s]) { assignedSeat = s; break; } }
-              if (assignedSeat < 1) {
-                this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đầy!' });
-                return;
-              }
-              var seatColor = this.isClub() ? [0,1,2,3].find(c => !this.peers.some(p => (p.color ?? p.seat) === c)) : undefined;
-              this.peers.push({ seat: assignedSeat, sid: env._s, name: 'Khách ' + assignedSeat, color:seatColor });
-              this.peers.sort(function (a, b) { return a.seat - b.seat; });
+            var used = {};
+            this.peers.forEach(function (p) { used[p.seat] = true; });
+            for (var s = 1; s < this.maxPlayers; s++) { if (!used[s]) { assignedSeat = s; break; } }
+            if (assignedSeat < 1) {
+              this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Phòng đã đầy!' });
+              return;
             }
-            var pub = this._publicPeers();
-            this._publishRaw(this._roomTopic, {
-              type: '__welcome', targetSid: env._s, seat: assignedSeat,
-              gameId: this.gameId, code: this.code, maxPlayers: this.maxPlayers, peers: pub
-            });
-            this._publishRaw(this._roomTopic, { type: '__roster', peers: pub, maxPlayers: this.maxPlayers });
-            if (this._hostCb && typeof this._hostCb.onRoster === 'function') this._hostCb.onRoster(pub, this.maxPlayers);
-            if (typeof this._rosterHandler === 'function') this._rosterHandler(pub);
+            var seatColor = this.isClub() ? [0,1,2,3].find(c => !this.peers.some(p => (p.color ?? p.seat) === c)) : undefined;
+            this.peers.push({ seat: assignedSeat, sid: env._s, name: 'Khách ' + assignedSeat, color:seatColor });
+            this.peers.sort(function (a, b) { return a.seat - b.seat; });
           }
+          this.peers.find(p=>p.sid===env._s).seen=Date.now();
+          if(this.gameId==='liarsbar') this.peers[0].bots=Math.min(this.peers[0].bots||0,4-this.peers.length);
+          var pub = this._publicPeers();
+          this._publishRaw(this._roomTopic, {
+            type: '__welcome', targetSid: env._s, seat: assignedSeat,
+            gameId: this.gameId, code: this.code, lobby:true, maxPlayers: this.maxPlayers, peers: pub
+          });
+          this._publishRaw(this._roomTopic, { type: '__roster', peers: pub, maxPlayers: this.maxPlayers });
+          if (this._hostCb && typeof this._hostCb.onRoster === 'function') this._hostCb.onRoster(pub, this.maxPlayers);
+          if (typeof this._rosterHandler === 'function') this._rosterHandler(pub);
         } else if (data.type === '__sys_leave' && this._lobbyOpen) {
           var before = this.peers.length;
           this.peers = this.peers.filter(function (p) { return p.sid !== env._s; });
@@ -3788,7 +3465,7 @@
             if (typeof this._rosterHandler === 'function') this._rosterHandler(this.peers);
             return;
           }
-          if (data.type === '__welcome' && data.resume && data.targetSid === this._sid && this.isClub()) {
+          if (data.type === '__welcome' && data.resume && data.targetSid === this._sid && (this.isClub() || this.gameId === 'liarsbar')) {
             this.seatIndex = data.seat;
             data.playerCount = data.peers.length;
             data.type = '__start_match';
@@ -3826,16 +3503,17 @@
       if (!this.connected) return;
 
       if (this.role === 'host' && data.type === '__hello') {
-        var returning = this.isClub() && this.peers.find(p => p.seat && p.sid === env._s);
+        var returning = (this.isClub() || this.gameId === 'liarsbar') && this.peers.find(p => p.seat && p.sid === env._s);
         if (returning) {
           this._cleanupPeerSlot(returning.seat,false);
           delete this._dcPeers[returning.seat];
           delete this._rxSeq['club_input_'+returning.seat];
+          if(this.gameId==='xich') delete this._rxSeq['sky_input_'+returning.seat];
           this._publishRaw(this._roomTopic,{type:'__welcome',resume:true,targetSid:env._s,seat:returning.seat,
             gameId:this.gameId,code:this.code,maxPlayers:4,peers:this._publicPeers()});
           return;
         }
-        if (this.maxPlayers > 2) {
+        if (this._matchStarted || this.maxPlayers > 2 || this.gameId === 'liarsbar') {
           this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Trận đấu trong phòng này đã bắt đầu.' });
         } else {
           this._publishRaw(this._roomTopic, { type: '__welcome', targetSid: env._s, seat: 1, maxPlayers: 2, gameId: this.gameId, code: this.code, peers: this._publicPeers() });
@@ -3871,11 +3549,18 @@
         return;
       }
       if (data.type === '__sys_leave') {
-        if (this.isClub() && data._fromSeat > 0) {
+        if ((this.isClub() || this.gameId === 'liarsbar') && data._fromSeat > 0) {
           this._cleanupPeerSlot(data._fromSeat,false);
           delete this._dcPeers[data._fromSeat];
           this._refreshHostTransport();
           if (this._peerLeftHandler) this._peerLeftHandler(data._fromSeat);
+          return;
+        }
+        if(this.playerCount>2 && data._fromSeat>0 && ['uno','ludo','chain'].includes(this.gameId)){
+          this._stopHeartbeat();
+          this._cleanupP2P();
+          this.connected=false;
+          this._closeHandler?.('Một người đã rời bàn. Hãy tạo phòng mới để tránh kẹt lượt.');
           return;
         }
         if (this.playerCount > 2 && data._fromSeat > 0) {
@@ -3905,11 +3590,41 @@
         if (typeof this._sysMsgHandler === 'function') this._sysMsgHandler(data);
         return;
       }
-      if (typeof this._msgHandler === 'function') this._msgHandler(data);
+      if (data.type === '__turn_sync') {
+        if (this.playerCount !== 2 || !Number.isSafeInteger(data.seen) || data.seen < 0) return;
+        for (const packet of this._turnHistory) {
+          if (packet._turnSeq > data.seen) this._publishRaw(this._roomTopic, packet);
+        }
+        if (!data.reply) this._requestTurns(true);
+        return;
+      }
+      this._deliverGamePacket(data);
+    },
+
+    _turnHistory: [], _turnSent: 0, _turnSeen: 0,
+    _requestTurns: function (reply) {
+      this._publishRaw(this._roomTopic, {type:'__turn_sync', seen:this._turnSeen, reply:!!reply});
+    },
+    _deliverGamePacket: function (data) {
+      if (typeof this._msgHandler !== 'function') return;
+      if (this.playerCount === 2 && publicTurn.test(data.type) && Number.isSafeInteger(data._turnSeq)) {
+        if (data._turnSeq <= this._turnSeen) return;
+        if (data._turnSeq !== this._turnSeen + 1) {
+          this._requestTurns(false);
+          return;
+        }
+        this._turnSeen = data._turnSeq;
+      }
+      this._msgHandler(data);
     },
 
     send: function (payload) {
       if ((!this.connected && !this._lobbyOpen) || !this._roomTopic) return false;
+      if (this.connected && this.playerCount === 2 && publicTurn.test(payload?.type)) {
+        payload = {...payload, _turnSeq: ++this._turnSent};
+        this._turnHistory.push(payload);
+        if (this._turnHistory.length > 32) this._turnHistory.shift();
+      }
       var hasFast = this.isP2P();
       var hasRel = false;
       if (this.role === 'host' && this.playerCount > 2) {
@@ -4002,6 +3717,7 @@
 
     disconnect: function (silent) {
       // Preserve packet order across WebRTC renegotiation within a room.
+      this._turnHistory = []; this._turnSent = this._turnSeen = 0;
       this._rxSeq = {}; this._txSeq = {}; this._rxRates = {}; this._dcOfferVer = 0;
       this._session++;
       this.cancelMatchmaking();
@@ -4049,7 +3765,7 @@
 
     startLobbyMatch: function () {
       if (this.role !== 'host' || !this._lobbyOpen || !this.peers || this.peers.length < 2) return false;
-      if (this.isClub() && !this.clubReady()) return false;
+      if (!this.clubReady()) return false;
       var seatMap = {};
       var compacted = [];
       for (var i = 0; i < this.peers.length; i++) {
@@ -4105,9 +3821,9 @@
       self.role = 'host';
       self.seatIndex = 0;
       self.maxPlayers = Math.max(2, Math.min(4, ro.maxPlayers || DuoArena.getOnlineMaxPlayers(self.gameId)));
-      self.playerCount = self.maxPlayers > 2 ? 1 : 2;
+      self.playerCount = 1;
       self.peers = [{ seat: 0, sid: self._sid, name: 'Chủ phòng' }];
-      self._lobbyOpen = self.maxPlayers > 2;
+      self._lobbyOpen = true;
       self._matchStarted = false;
       self._hostWaiting = true;
       self._hostCb = callbacks || {};
@@ -4134,6 +3850,7 @@
             if (callbacks && callbacks.onError) callbacks.onError('Không đăng ký được phòng. Vui lòng thử lại.');
             return;
           }
+          self._watchLobby();
           if (callbacks && callbacks.onReady) callbacks.onReady(code, hasPreferred);
         });
       }, function () {
@@ -4178,6 +3895,11 @@
         self._guestWaiting = false;
         self._guestWelcomeCb = null;
         self._clearJoinTimers();
+        if (data.gameId && !DuoArena.findGameMeta(data.gameId)?.modes.includes('online')) {
+          self.disconnect(true);
+          if (cb.onError) cb.onError('Game trong phòng này không còn trong thư viện.');
+          return;
+        }
         self.gameId = data.gameId || self.gameId || 'firewater';
         self.seatIndex = typeof data.seat === 'number' ? data.seat : 1;
         self.maxPlayers = Math.max(2, data.maxPlayers || 2);
@@ -4185,7 +3907,7 @@
           { seat: 0, sid: 'host', name: 'Chủ phòng' },
           { seat: self.seatIndex, sid: self._sid, name: 'Khách ' + self.seatIndex }
         ];
-        if (self.isClub()) {
+        if (self.isClub() || self.gameId === 'liarsbar') {
           try { sessionStorage.setItem('club-seat-'+code,self._sid); } catch (_) {}
           if (data.resume) {
             self.connected = self._matchStarted = true;
@@ -4195,8 +3917,9 @@
             return;
           }
         }
-        if (self.maxPlayers > 2) {
+        if (data.lobby || self.maxPlayers > 2) {
           self._lobbyOpen = true;
+          self._watchLobby();
           self._peerLeftCleanly = false;
           if (cb.onLobbyJoined) {
             cb.onLobbyJoined({
@@ -4309,6 +4032,9 @@
         self.peers = [{ seat: 0, sid: role === 'host' ? mySid : otherSid, name: 'Chủ phòng' }, { seat: 1, sid: role === 'guest' ? mySid : otherSid, name: 'Khách' }];
         self.code = code;
         self.gameId = resolvedGameId;
+        if (role === 'guest' && (resolvedGameId === 'liarsbar'||resolvedGameId==='xich')) {
+          try { sessionStorage.setItem('club-seat-'+code,self._sid); } catch (_) {}
+        }
         self._roomTopic = ROOM_TOPIC_PREFIX + code;
         self._peerLeftCleanly = false;
         self.connected = true;
@@ -4933,7 +4659,7 @@
      ========================================================================= */
   DuoArena.GAME_MODULES = {
     sanphui:'js/club.js', daovui:'js/club.js', tauhoa:'js/club.js',
-    liarsbar: 'js/tabletop.js',
+    xich:'js/xich.js', trontim: 'js/trontim.js', liarsbar: 'js/tabletop.js',
     neonkart: 'js/race3d.js',
     goldminer: 'js/supergames.js',
     bomberman: 'js/supergames.js',
@@ -4945,49 +4671,27 @@
     firewater: 'js/firewater.js',
     battleship: 'js/battleship.js',
     hockey: 'js/arcade.js',
-    tank: 'js/arcade.js',
     tron: 'js/arcade.js',
     volley: 'js/arcade.js',
     caro: 'js/board.js',
     othello: 'js/board.js',
-    checkers: 'js/board.js',
     oanquan: 'js/board.js',
     dots: 'js/casual.js',
     memory: 'js/casual.js',
     connect4: 'js/moregames.js',
     coganh: 'js/moregames.js',
     sumo: 'js/moregames.js',
-    pong: 'js/moregames.js',
-    mines: 'js/moregames.js',
-    reaction: 'js/moregames.js',
-    tug: 'js/moregames.js',
-    uttt: 'js/moregames.js',
-    hex: 'js/moregames.js',
-    whack: 'js/moregames.js',
     snake: 'js/extragames.js',
     penalty: 'js/extragames.js',
     flappy: 'js/extragames.js',
-    nim: 'js/extragames.js',
-    mancala: 'js/extragames.js',
-    mathduel: 'js/extragames.js',
-    colorrush: 'js/extragames.js',
-    rps: 'js/extragames.js',
     ludo: 'js/partygames.js',
     uno: 'js/partygames.js',
     chain: 'js/partygames.js',
-    greedy: 'js/partygames.js',
-    hotbomb: 'js/partygames.js',
     quoridor: 'js/progames.js',
     jungle: 'js/progames.js',
-    artillery: 'js/progames.js',
-    mastermind: 'js/progames.js',
-    race2048: 'js/progames.js',
     chess: 'js/mastergames.js',
     tetris: 'js/mastergames.js',
-    carrom: 'js/mastergames.js',
-    blackjack: 'js/mastergames.js',
-    snakes: 'js/mastergames.js',
-    darts: 'js/mastergames.js'
+    carrom: 'js/mastergames.js'
   };
 
   (function () {
@@ -4999,7 +4703,7 @@
       if (window.location.protocol === 'file:') return path;
       var ver = DuoArena.APP_VERSION || window.__BAKED_VERSION || '';
       var query = new URLSearchParams();
-      if (ver && ver !== 'local') query.set('v', ver);
+      if (ver && ver !== 'local') query.set('v', ver + '-release');
       if (attempts[path]) query.set('retry', attempts[path]);
       var suffix = query.toString();
       return suffix ? path + '?' + suffix : path;
@@ -5044,6 +4748,7 @@
         return !path || !!loaded[path];
       },
       prefetch: function (gameId) {
+        if (gameId === 'trontim'||gameId==='xich') return;
         var path = DuoArena.GAME_MODULES[gameId];
         if (!path || loaded[path] || pending[path]) return;
         loadFile(path).catch(function () {});
@@ -5055,6 +4760,9 @@
         attempts[path] = (attempts[path] || 0) + 1;
       },
       load: function (gameId) {
+        if (gameId==='xich') return Promise.all([loadFile('js/vendor/three.min.js'),loadFile('js/xich-route.js')])
+          .then(()=>loadFile('js/xich-scene.js')).then(()=>loadFile(DuoArena.GAME_MODULES.xich));
+        if (gameId === 'trontim') return loadFile('js/vendor/three.min.js').then(function () {return loadFile(DuoArena.GAME_MODULES[gameId]);});
         return loadFile(DuoArena.GAME_MODULES[gameId]);
       }
     };
@@ -5252,7 +4960,6 @@
       winRule:'Ghi nhiều bàn hơn trong 3 phút.',
       p1:'WASD · Giữ Space rồi nhả để sút · E chuyền · Q lướt cướp bóng',
       p2:'Phím mũi tên · Enter sút · Dấu chấm chuyền · Dấu phẩy lướt',
-      touch:'Kéo cần để chạy. Giữ nút Sút để lấy lực.',
       tip:'Ở phòng 2 người, chọn cùng đội để đá với AI hoặc khác đội để đấu 1v1.'
     },
     daovui: {
@@ -5260,7 +4967,6 @@
       winRule:'Mỗi vòng được 5, 3, 2 hoặc 1 điểm theo thứ hạng. Tổng điểm cao nhất giành cúp.',
       p1:'WASD · Space nhảy · E đẩy · Q lướt',
       p2:'Phím mũi tên · Enter nhảy · Dấu chấm đẩy · Dấu phẩy lướt',
-      touch:'Kéo cần để chạy và chạm các nút hành động.',
       tip:'Đẩy người đội vương miện khi ở gần để giành lại.'
     },
     tauhoa: {
@@ -5268,16 +4974,22 @@
       winRule:'Đưa tàu tới ga cuối trên cả 4 bản đồ mà không hết ray hoặc quá nhiệt.',
       p1:'WASD · Space làm việc · E lấy nước ở ao rồi E cạnh tàu · Q lướt',
       p2:'Phím mũi tên · Enter làm việc · Dấu chấm tiếp nước · Dấu phẩy lướt',
-      touch:'Kéo cần di chuyển. Dùng Làm việc gần tài nguyên hoặc ô vàng.',
       tip:'Mỗi cầu cần 2 gỗ và 1 đá. Khi chơi với AI, bạn phụ trách bắc cầu.'
     },
-    liarsbar: { goal:'Úp 1–3 lá và tuyên bố chúng đúng hạng mục tiêu. J thay được mọi hạng.',winRule:'Thắng thử thách được 1 điểm và mở lượt kế. Thua mất ngẫu nhiên 1–2 điểm, không xuống dưới 0. Đạt 5 điểm trước.',p1:'Chọn lá rồi bấm Úp bài, hoặc bắt nói dối để lật bài vừa úp.',p2:'Chuyển máy khi bài đã che, sau đó bấm Xem bài của tôi.' },
+    xich:{goal:'Theo mũi tên vượt 56 bệ. Cả đội cần chạm đích. Mốc chỉ lưu sau khi người cuối vượt qua.',
+      winRule:'Giữ Shift để trụ. Giữ E khi đang đứng trên bệ để kéo bạn bị treo. R đưa cả nhóm về mốc đã lưu. Hardcore quay lại từ đầu.',
+      p1:'WASD · Space để nhảy · Kéo chuột xoay · Lăn để thu phóng · C đặt lại góc nhìn',
+      p2:'Bệ hồng sẽ biến mất. Chờ bệ di chuyển về gần rồi nhảy. Độ căng màu đỏ báo đồng đội ở quá xa.'},
+    trontim: { goal:'Trong 12 giây đầu, chọn một đồ vật và tìm chỗ trốn. Thám tử có 50 giây để tìm mọi người. Tiếng kêu định kỳ gợi ý khu vực đang ẩn nấp.',
+      winRule:'Tìm đúng được 2 điểm mỗi người. Trốn đến hết giờ được 3 điểm. Mỗi người làm thám tử một vòng. Tổng điểm cao nhất thắng.',
+      p1:'WASD hoặc mũi tên để đi. Kéo chuột để xoay, cuộn để thu phóng. E hoặc nhấp một đồ vật gần bạn để sao chép hay đánh dấu.',
+      p2:'Khi trốn, phím 1–7 đổi hình. Khi tìm, đánh dấu sai phải đợi 3 giây. Nhấn R để đặt lại góc nhìn.'},
+    liarsbar: { goal:'Úp 1–3 lá và nhận đó là hạng giữa bàn. J thay mọi hạng. Thách thức để lật bài vừa úp. Khi ai đó hết bài, người kế tiếp tự động thách thức.',winRule:'Nói dối bị bắt hoặc thách thức sai phải thử đồng hồ cát. Nguy cơ bị loại tăng từ 1/3 đến 2/3 rồi 3/3 sau mỗi lần an toàn. Người cuối cùng còn lại thắng.',p1:'Nhấp lá hoặc phím 1–5 để chọn. Enter úp bài, C thách thức.',p2:'Mỗi người dùng một máy. Chủ phòng có thể thêm bot trước trận. Online có 30 giây mỗi lượt.' },
     goldminer: {
       goal: 'Kéo vàng, rương cổ, kim cương & thiên thạch vượt mục tiêu tiền mỗi mỏ (60s/vòng) và mua nâng cấp chiến thuật tại Cửa hàng xoay vòng.',
       winRule: 'Chiến dịch (6 mỏ) & Cổ điển 60s: đạt mục tiêu tiền để đi tiếp và nhận 1–3★. Đua 2P: tổng tài sản cao nhất sau 3 mỏ thắng.',
       p1: 'S / Space / ↓ thả móc · W / ↑ ném mìn phá đá khi đang kéo',
       p2: '↓ / Enter thả móc · ↑ ném mìn (chế độ Đua Chung 1 máy)',
-      touch: 'Chạm trực tiếp vào khung mỏ để thả móc · Bấm nút 🧨 Ném mìn bên dưới',
       tip: 'Chú ý món giảm giá 25% ở Cửa hàng! Nam Châm Vàng và Đồng Hồ Cát (+15s) cực hữu ích ở các mỏ sâu.'
     },
     bomberman: {
@@ -5285,15 +4997,13 @@
       winRule: 'Battle: chạm 2 hiệp BO3 thắng (bo tường tử thần ở 80s). Adventure: có 3 mạng sống, qua 6 màn chấm 1–3★.',
       p1: 'WASD di chuyển · Space / E đặt bom · Q / Shift kích nổ Bom Điều Khiển',
       p2: 'Mũi tên di chuyển · Enter / / đặt bom · Shift phải kích nổ (Chung 1 máy)',
-      touch: 'Cụm nút hướng + 💣 Đặt Bom + 📡 Kích nổ (Q)',
       tip: 'Đấu trường Băng có sàn trượt quán tính nhẹ; khi có Bom Điều Khiển 📡, đặt tối đa 2 quả rồi bấm Q đúng lúc kẻ địch đi ngang!'
     },
     firewater: {
       goal: 'Chinh phục 32 màn qua 4 khu đền (kèm 4 màn Thử thách Đá quý): giải câu đố cần gạt, nút giữ, công tắc hẹn giờ, cửa liên động 2 nút & hộp đẩy xuyên cổng.',
       winRule: 'Đưa cả Lửa & Nước vào đúng cửa thoát. Thu đủ 100% đá quý, 0 lần ngã và hoàn thành trong chuẩn thời gian để đạt 3★!',
       p1: 'Lửa: ← → ↑ di chuyển & nhảy (Online Chủ phòng dùng cả WASD hoặc Mũi tên)',
-      p2: 'Nước: A D W di chuyển & nhảy (Chung 1 máy)',
-      touch: 'Hai cụm nút cảm ứng độc lập cho Nước (trái) và Lửa (phải)',
+      p2: 'Nước dùng A D W khi chung máy. Chơi một mình dùng Q đổi vai.',
       tip: 'Lửa đi được qua dung nham đỏ, Nước đi được qua hồ xanh, cả hai đều phải tránh hồ độc xanh lá.'
     },
     overcooked: {
@@ -5301,7 +5011,6 @@
       winRule: 'Đạt mốc doanh thu 1–3★ trước khi hết giờ. Dùng 🚰 rửa đĩa bẩn, 🧯 dập lửa, tận dụng băng chuyền (▶/◀), cổng dịch chuyển (🌀) & cầu động.',
       p1: 'WASD · Space/E tương tác · Q ném · Shift trái lướt | P3 (4P phím): IJKL · U tương tác · O ném',
       p2: 'Mũi tên · Enter tương tác · Ctrl phải ném · Shift phải lướt | P4 (4P phím): Num 8456 · Num0 tương tác',
-      touch: 'Cụm nút di chuyển + ✋ Tương tác + ☄️ Ném + 💨 Lướt',
       tip: 'Pizza cần ghép Bột + Cà chua thái + Phô mai (+ Nấm/Thịt nếu đơn yêu cầu) lên đĩa rồi cho vào Lò Pizza (O) nướng vàng mới giao được!'
     },
     feedcups: {
@@ -5309,87 +5018,62 @@
       winRule: 'Đạt mục tiêu doanh thu mỗi ngày mà không để Áp lực chạm 5/5; cuối ngày cân đối lợi nhuận, nhập kho nguyên liệu & chọn 1 thẻ Roguelite!',
       p1: 'WASD · Space/E pha/sửa máy/ép nắp/giao/lau · Shift lướt | P3 (4P phím): IJKL · U hành động',
       p2: 'Mũi tên · Enter hành động · Shift phải lướt | P4 (4P phím): Num 8456 · Num0 hành động',
-      touch: 'Cụm phím di chuyển + ✋ Pha/Sửa/Ép nắp/Giao + 💨 Lướt',
       tip: 'Theo dõi tồn kho (Ly/Trà/Top) và độ bền máy! Nếu cạn kho trong ca, chạy tới Tủ Kho 🧊 bên phải để nhập gấp; máy hỏng ⚡ bấm Space liên tục để sửa.'
     },
     granny: {
       goal: 'Khám phá căn nhà 3 tầng (Tầng Hầm · Trệt & Gara · Gác Mái) để thoát bằng 1 trong 2 lối: Cửa Chính (4 khóa) hoặc Xe Hơi Gara (🔌 Bugi + 🔋 Ắc quy + 🚘 Chìa xe).',
       winRule: 'Thoát khỏi căn nhà trong tối đa 5 ngày. Có chế độ Tập luyện (không có Bà Ngoại) và 3 độ khó (Dễ / Thường / Ác mộng).',
       p1: 'W/S tiến lùi · A/D xoay · Q/C né ngang · E/Space tương tác, lên xuống cầu thang, mở rương, bắn nỏ · F dụ tiếng · Shift ngồi êm · V đổi 3D/2.5D',
-      p2: 'Chế độ Chung 1 máy (2.5D): Mũi tên di chuyển · Enter tương tác · . đánh lạc hướng',
-      touch: 'Kéo ngang trên khung 3D để xoay góc nhìn (chỉnh độ nhạy trên thanh công cụ) · Dùng nút điều khiển & 💡 Manh mối bên dưới',
-      tip: 'Tìm Tua Vít 🪛 trước để mở Rương Gác Mái (giấu Chìa Chính 🔑) hoặc Két Tầng Hầm (giấu Chìa Xe 🚘)! Đeo tai nghe để nghe tiếng bước chân Bà Ngoại từ trái/phải.'
+      p2: 'Phối hợp online trên máy riêng, dùng mã phòng để mời bạn',
+      tip: 'Cầm tua vít khi tới rương gác mái hoặc két tầng hầm. Nhấp các năm hoặc nhấn 1–3 theo thứ tự ghi trên nắp. Nhấn E để lấy chìa khóa.'
     },
     neonkart: {
       goal: 'Đua Kart 3D Arcade 4 tay đua qua 3 chế độ: Đua Nhanh, Grand Prix 4 chặng (tích điểm mở khóa siêu xe) và Time Trial 3 vòng đấu Ghost.',
       winRule: 'Hoàn thành 3 vòng ở vị trí cao nhất; vô địch Grand Prix để mở khóa siêu xe Cyber Apex và thắng 1 chặng mở Titan Nitro.',
       p1: 'W/↑ Ga · S/↓ Phanh & Drift (cùng A/D) · Space Nitro · E / Q dùng Vật phẩm (🚀 Tên lửa, 🍌 Dầu, ⛈️ Sét, 🛡️ Khiên, ⚡ Turbo)',
-      p2: 'Mũi tên lái · Enter Nitro · / dùng Vật phẩm (Chung 1 máy chia đôi màn hình)',
-      touch: 'Cụm phím Trái / Phải / Ga / Drift / Nitro và nút 🎁 Vật phẩm (E)',
+      p2: 'Mời bạn bằng mã phòng. Mỗi người lái trên máy riêng.',
       tip: 'Giữ Ga (W/↑) đúng giây cuối 1 → GO để kích hoạt Rocket Start! Tìm làn đường tắt màu vàng ở các khúc cua gắt để rút ngắn khoảng cách.'
     },
     uno: {
       goal: 'Đánh hết bài trên tay trước các đối thủ theo luật Mattel chuẩn (khớp màu, khớp số/ký hiệu hoặc lá đổi màu).',
       winRule: 'Người đánh hết lá cuối cùng thắng. Nhớ bấm 🔥 HÔ UNO trước khi đánh xuống 1 lá (quên bị đối thủ bắt phạt +2 lá!).',
-      p1: 'Chạm lá bài phát sáng để đánh · Bấm chồng bài để rút 1 lá (lá vừa rút hợp lệ được đánh ngay hoặc bấm Qua lượt)',
-      p2: 'Chế độ Chung 1 máy có màn che kín bài giữa các lượt chuyển máy',
-      touch: 'Chạm trực tiếp vào lá bài, nút 🔥 HÔ UNO, 🚨 Bắt quên UNO hoặc 🔍 Bắt lỗi +4',
+      p1: 'Bấm lá bài phát sáng để đánh · Bấm chồng bài để rút 1 lá (lá vừa rút hợp lệ được đánh ngay hoặc bấm Qua lượt)',
+      p2: 'Mỗi người dùng máy riêng để xem bài của mình.',
       tip: 'Wild +4 có thể bị đối thủ thách đấu: nếu bạn đánh +4 khi trên tay vẫn còn lá trùng màu hiện tại và bị bắt lỗi, bạn sẽ phải rút 4 lá; ngược lại người bắt lỗi sai sẽ rút 6 lá!'
     },
     chess: {
       goal: 'Chiếu bí Vua đối phương theo luật Cờ Vua FIDE 8×8 (đủ nhập thành, bắt tốt qua đường, phong cấp 4 quân).',
       winRule: 'Chiếu bí để thắng. Hòa khi hết nước đi hợp lệ (Stalemate), lặp lại thế cờ 3 lần, 50 nước không ăn quân/đi tốt hoặc thiếu lực lượng (K vs K, K+N/B vs K, K+B vs K+B cùng màu ô).',
-      p1: 'Chạm quân cờ rồi chạm ô đích hợp lệ · Khi Tốt lên hàng cuối, chọn phong Hậu / Xe / Tượng / Mã',
+      p1: 'Bấm quân cờ rồi bấm ô đích hợp lệ · Khi Tốt lên hàng cuối, chọn phong Hậu / Xe / Tượng / Mã',
       p2: 'Hai bên luân phiên đi trên cùng bàn cờ (hoặc đấu Online 2P có đổi màu quân khi chơi lại)',
-      touch: 'Chạm quân cần đi và chạm ô đích được đánh dấu',
       tip: 'Luôn kiểm tra kỹ thế lặp 3 lần nếu bạn đang có lợi thế vật chất để tránh bị đối thủ cầm hòa!'
     },
     carrom: {
       goal: 'Bản Carrom Mini (5 bi mỗi bên + 1 Nữ Hoàng Đỏ): dùng bi Cái trắng đẩy rơi hết bi màu của mình vào 4 lỗ góc.',
       winRule: 'Mỗi bi màu +1đ, rơi bi Cái bị phạt -1đ & mất lượt. Luật Cover Nữ Hoàng: ăn Bi Đỏ xong phải bắn rơi thêm 1 bi nhà ở cùng cú đánh hoặc lượt ngay sau đó để nhận +3đ; nếu trượt, Bi Đỏ trả về tâm bàn.',
-      p1: 'Chạm kéo ngược từ bi Cái trắng để ngắm hướng & lực, thả tay để bắn',
+      p1: 'Kéo chuột ngược từ bi Cái trắng để ngắm hướng & lực, thả tay để bắn',
       p2: 'Luân phiên bắn; đánh rơi bi nhà (không phạm lỗi) được tiếp tục giữ lượt',
-      touch: 'Kéo-thả trực tiếp trên màn hình cảm ứng',
       tip: 'Hãy đẩy 1 bi nhà tới sát lỗ góc trước khi ăn Nữ Hoàng Đỏ để đảm bảo cú bắn kế tiếp Cover thành công ngay!'
     },
     xiangqi: {
       goal: 'Chiếu bí Tướng đối phương trên bàn 9×10 Sở Hà – Hán Giới chuẩn luật Cờ Tướng.',
       winRule: 'Chiếu hết hoặc đối thủ không còn nước hợp lệ sẽ thắng. Phạm luật Trường Chiếu (chiếu lặp cùng thế cờ 3 lần liên tiếp) bị xử thua; lặp yên lặng 3 lần hoặc 60 nước không ăn quân xử hòa.',
-      p1: 'Chạm quân cờ và chọn điểm giao lộ đích hợp lệ (đủ luật cản Mã, mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng)',
+      p1: 'Bấm quân cờ và chọn điểm giao lộ đích hợp lệ (đủ luật cản Mã, mắt Tượng, Pháo qua ngòi, cấm lộ mặt Tướng)',
       p2: 'Hỗ trợ hoàn tác nước đi ở chế độ Chơi với AI / Chung 1 máy',
-      touch: 'Chạm trực tiếp trên bàn cờ',
       tip: 'Chú ý không lặp đi lặp lại một chuỗi chiếu duy nhất 3 lần nếu bạn không có nước đổi đòn, tránh bị xử thua do luật Trường Chiếu!'
     },
     caro: {
       goal: 'Tạo hàng 5 quân liên tiếp theo ngang, dọc hoặc chéo trên bàn 15×15.',
       winRule: 'Có 3 chế độ luật bấm chọn trên thanh công cụ: Luật Việt (đúng 5 quân & không bị chặn 2 đầu), Gomoku Chuẩn (đúng 5 quân, 6+ không thắng) và Gomoku Tự Do (≥5 quân).',
-      p1: 'Chạm vào ô trống để đánh X hoặc O',
+      p1: 'Bấm vào ô trống để đánh X hoặc O',
       p2: 'Hai người lần lượt đi trên bàn 15×15 (luật được đồng bộ tự động ở chế độ Online)',
-      touch: 'Chạm trực tiếp vào ô bàn cờ',
       tip: 'Ở Luật Việt và Gomoku Chuẩn, hàng 6 quân liên tiếp (overline) không được tính thắng — hãy canh chuẩn đúng 5 quân thoáng đầu!'
-    },
-    checkers: {
-      goal: 'Ăn hết quân hoặc chặn hết nước đi hợp lệ của đối phương theo luật Cờ Đam Anh/Mỹ (Vua ngắn đi chéo 1 ô).',
-      winRule: 'Bắt buộc ăn quân (và ăn liên hoàn nhiều bước nếu có). Hòa khi lặp lại thế cờ 3 lần hoặc 40 lượt đi Vua không ăn quân.',
-      p1: 'Chạm quân có viền sáng và chạm ô chéo đích (quân bắt buộc ăn sẽ được viền cam)',
-      p2: 'Quân thường đi tiến, lên hàng cuối phong Vua đi lùi/tiến 1 ô chéo',
-      touch: 'Chạm trực tiếp trên bàn cờ',
-      tip: 'Tận dụng luật ăn bắt buộc để dụ đối phương lao vào bẫy ăn chuỗi 2–3 quân liên tiếp!'
-    },
-    blackjack: {
-      goal: 'Đạt tổng điểm gần 21 nhất (hoặc săn Xì Bàn AA, Xì Dách A+10/J/Q/K, Ngũ Linh 5 lá ≤21) trong 2–4 người.',
-      winRule: 'Chế độ Nhà Cái (mặc định): Nhà Con dằn từ ≥16đ, Nhà Cái chơi cuối dằn từ ≥15đ rồi so từng tay 1-1. Có nút chuyển sang So Bài Tự Do trên thanh công cụ.',
-      p1: 'Bấm 🃏 Rút thêm lá hoặc ✋ Dằn bài (tối đa 5 lá; 2–3 lá Át tính 11/10/1, 4–5 lá Át tính 1)',
-      p2: 'Chế độ Chung 1 máy có màn che kín bài khi chuyển lượt và xoay vòng Nhà Cái mỗi ván',
-      touch: 'Chạm nút Rút thêm / Dằn bài',
-      tip: 'Trong Chế độ Nhà Cái, ai chạm 5 điểm trước là nhà vô địch — Nhà Cái ăn điểm khi thắng nhiều nhà con hơn số nhà con thua.'
     },
     battleship: {
       goal: 'Bố trí hạm đội 5 tàu (5-4-3-3-2) trên lưới 10×10 và bắn chìm toàn bộ hạm đội địch trước.',
       winRule: 'Biến thể bắn nối lượt: mỗi khi bắn TRÚNG tàu địch, bạn được giữ lượt bắn tiếp ngay lập tức cho đến khi bắn trượt.',
       p1: 'Giai đoạn xếp tàu: click trái đặt tàu, chuột phải hoặc bấm nút Xoay để đổi ngang/dọc · Giai đoạn chiến đấu: click ô bên lưới địch để khai hỏa',
-      p2: 'Chế độ Chung 1 máy tự động che màn hình giữa hai lượt chuyển máy',
-      touch: 'Chạm trực tiếp lên lưới 10×10',
+      p2: 'Mỗi người bố trí tàu trên máy riêng rồi bấm Sẵn sàng.',
       tip: 'Khi bắn trúng một ô, hãy bắn dò 4 hướng xung quanh theo ô bàn cờ để nhanh chóng xác định hướng tàu địch.'
     },
     ludo: {
@@ -5397,127 +5081,76 @@
       winRule: 'Biến thể Nhanh (2 quân/nhà): tung ra 6 để xuất chuồng và nhận thêm lượt; đá quân đối thủ (ngoài ô an toàn) hoặc về đích cũng được thưởng thêm lượt.',
       p1: 'Bấm Tung xúc xắc rồi chọn quân ngựa sáng để di chuyển',
       p2: 'Hỗ trợ 2–4 người chơi chung 1 máy hoặc đấu 1–3 AI',
-      touch: 'Chạm nút xúc xắc và quân ngựa',
       tip: 'Cố gắng giữ quân ở các ô an toàn khi gần khu vực xuất chuồng của đối thủ để tránh bị đá về chuồng!'
     },
     oanquan: {
       goal: 'Rải sỏi từng bước trên 10 ô dân & 2 ô Quan (mặc định 5 dân/ô) để ăn nhiều quân nhất.',
       winRule: 'Ăn theo chuỗi ô trống kế tiếp; nếu bên mình hết dân ở đầu lượt thì tự tiếp tế 5 quân từ kho (vay nếu thiếu). Trận kết thúc khi 2 ô Quan đều trống.',
-      p1: 'Chạm chọn ô dân bên mình rồi chọn hướng rải Trái / Phải',
+      p1: 'Chọn ô dân bên mình rồi chọn hướng rải Trái / Phải',
       p2: 'So tổng điểm (Quan = 10đ, dân = 1đ) khi ván kết thúc',
-      touch: 'Chạm ô dân và mũi tên hướng rải',
       tip: 'Đếm số viên để vòng cuối dừng đúng trước một ô trống sát ô Quan đầy sỏi!'
-    },
-    mancala: {
-      goal: 'Luật Kalah 4-seed quốc tế (6 hố mỗi bên, 4 sỏi/hố): tích lũy nhiều sỏi nhất vào Kho lớn bên phải của mình.',
-      winRule: 'Rơi viên cuối vào Kho nhà được đi tiếp lượt; rơi vào hố nhà đang trống có sỏi đối diện sẽ cướp sạch cả 2 hố. Hết sỏi một bên thì bên kia quét hết sỏi còn lại.',
-      p1: 'Chạm một hố có sỏi bên phía bạn để rải ngược chiều kim đồng hồ (tự bỏ qua Kho đối thủ)',
-      p2: 'Bên có nhiều sỏi hơn trong Kho lớn khi kết thúc thắng',
-      touch: 'Chạm trực tiếp vào hố sỏi',
-      tip: 'Mở màn bằng hố thứ 3 từ trái sang sẽ rơi viên cuối đúng vào Kho nhà để đi tiếp ngay!'
-    },
-    darts: {
-      goal: 'Biến thể Straight-Out 301: mỗi lượt ném 3 phi tiêu trừ điểm từ 301 về đúng 0 trước đối thủ.',
-      winRule: 'Ném lố dưới 0 (Bust) sẽ trả điểm về đầu lượt và mất các tiêu còn lại trong lượt đó. Không yêu cầu Double-out.',
-      p1: 'Bấm/Chạm 2 nhịp để khóa trục ngang và trục dọc trên bia phi tiêu',
-      p2: 'Hỗ trợ 2–4 người chơi',
-      touch: 'Chạm màn hình 2 nhịp để ném',
-      tip: 'Khi còn điểm lẻ thấp, nhắm chính xác vòng đơn thay vì mạo hiểm vào vòng Triple để tránh bị Bust!'
     },
     bubbleshooter: {
       goal: 'Biến thể Puzzle Bobble đối kháng 2 khung lục giác: bắn ghép 3+ bóng cùng màu để xóa bóng và đẩy hàng áp lực sang đối thủ.',
       winRule: 'Đánh rơi chùm bóng treo tạo combo gửi bóng áp lực; ai để bóng chạm vạch đáy trước sẽ thua.',
       p1: 'A/D hoặc ←/→ chỉnh góc ngắm · Space/W/Click để bắn',
       p2: 'Chế độ Chung 1 máy: P1 (A/D + W/Space) · P2 (←/→ + ↑/Enter)',
-      touch: 'Chạm/kéo ngắm góc và thả để bắn',
       tip: 'Bắn nảy tường để cắt phần gốc treo chùm bóng lớn — vừa dọn bảng nhanh vừa ép đối thủ dồn dập!'
     },
     hockey: {
       goal: 'Air Hockey Neon đối kháng trên mặt bàn phẳng: đẩy đĩa puck vào khung thành đối phương.',
       winRule: 'Ai ghi trước 7 điểm sẽ giành chiến thắng chung cuộc.',
-      p1: 'Di chuyển chuột / chạm kéo tay đẩy bên sân mình (hoặc WASD ở chế độ Chung 1 máy)',
-      p2: 'Chế độ Chung 1 máy: P2 dùng Mũi tên hoặc chạm nửa sân bên phải',
-      touch: 'Chạm và kéo tay đẩy trực tiếp trên sân',
+      p1: 'Di chuyển chuột / kéo tay đẩy bên sân mình (hoặc WASD ở chế độ Chung 1 máy)',
+      p2: 'Chế độ Chung 1 máy: P2 dùng Mũi tên hoặc bấm nửa sân bên phải',
       tip: 'Đập chéo vào thành bàn để tạo cú đánh bật tường góc hiểm khó đỡ!'
-    },
-    pong: {
-      goal: 'Cyber Pong 2D phản xạ tốc độ cao: điều khiển thanh đỡ đánh trả bóng qua lại.',
-      winRule: 'Ai ghi trước 7 điểm thắng trận; bóng tăng tốc dần sau mỗi cú đánh trúng.',
-      p1: 'W/S hoặc di chuột lên xuống để đỡ bóng',
-      p2: 'Chế độ Chung 1 máy: P2 dùng phím ↑/↓',
-      touch: 'Vuốt lên/xuống bên phần sân của bạn',
-      tip: 'Đón bóng bằng mép trên hoặc mép dưới thanh đỡ để tạo góc xoáy gắt!'
     },
     volley: {
       goal: 'Bóng Chuyền Arcade vật lý 2D: bật nhảy đánh bóng qua lưới sao cho bóng chạm đất bên sân đối phương.',
       winRule: 'Ai chạm 7 điểm trước sẽ thắng (luật Arcade nhanh gọn, không giới hạn số chạm).',
       p1: 'A/D di chuyển · W bật nhảy',
       p2: 'Chế độ Chung 1 máy: P2 dùng ←/→ và ↑',
-      touch: 'Nút cảm ứng Trái / Phải / Nhảy bên dưới',
       tip: 'Canh thời điểm bật nhảy ngay khi bóng rơi gần đỉnh lưới để đập chéo góc cực nhanh!'
-    },
-    mines: {
-      goal: 'Dò Mìn Song Đấu (Duel Mode) trên lưới 9×9 chứa 21 quả mìn: suy luận số chỉ dẫn để SĂN MÌN ghi điểm!',
-      winRule: 'Khác bản cổ điển: mở TRÚNG MÌN được +1 điểm và GIỮ LƯỢT đi tiếp; mở ô trống/số sẽ đổi lượt. Ai chạm 11 mìn trước thắng!',
-      p1: 'Chạm ô nghi ngờ có mìn để ghi điểm hoặc mở ô số để lấy manh mối',
-      p2: 'Hai người chơi luân phiên trên cùng một bảng 9×9',
-      touch: 'Chạm trực tiếp vào ô lưới',
-      tip: 'Đừng mở bừa khi số gợi ý đã lộ rõ vị trí mìn cho đối thủ — hãy nhắm ăn chuỗi nhiều mìn liên tiếp!'
-    },
-    tank: {
-      goal: 'Đấu Tăng Arcade 1v1: điều khiển xe tăng bắn đạn nảy tường, nhặt vật phẩm (Khiên, Bắn nhanh, Đạn tốc độ) và hạ gục xe tăng đối phương.',
-      winRule: 'Ai thắng đủ số hiệp mục tiêu trước sẽ giành chiến thắng chung cuộc.',
-      p1: 'WASD di chuyển & xoay nòng · Space bắn đạn',
-      p2: 'Mũi tên di chuyển · Enter bắn đạn (Chung 1 máy)',
-      touch: 'Cụm nút hướng & nút Bắn cảm ứng bên dưới',
-      tip: 'Tận dụng đạn nảy góc tường để bắn lén đối thủ đang núp sau vật cản!'
     },
     tron: {
       goal: 'Rắn Ánh Sáng (Light Cycles): điều khiển xe mô tô phát sáng để lại vệt năng lượng, ép đối thủ đâm vào tường hoặc vệt sáng.',
       winRule: 'Ai trụ lại sau cùng thắng hiệp; chạm đủ số điểm hiệp mục tiêu để vô địch.',
       p1: 'WASD đổi hướng · Space kích hoạt Turbo tăng tốc',
       p2: 'Mũi tên đổi hướng · Enter kích hoạt Turbo (Chung 1 máy)',
-      touch: 'Nút hướng cảm ứng & nút Turbo',
       tip: 'Không thể quay đầu 180° ngược chiều chạy; hãy chiếm khu vực trung tâm rồi khép vòng vây!'
     },
     othello: {
       goal: 'Đặt quân Đen/Trắng lên bàn 8×8 sao cho kẹp được ít nhất 1 quân đối phương để lật toàn bộ hàng bị kẹp theo luật Othello chuẩn.',
       winRule: 'Nếu không còn nước đi hợp lệ sẽ tự động nhường lượt. Trận kết thúc khi cả 2 bên hết nước đi — bên nhiều quân hơn thắng.',
-      p1: 'Chạm vào ô có dấu gợi ý số quân sẽ lật',
+      p1: 'Bấm vào ô có dấu gợi ý số quân sẽ lật',
       p2: 'Hai bên luân phiên trên bàn 8×8',
-      touch: 'Chạm trực tiếp vào ô hợp lệ',
       tip: 'Ưu tiên chiếm 4 ô GÓC vì quân ở góc không bao giờ bị lật lại!'
     },
     dots: {
       goal: 'Nối Ô Vuông (Dots & Boxes): lần lượt vẽ 1 cạnh nối hai chấm kề nhau để khép kín ô vuông 1×1.',
       winRule: 'Khép kín ô vuông nào bạn ghi 1 điểm ô đó và ĐƯỢC ĐI TIẾP ngay. Khi kín toàn bộ bảng, bên chiếm nhiều ô hơn thắng.',
-      p1: 'Chạm vào cạnh trống giữa 2 chấm để nối',
+      p1: 'Bấm vào cạnh trống giữa 2 chấm để nối',
       p2: 'Hỗ trợ chọn kích thước bảng 6×6 hoặc 8×8',
-      touch: 'Chạm trực tiếp vào đoạn thẳng nối chấm',
       tip: 'Tránh vẽ cạnh thứ 3 của một ô vuông trừ khi buộc phải hy sinh chuỗi ngắn nhất!'
     },
     memory: {
       goal: 'Lật Thẻ Song Đấu (24 thẻ / 12 cặp): ghi nhớ vị trí biểu tượng để tìm các cặp giống nhau.',
       winRule: 'Lật đúng cặp được +1 điểm và GIỮ LƯỢT đi tiếp; lật sai sẽ úp lại và đổi lượt. Ai có nhiều cặp hơn khi hết bài thắng.',
-      p1: 'Chạm lần lượt 2 thẻ úp để lật',
+      p1: 'Bấm lần lượt 2 thẻ úp để lật',
       p2: 'Hai người lần lượt mở thẻ trên cùng bảng',
-      touch: 'Chạm trực tiếp vào thẻ',
       tip: 'Ghi nhớ cả những thẻ đối thủ vừa lật trượt để ăn chuỗi liên tiếp ở lượt mình!'
     },
     connect4: {
       goal: 'Cờ Bốn Hàng 7×6: thả quân cờ từ trên xuống cột trống để tạo hàng 4 quân liên tiếp theo ngang, dọc hoặc chéo.',
       winRule: 'Ai nối đủ 4 quân liên tiếp trước thắng; đầy cả 42 ô mà chưa có 4 hàng sẽ hòa.',
-      p1: 'Chạm vào cột muốn thả quân (quân tự rơi xuống ô thấp nhất còn trống)',
+      p1: 'Bấm vào cột muốn thả quân (quân tự rơi xuống ô thấp nhất còn trống)',
       p2: 'Hai bên luân phiên thả quân Đỏ / Vàng',
-      touch: 'Chạm trực tiếp vào cột bất kỳ',
       tip: 'Kiểm soát cột giữa giúp tạo nhiều thế đe dọa chéo 2 hướng cùng lúc!'
     },
     coganh: {
       goal: 'Cờ Gánh Việt Nam 5×5: di chuyển quân từng bước dọc theo các đường nối trên bàn để Gánh (kẹp giữa 2 quân địch) hoặc Vây chẹt chuyển hóa toàn bộ quân địch.',
       winRule: 'Bên biến toàn bộ 16 quân trên bàn thành màu của mình (hoặc chặn đối phương hết nước đi) sẽ thắng.',
-      p1: 'Chạm quân mình rồi chạm nút giao lộ kề nối thẳng để di chuyển',
+      p1: 'Bấm quân mình rồi bấm nút giao lộ kề nối thẳng để di chuyển',
       p2: 'Đặt quân vào giữa 2 quân địch đối xứng sẽ "gánh" đổi màu cả hai; bao vây hết đường thở sẽ "chẹt" đổi màu cả cụm',
-      touch: 'Chạm quân và chạm giao lộ đích',
       tip: 'Tận dụng các giao lộ có đường chéo (8 hướng) để tạo đòn gánh bất ngờ!'
     },
     sumo: {
@@ -5525,184 +5158,56 @@
       winRule: 'Ai đẩy đối thủ ra khỏi vòng (hoặc trụ lại sau cùng) thắng hiệp; chạm đủ điểm hiệp để vô địch.',
       p1: 'WASD di chuyển · Space húc Dash tăng lực va chạm',
       p2: 'Mũi tên di chuyển · Enter húc Dash (Chung 1 máy)',
-      touch: 'Nút hướng & nút Dash cảm ứng bên dưới',
       tip: 'Canh lúc đối thủ đang lao sát mép vòng rồi né ngang và Dash ngược hướng để tiễn họ ra ngoài!'
-    },
-    reaction: {
-      goal: 'Phản Xạ Siêu Tốc: chờ tín hiệu XANH sáng lên rồi bấm phím/chạm nhanh nhất tính theo mili-giây (ms).',
-      winRule: 'Bấm sớm trước khi có tín hiệu bị phạt mất điểm hiệp. Ai chạm đủ số hiệp thắng trước vô địch.',
-      p1: 'Phím A hoặc Space (hoặc chạm vùng bên trái)',
-      p2: 'Phím L hoặc Enter (hoặc chạm vùng bên phải ở chế độ Chung 1 máy)',
-      touch: 'Chạm trực tiếp vào vùng nút của bạn ngay khi màn hình đổi xanh',
-      tip: 'Giữ tay sát nút nhưng đừng đoán mò — bấm sớm khi nền còn đỏ sẽ bị tính phạm quy ngay!'
-    },
-    tug: {
-      goal: 'Kéo Co Tranh Tài: bấm nhịp liên tục để kéo sợi dây vượt vạch chiến thắng về phía mình, kết hợp tung Siêu Lực khi đầy thanh.',
-      winRule: 'Kéo vạch tâm dây qua mốc bên mình để thắng hiệp.',
-      p1: 'Bấm liên tục phím A / Space (hoặc chạm nút Kéo bên trái)',
-      p2: 'Bấm liên tục phím L / Enter (hoặc chạm nút Kéo bên phải ở chế độ Chung 1 máy)',
-      touch: 'Chạm liên tục vào nút Kéo trên màn hình',
-      tip: 'Giữ nhịp bấm đều tay và kích hoạt bứt tốc đúng lúc dây gần mốc để dứt điểm!'
-    },
-    uttt: {
-      goal: 'Caro Siêu Cấp (Ultimate Tic-Tac-Toe): 9 bàn 3×3 lồng trong 1 bàn lớn 3×3.',
-      winRule: 'Ô nhỏ bạn vừa đánh sẽ quy định bàn 3×3 kế tiếp mà đối thủ bắt buộc phải đi (nếu bàn đích đã xong thì được chọn bàn mở bất kỳ). Thắng 3 bàn nhỏ thành hàng ngang/dọc/chéo để thắng toàn ván.',
-      p1: 'Chạm vào ô trống trong bàn 3×3 đang phát sáng viền',
-      p2: 'Hai người lần lượt đánh X / O',
-      touch: 'Chạm trực tiếp vào ô trong vùng sáng',
-      tip: 'Đừng chỉ nhìn bàn nhỏ hiện tại — hãy tính xem ô bạn đánh sẽ gửi đối thủ tới bàn nào!'
-    },
-    hex: {
-      goal: 'Cờ Lục Giác Hex: xây dựng một chuỗi ô liên kết liền mạch nối hai cạnh đối diện cùng màu của bạn.',
-      winRule: 'Cờ Hex không bao giờ hòa trên bàn tiêu chuẩn — ai nối thông hai cạnh màu của mình trước thắng.',
-      p1: 'Chạm vào ô lục giác trống để đặt quân',
-      p2: 'Đỏ nối Trên ↔ Dưới, Xanh nối Trái ↔ Phải',
-      touch: 'Chạm trực tiếp vào ô lục giác',
-      tip: 'Sử dụng thế "cầu nối" (hai ô cách nhau 1 bước chéo) để giữ kết nối không thể bị cắt đứt!'
-    },
-    whack: {
-      goal: 'Đập Mục Tiêu Nhanh (60 giây): phản xạ bấm trúng mục tiêu phát sáng (+1đ), kim cương (+3đ) và né bom (-2đ).',
-      winRule: 'Hết 60 giây ai ghi tổng điểm cao hơn sẽ thắng.',
-      p1: 'Click chuột hoặc chạm trực tiếp vào mục tiêu đang hiện',
-      p2: 'Thi đấu điểm trực tiếp Chơi với AI, Chung 1 máy hoặc Online 2P',
-      touch: 'Chạm nhanh vào các mục tiêu xuất hiện trên lưới',
-      tip: 'Ưu tiên kim cương (+3đ) và tuyệt đối tránh bấm nhầm bom (-2đ) vào 10 giây cuối!'
     },
     snake: {
       goal: 'Rắn Săn Mồi Đấu Trường (Battle Snake · 90 giây hoặc chạm 15 điểm): ăn táo/vật phẩm dài ra và ép đối thủ va tường hoặc thân rắn.',
       winRule: 'Chạm 15 điểm trước hoặc có điểm cao hơn khi hết 90 giây; va tường/thân rắn bị phạt và hồi sinh.',
       p1: 'WASD điều khiển hướng rắn',
       p2: 'Mũi tên điều khiển hướng rắn (Chung 1 máy)',
-      touch: 'Cụm phím mũi tên cảm ứng bên dưới',
       tip: 'Cắt đầu hướng đối thủ đang lao tới mồi vàng để vừa ăn điểm vừa làm họ đâm thân!'
     },
     penalty: {
       goal: 'Sút Luân Lưu (5 lượt + Sudden Death): luân phiên chọn 1 trong 5 góc khung thành để Sút bóng và Đổ người cản phá.',
       winRule: 'Thắng sớm khi đối thủ không còn đủ lượt gỡ hòa; nếu hòa sau 5 lượt sẽ đá luân lưu từng quả (Sudden Death) tới khi phân định.',
-      p1: 'Chọn 1 trong 5 góc khung thành (phím 1–5 hoặc chạm trực tiếp góc sút/cản)',
-      p2: 'Chế độ Chung 1 máy luân phiên chọn kín góc sút và góc cản',
-      touch: 'Chạm trực tiếp vào góc khung thành muốn sút hoặc bắt',
+      p1: 'Chọn 1 trong 5 góc khung thành (phím 1–5 hoặc bấm trực tiếp góc sút/cản)',
+      p2: 'Mỗi người chọn một góc trên máy riêng. Cả hai chốt xong mới hiện kết quả.',
       tip: 'Thay đổi nhịp sút góc cao/thấp bất ngờ để đánh lừa hướng đoán của thủ môn!'
     },
     flappy: {
       goal: 'Bay Vượt Cột Song Đấu (Flappy Race): giữ nhịp vỗ cánh luồn qua khe cột neon và vượt đối thủ.',
       winRule: 'Biến thể đua đối kháng: ai chạm 3 điểm thắng hiệp trước sẽ vô địch.',
-      p1: 'Space / W hoặc chạm màn hình để vỗ cánh bay lên',
+      p1: 'Space / W hoặc nhấp chuột để vỗ cánh bay lên',
       p2: 'Mũi tên lên / Enter (chế độ Chung 1 máy)',
-      touch: 'Chạm vào nửa màn hình hoặc nút Vỗ cánh',
       tip: 'Vỗ những nhịp ngắn, đều thay vì bấm liên tục để giữ độ cao ổn định trước khe hẹp!'
-    },
-    nim: {
-      goal: 'Bốc Đá Chiến Thuật (Nim 1–3–5–7): mỗi lượt chọn 1 hàng và bốc ít nhất 1 viên đá bất kỳ trong hàng đó.',
-      winRule: 'Hỗ trợ 2 luật chọn trên thanh công cụ: Luật Thường (bốc viên cuối THẮNG) và Luật Misère (bốc viên cuối THUA).',
-      p1: 'Chạm chọn các viên đá trong cùng 1 hàng rồi bấm Xác nhận bốc',
-      p2: 'Hai bên luân phiên bốc đá; AI tính theo thuật toán Nim-sum XOR',
-      touch: 'Chạm trực tiếp vào viên đá muốn bốc',
-      tip: 'Bí quyết thắng Luật Thường là đưa tổng XOR (Nim-sum) số đá các hàng về đúng 0 sau lượt đi của bạn!'
-    },
-    mathduel: {
-      goal: 'Tính Nhẩm Tốc Độ: giải nhanh các phép tính cộng, trừ, nhân trước đối thủ.',
-      winRule: 'Trả lời đúng nhanh hơn ghi +1 điểm; ai chạm 7 điểm trước giành chiến thắng.',
-      p1: 'Chọn 1 trong 4 đáp án hiển thị (hoặc phím 1–4)',
-      p2: 'Thi đấu tốc độ Chơi với AI, Chung 1 máy hoặc Online 2P',
-      touch: 'Chạm trực tiếp vào ô đáp án đúng',
-      tip: 'Với phép nhân lớn, kiểm tra chữ số hàng đơn vị trước để loại nhanh các đáp án nhiễu!'
-    },
-    colorrush: {
-      goal: 'Đấu Trí Màu Sắc (Hiệu ứng Stroop): đọc kỹ yêu cầu ở mỗi lượt (chọn MÀU MỰC hay NGHĨA CHỮ) rồi bấm đáp án đúng.',
-      winRule: 'Đúng cộng điểm, sai mất lượt/trừ điểm; ai chạm mốc điểm thắng trước vô địch.',
-      p1: 'Bấm vào nút màu tương ứng đúng với yêu cầu của câu hỏi (hoặc phím 1–4)',
-      p2: 'Thi đấu phản xạ Chơi với AI, Chung 1 máy hoặc Online 2P',
-      touch: 'Chạm trực tiếp vào nút màu',
-      tip: 'Đọc dòng yêu cầu trước khi nhìn chữ để không bị não đánh lừa giữa màu chữ và nghĩa chữ!'
-    },
-    rps: {
-      goal: 'Oẳn Tù Tì 5 Nguyên Tố (hoặc 3 món cổ điển): chọn nguyên tố khắc chế đối thủ theo vòng tương khắc cân bằng (mỗi món thắng 2, thua 2).',
-      winRule: 'Hòa đánh lại hiệp; ai thắng đủ số hiệp mục tiêu trước giành chiến thắng.',
-      p1: 'Chọn biểu tượng trên màn hình (chế độ Chung 1 máy có phím chọn kín cho 2 người)',
-      p2: 'Hỗ trợ chuyển đổi nhanh giữa 5 Nguyên Tố và 3 món Kéo–Búa–Bao cổ điển',
-      touch: 'Chạm trực tiếp vào biểu tượng muốn ra',
-      tip: 'Quan sát thói quen ra bài 2 hiệp trước của đối thủ để bắt bài khắc chế!'
     },
     chain: {
       goal: 'Phản Ứng Dây Chuyền (Chain Reaction 7×7): đặt hạt năng lượng vào ô trống hoặc ô màu mình; khi đạt ngưỡng (Góc 2 · Cạnh 3 · Trong 4) ô sẽ nổ lan sang các ô kề và chiếm màu đối phương.',
       winRule: 'Sau lượt đầu tiên, ai xóa sạch toàn bộ hạt của các đối thủ khác trên bàn sẽ thắng.',
-      p1: 'Chạm vào ô trống hoặc ô đã mang màu của bạn để thêm hạt',
+      p1: 'Bấm vào ô trống hoặc ô đã mang màu của bạn để thêm hạt',
       p2: 'Hỗ trợ 2–4 người chơi (Local, AI hoặc Online 2P)',
-      touch: 'Chạm trực tiếp vào ô trên lưới 7×7',
       tip: 'Chiếm các ô GÓC và CẠNH sớm vì chúng chỉ cần 2–3 hạt để kích hoạt chuỗi nổ dây chuyền toàn bản đồ!'
-    },
-    greedy: {
-      goal: 'Xí Ngầu Tham Lam (Greedy Dice · chạm 100 điểm): tung 2 xúc xắc liên tục để tích điểm lượt, quyết định Dừng lưu điểm hay Tung tiếp ăn lớn.',
-      winRule: 'Ra Đôi được nhân thưởng; nhưng nếu ra mặt 1 sẽ mất trắng điểm đang tích trong lượt hiện tại (ra đôi 1 mất điểm nặng). Ai chạm 100 điểm trước thắng.',
-      p1: 'Bấm Tung Xúc Xắc hoặc bấm Chốt Điểm để lưu điểm lượt vào tổng điểm',
-      p2: 'Hỗ trợ 2–4 người chơi',
-      touch: 'Chạm nút Tung / Chốt Điểm',
-      tip: 'Khi điểm tích trong lượt đã đạt 18–25 điểm, hãy cân nhắc Chốt Điểm an toàn thay vì mạo hiểm dính mặt 1!'
-    },
-    hotbomb: {
-      goal: 'Chuyển Bom Hẹn Giờ (Hot Potato): quả bom đang đếm ngược ngẫu nhiên — giải nhanh câu hỏi/thao tác ngắn để chuyền bom sang người kế tiếp!',
-      winRule: 'Người đang cầm bom khi đồng hồ nổ sẽ bị loại (hoặc mất mạng); người sống sót cuối cùng thắng.',
-      p1: 'Bấm nhanh đáp án đúng để chuyền bom đi ngay',
-      p2: 'Hỗ trợ 2–4 người chơi',
-      touch: 'Chạm trực tiếp vào đáp án trên màn hình',
-      tip: 'Khi tiếng tích tắc dồn dập và bom đỏ rực, ưu tiên chọn chính xác vì bấm sai sẽ làm rút ngắn ngòi nổ!'
     },
     quoridor: {
       goal: 'Cờ Chặn Tường 9×9 (Quoridor 2P): đưa quân của bạn sang hàng đích đối diện trước đối thủ trong khi sử dụng 10 thanh tường để cản đường.',
       winRule: 'Mỗi lượt đi quân 1 ô (có thể nhảy qua quân đối thủ hoặc nhảy chéo khi bị tường chặn sau lưng) HOẶC đặt 1 tường (không được bịt kín hoàn toàn lối tới đích).',
-      p1: 'Chạm ô sáng để di chuyển · Chuyển chế độ Đặt Tường Ngang/Dọc rồi chạm khe tường',
+      p1: 'Bấm ô sáng để di chuyển · Chuyển chế độ Đặt Tường Ngang/Dọc rồi bấm khe tường',
       p2: 'Mỗi người có đúng 10 thanh tường trong cả ván',
-      touch: 'Chạm trực tiếp vào ô đi hoặc khe đặt tường',
       tip: 'Giữ lại 2–3 thanh tường cho giai đoạn cuối để bẻ hướng đối thủ khi họ chỉ còn cách đích 2 bước!'
     },
     jungle: {
       goal: 'Cờ Thú (Đấu Thú Kỳ 7×9): điều khiển 8 linh thú (Voi 8 > Sư Tử 7 > Hổ 6 > Báo 5 > Sói 4 > Chó 3 > Mèo 2 > Chuột 1) tiến vào Hang địch.',
       winRule: 'Chuột (1) ăn được Voi (8) và lội được Sông; Hổ & Sư Tử nhảy vượt Sông (nếu không bị Chuột cản giữa sông); quân vào Bẫy địch bị hạ lực về 0. Vào Hang địch hoặc ăn hết quân địch thắng.',
-      p1: 'Chạm quân thú của bạn rồi chạm ô sáng hợp lệ để di chuyển hoặc ăn quân',
+      p1: 'Bấm quân thú của bạn rồi bấm ô sáng hợp lệ để di chuyển hoặc ăn quân',
       p2: 'Hai bên luân phiên trên bàn 7×9',
-      touch: 'Chạm trực tiếp trên bàn cờ',
       tip: 'Dùng Chuột đứng canh giữa sông để khóa đường nhảy của Hổ/Sư Tử và khắc chế Voi đối phương!'
-    },
-    artillery: {
-      goal: 'Bắn Pháo Tọa Độ (Artillery): chỉnh Góc bắn và Lực bắn theo hướng Gió trên địa hình phá hủy được để hạ gục pháo đài đối phương.',
-      winRule: 'Ai làm cạn thanh máu (HP) pháo đối phương trước thắng.',
-      p1: 'Chỉnh thanh/phím Góc (↑/↓), Lực (←/→) rồi bấm Space / nút Khai Hỏa',
-      p2: 'Luân phiên bắn; hướng và tốc độ Gió thay đổi sau mỗi lượt',
-      touch: 'Kéo thanh chỉnh Góc & Lực rồi chạm nút Bắn',
-      tip: 'Nhìn mũi tên Gió ở trên cùng: gió ngược cần tăng lực hoặc hạ góc thấp hơn 45° để đạn không bị thổi ngược!'
-    },
-    mastermind: {
-      goal: 'Đoán Mã Bí Mật (Mastermind · 4 ô / 6 màu, cho phép lặp màu): giải ra đúng tổ hợp 4 màu ẩn trong số lượt giới hạn.',
-      winRule: 'Mỗi lượt hệ thống chấm số chốt Đen (đúng màu & đúng vị trí) và chốt Trắng (đúng màu nhưng sai vị trí). Giải đúng cả 4 ô trước khi hết lượt sẽ thắng.',
-      p1: 'Chọn màu điền vào 4 ô của hàng hiện tại rồi bấm Kiểm Tra',
-      p2: 'Chế độ Chung 1 máy / Online cho phép tự đặt mã bí mật thách đố bạn bè',
-      touch: 'Chạm chọn màu và bấm Kiểm Tra',
-      tip: 'Lượt đầu thử kiểu 2 cặp màu (ví dụ A-A-B-B) giúp nhanh chóng loại trừ hoặc xác định các màu có mặt!'
-    },
-    race2048: {
-      goal: 'Đấu Trường 2048 (150 giây): thi ghép hai ô cùng số trên 2 bảng 4×4 song song để đua tổng điểm cao hơn.',
-      winRule: 'Hết 150 giây (hoặc khi một bên đầy bàn hết nước đi), người có điểm cao hơn thắng.',
-      p1: 'WASD hoặc phím mũi tên (hoặc vuốt) để trượt và gộp các ô số',
-      p2: 'Chế độ Chung 1 máy: P1 (WASD) · P2 (Mũi tên)',
-      touch: 'Vuốt 4 hướng trực tiếp trên bảng 4×4',
-      tip: 'Luôn dồn ô số lớn nhất vào một góc cố định và giữ hàng cạnh góc luôn đầy để không bị trôi góc!'
     },
     tetris: {
       goal: 'Xếp Gạch Đối Kháng (Tetris Battle 10×20): xoay & xếp khối gạch ăn hàng; xóa từ 2 hàng trở lên cùng lúc sẽ đẩy hàng rác sang sân đối thủ!',
       winRule: 'Ai khiến khung gạch của đối thủ tràn đầy đỉnh trước sẽ giành chiến thắng.',
       p1: 'A/D di chuyển · W xoay · S rơi nhanh · Space thả cứng tức thì',
       p2: 'Chế độ Chung 1 máy: P2 dùng ←/→, ↑ xoay, ↓ rơi nhanh, Enter thả cứng',
-      touch: 'Cụm nút Trái / Phải / Xoay / Thả nhanh bên dưới',
       tip: 'Chừa trống 1 cột dọc ngoài cùng chờ thanh chữ I để ăn Tetris 4 hàng gửi đợt rác cực mạnh!'
-    },
-    snakes: {
-      goal: 'Rắn Leo Thang (Snakes & Ladders 100 ô): tung xúc xắc đua từ ô 1 lên đúng ô 100, tận dụng Thang leo tắt và tránh đầu Rắn tụt hạng.',
-      winRule: 'Biến thể chuẩn: tung ra 6 được thưởng thêm lượt; nếu đi vượt quá ô 100 sẽ bật ngược số bước dư lại — phải dừng ĐÚNG ô 100 mới thắng!',
-      p1: 'Bấm nút Tung Xúc Xắc khi tới lượt',
-      p2: 'Hỗ trợ 2–4 người chơi (Local, AI hoặc Online 2P)',
-      touch: 'Chạm trực tiếp vào nút Xúc Xắc',
-      tip: 'Cẩn thận khi ở các ô 95–99: tung số lớn sẽ bị bật ngược dễ rơi vào miệng Rắn gần đích!'
     }
   };
 

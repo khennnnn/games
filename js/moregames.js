@@ -597,36 +597,6 @@
           '<canvas id="sm-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="sm-overlay"></div>' +
         '</div>' +
-        (mode === 'local'
-          ? '<div class="touch-controls dual-dpad">' +
-              '<div class="touch-cluster">' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
-                  '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
-                  '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
-                '</div>' +
-                '<button type="button" class="touch-btn fire touch-fire-mini" data-smbtn="Space">⚡</button>' +
-              '</div>' +
-              '<div class="touch-cluster">' +
-                '<button type="button" class="touch-btn water touch-fire-mini" data-smbtn="Enter">⚡</button>' +
-                '<div class="touch-dpad">' +
-                  '<span></span><button type="button" class="touch-btn water" data-smbtn="ArrowUp">▲</button><span></span>' +
-                  '<button type="button" class="touch-btn water" data-smbtn="ArrowLeft">◀</button>' +
-                  '<button type="button" class="touch-btn water" data-smbtn="ArrowDown">▼</button>' +
-                  '<button type="button" class="touch-btn water" data-smbtn="ArrowRight">▶</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          : '<div class="touch-controls">' +
-              '<div class="touch-dpad">' +
-                '<span></span><button type="button" class="touch-btn fire" data-smbtn="KeyW">▲</button><span></span>' +
-                '<button type="button" class="touch-btn fire" data-smbtn="KeyA">◀</button>' +
-                '<button type="button" class="touch-btn fire" data-smbtn="KeyS">▼</button>' +
-                '<button type="button" class="touch-btn fire" data-smbtn="KeyD">▶</button>' +
-              '</div>' +
-              '<button type="button" class="touch-action-big" data-smbtn="Space">⚡ HÚC</button>' +
-            '</div>') +
       '</div>';
 
     var canvas = container.querySelector('#sm-canvas');
@@ -636,7 +606,7 @@
     var s2El = container.querySelector('#sm-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sm-wrap'), W, H, { hasControls: true, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sm-wrap'), W, H, { maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {
@@ -878,11 +848,6 @@
 
     var keyCtrl = DuoArena.createKeyInput(keys);
 
-    var smTouchCleanups = [];
-    container.querySelectorAll('[data-smbtn]').forEach(function (btn) {
-      var kc = btn.dataset.smbtn;
-      smTouchCleanups.push(DuoArena.bindHoldButton(btn, function () { keys[kc] = true; }, function () { keys[kc] = false; }));
-    });
 
     window.addEventListener('resize', resize);
 
@@ -916,7 +881,7 @@
       restart: function () { restartMatch(true); },
       destroy: function () {
         destroyed = true; cancelAnimationFrame(rafId);
-        smTouchCleanups.forEach(function (fn) { fn(); });
+
         keyCtrl.destroy();
         window.removeEventListener('resize', resize);
       }
@@ -972,7 +937,7 @@
     var s2El = container.querySelector('#pg-s2');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pg-wrap'), W, H, { hasControls: false, maxScale: 1.35 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#pg-wrap'), W, H, { maxScale: 1.35 });
     }
 
     function burst(x, y, col, n) {
@@ -1739,7 +1704,7 @@
   };
 
   /* =========================================================================
-     7. KÉO CO NEON / TUG OF WAR (CHẠM CỰC ĐÃ TRÊN MOBILE · AI 3 CẤP · 2 MÁY)
+     7. KÉO CO NEON / TUG OF WAR (AI 3 CẤP · 2 MÁY)
      ========================================================================= */
   DuoArena.createTugGame = function (container, options) {
     var mode = options.mode || 'ai';

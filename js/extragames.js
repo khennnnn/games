@@ -42,22 +42,6 @@
           '<canvas id="sn-canvas"></canvas>' +
           '<div class="canvas-overlay hidden" id="sn-overlay"></div>' +
         '</div>' +
-        '<div class="touch-controls">' +
-          '<div class="touch-dpad">' +
-            '<span></span><button type="button" class="touch-btn fire" data-sndir="3" data-snwho="1">▲</button><span></span>' +
-            '<button type="button" class="touch-btn fire" data-sndir="2" data-snwho="1">◀</button>' +
-            '<button type="button" class="touch-btn fire" data-sndir="1" data-snwho="1">▼</button>' +
-            '<button type="button" class="touch-btn fire" data-sndir="0" data-snwho="1">▶</button>' +
-          '</div>' +
-          (mode === 'local'
-            ? '<div class="touch-dpad">' +
-                '<span></span><button type="button" class="touch-btn water" data-sndir="3" data-snwho="2">▲</button><span></span>' +
-                '<button type="button" class="touch-btn water" data-sndir="2" data-snwho="2">◀</button>' +
-                '<button type="button" class="touch-btn water" data-sndir="1" data-snwho="2">▼</button>' +
-                '<button type="button" class="touch-btn water" data-sndir="0" data-snwho="2">▶</button>' +
-              '</div>'
-            : '<span class="pill-stat">Ăn 🍎 +1 · 💎 +3</span>') +
-        '</div>' +
       '</div>';
 
     var canvas = container.querySelector('#sn-canvas');
@@ -68,7 +52,7 @@
     var timeEl = container.querySelector('#sn-time');
 
     function resize() {
-      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sn-wrap'), W, H, { hasControls: true, maxScale: 1.32, mobileReserve: 255 });
+      DuoArena.fitCanvas(canvas, ctx, container.querySelector('#sn-wrap'), W, H, { maxScale: 1.32 });
     }
 
     function burst(cx, cy, col, n) {
@@ -441,12 +425,6 @@
       }
     });
 
-    container.querySelectorAll('[data-sndir]').forEach(function (btn) {
-      btn.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
-        applyTurn(Number(btn.dataset.snwho), Number(btn.dataset.sndir));
-      });
-    });
 
     window.addEventListener('resize', resize);
 
@@ -494,6 +472,8 @@
      2. SÚT LUÂN LƯU NEON / PENALTY SHOOTOUT (5 GÓC · SUDDEN DEATH · AI · 1 MÁY · 2 MÁY)
      ========================================================================= */
   DuoArena.createPenaltyGame = function (container, options) {
+    if(options.mode==='local') throw Error('Mỗi người cần một phiên riêng.');
+    let lockedKick=-1;
     var mode = options.mode || 'ai';
     var netRole = options.netRole || null;
     var isHost = mode === 'online' && netRole === 'host';
@@ -511,9 +491,8 @@
     var kickNum = 0; // 0..9 standard (5 each), then sudden death
     var shooter = 1; // 1 or 2
     var s1 = 0, s2 = 0, k1 = 0, k2 = 0, winner = 0;
-    var phase = 'choose'; // 'choose' | 'local_keeper' | 'anim' | 'over'
+    var phase = 'choose'; // 'choose' | 'anim' | 'over'
     var shootChoice = -1, keepChoice = -1;
-    var pendingGuestPick = null;
     var animT = 0, lastOutcome = '';
     var p1History = [];
     var destroyed = false, rafId = 0, lastT = 0, nextTimer = null;
@@ -583,15 +562,6 @@
       } else if (mode === 'ai') {
         statusEl.textContent = shooter === 1 ? '⚽ Lượt bạn SÚT — Chọn 1 trong 5 góc khung thành!' : '🧤 Lượt bạn BẮT — Đoán hướng sút của AI!';
         statusEl.className = 'status-banner ' + (shooter === 1 ? 'p1' : 'p2');
-      } else if (mode === 'local') {
-        if (phase === 'choose') {
-          statusEl.textContent = '⚽ Người chơi ' + shooter + ' chọn góc SÚT bí mật (đối thủ quay đi nhé!)';
-          statusEl.className = 'status-banner ' + (shooter === 1 ? 'p1' : 'p2');
-        } else {
-          var keeper = shooter === 1 ? 2 : 1;
-          statusEl.textContent = '🧤 Người chơi ' + keeper + ' chọn hướng ĐỔ NGƯỜI cản phá!';
-          statusEl.className = 'status-banner ' + (keeper === 1 ? 'p1' : 'p2');
-        }
       } else {
         var r = myRoleThisKick();
         var picked = r === 'shoot' ? shootChoice >= 0 : keepChoice >= 0;
@@ -643,11 +613,6 @@
           shooter = shooter === 1 ? 2 : 1;
           shootChoice = -1; keepChoice = -1;
           phase = 'choose';
-          if (isHost && pendingGuestPick && pendingGuestPick.k === kickNum) {
-            var q = pendingGuestPick;
-            pendingGuestPick = null;
-            if (q.role === 'shoot') shootChoice = q.z; else keepChoice = q.z;
-          }
           updateUI();
         }
       }, 1550);
@@ -663,27 +628,14 @@
         } else {
           resolveKick(pickAIZone(false), zId);
         }
-      } else if (mode === 'local') {
-        if (phase === 'choose') {
-          shootChoice = zId;
-          phase = 'local_keeper';
-          updateUI();
-        } else if (phase === 'local_keeper') {
-          resolveKick(shootChoice, zId);
-        }
       } else {
         var r = myRoleThisKick();
         if (r === 'shoot' && shootChoice < 0) shootChoice = zId;
         else if (r === 'keep' && keepChoice < 0) keepChoice = zId;
         else return;
 
-        if (isGuest) {
-          DuoArena.Net.send({ type: 'pn_pick', role: r, z: zId, k: kickNum });
-        } else if (shootChoice >= 0 && keepChoice >= 0) {
-          DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice, k: kickNum });
-          resolveKick(shootChoice, keepChoice);
-          return;
-        }
+        if (isHost) DuoArena.Net.send({type:'pn_locked', k:kickNum});
+        else if (lockedKick===kickNum) DuoArena.Net.send({type:'pn_pick',role:r,z:zId,k:kickNum});
         updateUI();
       }
     }
@@ -717,7 +669,7 @@
       ctx.drawImage(pnBgCache, 0, 0, W, H);
 
       // High-contrast frosted target zone badges (100% readable!)
-      if (phase === 'choose' || phase === 'local_keeper') {
+      if (phase === 'choose') {
         ZONES.forEach(function (z) {
           ctx.save();
           ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
@@ -778,8 +730,9 @@
 
     function restart(broadcast) {
       if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+      lockedKick=-1;
       kickNum = 0; shooter = 1; s1 = 0; s2 = 0; k1 = 0; k2 = 0; winner = 0;
-      phase = 'choose'; shootChoice = -1; keepChoice = -1; pendingGuestPick = null; animT = 0; p1History = [];
+      phase = 'choose'; shootChoice = -1; keepChoice = -1; animT = 0; p1History = [];
       updateUI();
       if (broadcast && mode === 'online') DuoArena.Net.send({ type: 'pn_restart' });
     }
@@ -788,7 +741,7 @@
       btn.onclick = function () { btn.blur(); chooseZone(Number(btn.dataset.pnz)); };
     });
     canvas.addEventListener('click', function (e) {
-      if (phase !== 'choose' && phase !== 'local_keeper') return;
+      if (phase !== 'choose') return;
       var rect = canvas.getBoundingClientRect();
       var cx = ((e.clientX - rect.left) / rect.width) * W;
       var cy = ((e.clientY - rect.top) / rect.height) * H;
@@ -813,20 +766,20 @@
     if (mode === 'online') {
       DuoArena.Net.onMessage(function (msg) {
         if (!msg) return;
-        if (isHost && msg.type === 'pn_pick') {
-          if (typeof msg.k === 'number' && msg.k < kickNum) return;
-          if (typeof msg.k === 'number' && msg.k > kickNum) {
-            pendingGuestPick = msg;
-            return;
-          }
-          if (phase !== 'choose') return;
+        if (isGuest && msg.type==='pn_locked' && (msg.k===kickNum || msg.k===kickNum+1)) {
+          lockedKick=msg.k;
+          const role=myRoleThisKick(), z=role==='shoot'?shootChoice:keepChoice;
+          if(phase==='choose' && z>=0 && lockedKick===kickNum) DuoArena.Net.send({type:'pn_pick',role,z,k:kickNum});
+        } else if (isHost && msg.type === 'pn_pick') {
+          if(msg.k!==kickNum || phase!=='choose' || (shootChoice<0 && keepChoice<0) ||
+             msg.role===myRoleThisKick() || !Number.isInteger(msg.z) || !ZONES[msg.z]) return;
           if (msg.role === 'shoot') shootChoice = msg.z;
           else keepChoice = msg.z;
           if (shootChoice >= 0 && keepChoice >= 0) {
             DuoArena.Net.send({ type: 'pn_res', sh: shootChoice, kp: keepChoice, k: kickNum });
             resolveKick(shootChoice, keepChoice);
           }
-        } else if (isGuest && msg.type === 'pn_res') {
+        } else if (isGuest && msg.type === 'pn_res' && msg.k===kickNum && phase==='choose') {
           resolveKick(msg.sh, msg.kp);
         } else if (msg.type === 'pn_restart') {
           restart(false);
@@ -881,7 +834,7 @@
           '</div>' +
           '<div class="subbar-group">' +
             '<span class="status-banner ' + (isGuest ? 'p2' : 'p1') + '">' +
-              (mode === 'local' ? 'Người chơi 1: W / Space (Chạm trái) · Người chơi 2: ↑ / Enter (Chạm phải)' : 'Bay lên: Chạm màn hình / Space / W / ↑') +
+              (mode === 'local' ? 'Người chơi 1: W / Space (bấm nửa trái) · Người chơi 2: ↑ / Enter (bấm nửa phải)' : 'Bay lên: Nhấp chuột / Space / W / ↑') +
             '</span>' +
           '</div>' +
         '</div>' +
@@ -908,7 +861,10 @@
       }
     }
 
+    // Keep at most one takeoff tap per player until the host opens the round.
+    const takeoff = new Set();
     function resetRound() {
+      takeoff.clear();
       b1 = { x: 205, y: H * 0.44, vy: 0, alive: true };
       b2 = { x: 255, y: H * 0.56, vy: 0, alive: true };
       pipes = [];
@@ -937,10 +893,13 @@
     }
 
     function flap(who, fromNet) {
-      if (winner || roundWait > 0) return;
+      if (winner) return;
+      if (roundWait > 0) {
+        if (!fromNet) takeoff.add(who);
+        return;
+      }
       if (!fromNet && isGuest) {
         if (b2 && b2.alive) { b2.vy = -410; b2.flapLock = 0.16; }
-        DuoArena.Perf.vibrate(10);
         DuoArena.Net.send({ type: 'fl_flap', y: b2 ? Math.round(b2.y) : null, force: 1 });
         DuoArena.SFX.jump();
         return;
@@ -1002,7 +961,14 @@
         });
         return;
       }
-      if (roundWait > 0) { roundWait -= dt; return; }
+      if (roundWait > 0) {
+        roundWait -= dt;
+        if (roundWait <= 0) {
+          for (const player of takeoff) flap(player, false);
+          takeoff.clear();
+        }
+        return;
+      }
 
       speed = Math.min(330, speed + 4.5 * dt);
       spawnDist -= speed * dt;
@@ -1210,6 +1176,7 @@
           var scored = msg.s1 !== s1 || msg.s2 !== s2;
           if (scored) { s1 = msg.s1; s2 = msg.s2; s1El.textContent = String(s1); s2El.textContent = String(s2); DuoArena.SFX.goal(); }
           roundWait = msg.rw ? 0.3 : 0;
+          if (msg.rw || msg.win) takeoff.clear();
           if (msg.spd) speed = msg.spd;
           if (scored || msg.rw) {
             b1.y = msg.b1[0]; b1.vy = msg.b1[1]; b1.alive = !!msg.b1[2]; b1.ty = msg.b1[0];
@@ -1228,6 +1195,7 @@
             });
           }
           if (msg.win && !winner) showWin(msg.win);
+          else if (!roundWait && takeoff.delete(2)) flap(2, false);
         } else if (msg.type === 'fl_restart') restart(false);
       });
     }
