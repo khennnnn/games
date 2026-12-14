@@ -148,37 +148,6 @@
     bomberman: function () { return cover('bomberman'); },
     granny: function () { return cover('granny'); },
     feedcups: function () { return cover('feedcups'); },
-    bubbleshooter: function () {
-      return (
-        '<svg class="cover-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs>' +
-            '<linearGradient id="a_bs2_bg" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>' +
-            '<radialGradient id="a_bs2_r" cx="0.32" cy="0.28" r="0.7"><stop stop-color="#fecaca"/><stop offset="0.35" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient>' +
-            '<radialGradient id="a_bs2_b" cx="0.32" cy="0.28" r="0.7"><stop stop-color="#e0f2fe"/><stop offset="0.35" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></radialGradient>' +
-            '<radialGradient id="a_bs2_g" cx="0.32" cy="0.28" r="0.7"><stop stop-color="#dcfce7"/><stop offset="0.35" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></radialGradient>' +
-            '<radialGradient id="a_bs2_y" cx="0.32" cy="0.28" r="0.7"><stop stop-color="#fef9c3"/><stop offset="0.35" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></radialGradient>' +
-            '<radialGradient id="a_bs2_p" cx="0.32" cy="0.28" r="0.7"><stop stop-color="#f3e8ff"/><stop offset="0.35" stop-color="#a855f7"/><stop offset="1" stop-color="#6b21a8"/></radialGradient>' +
-          '</defs>' +
-          '<rect width="480" height="270" fill="url(#a_bs2_bg)"/>' +
-          '<circle cx="114" cy="56" r="27" fill="url(#a_bs2_r)"/><circle cx="105" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="170" cy="56" r="27" fill="url(#a_bs2_r)"/><circle cx="161" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="226" cy="56" r="27" fill="url(#a_bs2_b)"/><circle cx="217" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="282" cy="56" r="27" fill="url(#a_bs2_g)"/><circle cx="273" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="338" cy="56" r="27" fill="url(#a_bs2_y)"/><circle cx="329" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="394" cy="56" r="27" fill="url(#a_bs2_p)"/><circle cx="385" cy="46" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="142" cy="104" r="27" fill="url(#a_bs2_r)"/><circle cx="133" cy="94" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="198" cy="104" r="27" fill="url(#a_bs2_p)"/><circle cx="189" cy="94" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="254" cy="104" r="27" fill="url(#a_bs2_b)"/><circle cx="245" cy="94" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="310" cy="104" r="27" fill="url(#a_bs2_g)"/><circle cx="301" cy="94" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="366" cy="104" r="27" fill="url(#a_bs2_y)"/><circle cx="357" cy="94" r="6" fill="#fff" opacity="0.6"/>' +
-          '<circle cx="142" cy="104" r="34" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.8"/>' +
-          '<line x1="240" y1="232" x2="156" y2="122" stroke="#fef08a" stroke-opacity="0.72" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round"/>' +
-          '<path d="M210 250 L240 202 L270 250 Z" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>' +
-          '<circle cx="240" cy="232" r="27" fill="url(#a_bs2_r)" stroke="#ffffff" stroke-width="3.5"/><circle cx="231" cy="222" r="6" fill="#fff" opacity="0.65"/>' +
-          '<circle cx="294" cy="238" r="15" fill="url(#a_bs2_b)" stroke="#cbd5e1" stroke-width="2.5"/>' +
-        '</svg>'
-      );
-    },
     xiangqi: function () { return cover('xiangqi'); },
     firewater: function () {
       return (
@@ -229,22 +198,10 @@
     },
     battleship: function () { return cover('battleship'); },
     caro: function () { return cover('caro'); },
-    othello: function () { return cover('othello'); },
-    tron: function () { return cover('tron'); },
     volley: function () { return cover('volley'); },
     oanquan: function () { return cover('oanquan'); },
-    dots: function () { return cover('dots'); },
-    memory: function () { return cover('memory'); },
-    connect4: function () { return cover('connect4'); },
-    coganh: function () { return cover('coganh'); },
-    sumo: function () { return cover('sumo'); },
-    snake: function () { return cover('snake'); },
-    penalty: function () { return cover('penalty'); },
-    flappy: function () { return cover('flappy'); },
     ludo: function () { return cover('ludo'); },
     uno: function () { return cover('uno'); },
-    chain: function () { return cover('chain'); },
-    quoridor: function () { return cover('quoridor'); },
     jungle: function () { return cover('jungle'); },
     chess: function () {
       return (
@@ -252,7 +209,6 @@
       );
     },
     tetris: function () { return cover('tetris'); },
-    carrom: function () { return cover('carrom'); }
   };
   // Static vector framing; no filters, animation or extra image downloads.
   DuoArena.GAMES.forEach(function (game) {

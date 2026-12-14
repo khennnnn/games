@@ -32,36 +32,23 @@
     hockey: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
     battleship: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 11.5h13l-1.8 3H4.3l-1.8-3ZM5 11.5V7.5h4.5l1.5 2h2v2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     caro: '<svg viewBox="0 0 18 18" fill="none"><path d="M3.5 3.5l4.2 4.2m0-4.2L3.5 7.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12.5" cy="12.5" r="2.6" stroke="currentColor" stroke-width="1.7"/></svg>',
-    othello: '<svg viewBox="0 0 18 18" fill="none"><circle cx="7" cy="9" r="4.2" fill="currentColor" opacity="0.9"/><circle cx="11.5" cy="9" r="4.2" stroke="currentColor" stroke-width="1.6"/></svg>',
-    tron: '<svg viewBox="0 0 18 18" fill="none"><path d="M2.5 13h6V5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="5" r="1.6" fill="currentColor"/></svg>',
     volley: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="8.5" r="5.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 6.5c2.2 1 5.8 1 8 0M9 3.3c1 2.2 1 8.2 0 10.4M2.5 15.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     oanquan: '<svg viewBox="0 0 18 18" fill="none"><rect x="2" y="5" width="14" height="8" rx="4" stroke="currentColor" stroke-width="1.6"/><line x1="6.5" y1="5" x2="6.5" y2="13" stroke="currentColor" stroke-width="1.4"/><line x1="11.5" y1="5" x2="11.5" y2="13" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/></svg>',
-    dots: '<svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="4.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.5" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.5" fill="currentColor"/><path d="M4.5 4.5h9v9h-9z" stroke="currentColor" stroke-width="1.4" opacity="0.7"/></svg>',
-    memory: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3.5" width="8" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="7.5" y="4.5" width="8" height="10" rx="2" fill="#0f172a" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 7.5l.8 1.5 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3.8-1.5z" fill="currentColor"/></svg>',
-    connect4: '<svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="11.5" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="11.5" r="1.5" fill="currentColor"/></svg>',
-    coganh: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="12" stroke="currentColor" stroke-width="1.3"/><path d="M3 9h12M9 3v12M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1" opacity="0.65"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg>',
-    sumo: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="6.7" cy="9" r="2.3" fill="currentColor"/><circle cx="11.5" cy="9" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>',
-    snake: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 13.5h5.5a2.5 2.5 0 0 0 0-5h-1a2.5 2.5 0 0 1 0-5H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.5" cy="3.5" r="1.5" fill="currentColor"/></svg>',
-    penalty: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.3" stroke="currentColor" stroke-width="1.5"/><polygon points="9,5.5 11.8,7.6 10.7,11 7.3,11 6.2,7.6" fill="currentColor"/></svg>',
-    flappy: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 10.5c1.5-4 5.5-5.5 9.5-3.5l2.5 1.5-2.5 1.5c-1.5 2.5-5 3.5-9.5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10.5" cy="8.2" r="1" fill="currentColor"/></svg>',
     ludo: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg>',
     uno: '<svg viewBox="0 0 18 18" fill="none"><rect x="3.5" y="2.2" width="11" height="13.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/><ellipse cx="9" cy="9" rx="3.4" ry="4.8" transform="rotate(24 9 9)" stroke="currentColor" stroke-width="1.4"/></svg>',
-    chain: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><circle cx="11.5" cy="9" r="2.7" stroke="currentColor" stroke-width="1.6"/><path d="M9 2.5v2.2M9 13.3v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    quoridor: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.5" y="2.5" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 2.5v6M11.5 9.5v6M2.5 9.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     jungle: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="10" r="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="7.6" cy="9.5" r="0.9" fill="currentColor"/><circle cx="10.4" cy="9.5" r="0.9" fill="currentColor"/></svg>',
     chess: '<svg viewBox="0 0 18 18" fill="none"><path d="M4.5 15h9M5.5 12.5h7l-.8-4.2 1.8-2.8-2.5.8L9 3.2 7 6.3 4.5 5.5l1.8 2.8-.8 4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     tetris: '<svg viewBox="0 0 18 18" fill="none"><rect x="3" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="9" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="5" width="4" height="4" rx="0.8" stroke="currentColor" stroke-width="1.4"/></svg>',
-    carrom: '<svg viewBox="0 0 18 18" fill="none"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="4.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.4"/></svg>',
     neonkart: '<svg viewBox="0 0 18 18" fill="none"><path d="M3 11.5h12l-1.5-4.5H4.5L3 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5.2" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="13.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 7L8 4.2h2L11.5 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     goldminer: '<svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5v5.5M5.5 11.5L9 8l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11.5c0 2 1.6 3.5 3.5 3.5s3.5-1.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/></svg>',
     overcooked: '<svg viewBox="0 0 18 18" fill="none"><path d="M5 10.5V14h8v-3.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.8 10.5a2.6 2.6 0 0 1-.4-5.1 3.3 3.3 0 0 1 6.2-1 2.7 2.7 0 0 1 3.6 1.5 2.5 2.5 0 0 1-1.2 4.6H4.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     bomberman: '<svg viewBox="0 0 18 18" fill="none"><circle cx="8.5" cy="10.5" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="M11.8 6.8l2-2M14.2 3.2v1.6M15.8 4.8h-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="9.5" r="1.1" fill="currentColor"/></svg>',
     granny: '<svg viewBox="0 0 18 18" fill="none"><rect x="4" y="2.5" width="10" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 6.5l10 1.8M4 11.5l10-1.8" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/></svg>',
     feedcups: '<svg viewBox="0 0 18 18" fill="none"><path d="M5.2 6h7.6l-1 9H6.2l-1-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.2 6h9.6M10 6l1.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.8" cy="12.5" r="0.9" fill="currentColor"/><circle cx="10.2" cy="12.5" r="0.9" fill="currentColor"/></svg>',
-    bubbleshooter: '<svg viewBox="0 0 18 18" fill="none"><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="11.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="11.5" r="2.6" stroke="currentColor" stroke-width="1.5"/></svg>',
     xiangqi: '<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="4.3" stroke="currentColor" stroke-width="1.1"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     xich: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 6l3-3a3.5 3.5 0 015 5l-3 3m-1 1l-3 3a3.5 3.5 0 01-5-5l3-3m0 6l6-8"/></svg>',
     trontim: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="5"/><path d="m11 11 5 5M5 7h4M7 5v4"/></svg>',
+    sos: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="5"/><ellipse cx="9" cy="9" rx="9" ry="2" transform="rotate(-30 9 9)"/></svg>',
     liarsbar: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7.5 3.4l8.8 1.3-1.8 12-8.8-1.3zM5 13l-2 .4L1.7 2.5l8.6-1.2.2 2.4M11.3 7.2l1.6 3-2.5 2.4-1.5-3z"/></svg>',
   };
 
@@ -74,7 +61,7 @@
 
   /* Games supporting True 2-4 Player Online Rooms (Host + up to 3 Guests) */
   DuoArena.ONLINE_4P_GAMES = {
-    uno: 4, ludo: 4, chain: 4,
+    uno: 4, ludo: 4,
     xich:4, trontim:4, liarsbar:4, sanphui:4, daovui:4, tauhoa:4, bomberman: 4, overcooked: 4, feedcups: 4
   };
   DuoArena.getOnlineMaxPlayers = function (gameId) {
@@ -87,8 +74,10 @@
     {id:'sanphui', title:'Sân Phủi', category:'party', categoryLabel:'Bóng đá', players:'1–4P', accent:'#24e2ac',
       desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
     {id:'xich',title:'Xích Cùng Nhau',category:'party',categoryLabel:'Leo trèo 3D',players:'1–4P',accent:'#ffaa49',desc:'Bưu tá tầng mây · Vượt bảy tầng trời, giữ dây và kéo đồng đội lên Đỉnh Thiên Giới.'},
+    {id:'sos',title:'Trạm Không Gian SOS', category:'party',categoryLabel:'Phối hợp',players:'2P',accent:'#51dedd',
+      desc:'Space Station Duo · Hai máy, hai vai. Dẫn đường cho kỹ sư, giải tám loại mật mã và đưa trạm không gian trở về qua 5 chương.'},
     {id:'suanha', title:'Đội Thợ Tí Hon', category:'party', categoryLabel:'Phối hợp', players:'2P', accent:'#ed6436',
-      desc:'Cùng sửa 5 căn hộ trong 150 giây mỗi màn. Chuyền gạch, lăn sơn và coi chừng sàn trơn!'},
+      desc:'Cùng sửa 5 căn hộ với thời hạn riêng từng màn. Chuyền gạch, lăn sơn và coi chừng sàn trơn!'},
     {id:'trontim', title:'Trốn Tìm Biến Hình', category:'party', categoryLabel:'Trốn tìm', players:'1–4P',
       accent:'#ffad43', desc:'Trốn trong lớp học, khu arcade và vườn kính. Hóa thân thành đồ vật, đánh lạc hướng hoặc dùng sóng dò tìm.'},
     {id:'daovui', title:'Đảo Náo Loạn', category:'party', categoryLabel:'Đối kháng', players:'1–4P', accent:'#ff69b4',
@@ -158,14 +147,6 @@
       desc: 'Quản lý quán đồ uống roguelite nhiều ngày (AI · Chung 1 máy · Online 2–4P): 5 nền uống, Size M/L, đường 50%/100%, 4 topping, máy ép nắp, tồn kho thực, sửa máy hỏng & thẻ nâng cấp roguelite!'
     },
     {
-      id: 'bubbleshooter',
-      title: 'Bắn Bóng Cổ Điển',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#06b6d4',
-      desc: 'Đấu trường Puzzle Bobble 2 khung lục giác: ngắm nảy tường nổ cụm 3+ bóng, đánh rơi chùm bóng treo để ép trần đối thủ.'
-    },
-    {
       id: 'xiangqi',
       title: 'Cờ Tướng 9×10',
       category: 'strategy',
@@ -188,14 +169,6 @@
       categoryLabel: 'Hành động',
       accent: '#38bdf8',
       desc: 'Air Hockey đối kháng chạm 7 điểm trên mặt bàn neon với vật lý đĩa va chạm tốc độ cao, hỗ trợ Chơi với AI, Chung 1 máy và Online 2P.'
-    },
-    {
-      id: 'tron',
-      title: 'Rắn Ánh Sáng',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#a855f7',
-      desc: 'Đua vệt sáng cắt đầu đối thủ tốc độ cao, tích hợp tăng tốc Turbo và AI né tường thông minh.'
     },
     {
       id: 'volley',
@@ -222,84 +195,12 @@
       desc: 'Bàn cờ 15×15 với 3 chế độ luật rõ ràng: Luật Việt (đúng 5 & chặn 2 đầu), Gomoku Chuẩn (đúng 5, 6+ không thắng) và Gomoku Tự Do (≥5 quân).'
     },
     {
-      id: 'othello',
-      title: 'Cờ Lật Othello',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#34d399',
-      desc: 'Kẹp và lật ngược thế cờ trên bàn 8×8 xanh ngọc cỡ lớn, hiển thị số quân lật trực tiếp, AI chiến lược góc biên.'
-    },
-    {
       id: 'oanquan',
       title: 'Ô Ăn Quan',
       category: 'strategy',
       categoryLabel: 'Chiến thuật',
       accent: '#fbbf24',
       desc: 'Trò chơi dân gian Việt Nam quen thuộc: chọn ô rải quân theo từng bước, ăn chuỗi Quan & dân kịch tính.'
-    },
-    {
-      id: 'dots',
-      title: 'Nối Ô Vuông',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#818cf8',
-      desc: 'Trên trang vở kẻ ô 7×7 (tùy chọn 6×6 – 8×8): nối cạnh bút bi khép kín ô vuông, chiếm đất liên hoàn cực đã.'
-    },
-    {
-      id: 'memory',
-      title: 'Lật Thẻ Song Đấu',
-      category: 'puzzle',
-      categoryLabel: 'Giải đố',
-      accent: '#ec4899',
-      desc: 'Thi tài trí nhớ trên 24 thẻ biểu tượng 3D lật mượt, tìm đúng cặp để ghi điểm và giữ lượt lật tiếp.'
-    },
-    {
-      id: 'connect4',
-      title: 'Cờ Bốn Hàng',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#60a5fa',
-      desc: 'Thả đĩa đỏ–vàng trên giá 7×6 xếp đủ 4 quân thẳng hàng ngang, dọc hoặc chéo — AI Minimax sâu & đấu Online 2P.'
-    },
-    {
-      id: 'coganh',
-      title: 'Cờ Gánh Việt Nam',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#c084fc',
-      desc: 'Bàn cờ dân gian 5×5 đầy biến hóa: di chuyển từng bước tạo thế Gánh kẹp 2 bên hoặc Vây Chẹt chuyển màu quân địch.'
-    },
-    {
-      id: 'sumo',
-      title: 'Đấu Sumo Võ Đài',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#fb923c',
-      desc: 'Lao húc đẩy đối thủ văng khỏi võ đài cát Dohyo đang thu hẹp dần, dùng kỹ năng Dash bứt tốc đúng thời điểm.'
-    },
-    {
-      id: 'snake',
-      title: 'Rắn Săn Mồi Đấu Trường',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#22c55e',
-      desc: '2 chú rắn trên bãi cỏ tranh ăn táo 🍎 (+1) và kim cương 💎 (+3) trong 90 giây, né tường & cắt đầu đối thủ cực cuốn.'
-    },
-    {
-      id: 'penalty',
-      title: 'Sút Luân Lưu',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#10b981',
-      desc: 'Đấu trí 5 lượt sút luân lưu (kèm đá Sudden Death): chọn 1 trong 5 góc sút hiểm hóc hoặc bay người cản phá ngoạn mục.'
-    },
-    {
-      id: 'flappy',
-      title: 'Bay Vượt Cột Song Đấu',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#38bdf8',
-      desc: '2 chú chim bay lách qua khe ống xanh giữa bầu trời — chạm 3 điểm thắng.'
     },
     {
       id: 'ludo',
@@ -316,22 +217,6 @@
       categoryLabel: 'Nhóm 2–4P',
       accent: '#f43f5e',
       desc: 'Đánh bài 2–4 người chuẩn luật Mattel: được đánh ngay lá vừa rút nếu hợp lệ, thách đấu bắt lỗi Wild +4 (phạt 4/6 lá), hô UNO & bắt lỗi quên hô UNO (+2 lá)!'
-    },
-    {
-      id: 'chain',
-      title: 'Phản Ứng Dây Chuyền',
-      category: 'party',
-      categoryLabel: 'Nhóm 2–4P',
-      accent: '#ec4899',
-      desc: 'Tích năng lượng đến ngưỡng để kích nổ dây chuyền quét sạch ô địch — hỗ trợ 2, 3 hoặc 4 người cực cuốn!'
-    },
-    {
-      id: 'quoridor',
-      title: 'Cờ Chặn Tường',
-      category: 'strategy',
-      categoryLabel: 'Chiến thuật',
-      accent: '#38bdf8',
-      desc: 'Quoridor 9×9 trên bàn gỗ cổ điển: chọn bước đi hoặc đặt 10 thanh gỗ chặn đường đối thủ sang bờ bên kia.'
     },
     {
       id: 'jungle',
@@ -357,14 +242,6 @@
       accent: '#2563eb',
       desc: 'Hai khung xếp gạch song song: ăn combo 2–4 hàng đẩy hàng rác sang sân đối thủ, hỗ trợ Chơi với AI, Chung 1 máy & Online 2P.'
     },
-    {
-      id: 'carrom',
-      title: 'Carrom Mini (Cover Nữ Hoàng)',
-      category: 'action',
-      categoryLabel: 'Hành động',
-      accent: '#d97706',
-      desc: 'Bản Carrom nhanh 5 bi mỗi bên với vật lý 2D và luật Cover Nữ Hoàng chuẩn: ăn Bi Đỏ phải bắn rơi thêm 1 bi nhà để giữ +3 điểm, trượt sẽ trả Bi Đỏ về tâm.'
-    }
   ];
 
   /* =========================================================================
@@ -382,17 +259,14 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
-    suanha:'pop', xich:'stadium', trontim: 'pop', liarsbar: 'felt',
-    neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
-    caro: 'wood', oanquan: 'wood', coganh: 'wood', quoridor: 'wood',
-    othello: 'felt', uno: 'felt', ludo: 'felt', memory: 'felt',
-    dots: 'paper',
+    sos:'cyber', suanha:'pop', xich:'stadium', trontim: 'pop', liarsbar: 'felt',
+    neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt',
+    caro: 'wood', oanquan: 'wood',
+    uno: 'felt', ludo: 'felt',
     battleship: 'naval',
-    sanphui:'stadium', daovui:'cyber', tauhoa:'wood', hockey: 'stadium', sumo: 'stadium', volley: 'stadium', penalty: 'stadium',
+    sanphui:'stadium', daovui:'cyber', tauhoa:'wood', hockey: 'stadium', volley: 'stadium',
     jungle: 'jungle', firewater: 'jungle',
-    tron: 'cyber', snake: 'cyber', flappy: 'cyber', chain: 'cyber',
-    connect4: 'pop',
-    chess: 'wood', carrom: 'wood', tetris: 'cyber'
+    chess: 'wood', tetris: 'cyber'
   };
 
   DuoArena.HUB_THEMES = [
@@ -405,7 +279,11 @@
     try {
       var list = JSON.parse(localStorage.getItem(key) || '[]');
       if (!Array.isArray(list)) return [];
-      return Array.from(new Set(list.filter(function (id) { return gamesById.has(id); })));
+      var valid = Array.from(new Set(list.filter(function (id) { return gamesById.has(id); })));
+      if (valid.length !== list.length) {
+        try { localStorage.setItem(key, JSON.stringify(valid)); } catch (e) {}
+      }
+      return valid;
     } catch (e) { return []; }
   }
 
@@ -426,6 +304,7 @@
       return readStoredGameIds('duoarena_favs');
     },
     toggleFav: function (gameId) {
+      if (!gamesById.has(gameId)) return false;
       var list = this.getFavs();
       var idx = list.indexOf(gameId);
       var added = false;
@@ -438,6 +317,7 @@
       return readStoredGameIds('duoarena_recent');
     },
     pushRecent: function (gameId) {
+      if (!gamesById.has(gameId)) return this.getRecent();
       var list = this.getRecent().filter(function (id) { return id !== gameId; });
       list.unshift(gameId);
       if (list.length > 6) list = list.slice(0, 6);
@@ -460,28 +340,26 @@
 
   DuoArena.PAUSABLE_GAMES = {
     sanphui:1, daovui:1, tauhoa:1,
-    suanha:1, xich:1, trontim: 1, liarsbar: 1,
+    sos:1, suanha:1, xich:1, trontim: 1, liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
-    overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
-    hockey: 1, tron: 1, volley: 1,
-    snake: 1, penalty: 1, flappy: 1,
-    tetris: 1, carrom: 1,
-    sumo: 1
+    overcooked: 1, feedcups: 1, granny: 1, neonkart: 1,
+    hockey: 1, volley: 1,
+    tetris: 1,
   };
   // Only IDs in these lists can start the corresponding mode, including via URL/history.
-  const shared = 'suanha sanphui daovui tauhoa goldminer overcooked bomberman feedcups bubbleshooter xiangqi firewater hockey tron volley caro othello oanquan dots memory connect4 coganh sumo snake flappy ludo chain quoridor jungle chess tetris carrom'.split(' ');
-  const separate = 'liarsbar uno battleship penalty trontim granny neonkart xich'.split(' ');
+  const shared = 'suanha sanphui daovui tauhoa goldminer overcooked bomberman feedcups xiangqi firewater hockey volley caro oanquan ludo jungle chess tetris'.split(' ');
+  const separate = 'sos liarsbar uno battleship trontim granny neonkart xich'.split(' ');
   const solo = ['firewater','overcooked','feedcups'];
   DuoArena.capabilities = Object.create(null);
   DuoArena.GAMES.forEach(function (g) {
     const id=g.id, online=shared.includes(id)||separate.includes(id);
     const caps=DuoArena.capabilities[id]=Object.freeze({
-      online,random:online,local:shared.includes(id),ai:online&&id!=='firewater'&&id!=='suanha',
+      online,random:online,local:shared.includes(id),ai:online&&id!=='sos'&&id!=='firewater'&&id!=='suanha',
       solo:solo.includes(id),privateView:separate.includes(id)
     });
     g.modes=['online','ai','solo','local'].filter(mode=>caps[mode]);
     g.hasAI=caps.ai;
-    g.defaultMode=id==='firewater'||id==='suanha'?'local':'ai';
+    g.defaultMode=id==='sos'?'online':id==='firewater'||id==='suanha'?'local':'ai';
     if(id==='firewater')g.players='1–2P';
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
     if (!g.players) g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
@@ -1492,6 +1370,7 @@
         bass: [65.4, 0, 0, 0, 0, 0, 0, 0, 61.7, 0, 0, 0, 0, 0, 0, 0]
       },
       xich: {bpm:106}, trontim: {bpm:100},
+      sos: {bpm:78},
       liarsbar: {bpm:82},
       neonkart: {
         bpm: 142, wave: 'sawtooth', bassWave: 'sawtooth', vol: 0.11,
@@ -1578,6 +1457,7 @@
     var scores = {
       xich: {roots:[48,43,45,41,48,40,41,43],thirds:[4,4,3,4,4,3,4,4],phrase:[12,14,19,0,16,0,7,0]},
       trontim: {roots:[48,45,41,43,48,45,41,43],thirds:[4,3,4,4,4,3,4,4],phrase:[12,0,19,0,16,14,0,7]},
+      sos: { roots:[38,41,45,43,38,46,43,41], thirds:[3,4,3,3,3,4,3,4], phrase:[19,0,26,0,15,0,22,0] },
       liarsbar: { roots:[45,41,38,40,45,43,41,40], thirds:[3,4,3,4,3,4,4,4], phrase:[0,19,0,0,15,0,14,0] },
       sanphui:{roots:[41,36,43,45,41,43,40,45],thirds:[4,4,4,3,4,4,3,3],phrase:[19,0,19,12,0,14,16,0]},
       daovui:{roots:[43,45,38,43,40,36,38,43],thirds:[4,3,4,4,3,4,4,4],phrase:[19,12,0,24,19,0,26,24]},
@@ -1599,7 +1479,14 @@
       if (lead === 15) lead = third + 12;
       if (bar % 2 && beat === 6) lead = third + 12;
       if (bar >= 4 && beat === 3) lead = 24 + third;
-      if (id === 'xich') {
+      if (id === 'sos') {
+        if (!beat) {
+          note(0,7.8,'sine',.12); note(7,6.5,'sine',.05);
+          texture(ctx,when,155,5.4,.045);
+        }
+        if (lead) note(lead,3.4,'sine',.065,.1);
+        if (beat===3 || beat===7) note(31,1.7,'triangle',.023,.3);
+      } else if (id === 'xich') {
         var zone = DuoArena.windpostZone || 0;
         var lift = [0,-3,2,5,-2,4,7][zone];
         var motif = [[0,7,12,16],[0,3,10,7],[0,12,7,14],[12,16,19,14],[19,15,12,10],[16,19,24,21],[12,19,24,28]][zone];
@@ -1759,7 +1646,7 @@
       canFreeze: function () { return canFreeze; },
       setActive: function (isActive, mode, gameId) {
         active = !!isActive;
-        canFreeze = (mode !== 'online') && !!(gameId && DuoArena.PAUSABLE_GAMES && DuoArena.PAUSABLE_GAMES[gameId]);
+        canFreeze = (mode !== 'online'||gameId==='sos') && !!(gameId && DuoArena.PAUSABLE_GAMES && DuoArena.PAUSABLE_GAMES[gameId]);
         paused = false;
         notify();
       },
@@ -1984,13 +1871,13 @@
   };
 
   // Two-seat public boards only. Never retain hidden hands, voice or realtime inputs.
-  const publicTurn = /^(?:(?:cr|ot|oq|dt|c4|cg|ld)_move|(?:xq|jg|ch|ch8)_mv|qr_act|cr_rule|ld_roll|(?:cr|ot|oq|dt|c4|cg|ld|xq|jg|ch|ch8|qr)_restart)$/;
+  const publicTurn = /^(?:(?:cr|oq|ld)_move|(?:xq|jg|ch|ch8)_mv|cr_rule|ld_roll|(?:cr|oq|ld|xq|jg|ch|ch8)_restart)$/;
 
   // Continuous world-state snapshots & continuous movement axes: sent over WebRTC P2P Unordered UDP (0 HoL blocking!)
   var FAST_STATE_TYPES = {
-    fix_state:1, fix_input:1, sky_state:1, sky_input:1, ph_state:1, ph_in:1,
+    sos_in:1, sos_view:1, fix_state:1, fix_input:1, sky_state:1, sky_input:1, ph_state:1, ph_in:1,
     club_state:1, club_input:1, hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
-    fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1, sm_st: 1, sm_in: 1,
+    fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1,
     sn_st: 1, sn_in: 1, fl_st: 1, tt_sync: 1, gm_st: 1, gm_in: 1, bm_st: 1, bm_in: 1,
     gr_st: 1, gr_in: 1, oc_st: 1, oc_in: 1, fc_st: 1, fc_in: 1, nk_st: 1, bb_st: 1,
     tg_st: 1, wh_st: 1, r2_sync: 1
@@ -1998,7 +1885,7 @@
   // ONLY host world-state snapshots coalesce (14ms on P2P, 30ms on MQTT); ALL Guest inputs & actions send in 0ms!
   var COALESCE_TYPES = {
     hk_st: 1, tk_st: 1, tr_st: 1, vl_st: 1, fw_state: 1, pg_st: 1,
-    sm_st: 1, sn_st: 1, fl_st: 1, tt_sync: 1, gm_st: 1, bm_st: 1,
+    sn_st: 1, fl_st: 1, tt_sync: 1, gm_st: 1, bm_st: 1,
     gr_st: 1, oc_st: 1, fc_st: 1, nk_st: 1, bb_st: 1,
     tg_st: 1, wh_st: 1, r2_sync: 1
   };
@@ -3335,7 +3222,7 @@
         if (!sentP2pPing && self._client && self._client.isReady()) {
           self._publishRaw(self._roomTopic, { type: '__ping', t: Date.now() });
         }
-        if(self.role==='host' && self.playerCount>2 && ['uno','ludo','chain'].includes(self.gameId)
+        if(self.role==='host' && self.playerCount>2 && ['uno','ludo'].includes(self.gameId)
            && self.peers.some(p=>p.seat && Date.now()-p.seen>30000)){
           self._publishRaw(self._roomTopic,{type:'__sys_leave'});
           self._stopHeartbeat();
@@ -3405,6 +3292,8 @@
       var data = env.d;
       if (!this._isValidIncoming(data, rawLen)) return;
       const sender=this.peers.find(p=>p.sid===env._s);
+      if((data.type==='sos_view'||data.type==='sos_in') &&
+         (this.gameId!=='sos'||!sender||sender.seat!==env._seat))return;
       if(sender)sender.seen=Date.now();
       if(this.role==='host'||env._seat===0)this._lastPeerAt=Date.now();
       if(data.type==='__lobby_alive')return;
@@ -3489,7 +3378,7 @@
             if (typeof this._rosterHandler === 'function') this._rosterHandler(this.peers);
             return;
           }
-          if (data.type === '__welcome' && data.resume && data.targetSid === this._sid && (this.isClub() || this.gameId === 'liarsbar')) {
+          if (data.type === '__welcome' && data.resume && data.targetSid === this._sid && (this.isClub() || this.gameId === 'liarsbar' || this.gameId === 'sos')) {
             this.seatIndex = data.seat;
             data.playerCount = data.peers.length;
             data.type = '__start_match';
@@ -3527,17 +3416,18 @@
       if (!this.connected) return;
 
       if (this.role === 'host' && data.type === '__hello') {
-        var returning = (this.isClub() || this.gameId === 'liarsbar') && this.peers.find(p => p.seat && p.sid === env._s);
+        var returning = (this.isClub() || this.gameId === 'liarsbar' || this.gameId === 'sos') && this.peers.find(p => p.seat && p.sid === env._s);
         if (returning) {
           this._cleanupPeerSlot(returning.seat,false);
           delete this._dcPeers[returning.seat];
           delete this._rxSeq['club_input_'+returning.seat];
+          if(this.gameId==='sos') delete this._rxSeq['sos_in_'+returning.seat];
           if(this.gameId==='xich') delete this._rxSeq['sky_input_'+returning.seat];
           this._publishRaw(this._roomTopic,{type:'__welcome',resume:true,targetSid:env._s,seat:returning.seat,
-            gameId:this.gameId,code:this.code,maxPlayers:4,peers:this._publicPeers()});
+            gameId:this.gameId,code:this.code,maxPlayers:this.gameId==='sos'?2:4,peers:this._publicPeers()});
           return;
         }
-        if (this._matchStarted || this.maxPlayers > 2 || this.gameId === 'liarsbar') {
+        if (this.gameId==='sos' || this._matchStarted || this.maxPlayers > 2 || this.gameId === 'liarsbar') {
           this._publishRaw(this._roomTopic, { type: '__room_reject', targetSid: env._s, reason: 'Trận đấu trong phòng này đã bắt đầu.' });
         } else {
           this._publishRaw(this._roomTopic, { type: '__welcome', targetSid: env._s, seat: 1, maxPlayers: 2, gameId: this.gameId, code: this.code, peers: this._publicPeers() });
@@ -3573,14 +3463,14 @@
         return;
       }
       if (data.type === '__sys_leave') {
-        if ((this.isClub() || this.gameId === 'liarsbar') && data._fromSeat > 0) {
+        if ((this.isClub() || this.gameId === 'liarsbar' || this.gameId === 'sos') && data._fromSeat > 0) {
           this._cleanupPeerSlot(data._fromSeat,false);
           delete this._dcPeers[data._fromSeat];
           this._refreshHostTransport();
           if (this._peerLeftHandler) this._peerLeftHandler(data._fromSeat);
           return;
         }
-        if(this.playerCount>2 && data._fromSeat>0 && ['uno','ludo','chain'].includes(this.gameId)){
+        if(this.playerCount>2 && data._fromSeat>0 && ['uno','ludo'].includes(this.gameId)){
           this._stopHeartbeat();
           this._cleanupP2P();
           this.connected=false;
@@ -3922,7 +3812,7 @@
           { seat: 0, sid: 'host', name: 'Chủ phòng' },
           { seat: self.seatIndex, sid: self._sid, name: 'Khách ' + self.seatIndex }
         ];
-        if (self.isClub() || self.gameId === 'liarsbar') {
+        if (self.isClub() || self.gameId === 'liarsbar' || self.gameId === 'sos') {
           try { sessionStorage.setItem('club-seat-'+code,self._sid); } catch (_) {}
           if (data.resume) {
             self.connected = self._matchStarted = true;
@@ -4047,7 +3937,7 @@
         self.peers = [{ seat: 0, sid: role === 'host' ? mySid : otherSid, name: 'Chủ phòng' }, { seat: 1, sid: role === 'guest' ? mySid : otherSid, name: 'Khách' }];
         self.code = code;
         self.gameId = resolvedGameId;
-        if (role === 'guest' && (resolvedGameId === 'liarsbar'||resolvedGameId==='xich')) {
+        if (role === 'guest' && (resolvedGameId === 'liarsbar'||resolvedGameId==='xich'||resolvedGameId==='sos')) {
           try { sessionStorage.setItem('club-seat-'+code,self._sid); } catch (_) {}
         }
         self._roomTopic = ROOM_TOPIC_PREFIX + code;
@@ -4099,7 +3989,7 @@
               if (typeof cb.onStatus === 'function') {
                 cb.onStatus(want === 'any'
                   ? 'Đang tìm đối thủ (tự ghép chéo với mọi trò chơi)...'
-                  : 'Đang tìm đối thủ trực tuyến...');
+                  : want==='sos' ? 'Đang tìm đồng đội trực tuyến...' : 'Đang tìm đối thủ trực tuyến...');
               }
               function sendSeek() {
                 if (isStale() || !client.isReady()) return;
@@ -4673,40 +4563,28 @@
      ON-DEMAND GAME MODULE LOADER + HOVER PREFETCH (5.5x Lighter Initial Boot)
      ========================================================================= */
   DuoArena.GAME_MODULES = {
+    sos: 'js/sos.js',
+    suanha: 'js/suanha.js',
     sanphui:'js/club.js', daovui:'js/club.js', tauhoa:'js/club.js',
     xich:'js/xich.js', trontim: 'js/trontim.js', liarsbar: 'js/tabletop.js',
     neonkart: 'js/race3d.js',
     goldminer: 'js/supergames.js',
     bomberman: 'js/supergames.js',
     granny: 'js/supergames.js',
-    bubbleshooter: 'js/supergames.js',
     overcooked: 'js/kitchenparty.js',
     feedcups: 'js/kitchenparty.js',
     xiangqi: 'js/kitchenparty.js',
     firewater: 'js/firewater.js',
     battleship: 'js/battleship.js',
     hockey: 'js/arcade.js',
-    tron: 'js/arcade.js',
     volley: 'js/arcade.js',
     caro: 'js/board.js',
-    othello: 'js/board.js',
     oanquan: 'js/board.js',
-    dots: 'js/casual.js',
-    memory: 'js/casual.js',
-    connect4: 'js/moregames.js',
-    coganh: 'js/moregames.js',
-    sumo: 'js/moregames.js',
-    snake: 'js/extragames.js',
-    penalty: 'js/extragames.js',
-    flappy: 'js/extragames.js',
     ludo: 'js/partygames.js',
     uno: 'js/partygames.js',
-    chain: 'js/partygames.js',
-    quoridor: 'js/progames.js',
     jungle: 'js/progames.js',
     chess: 'js/mastergames.js',
     tetris: 'js/mastergames.js',
-    carrom: 'js/mastergames.js'
   };
 
   (function () {
@@ -4718,7 +4596,7 @@
       if (window.location.protocol === 'file:') return path;
       var ver = DuoArena.APP_VERSION || window.__BAKED_VERSION || '';
       var query = new URLSearchParams();
-      if (ver && ver !== 'local') query.set('v', ver + '-release');
+      if (ver && ver !== 'local') query.set('v', ver + '-crew');
       if (path === 'js/trontim.js') query.set('map', '3');
       if (attempts[path]) query.set('retry', attempts[path]);
       var suffix = query.toString();
@@ -4815,6 +4693,23 @@
       } catch (e) {}
       cache = data;
       source = raw;
+      // Import before the hub reads totals. Keep legacy keys until the write succeeds.
+      try {
+        var legacy = [];
+        for (var i = 0; i < 5; i++) {
+          var key = 'fixit-stars-' + i;
+          var stars = Number(localStorage.getItem(key));
+          if (!Number.isInteger(stars) || stars < 1 || stars > 3) continue;
+          var crew = normalizeGame(cache, 'suanha');
+          var stage = crew.stages[i] || { bestTime: null, bestScore: 0, deaths: null };
+          stage.cleared = true;
+          stage.stars = Math.max(stars, stage.stars || 0);
+          crew.stages[i] = stage;
+          crew.records.highStage = Math.max(i + 1, crew.records.highStage || 0);
+          legacy.push(key);
+        }
+        if (legacy.length && save()) legacy.forEach(function (key) { localStorage.removeItem(key); });
+      } catch (e) {}
       try {
         var oldFw = JSON.parse(localStorage.getItem(LEGACY_FW_KEY) || '{}');
         if (!isRecord(oldFw)) return cache;
@@ -4839,7 +4734,8 @@
         var raw = JSON.stringify(cache);
         localStorage.setItem(STORAGE_KEY, raw);
         source = raw;
-      } catch (e) {}
+        return true;
+      } catch (e) { return false; }
     }
 
     function normalizeGame(db, gameId) {
@@ -4996,9 +4892,16 @@
       winRule:'Giữ Shift để trụ. Giữ E khi đang đứng trên bệ để kéo bạn bị treo. R đưa cả nhóm về mốc đã lưu. Hardcore quay lại từ đầu.',
       p1:'WASD · Space để nhảy · Kéo chuột xoay · Lăn để thu phóng · C đặt lại góc nhìn',
       p2:'Bệ hồng sẽ biến mất. Chờ bệ di chuyển về gần rồi nhảy. Độ căng màu đỏ báo đồng đội ở quá xa.'},
+    sos: {
+      goal:'Hai máy riêng, hai người. Chọn vai và cùng bấm Sẵn sàng. Điều phối viên mở cửa tới linh kiện, sau đó tới máy cần sửa. Đọc manh mối cho nhau qua mic hoặc chat.',
+      p1:'Kỹ sư dùng WASD di chuyển, E qua cửa sáng, nhặt và lắp linh kiện. Đọc dữ liệu bí mật, sau đó dùng 1–4 để chốt sửa chữa.',
+      p2:'Điều phối viên nhấp phòng kề trên sơ đồ để mở cửa, giải bảng tín hiệu theo lời kỹ sư rồi đọc mã chốt. Mỗi máy chỉ thấy một phần dữ liệu.',
+      winRule:'Hoàn thành từng chặng trước khi hết giờ. Một lỗi trừ 4 giây. Chơi lại từ chốt cộng 12 giây phạt. Tốc độ trung bình sau phạt quyết định số sao. Cuối chương, đếm ngược để cùng phát xung.',
+      tip:'P dừng cho cả hai. Chủ phòng dùng Chơi lại để về chọn chương, độ khó và đổi vai.'
+    },
     suanha: {
       goal:'Lấy con lăn, nhúng vào thùng sơn rồi sơn các ô có dấu xanh. Mỗi lần nhúng sơn được 3 ô. Lấy gạch ở hộp gỗ, lát ô nứt. Bỏ túi rác vào thùng xanh và dùng tay không lau vũng sơn.',
-      winRule:'Bàn giao trong 150 giây. Còn ít nhất 80 giây được 3 sao, 35 giây được 2 sao. Ném trúng đồng đội tay không để chuyền đồ. Ném thùng sơn vào người hoặc tường sẽ làm đổ sơn.',
+      winRule:'Bàn giao đúng hạn được 1 sao. Mỗi căn có mốc thời gian còn lại riêng để đạt 2 hoặc 3 sao, hiển thị bên trái. Ném trúng đồng đội tay không để chuyền đồ. Ném thùng sơn vào người hoặc tường sẽ làm đổ sơn.',
       p1:'P1 và cả hai máy online dùng WASD di chuyển, E tương tác, Q ném theo hướng mặt, R thả.',
       p2:'P2 chung máy dùng phím mũi tên di chuyển, L tương tác, K ném, J thả.'
     },
@@ -5070,13 +4973,6 @@
       p2: 'Hai bên luân phiên đi trên cùng bàn cờ (hoặc đấu Online 2P có đổi màu quân khi chơi lại)',
       tip: 'Luôn kiểm tra kỹ thế lặp 3 lần nếu bạn đang có lợi thế vật chất để tránh bị đối thủ cầm hòa!'
     },
-    carrom: {
-      goal: 'Bản Carrom Mini (5 bi mỗi bên + 1 Nữ Hoàng Đỏ): dùng bi Cái trắng đẩy rơi hết bi màu của mình vào 4 lỗ góc.',
-      winRule: 'Mỗi bi màu +1đ, rơi bi Cái bị phạt -1đ & mất lượt. Luật Cover Nữ Hoàng: ăn Bi Đỏ xong phải bắn rơi thêm 1 bi nhà ở cùng cú đánh hoặc lượt ngay sau đó để nhận +3đ; nếu trượt, Bi Đỏ trả về tâm bàn.',
-      p1: 'Kéo chuột ngược từ bi Cái trắng để ngắm hướng & lực, thả tay để bắn',
-      p2: 'Luân phiên bắn; đánh rơi bi nhà (không phạm lỗi) được tiếp tục giữ lượt',
-      tip: 'Hãy đẩy 1 bi nhà tới sát lỗ góc trước khi ăn Nữ Hoàng Đỏ để đảm bảo cú bắn kế tiếp Cover thành công ngay!'
-    },
     xiangqi: {
       goal: 'Chiếu bí Tướng đối phương trên bàn 9×10 Sở Hà – Hán Giới chuẩn luật Cờ Tướng.',
       winRule: 'Chiếu hết hoặc đối thủ không còn nước hợp lệ sẽ thắng. Phạm luật Trường Chiếu (chiếu lặp cùng thế cờ 3 lần liên tiếp) bị xử thua; lặp yên lặng 3 lần hoặc 60 nước không ăn quân xử hòa.',
@@ -5112,13 +5008,6 @@
       p2: 'So tổng điểm (Quan = 10đ, dân = 1đ) khi ván kết thúc',
       tip: 'Đếm số viên để vòng cuối dừng đúng trước một ô trống sát ô Quan đầy sỏi!'
     },
-    bubbleshooter: {
-      goal: 'Biến thể Puzzle Bobble đối kháng 2 khung lục giác: bắn ghép 3+ bóng cùng màu để xóa bóng và đẩy hàng áp lực sang đối thủ.',
-      winRule: 'Đánh rơi chùm bóng treo tạo combo gửi bóng áp lực; ai để bóng chạm vạch đáy trước sẽ thua.',
-      p1: 'A/D hoặc ←/→ chỉnh góc ngắm · Space/W/Click để bắn',
-      p2: 'Chế độ Chung 1 máy: P1 (A/D + W/Space) · P2 (←/→ + ↑/Enter)',
-      tip: 'Bắn nảy tường để cắt phần gốc treo chùm bóng lớn — vừa dọn bảng nhanh vừa ép đối thủ dồn dập!'
-    },
     hockey: {
       goal: 'Air Hockey Neon đối kháng trên mặt bàn phẳng: đẩy đĩa puck vào khung thành đối phương.',
       winRule: 'Ai ghi trước 7 điểm sẽ giành chiến thắng chung cuộc.',
@@ -5132,90 +5021,6 @@
       p1: 'A/D di chuyển · W bật nhảy',
       p2: 'Chế độ Chung 1 máy: P2 dùng ←/→ và ↑',
       tip: 'Canh thời điểm bật nhảy ngay khi bóng rơi gần đỉnh lưới để đập chéo góc cực nhanh!'
-    },
-    tron: {
-      goal: 'Rắn Ánh Sáng (Light Cycles): điều khiển xe mô tô phát sáng để lại vệt năng lượng, ép đối thủ đâm vào tường hoặc vệt sáng.',
-      winRule: 'Ai trụ lại sau cùng thắng hiệp; chạm đủ số điểm hiệp mục tiêu để vô địch.',
-      p1: 'WASD đổi hướng · Space kích hoạt Turbo tăng tốc',
-      p2: 'Mũi tên đổi hướng · Enter kích hoạt Turbo (Chung 1 máy)',
-      tip: 'Không thể quay đầu 180° ngược chiều chạy; hãy chiếm khu vực trung tâm rồi khép vòng vây!'
-    },
-    othello: {
-      goal: 'Đặt quân Đen/Trắng lên bàn 8×8 sao cho kẹp được ít nhất 1 quân đối phương để lật toàn bộ hàng bị kẹp theo luật Othello chuẩn.',
-      winRule: 'Nếu không còn nước đi hợp lệ sẽ tự động nhường lượt. Trận kết thúc khi cả 2 bên hết nước đi — bên nhiều quân hơn thắng.',
-      p1: 'Bấm vào ô có dấu gợi ý số quân sẽ lật',
-      p2: 'Hai bên luân phiên trên bàn 8×8',
-      tip: 'Ưu tiên chiếm 4 ô GÓC vì quân ở góc không bao giờ bị lật lại!'
-    },
-    dots: {
-      goal: 'Nối Ô Vuông (Dots & Boxes): lần lượt vẽ 1 cạnh nối hai chấm kề nhau để khép kín ô vuông 1×1.',
-      winRule: 'Khép kín ô vuông nào bạn ghi 1 điểm ô đó và ĐƯỢC ĐI TIẾP ngay. Khi kín toàn bộ bảng, bên chiếm nhiều ô hơn thắng.',
-      p1: 'Bấm vào cạnh trống giữa 2 chấm để nối',
-      p2: 'Hỗ trợ chọn kích thước bảng 6×6 hoặc 8×8',
-      tip: 'Tránh vẽ cạnh thứ 3 của một ô vuông trừ khi buộc phải hy sinh chuỗi ngắn nhất!'
-    },
-    memory: {
-      goal: 'Lật Thẻ Song Đấu (24 thẻ / 12 cặp): ghi nhớ vị trí biểu tượng để tìm các cặp giống nhau.',
-      winRule: 'Lật đúng cặp được +1 điểm và GIỮ LƯỢT đi tiếp; lật sai sẽ úp lại và đổi lượt. Ai có nhiều cặp hơn khi hết bài thắng.',
-      p1: 'Bấm lần lượt 2 thẻ úp để lật',
-      p2: 'Hai người lần lượt mở thẻ trên cùng bảng',
-      tip: 'Ghi nhớ cả những thẻ đối thủ vừa lật trượt để ăn chuỗi liên tiếp ở lượt mình!'
-    },
-    connect4: {
-      goal: 'Cờ Bốn Hàng 7×6: thả quân cờ từ trên xuống cột trống để tạo hàng 4 quân liên tiếp theo ngang, dọc hoặc chéo.',
-      winRule: 'Ai nối đủ 4 quân liên tiếp trước thắng; đầy cả 42 ô mà chưa có 4 hàng sẽ hòa.',
-      p1: 'Bấm vào cột muốn thả quân (quân tự rơi xuống ô thấp nhất còn trống)',
-      p2: 'Hai bên luân phiên thả quân Đỏ / Vàng',
-      tip: 'Kiểm soát cột giữa giúp tạo nhiều thế đe dọa chéo 2 hướng cùng lúc!'
-    },
-    coganh: {
-      goal: 'Cờ Gánh Việt Nam 5×5: di chuyển quân từng bước dọc theo các đường nối trên bàn để Gánh (kẹp giữa 2 quân địch) hoặc Vây chẹt chuyển hóa toàn bộ quân địch.',
-      winRule: 'Bên biến toàn bộ 16 quân trên bàn thành màu của mình (hoặc chặn đối phương hết nước đi) sẽ thắng.',
-      p1: 'Bấm quân mình rồi bấm nút giao lộ kề nối thẳng để di chuyển',
-      p2: 'Đặt quân vào giữa 2 quân địch đối xứng sẽ "gánh" đổi màu cả hai; bao vây hết đường thở sẽ "chẹt" đổi màu cả cụm',
-      tip: 'Tận dụng các giao lộ có đường chéo (8 hướng) để tạo đòn gánh bất ngờ!'
-    },
-    sumo: {
-      goal: 'Đấu Sumo Võ Đài Arcade: húc và dùng cú Dash đẩy đối thủ rơi khỏi vòng võ đài đang thu hẹp dần.',
-      winRule: 'Ai đẩy đối thủ ra khỏi vòng (hoặc trụ lại sau cùng) thắng hiệp; chạm đủ điểm hiệp để vô địch.',
-      p1: 'WASD di chuyển · Space húc Dash tăng lực va chạm',
-      p2: 'Mũi tên di chuyển · Enter húc Dash (Chung 1 máy)',
-      tip: 'Canh lúc đối thủ đang lao sát mép vòng rồi né ngang và Dash ngược hướng để tiễn họ ra ngoài!'
-    },
-    snake: {
-      goal: 'Rắn Săn Mồi Đấu Trường (Battle Snake · 90 giây hoặc chạm 15 điểm): ăn táo/vật phẩm dài ra và ép đối thủ va tường hoặc thân rắn.',
-      winRule: 'Chạm 15 điểm trước hoặc có điểm cao hơn khi hết 90 giây; va tường/thân rắn bị phạt và hồi sinh.',
-      p1: 'WASD điều khiển hướng rắn',
-      p2: 'Mũi tên điều khiển hướng rắn (Chung 1 máy)',
-      tip: 'Cắt đầu hướng đối thủ đang lao tới mồi vàng để vừa ăn điểm vừa làm họ đâm thân!'
-    },
-    penalty: {
-      goal: 'Sút Luân Lưu (5 lượt + Sudden Death): luân phiên chọn 1 trong 5 góc khung thành để Sút bóng và Đổ người cản phá.',
-      winRule: 'Thắng sớm khi đối thủ không còn đủ lượt gỡ hòa; nếu hòa sau 5 lượt sẽ đá luân lưu từng quả (Sudden Death) tới khi phân định.',
-      p1: 'Chọn 1 trong 5 góc khung thành (phím 1–5 hoặc bấm trực tiếp góc sút/cản)',
-      p2: 'Mỗi người chọn một góc trên máy riêng. Cả hai chốt xong mới hiện kết quả.',
-      tip: 'Thay đổi nhịp sút góc cao/thấp bất ngờ để đánh lừa hướng đoán của thủ môn!'
-    },
-    flappy: {
-      goal: 'Bay Vượt Cột Song Đấu (Flappy Race): giữ nhịp vỗ cánh luồn qua khe cột neon và vượt đối thủ.',
-      winRule: 'Biến thể đua đối kháng: ai chạm 3 điểm thắng hiệp trước sẽ vô địch.',
-      p1: 'Space / W hoặc nhấp chuột để vỗ cánh bay lên',
-      p2: 'Mũi tên lên / Enter (chế độ Chung 1 máy)',
-      tip: 'Vỗ những nhịp ngắn, đều thay vì bấm liên tục để giữ độ cao ổn định trước khe hẹp!'
-    },
-    chain: {
-      goal: 'Phản Ứng Dây Chuyền (Chain Reaction 7×7): đặt hạt năng lượng vào ô trống hoặc ô màu mình; khi đạt ngưỡng (Góc 2 · Cạnh 3 · Trong 4) ô sẽ nổ lan sang các ô kề và chiếm màu đối phương.',
-      winRule: 'Sau lượt đầu tiên, ai xóa sạch toàn bộ hạt của các đối thủ khác trên bàn sẽ thắng.',
-      p1: 'Bấm vào ô trống hoặc ô đã mang màu của bạn để thêm hạt',
-      p2: 'Hỗ trợ 2–4 người chơi (Local, AI hoặc Online 2P)',
-      tip: 'Chiếm các ô GÓC và CẠNH sớm vì chúng chỉ cần 2–3 hạt để kích hoạt chuỗi nổ dây chuyền toàn bản đồ!'
-    },
-    quoridor: {
-      goal: 'Cờ Chặn Tường 9×9 (Quoridor 2P): đưa quân của bạn sang hàng đích đối diện trước đối thủ trong khi sử dụng 10 thanh tường để cản đường.',
-      winRule: 'Mỗi lượt đi quân 1 ô (có thể nhảy qua quân đối thủ hoặc nhảy chéo khi bị tường chặn sau lưng) HOẶC đặt 1 tường (không được bịt kín hoàn toàn lối tới đích).',
-      p1: 'Bấm ô sáng để di chuyển · Chuyển chế độ Đặt Tường Ngang/Dọc rồi bấm khe tường',
-      p2: 'Mỗi người có đúng 10 thanh tường trong cả ván',
-      tip: 'Giữ lại 2–3 thanh tường cho giai đoạn cuối để bẻ hướng đối thủ khi họ chỉ còn cách đích 2 bước!'
     },
     jungle: {
       goal: 'Cờ Thú (Đấu Thú Kỳ 7×9): điều khiển 8 linh thú (Voi 8 > Sư Tử 7 > Hổ 6 > Báo 5 > Sói 4 > Chó 3 > Mèo 2 > Chuột 1) tiến vào Hang địch.',
@@ -5982,43 +5787,6 @@
           g.addColorStop(0, 'rgba(254,240,138,0.55)'); g.addColorStop(1, 'rgba(254,240,138,0)'); return g;
         });
         ctx.fillStyle = lmG; ctx.beginPath(); ctx.arc(0, -14.5, 24, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      },
-
-      drawSumo: function (ctx, o) {
-        var r = o.r || 32, ang = Math.atan2(o.fy || 0, o.fx || 1), col = o.col || '#ea580c', dash = !!o.dash;
-        ctx.save();
-        ctx.translate(o.x, o.y);
-        drawShadow(ctx, 2, 7, r * 1.05, r * 0.92);
-        if (dash) DuoArena.drawGlow(ctx, 0, 0, '#fde047', r + 26);
-
-        ctx.rotate(ang);
-        var reach = dash ? 10 : 3;
-        var skG = getGrad(ctx, 'sumo_sk_' + r, function (c) {
-          var g = c.createRadialGradient(-4, -4, 4, 0, 0, r * 1.1);
-          g.addColorStop(0, '#ffedd5'); g.addColorStop(0.6, '#fdba74'); g.addColorStop(1, '#c27849'); return g;
-        });
-        ctx.fillStyle = skG; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.ellipse(r * 0.58 + reach, -r * 0.62, 13, 9, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(r * 0.58 + reach, r * 0.62, 13, 9, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 1.02, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.roundRect(-r * 0.42, -r * 0.96, r * 0.66, r * 1.92, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.roundRect(-r * 0.62, -10, 11, 20, 4); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = skG;
-        ctx.beginPath(); ctx.arc(r * 0.14, 0, r * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath(); ctx.arc(r * 0.04, 0, r * 0.44, Math.PI * 0.45, Math.PI * 1.55); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-r * 0.14, 0, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.04, -3, 3, 6);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(r * 0.36, -6, 3.6, 0, Math.PI * 2); ctx.arc(r * 0.36, 6, 3.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(r * 0.42, -6, 1.9, 0, Math.PI * 2); ctx.arc(r * 0.42, 6, 1.9, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       },
 
