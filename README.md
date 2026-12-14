@@ -1,6 +1,6 @@
 # CHƠI ĐÊ v4.0
 
-Thư viện 38 trò chơi HTML, CSS và JavaScript dành cho PC và laptop. Các chế độ chơi tùy thuộc vào từng trò. Phòng online hỗ trợ 2–4 người.
+Thư viện 26 trò chơi HTML, CSS và JavaScript dành cho PC và laptop. Các chế độ chơi tùy thuộc vào từng trò. Phòng online hỗ trợ 2–4 người.
 
 ## Chạy game
 
@@ -12,12 +12,46 @@ Chế độ online cần kết nối tới dịch vụ phòng. Trình duyệt l�
 
 ## Điều khiển
 
-- `Esc` đóng hộp thoại hoặc mở menu trận. `P` mở/đóng menu trận. Trận online tiếp tục khi menu mở.
+- `Esc` đóng hộp thoại hoặc mở menu trận. `P` mở/đóng menu trận. Trận online tiếp tục khi menu mở, riêng SOS tạm dừng đồng hồ cho cả hai.
 - `/` chuyển đến ô tìm kiếm ở Trang chủ. Có thể nhập tiếng Việt có dấu hoặc không dấu.
 - `M` bật/tắt âm thanh. `T` mở Phòng Cúp và Thành Tựu.
 - `F` bật/tắt toàn màn hình. Granny và Bếp Loạn Đôi dùng phím này trong trận.
 - Nút **HD / MƯỢT** trên thanh công cụ chuyển chế độ đồ họa. Nút **Hướng dẫn** hiển thị điều khiển riêng của trò đang mở.
 - Điện thoại và máy tính bảng có thể duyệt thư viện. Hãy dùng bàn phím và chuột trên PC hoặc laptop để chơi.
+
+## Trạm Không Gian SOS — Space Station Duo
+
+Cần hai người trên hai máy. Ở ảnh bìa SOS, **Chơi ngay** tìm một đồng đội ngẫu nhiên. **Tạo phòng** mở hộp thoại tạo hoặc nhập mã. Sau khi vào phòng riêng, khách bấm Sẵn sàng và chủ phòng bắt đầu. Hai người chọn vai trong màn hình chuẩn bị. Đổi vai hoặc thay đổi thiết lập sẽ hủy xác nhận cũ.
+
+- Chủ phòng chọn một trong năm chương và ba độ khó. Hai người cùng xác nhận để bắt đầu.
+- Điều phối viên chọn phòng kề có viền xanh để mở cửa. Chữ nhỏ trên sơ đồ chỉ các phòng nối với nhau. Dẫn kỹ sư đến linh kiện, sau đó đến trạm sửa. Trong phòng thí nghiệm, vườn và trung tâm chỉ huy, báo màu mẫu cho kỹ sư.
+- Kỹ sư đi bằng WASD, nhấn E cạnh cửa sáng, linh kiện hoặc máy sửa. Đọc dữ liệu trên bảng bên phải để điều phối viên giải đố. Nhận mã chốt rồi nhấn 1–4 hoặc bấm các nút tương ứng. Cuối chương, đếm ngược và cùng phát xung.
+- Mỗi chặng tự tạo chốt trong bộ nhớ của chủ phòng. Hết giờ, chủ phòng có thể thử lại chặng đó với dữ liệu mới. Chơi lại trên thanh công cụ trở về chọn chương. Khi khách mất kết nối, giữ trang chủ phòng mở và nhập lại mã từ cùng thẻ trình duyệt. Đóng trang chủ phòng sẽ kết thúc phiên.
+- Mỗi lỗi trừ 4 giây và cộng 4 giây phạt. Thử lại chốt cộng 12 giây phạt. Hoàn thành chương được ít nhất một sao. Điểm xét theo thời gian các chặng hoàn thành cộng phạt, chia cho số chặng. Mỗi máy lưu số sao cao nhất và thời gian hoàn thành nhanh nhất từng chương.
+
+| Độ khó | Giây mỗi chặng | Tối đa giây trung bình cho 2 sao | Cho 3 sao | Khoảng phát xung |
+|---|---:|---:|---:|---:|
+| Thư thả | 140 | 90 | 60 | 5 giây |
+| Tiêu chuẩn | 96 | 75 | 52 | 3 giây |
+| Khẩn cấp | 70 | 61 | 46 | 2 giây |
+
+Chặng lưới năng lượng có thêm 25 giây. Hệ thống dành ít nhất 18 giây cho lượt phát xung cuối chương.
+
+## Đội Thợ Tí Hon
+
+Hai người có thể chơi chung máy hoặc online. P1 và mỗi người chơi online dùng WASD để di chuyển, E để tương tác, Q để ném và R để thả đồ. P2 chung máy dùng phím mũi tên và L, K, J tương ứng. Để bắt đồ, hãy đứng trên đường ném với tay trống. Thùng sơn sẽ đổ nếu ném trúng người hoặc tường.
+
+Hoàn thành đúng hạn được một sao. Bảng dưới ghi thời gian tối đa tính từ lúc bắt đầu, theo giây. Trong trận, bảng bên trái hiển thị thời gian còn lại cần giữ để đạt từng mốc.
+
+| Căn hộ | 1 sao | 2 sao | 3 sao |
+|---|---:|---:|---:|
+| Gác nắng | 120 | 85 | 50 |
+| Căn hộ song sinh | 135 | 95 | 60 |
+| Nhà quanh sân | 150 | 110 | 70 |
+| Hành lang gió | 165 | 120 | 80 |
+| Penthouse mây | 210 | 160 | 115 |
+
+Tiến trình chung lưu số sao cao nhất và thời gian nhanh nhất của từng căn hộ. Khi mở thư viện trên cùng trình duyệt và địa chỉ web, game tự nhập sao cũ và giữ kỷ lục tốt hơn.
 
 ## Thay đổi và kiểm tra v2.7.0
 
