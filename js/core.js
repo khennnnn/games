@@ -87,6 +87,8 @@
     {id:'sanphui', title:'Sân Phủi', category:'party', categoryLabel:'Bóng đá', players:'1–4P', accent:'#24e2ac',
       desc:'Sút xoáy, chuyền bóng, lướt cướp bóng. Đá 1v1 hoặc 2v2 trong 3 phút trên ba sân.'},
     {id:'xich',title:'Xích Cùng Nhau',category:'party',categoryLabel:'Leo trèo 3D',players:'1–4P',accent:'#ffaa49',desc:'Bưu tá tầng mây · Vượt bảy tầng trời, giữ dây và kéo đồng đội lên Đỉnh Thiên Giới.'},
+    {id:'suanha', title:'Đội Thợ Tí Hon', category:'party', categoryLabel:'Phối hợp', players:'2P', accent:'#ed6436',
+      desc:'Cùng sửa 5 căn hộ trong 150 giây mỗi màn. Chuyền gạch, lăn sơn và coi chừng sàn trơn!'},
     {id:'trontim', title:'Trốn Tìm Biến Hình', category:'party', categoryLabel:'Trốn tìm', players:'1–4P',
       accent:'#ffad43', desc:'Trốn trong lớp học, khu arcade và vườn kính. Hóa thân thành đồ vật, đánh lạc hướng hoặc dùng sóng dò tìm.'},
     {id:'daovui', title:'Đảo Náo Loạn', category:'party', categoryLabel:'Đối kháng', players:'1–4P', accent:'#ff69b4',
@@ -380,7 +382,7 @@
   };
 
   DuoArena.GAME_WORLD_MAP = {
-    xich:'stadium', trontim: 'pop', liarsbar: 'felt',
+    suanha:'pop', xich:'stadium', trontim: 'pop', liarsbar: 'felt',
     neonkart: 'cyber', goldminer: 'jungle', granny: 'jungle', overcooked: 'wood', xiangqi: 'wood', bomberman: 'cyber', feedcups: 'felt', bubbleshooter: 'stadium',
     caro: 'wood', oanquan: 'wood', coganh: 'wood', quoridor: 'wood',
     othello: 'felt', uno: 'felt', ludo: 'felt', memory: 'felt',
@@ -458,7 +460,7 @@
 
   DuoArena.PAUSABLE_GAMES = {
     sanphui:1, daovui:1, tauhoa:1,
-    xich:1, trontim: 1, liarsbar: 1,
+    suanha:1, xich:1, trontim: 1, liarsbar: 1,
     goldminer: 1, bomberman: 1, firewater: 1,
     overcooked: 1, feedcups: 1, granny: 1, neonkart: 1, bubbleshooter: 1,
     hockey: 1, tron: 1, volley: 1,
@@ -467,19 +469,19 @@
     sumo: 1
   };
   // Only IDs in these lists can start the corresponding mode, including via URL/history.
-  const shared = 'sanphui daovui tauhoa goldminer overcooked bomberman feedcups bubbleshooter xiangqi firewater hockey tron volley caro othello oanquan dots memory connect4 coganh sumo snake flappy ludo chain quoridor jungle chess tetris carrom'.split(' ');
+  const shared = 'suanha sanphui daovui tauhoa goldminer overcooked bomberman feedcups bubbleshooter xiangqi firewater hockey tron volley caro othello oanquan dots memory connect4 coganh sumo snake flappy ludo chain quoridor jungle chess tetris carrom'.split(' ');
   const separate = 'liarsbar uno battleship penalty trontim granny neonkart xich'.split(' ');
   const solo = ['firewater','overcooked','feedcups'];
   DuoArena.capabilities = Object.create(null);
   DuoArena.GAMES.forEach(function (g) {
     const id=g.id, online=shared.includes(id)||separate.includes(id);
     const caps=DuoArena.capabilities[id]=Object.freeze({
-      online,random:online,local:shared.includes(id),ai:online&&id!=='firewater',
+      online,random:online,local:shared.includes(id),ai:online&&id!=='firewater'&&id!=='suanha',
       solo:solo.includes(id),privateView:separate.includes(id)
     });
     g.modes=['online','ai','solo','local'].filter(mode=>caps[mode]);
     g.hasAI=caps.ai;
-    g.defaultMode=id==='firewater'?'local':'ai';
+    g.defaultMode=id==='firewater'||id==='suanha'?'local':'ai';
     if(id==='firewater')g.players='1–2P';
     g.world = DuoArena.GAME_WORLD_MAP[g.id] || 'cyber';
     if (!g.players) g.players = g.category === 'party' ? '2–4P' : (g.hasAI ? '1–2P' : '2P');
@@ -1986,7 +1988,7 @@
 
   // Continuous world-state snapshots & continuous movement axes: sent over WebRTC P2P Unordered UDP (0 HoL blocking!)
   var FAST_STATE_TYPES = {
-    sky_state:1, sky_input:1, ph_state:1, ph_in:1,
+    fix_state:1, fix_input:1, sky_state:1, sky_input:1, ph_state:1, ph_in:1,
     club_state:1, club_input:1, hk_st: 1, hk_in: 1, tk_st: 1, tk_in: 1, tr_st: 1, tr_in: 1, vl_st: 1, vl_in: 1,
     fw_state: 1, fw_input: 1, pg_st: 1, pg_in: 1, sm_st: 1, sm_in: 1,
     sn_st: 1, sn_in: 1, fl_st: 1, tt_sync: 1, gm_st: 1, gm_in: 1, bm_st: 1, bm_in: 1,
@@ -4994,6 +4996,12 @@
       winRule:'Giữ Shift để trụ. Giữ E khi đang đứng trên bệ để kéo bạn bị treo. R đưa cả nhóm về mốc đã lưu. Hardcore quay lại từ đầu.',
       p1:'WASD · Space để nhảy · Kéo chuột xoay · Lăn để thu phóng · C đặt lại góc nhìn',
       p2:'Bệ hồng sẽ biến mất. Chờ bệ di chuyển về gần rồi nhảy. Độ căng màu đỏ báo đồng đội ở quá xa.'},
+    suanha: {
+      goal:'Lấy con lăn, nhúng vào thùng sơn rồi sơn các ô có dấu xanh. Mỗi lần nhúng sơn được 3 ô. Lấy gạch ở hộp gỗ, lát ô nứt. Bỏ túi rác vào thùng xanh và dùng tay không lau vũng sơn.',
+      winRule:'Bàn giao trong 150 giây. Còn ít nhất 80 giây được 3 sao, 35 giây được 2 sao. Ném trúng đồng đội tay không để chuyền đồ. Ném thùng sơn vào người hoặc tường sẽ làm đổ sơn.',
+      p1:'P1 và cả hai máy online dùng WASD di chuyển, E tương tác, Q ném theo hướng mặt, R thả.',
+      p2:'P2 chung máy dùng phím mũi tên di chuyển, L tương tác, K ném, J thả.'
+    },
     trontim: { goal:'Trong 12 giây đầu, chọn một đồ vật và tìm chỗ trốn. Thám tử có 50 giây để tìm mọi người. Tiếng kêu định kỳ gợi ý khu vực đang ẩn nấp.',
       winRule:'Tìm đúng được 2 điểm mỗi người. Trốn đến hết giờ được 3 điểm. Mỗi người làm thám tử một vòng. Tổng điểm cao nhất thắng.',
       p1:'WASD hoặc mũi tên để đi. Kéo chuột để xoay, cuộn để thu phóng. E hoặc nhấp một đồ vật gần bạn để sao chép hay đánh dấu.',

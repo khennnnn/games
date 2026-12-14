@@ -16,7 +16,7 @@
   var mountToken = 0;
   var FACTORY_NAMES = {
     sanphui:'createPitch', daovui:'createIsles', tauhoa:'createRails',
-    xich:'createWindpost', trontim: 'createCloudHide', liarsbar: 'createLiarsBarGame',
+    suanha:'createRepairCrew', xich:'createWindpost', trontim: 'createCloudHide', liarsbar: 'createLiarsBarGame',
     neonkart: 'createNeonKartGame',
     goldminer: 'createGoldMinerGame', overcooked: 'createOvercookedGame',
     bomberman: 'createBombermanGame', granny: 'createGrannyGame',
@@ -428,6 +428,7 @@
   }
 
   function gameCover(g) {
+    if (g.id === 'suanha') return '<img class="cover-svg" src="' + DuoArena.repairCover() + '" alt="">';
     return covers.includes(g.id)
       ? '<img class="cover-svg" src="assets/' + g.id + '.webp" loading="lazy" decoding="async" alt="">'
       : DuoArena.SVG_ART[g.id] ? DuoArena.SVG_ART[g.id]() : '';
